@@ -150,6 +150,41 @@ describe("ProductOptions — 총 상품 금액/구매 (수량 반영, 회귀 방
   });
 });
 
+describe("ProductOptions — 판매 상태", () => {
+  it.each([
+    { status: "soldOut", label: "품절된 상품" },
+    { status: "inactive", label: "판매 중지" },
+  ] as const)(
+    "$status 상품이면 구매 버튼 대신 비활성화된 $label 버튼을 보여준다",
+    ({ status, label }) => {
+      render(
+        <ProductOptions
+          product={buildProduct({ status })}
+          options={[]}
+          onPurchase={vi.fn()}
+        />,
+      );
+
+      expect(screen.getByRole("button", { name: label })).toBeDisabled();
+      expect(
+        screen.queryByRole("button", { name: "구매하기" }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it("판매중 상품이면 구매 버튼을 누를 수 있다", () => {
+    render(
+      <ProductOptions
+        product={buildProduct({ status: "active" })}
+        options={[]}
+        onPurchase={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "구매하기" })).toBeEnabled();
+  });
+});
+
 describe("ProductOptions — 프리미엄 옵션 선택/해제", () => {
   it("옵션을 선택하면 배지로 표시되고 총 상품 금액에 옵션가가 더해진다(수량 미곱)", async () => {
     const user = userEvent.setup();

@@ -228,8 +228,17 @@ const ProductOptions = ({
           <ShoppingCart className="mr-2 h-5 w-5" />
           장바구니에 담기
         </Button>
-        <Button size="lg" className="flex-1" onClick={handlePurchase}>
-          구매하기
+        <Button
+          size="lg"
+          className="flex-1"
+          onClick={handlePurchase}
+          disabled={product.status !== "active"}
+        >
+          {product.status === "active"
+            ? "구매하기"
+            : product.status === "soldOut"
+              ? "품절된 상품"
+              : "판매 중지"}
         </Button>
       </div>
     </div>

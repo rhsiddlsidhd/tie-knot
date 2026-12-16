@@ -459,6 +459,19 @@ describe("order", () => {
     });
 
     describe("서버 기준 상품 정보", () => {
+      it.each([
+        { label: "품절", status: "soldOut" },
+        { label: "비활성", status: "inactive" },
+      ] as const)("$label 상품이면 주문을 거부한다", async ({ status }) => {
+        const input = await buildPricedOrderInput({ price: 10000, status });
+
+        await expect(createOrderService(input)).rejects.toMatchObject({
+          category: "VALIDATION",
+          message: "현재 판매하지 않는 상품입니다.",
+        });
+        expect(await OrderModel.countDocuments({})).toBe(0);
+      });
+
       it("상품에 걸린 할인을 적용한 가격으로 주문을 저장한다", async () => {
         const input = await buildPricedOrderInput({
           price: 10000,

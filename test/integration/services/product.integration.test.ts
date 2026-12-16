@@ -286,6 +286,7 @@ describe("product", () => {
       expect(result).toEqual({
         minQuantity: 2,
         maxQuantity: 5,
+        status: "active",
         category: "mobile-invitation",
         originalPrice: 10000,
         discountedPrice: 7000,

@@ -116,6 +116,7 @@ const transformProduct = (
 type ProductOrderTerms = {
   minQuantity: number;
   maxQuantity: number;
+  status: ProductStatus;
   category: ProductCategory;
   originalPrice: number;
   discountedPrice: number;
@@ -137,7 +138,7 @@ const getProductOrderTermsService = async (
     _id: productId,
     deletedAt: null,
   })
-    .select("minQuantity maxQuantity category price discount featureIds")
+    .select("minQuantity maxQuantity status category price discount featureIds")
     .lean();
 
   if (!product) return null;
@@ -145,6 +146,7 @@ const getProductOrderTermsService = async (
   return {
     minQuantity: product.minQuantity,
     maxQuantity: product.maxQuantity,
+    status: product.status,
     category: product.category,
     originalPrice: product.price,
     discountedPrice: calculatePrice(product.price, product.discount),
