@@ -125,7 +125,8 @@ Service를 Arrange·Act·Assert에 반복 사용해 서로의 결함을 가려�
 MongoDB driver, session, TTL과 timeout이 사용하는 실제 타이머를 전역으로 고정하지 않는다.
 factory의 ID와 난수 데이터는 테스트별로 충돌하지 않아야 하며, 실패를 재현할 수 있도록
 명시값이나 seed를 사용할 수 있어야 한다. 정렬·만료·중복처럼 값 자체가 결과에 영향을
-주면 Arrange에서 값을 명시한다.
+주면 Arrange에서 값을 명시한다. query에 있는 기한 규칙은 `Date`만 고정하고
+(`vi.useFakeTimers({ toFake: ["Date"] })`) 경계 직전·정각·직후를 검증한다.
 
 ## Isolation
 

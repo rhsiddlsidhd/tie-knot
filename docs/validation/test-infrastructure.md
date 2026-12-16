@@ -8,7 +8,7 @@
 - `component`: ui, app UI, 브라우저 adapter의 `*.component.test.ts(x)`를 jsdom에서 실행한다. MongoDB 없이 Hook·컴포넌트 경계를 관통하는 파일(예: Hook → SWR → fetch → MSW)도 이 접미사로 여기 속한다 — `docs/__test/component.md` 참고.
 - `integration`: `test/integration/`의 `*.integration.test.ts(x)`로 actions/db/services/API와 DB를 관통하는 계약을 실행한다. 단일 replica set을 공유하므로 파일을 직렬 실행한다. jsdom이 필요한 파일은 `@vitest-environment jsdom`을 선언한다.
 
-루트 설정은 `@next/env`로 환경 파일을 로드하고 Vite의 `resolve.tsconfigPaths`로 TypeScript alias를 해석한다. `server-only`는 테스트 전용 빈 shim으로 해석하되 제품 코드의 서버 경계는 변경하지 않는다.
+루트 설정은 `.env`를 읽지 않고 필요한 비밀값을 `test.env`의 테스트 전용 값으로 고정하며, Vite의 `resolve.tsconfigPaths`로 TypeScript alias를 해석한다. `server-only`는 테스트 전용 빈 shim으로 해석하되 제품 코드의 서버 경계는 변경하지 않는다.
 
 ## MongoDB
 
@@ -23,6 +23,7 @@
 - `npm run test:integration`: MongoDB integration
 - `npm test`: 전체 Vitest project
 - `npm run test:e2e`: Playwright core 시나리오
+- `npm run test:contract`: 실제 외부 API 응답 형식(별도 설정, `npm test`에 미포함)
 
 `dbConnect()`는 연결 시점에 테스트 URI를 선택하고 검증해야 한다. 모듈 로드 시점에 DB 환경을 요구하면 MongoDB를 띄우지 않는 unit 테스트도 이 모듈을 그래프에 포함하는 것만으로 실패한다.
 
