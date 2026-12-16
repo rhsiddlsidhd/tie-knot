@@ -37,7 +37,10 @@ export default defineConfig({
             "src/proxy.unit.test.ts",
             "tooling/**/*.unit.test.mjs",
           ],
-          setupFiles: ["./test/support/setup/node-polyfill.ts"],
+          setupFiles: [
+            "./test/support/setup/block-network.ts",
+            "./test/support/setup/node-polyfill.ts",
+          ],
           maxWorkers: 2,
         },
       },
@@ -58,7 +61,10 @@ export default defineConfig({
             "src/ui/stores/slices/**",
             "src/ui/context/**/reducer.*",
           ],
-          setupFiles: ["./test/support/setup/jsdom-polyfill.ts"],
+          setupFiles: [
+            "./test/support/setup/block-network.ts",
+            "./test/support/setup/jsdom-polyfill.ts",
+          ],
           maxWorkers: 2,
         },
       },
@@ -72,6 +78,7 @@ export default defineConfig({
           fileParallelism: false,
           maxWorkers: 1,
           setupFiles: [
+            "./test/support/setup/block-network.ts",
             "./test/support/setup/node-polyfill.ts",
             "./test/support/setup/jsdom-polyfill.ts",
           ],

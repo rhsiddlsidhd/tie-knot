@@ -16,6 +16,7 @@ test/support/
 ├── db.ts           # clearCollections — 테스트가 직접 호출
 ├── setup/          # vitest.config.ts 전용 진입점
 │   ├── mongo-server.ts    # globalSetup: mongod replSet 기동/종료
+│   ├── block-network.ts   # setupFiles: 외부 네트워크 차단(구현은 network-guard.ts)
 │   └── jsdom-polyfill.ts  # setupFiles: jsdom 미구현 API 대체
 └── factories/      # 도메인당 파일 1개, src/server/models/와 1:1
     ├── index.ts
