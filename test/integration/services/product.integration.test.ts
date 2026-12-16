@@ -28,7 +28,7 @@ import {
   permanentlyDeleteProductService,
   updateProductLikeService,
   searchProductsService,
-  getProductQuantityBoundsService,
+  getProductOrderTermsService,
 } from "@/services/product";
 
 describe("product", () => {
@@ -267,29 +267,42 @@ describe("product", () => {
     });
   });
 
-  describe("getProductQuantityBoundsService", () => {
-    it("정상 문서는 저장된 minQuantity/maxQuantity를 그대로 리턴한다", async () => {
-      const input = buildProductInput({ minQuantity: 2, maxQuantity: 5 });
+  describe("getProductOrderTermsService", () => {
+    it("저장된 수량 범위·카테고리·옵션과 할인을 적용한 가격을 리턴한다", async () => {
+      const featureId = new mongoose.Types.ObjectId().toString();
+      const input = buildProductInput({
+        minQuantity: 2,
+        maxQuantity: 5,
+        price: 10000,
+        discount: { discountType: "amount", value: 3000 },
+        isPremium: true,
+        featureIds: [featureId],
+      });
       await createProductService(input);
       const saved = await ProductModel.findOne({ title: input.title }).lean();
 
-      const result = await getProductQuantityBoundsService(
-        saved!._id.toString(),
-      );
+      const result = await getProductOrderTermsService(saved!._id.toString());
 
-      expect(result).toEqual({ minQuantity: 2, maxQuantity: 5 });
+      expect(result).toEqual({
+        minQuantity: 2,
+        maxQuantity: 5,
+        category: "mobile-invitation",
+        originalPrice: 10000,
+        discountedPrice: 7000,
+        featureIds: [featureId],
+      });
     });
 
     it("존재하지 않는 id면 null을 리턴한다", async () => {
       const missingId = new mongoose.Types.ObjectId().toString();
 
-      const result = await getProductQuantityBoundsService(missingId);
+      const result = await getProductOrderTermsService(missingId);
 
       expect(result).toBeNull();
     });
 
     it("id 형식이 잘못되면 null을 리턴한다", async () => {
-      const result = await getProductQuantityBoundsService("not-a-valid-id");
+      const result = await getProductOrderTermsService("not-a-valid-id");
 
       expect(result).toBeNull();
     });
@@ -300,9 +313,7 @@ describe("product", () => {
       const saved = await ProductModel.findOne({ title: input.title }).lean();
       await deleteProductService(saved!._id.toString());
 
-      const result = await getProductQuantityBoundsService(
-        saved!._id.toString(),
-      );
+      const result = await getProductOrderTermsService(saved!._id.toString());
 
       expect(result).toBeNull();
     });
