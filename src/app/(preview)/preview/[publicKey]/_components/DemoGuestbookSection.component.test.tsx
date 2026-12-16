@@ -12,6 +12,7 @@ import { DemoGuestbookSection } from "./DemoGuestbookSection";
 // (GuestbookSection.integration.test.tsx와 동일한 패턴).
 let latestIntersectionCallback: IntersectionObserverCallback | null = null;
 let observedCount = 0;
+let isObserving = false;
 const nativeIntersectionObserver = globalThis.IntersectionObserver;
 
 class CapturingIntersectionObserverMock {
@@ -20,9 +21,12 @@ class CapturingIntersectionObserverMock {
   }
   observe() {
     observedCount += 1;
+    isObserving = true;
   }
   unobserve() {}
-  disconnect() {}
+  disconnect() {
+    isObserving = false;
+  }
   takeRecords(): IntersectionObserverEntry[] {
     return [];
   }
@@ -52,6 +56,7 @@ const renderDemoSection = () =>
 beforeEach(() => {
   latestIntersectionCallback = null;
   observedCount = 0;
+  isObserving = false;
   globalThis.IntersectionObserver =
     CapturingIntersectionObserverMock as unknown as typeof IntersectionObserver;
   testStore = createAppStore();
@@ -82,7 +87,8 @@ describe("DemoGuestbookSection", () => {
   });
 
   it("마지막 페이지 이후에는 추가 로드를 중단한다", async () => {
-    const { container } = renderDemoSection();
+    renderDemoSection();
+    expect(isObserving).toBe(true);
 
     await intersect(); // 1페이지 → 2페이지(20개)
     await intersect(); // 2페이지 → 3페이지(24개, 전체)
@@ -90,9 +96,10 @@ describe("DemoGuestbookSection", () => {
     expect(screen.getByText("유채원")).toBeInTheDocument();
     // hasMore가 true로 유지되는 동안(1→2페이지)은 같은 sentinel을 계속 관찰하므로
     // observer가 재생성되지 않는다 — 전체(24개)를 다 불러와 hasMore가 false로
-    // 바뀐 뒤에야 sentinel이 사라지고, 그 이상 observer가 새로 생기지 않는다.
+    // 바뀐 뒤에야 관찰을 끝내고, 그 이상 observer가 새로 생기지 않는다.
     expect(observedCount).toBe(1);
-    expect(container.querySelector("ul > div.h-4")).not.toBeInTheDocument();
+    expect(isObserving).toBe(false);
+    expect(screen.getAllByRole("listitem")).toHaveLength(24);
   });
 
   it("작성하기 버튼은 데모 publicKey로 모달을 연다", async () => {

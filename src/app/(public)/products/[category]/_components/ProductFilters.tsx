@@ -124,6 +124,7 @@ const ProductFilters = ({
           <Button
             key={option.value}
             variant={subCategory === option.value ? "default" : "outline"}
+            aria-pressed={subCategory === option.value}
             onClick={() =>
               router.push(
                 ROUTES.products.byCategory(

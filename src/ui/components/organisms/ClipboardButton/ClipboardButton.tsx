@@ -24,20 +24,26 @@ const ClipboardButton = ({
   ...props
 }: ClipboardButtonProps) => {
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={onCopy}
-      className={cn("cursor-pointer", className)}
-      {...props}
-    >
-      {isCopied ? (
-        <CheckCircle className="text-success h-4 w-4" />
-      ) : (
-        <Copy className="h-4 w-4" />
-      )}
-      <span className="sr-only">Copy to clipboard</span>
-    </Button>
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onCopy}
+        className={cn("cursor-pointer", className)}
+        {...props}
+      >
+        {isCopied ? (
+          <CheckCircle className="text-success h-4 w-4" />
+        ) : (
+          <Copy className="h-4 w-4" />
+        )}
+        <span className="sr-only">Copy to clipboard</span>
+      </Button>
+      {/* 아이콘 변화를 볼 수 없는 사용자에게도 복사 완료를 알린다 */}
+      <span role="status" className="sr-only">
+        {isCopied && "복사되었습니다"}
+      </span>
+    </>
   );
 };
 

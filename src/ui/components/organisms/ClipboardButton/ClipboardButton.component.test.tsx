@@ -18,6 +18,16 @@ describe("ClipboardButton", () => {
     ).toBeInTheDocument();
   });
 
+  it("복사된 동안에만 복사 완료를 상태 메시지로 알린다", () => {
+    const { rerender } = render(
+      <ClipboardButton isCopied={false} onCopy={vi.fn()} />,
+    );
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+    rerender(<ClipboardButton isCopied={true} onCopy={vi.fn()} />);
+    expect(screen.getByRole("status")).toHaveTextContent("복사되었습니다");
+  });
+
   it("클릭하면 onCopy를 호출한다", async () => {
     const onCopy = vi.fn();
     const user = userEvent.setup();

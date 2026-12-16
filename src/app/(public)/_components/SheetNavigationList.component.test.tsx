@@ -92,12 +92,13 @@ describe("SheetNavigationList", () => {
 
     await user.click(screen.getByRole("button", { name: /방명록 굿즈/ }));
 
-    expect(screen.getByRole("link", { name: "스탬프" }).className).toContain(
-      "bg-muted/50",
+    expect(screen.getByRole("link", { name: "스탬프" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
-    expect(
-      screen.getByRole("link", { name: "전체보기" }).className,
-    ).not.toContain("bg-muted/50");
+    expect(screen.getByRole("link", { name: "전체보기" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("현재 경로가 속한 그룹 트리거를 active로 표시한다", () => {
@@ -111,8 +112,23 @@ describe("SheetNavigationList", () => {
     const activeTrigger = screen.getByRole("button", { name: /방명록 굿즈/ });
     const otherTrigger = screen.getByRole("button", { name: /답례품/ });
 
-    expect(activeTrigger.querySelector("span")).toHaveClass("opacity-100");
-    expect(otherTrigger.querySelector("span")).toHaveClass("opacity-0");
+    expect(activeTrigger).toHaveAttribute("aria-current", "true");
+    expect(otherTrigger).not.toHaveAttribute("aria-current");
+  });
+
+  it("현재 경로와 일치하는 그룹 없는 링크를 active로 표시한다", () => {
+    pathnameMock.mockReturnValue("/admin/dashboard");
+    searchParamsMock.mockReturnValue(new URLSearchParams());
+
+    renderInSheet(admin);
+
+    const currentLinks = screen
+      .getAllByRole("link")
+      .filter((link) => link.hasAttribute("aria-current"));
+    expect(currentLinks).toEqual([
+      screen.getByRole("link", { name: /대시보드/ }),
+    ]);
+    expect(currentLinks[0]).toHaveAttribute("aria-current", "page");
   });
 
   it("쿼리가 없으면 전체보기 링크를 active로 표시한다", async () => {
@@ -124,8 +140,9 @@ describe("SheetNavigationList", () => {
 
     await user.click(screen.getByRole("button", { name: /방명록 굿즈/ }));
 
-    expect(screen.getByRole("link", { name: "전체보기" }).className).toContain(
-      "bg-muted/50",
+    expect(screen.getByRole("link", { name: "전체보기" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
   });
 });
