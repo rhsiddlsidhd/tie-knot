@@ -27,11 +27,26 @@ describe("calculatePrice", () => {
     );
   });
 
-  it("rate 할인은 소수점 할인율을 적용하고 내림한다", () => {
-    expect(calculatePrice(10000, { discountType: "rate", value: 0.3 })).toBe(
-      7000,
+  it("rate 할인 결과에 1원 미만이 남으면 내림한다", () => {
+    // 1998 × 0.7 = 1398.6
+    expect(calculatePrice(1998, { discountType: "rate", value: 0.3 })).toBe(
+      1398,
     );
   });
+
+  it.each([
+    { price: 10000, value: 0.3, expected: 7000 },
+    { price: 10000, value: 0.8, expected: 2000 },
+    { price: 10000, value: 0.9, expected: 1000 },
+    { price: 30000, value: 0.07, expected: 27900 },
+  ])(
+    "rate 할인 결과가 원 단위로 떨어지면 그 금액을 그대로 쓴다 ($price원, $value)",
+    ({ price, value, expected }) => {
+      expect(calculatePrice(price, { discountType: "rate", value })).toBe(
+        expected,
+      );
+    },
+  );
 
   it("amount 할인은 정액 차감하고 0 밑으로 내려가지 않는다", () => {
     expect(calculatePrice(1000, { discountType: "amount", value: 5000 })).toBe(
