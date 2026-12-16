@@ -8,11 +8,25 @@
 | -------- | --------------------------------------------------- |
 | `static` | Prettier, ESLint, TypeScript 검사, production build |
 
-정적 검증은 별도 테스트 래퍼 없이 `npm run build`를 직접 실행한다. 테스트 스위트는 로컬에서 필요에 따라 실행하며 PR 필수 게이트가 아니다.
+정적 검증은 별도 테스트 래퍼 없이 `npm run build`를 직접 실행한다.
 
 `format:check`와 ESLint는 lint job에서 순차 실행되고, lint/tsc/build는 워크플로 내부에서 별도 job으로 병렬 실행된다 — 브랜치 보호가 요구하는 required status check 이름은 그 세 job을 취합하는 `static` job 하나로 고정돼 있다(job을 쪼개거나 늘려도 이 취합 job 이름만 유지하면 브랜치 보호 설정을 다시 동기화할 필요가 없다).
 
 Prettier의 관리 대상은 `npm run format`과 `npm run format:check`로 통일한다. 생성된 `.agents/`, 로컬 worktree와 테스트 산출물, 작업 기록 및 내보낸 디자인 원본은 `.prettierignore`에서 제외한다.
+
+## 테스트 검사
+
+`.github/workflows/test.yml`은 같은 pull request에서 테스트를 실행한다. 아직 필수 체크가 아니므로 실패해도 merge를 막지 않는다.
+
+| 검사     | 책임                                                                |
+| -------- | ------------------------------------------------------------------- |
+| `vitest` | unit, component, integration을 각각 별도 job으로 실행               |
+| `e2e`    | Playwright `core` 실행. 재시도 후 통과한 flaky 테스트도 실패로 처리 |
+
+- 승격: `dev` 대상 PR에서 연속 10회 코드와 무관한 실패가 없으면 해당 검사를 필수 체크에 추가한다.
+- 롤백: 코드와 무관한 실패가 반복되면 필수 체크에서 빼고 원인을 Issue로 등록한다. 검사 실행은 유지한다.
+
+실제 외부 API 검증은 PR이 아니라 `.github/workflows/contract.yml`이 매일 실행한다. 기준은 [Contract Test](../__test/contract.md)를 따른다.
 
 ## 브랜치 보호
 

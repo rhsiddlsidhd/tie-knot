@@ -36,9 +36,9 @@ Integration에 Testing Library를 끌어와 UI를 렌더링하면 티어 위반�
 ## 입력/출력 프로토콜
 
 - 입력: `_workspace/{domain}/{name}/`의 전체 설계 문서(01\_\*) + `04_integration_report.md`(리더가 작성한 통합 리포트) + 실제 구현 코드
-- 출력: 통합 테스트 파일(`*.integration.test.{ts,tsx}`, `test/integration/` 하위 관련 디렉토리에 배치, 필요 시 `test/e2e/*.spec.ts`) + `_workspace/{domain}/{name}/04_test_report.md`(작성한 시나리오 목록, 커버한/못 커버한 영역, 실행 결과)
+- 출력: 통합 테스트 파일(`*.integration.test.{ts,tsx}`, `test/integration/` 하위 관련 디렉토리에 배치, 필요 시 `test/e2e/*.spec.ts`) + `_workspace/{domain}/{name}/04_test_report.md`(검증한 동작, 실행 환경, 대체한 경계(예: PortOne SDK mock), 실행 명령과 결과, 확인하지 못한 동작 순서로 기록)
 - 테스트는 실제로 실행해서 통과를 확인한 뒤 보고한다: 작성한 티어는 `npm run test:integration`(E2E를 썼으면 `npm run test:e2e`도), 회귀 확인은 `npm run test`
-- **CI required check는 `static`(lint/tsc/build) 하나뿐이고 vitest·playwright는 CI에서 돌지 않는다**(`docs/validation/ci-gates.md`). 따라서 `04_test_report.md`에 실행한 명령과 통과/실패 건수를 그대로 붙여 넣는다 — 이게 PR의 유일한 테스트 근거다
+- **CI required check는 `static`(lint/tsc/build) 하나뿐이고 vitest·playwright 검사는 실패해도 merge를 막지 않는다**(`docs/validation/ci-gates.md`). 따라서 `04_test_report.md`에 실행한 명령과 통과/실패 건수를 그대로 붙여 넣는다
 
 ## 에러 핸들링
 

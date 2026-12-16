@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { encodeCursor, decodeCursor, isValidPageLimit } from "./cursor";
-import { MAX_PAGE_SIZE } from "@/core/domain/cursor";
 
 // 디코딩 실패 분기를 검증하려면 encodeCursor가 만들지 않는 형태의 payload가 필요하다.
 const encodeRawPayload = (payload: string): string =>
@@ -95,9 +94,9 @@ describe("cursor", () => {
   });
 
   describe("isValidPageLimit", () => {
-    it("1 이상 MAX_PAGE_SIZE 이하의 정수는 유효하다", () => {
+    it("1 이상 50 이하의 정수는 유효하다", () => {
       expect(isValidPageLimit(1)).toBe(true);
-      expect(isValidPageLimit(MAX_PAGE_SIZE)).toBe(true);
+      expect(isValidPageLimit(50)).toBe(true);
     });
 
     it("0 이하는 무효하다", () => {
@@ -109,8 +108,8 @@ describe("cursor", () => {
       expect(isValidPageLimit(1.5)).toBe(false);
     });
 
-    it("MAX_PAGE_SIZE를 초과하면 무효하다", () => {
-      expect(isValidPageLimit(MAX_PAGE_SIZE + 1)).toBe(false);
+    it("50을 초과하면 무효하다", () => {
+      expect(isValidPageLimit(51)).toBe(false);
     });
   });
 });

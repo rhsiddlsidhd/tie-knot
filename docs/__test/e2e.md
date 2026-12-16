@@ -70,7 +70,6 @@ test/e2e/
 ├── auth.spec.ts
 ├── products.spec.ts
 ├── checkout.spec.ts
-├── portone-smoke.spec.ts  # 기본 E2E에서 제외한 manual browser smoke
 └── ...                    # 독립된 다른 사용자 목표
 ```
 
