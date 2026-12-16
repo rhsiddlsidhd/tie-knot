@@ -35,13 +35,50 @@ import {
   ORDER_STATUSES,
   PENDING_ORDER_EXPIRE_HOURS,
 } from "@/core/domain/order";
-import { getProductQuantityBoundsService } from "./product";
+import { getPremiumFeatureService } from "./premiumFeature";
+import { getProductOrderTermsService } from "./product";
 import { requireAuth } from "./auth";
 
 const assertObjectIdLike = (id: string, label: string): void => {
   if (!mongoose.isObjectIdOrHexString(id)) {
     throw new AppError("VALIDATION", `${label} 형식이 올바르지 않습니다.`);
   }
+};
+
+/**
+ * 요청에 담긴 옵션을 DB의 실제 옵션 정보로 바꾼다. 상품에 연결되지 않은 옵션이나
+ * 화면에서 본 것과 가격이 달라진 옵션은 거부한다.
+ */
+const resolveSelectedFeatures = async (
+  requested: CreateOrderDto["product"]["selectedFeatures"],
+  allowedFeatureIds: string[],
+): Promise<CreateOrderDto["product"]["selectedFeatures"]> => {
+  const features = await getPremiumFeatureService(
+    requested.map((f) => f.featureId),
+  );
+  const featuresById = new Map(features.map((f) => [f._id, f]));
+
+  return requested.map(({ featureId, price }) => {
+    const feature = featuresById.get(featureId);
+    if (!feature || !allowedFeatureIds.includes(featureId)) {
+      throw new AppError(
+        "VALIDATION",
+        "선택할 수 없는 옵션입니다. 상품 페이지에서 다시 주문해주세요.",
+      );
+    }
+    if (price !== feature.additionalPrice) {
+      throw new AppError(
+        "VALIDATION",
+        "옵션 가격이 변경되었습니다. 상품 페이지에서 다시 주문해주세요.",
+      );
+    }
+    return {
+      featureId,
+      code: feature.code,
+      label: feature.label,
+      price: feature.additionalPrice,
+    };
+  });
 };
 
 const createOrderService = async (
@@ -57,11 +94,11 @@ const createOrderService = async (
 
   // REQ-5: 클라이언트가 보낸 수량을 신뢰하지 않고 DB에서 minQuantity/maxQuantity를
   // 다시 읽어 범위를 검증한다(요청 본문에는 이 두 값이 애초에 실리지 않는다).
-  const bounds = await getProductQuantityBoundsService(data.product.productId);
-  if (!bounds) {
+  const terms = await getProductOrderTermsService(data.product.productId);
+  if (!terms) {
     throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }
-  const { minQuantity, maxQuantity } = bounds;
+  const { minQuantity, maxQuantity, category } = terms;
   const quantity = data.product.quantity;
   if (!Number.isInteger(quantity) || quantity < minQuantity) {
     throw new AppError(
@@ -80,7 +117,7 @@ const createOrderService = async (
   // 1차 방어선(REQ-5 수량 검증과 같은 패턴). Order 모델의 conditional required는
   // 이 체크를 우회하는 미래의 다른 코드 경로를 막는 최후 방어선일 뿐이다.
   if (
-    categoryRequiresShipping(data.product.category) &&
+    categoryRequiresShipping(category) &&
     (!data.shipping?.receiver ||
       !data.shipping.phone ||
       !data.shipping.address ||
@@ -89,15 +126,24 @@ const createOrderService = async (
     throw new AppError("VALIDATION", "배송 정보를 입력해주세요.");
   }
 
+  // 결제 금액은 DB 가격으로만 정한다. 요청에 담긴 가격은 사용자가 화면에서 본 금액과
+  // 같은지 비교하는 데만 쓴다 — 다르면 본 적 없는 금액이 청구되지 않도록 거부한다.
+  if (data.product.pricing.discountedPrice !== terms.discountedPrice) {
+    throw new AppError(
+      "VALIDATION",
+      "상품 가격이 변경되었습니다. 상품 페이지에서 다시 주문해주세요.",
+    );
+  }
+  const selectedFeatures = await resolveSelectedFeatures(
+    data.product.selectedFeatures,
+    terms.featureIds,
+  );
+
   const merchantUid = generateUid("ORDER");
 
   // 최종 결제가 계산: 상품가*수량 + 옵션 합산 → 할인율 적용 → 고정 할인 차감 → 음수 방지
-  const productTotal =
-    data.product.pricing.discountedPrice * data.product.quantity;
-  const optionsTotal = data.product.selectedFeatures.reduce(
-    (acc, f) => acc + f.price,
-    0,
-  );
+  const productTotal = terms.discountedPrice * quantity;
+  const optionsTotal = selectedFeatures.reduce((acc, f) => acc + f.price, 0);
   const subTotal = productTotal + optionsTotal;
   const discounted =
     subTotal * (1 - (data.discountRate || 0)) - (data.discountAmount || 0);
@@ -111,8 +157,13 @@ const createOrderService = async (
     finalPrice,
     product: {
       ...data.product,
+      category,
+      pricing: {
+        originalPrice: terms.originalPrice,
+        discountedPrice: terms.discountedPrice,
+      },
       productId: new mongoose.Types.ObjectId(data.product.productId),
-      selectedFeatures: data.product.selectedFeatures.map((f) => ({
+      selectedFeatures: selectedFeatures.map((f) => ({
         ...f,
         featureId: new mongoose.Types.ObjectId(f.featureId),
       })),

@@ -86,12 +86,15 @@ describe("POST /api/webhooks/portone", () => {
     expect(syncPayment).not.toHaveBeenCalled();
   });
 
-  it("webhook secret이나 store 설정이 없으면 503으로 차단한다", async () => {
-    vi.stubEnv("PORTONE_WEBHOOK_SECRET", "");
+  it.each(["PORTONE_WEBHOOK_SECRET", "NEXT_PUBLIC_PORTONE_STORE_ID"])(
+    "%s 설정이 없으면 503으로 차단한다",
+    async (missingEnv) => {
+      vi.stubEnv(missingEnv, "");
 
-    const response = await POST(request());
+      const response = await POST(request());
 
-    expect(response.status).toBe(503);
-    expect(verify).not.toHaveBeenCalled();
-  });
+      expect(response.status).toBe(503);
+      expect(verify).not.toHaveBeenCalled();
+    },
+  );
 });

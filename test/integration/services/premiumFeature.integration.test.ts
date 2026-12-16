@@ -457,7 +457,7 @@ describe("premiumFeature", () => {
     // 있는 외래키가 아니라 그때의 식별자 기록이다).
     it("과거 주문만 참조하는 기능은 삭제되고 주문 스냅샷은 그대로 남는다", async () => {
       const feature = await createPremiumFeatureService(buildFeatureInput());
-      await createProductService(buildProductInput({ title: "주문된 청첩장" }));
+      await createReferencingProduct(String(feature._id), "주문된 청첩장");
       const product = await ProductModel.findOne({
         title: "주문된 청첩장",
       }).lean<{ _id: mongoose.Types.ObjectId }>();
@@ -477,6 +477,12 @@ describe("premiumFeature", () => {
           ],
         },
       });
+
+      // 주문 뒤 상품에서 기능을 떼어, 과거 주문만 이 기능을 참조하게 만든다.
+      await ProductModel.updateOne(
+        { _id: product!._id },
+        { $set: { isPremium: false, featureIds: [] } },
+      );
 
       expect(await deletePremiumFeatureService(String(feature._id))).toBe(true);
 

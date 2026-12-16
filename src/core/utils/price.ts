@@ -14,8 +14,8 @@ const calculatePrice = (price: number, discount: Discount) => {
 
   if (discount.discountType === DISCOUNT_TYPE.RATE) {
     // 0.3 이면 30% 할인이므로: price * (1 - 0.3)
-    // 소수점 연산 오차 방지를 위해 Math.floor 사용 권장
-    return Math.floor(price * (1 - discount.value));
+    // 10000 * (1 - 0.8)은 1999.9999…가 되므로, 소수 계산 오차를 먼저 없앤 뒤 내림한다.
+    return Math.floor(Number((price * (1 - discount.value)).toFixed(6)));
   } else if (discount.discountType === DISCOUNT_TYPE.AMOUNT) {
     // 정액 할인은 그대로 차감
     return Math.max(0, price - discount.value);

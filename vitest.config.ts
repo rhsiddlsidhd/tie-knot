@@ -2,6 +2,14 @@ import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 
+// jsdom project가 수집하지 않는 Node 전용 경로. unit project가 담당한다.
+const nodeOnlySources = [
+  "src/app/api/**",
+  "src/app/**/_utils/**",
+  "src/ui/stores/slices/**",
+  "src/ui/context/**/reducer.*",
+];
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -54,13 +62,25 @@ export default defineConfig({
             "src/app/**/*.component.test.{ts,tsx}",
             "src/adapters/browser/**/*.component.test.ts",
           ],
-          exclude: [
-            ...configDefaults.exclude,
-            "src/app/api/**",
-            "src/app/**/_utils/**",
-            "src/ui/stores/slices/**",
-            "src/ui/context/**/reducer.*",
+          exclude: [...configDefaults.exclude, ...nodeOnlySources],
+          setupFiles: [
+            "./test/support/setup/block-network.ts",
+            "./test/support/setup/jsdom-polyfill.ts",
           ],
+          maxWorkers: 2,
+        },
+      },
+      {
+        // Hook·Component → SWR → fetcher 연결을 HTTP 응답만 대체해 검증한다.
+        extends: true,
+        test: {
+          name: "integration-dom",
+          environment: "jsdom",
+          include: [
+            "src/ui/**/*.integration.test.{ts,tsx}",
+            "src/app/**/*.integration.test.{ts,tsx}",
+          ],
+          exclude: [...configDefaults.exclude, ...nodeOnlySources],
           setupFiles: [
             "./test/support/setup/block-network.ts",
             "./test/support/setup/jsdom-polyfill.ts",

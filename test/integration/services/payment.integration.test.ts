@@ -208,24 +208,36 @@ describe("payment", () => {
       expect(updatedProduct?.salesCount).toBe(1);
     });
 
-    it("금액이 불일치하면 AppError(VALIDATION)를 던지고 salesCount를 증가시키지 않는다", async () => {
-      const { savedProduct, order } = await setupProductAndOrder(1);
-      getPaymentMock.mockResolvedValue(
-        paidPayload(
-          order.merchantUid,
-          savedProduct._id.toString(),
-          order.finalPrice + 1000,
-        ),
-      );
+    it.each([
+      { name: "1원 적으면", diff: -1 },
+      { name: "1원 많으면", diff: 1 },
+    ])(
+      "결제 금액이 주문 금액보다 $name AppError(VALIDATION)를 던지고 아무것도 저장하지 않는다",
+      async ({ diff }) => {
+        const { savedProduct, order } = await setupProductAndOrder(1);
+        getPaymentMock.mockResolvedValue(
+          paidPayload(
+            order.merchantUid,
+            savedProduct._id.toString(),
+            order.finalPrice + diff,
+          ),
+        );
 
-      await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "VALIDATION",
-      });
-      const updatedProduct = await ProductModel.findById(
-        savedProduct._id,
-      ).lean();
-      expect(updatedProduct?.salesCount).toBe(0);
-    });
+        await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
+          category: "VALIDATION",
+        });
+
+        const updatedProduct = await ProductModel.findById(
+          savedProduct._id,
+        ).lean();
+        expect(updatedProduct?.salesCount).toBe(0);
+        const updatedOrder = await OrderModel.findById(order._id).lean();
+        expect(updatedOrder?.orderStatus).toBe("PENDING");
+        expect(
+          await PaymentModel.countDocuments({ merchantUid: order.merchantUid }),
+        ).toBe(0);
+      },
+    );
 
     it("customData에 productId가 없으면 검증 실패로 처리한다", async () => {
       const { order } = await setupProductAndOrder(1);
@@ -548,25 +560,41 @@ describe("payment", () => {
       expect(updatedProduct?.salesCount).toBe(0);
 
       const updatedOrder = await OrderModel.findById(order._id).lean();
+      expect(updatedOrder?.orderStatus).toBe("CANCELLED");
       expect(updatedOrder?.cancelReason).toBe("카드 한도 초과");
       expect(updatedOrder?.cancelledAt?.toISOString()).toBe(failedAt);
+      const payment = await PaymentModel.findOne({
+        merchantUid: order.merchantUid,
+      }).lean();
+      expect(payment?.status).toBe("FAILED");
     });
 
-    it("이미 Payment 문서가 있으면 새로 만들지 않고 갱신한다", async () => {
+    it("이미 Payment 문서가 있으면 새로 만들지 않고 최신 실패 내용으로 갱신한다", async () => {
       const { order } = await setupProductAndOrder(1);
-      getPaymentMock.mockResolvedValue({
+      const failedPayload = (failedAt: string, reason: string) => ({
         status: "FAILED",
         id: order.merchantUid,
-        failedAt: new Date().toISOString(),
-        failure: { reason: "카드 한도 초과" },
+        failedAt,
+        failure: { reason },
       });
+      getPaymentMock.mockResolvedValueOnce(
+        failedPayload("2026-08-10T00:00:00.000Z", "카드 한도 초과"),
+      );
+      await syncPayment(order.merchantUid);
+      getPaymentMock.mockResolvedValueOnce(
+        failedPayload("2026-08-10T00:05:00.000Z", "잔액 부족"),
+      );
 
       await syncPayment(order.merchantUid);
-      const result = await syncPayment(order.merchantUid);
 
-      expect(result).toMatchObject({
-        success: false,
-        message: "카드 한도 초과",
+      const payments = await PaymentModel.find({
+        merchantUid: order.merchantUid,
+      }).lean();
+      expect(payments).toHaveLength(1);
+      expect(payments[0]).toMatchObject({
+        status: "FAILED",
+        failReason: "잔액 부족",
+        failedAt: new Date("2026-08-10T00:05:00.000Z"),
       });
     });
 
@@ -920,6 +948,11 @@ describe("payment", () => {
 
       await cancelPayment(order.merchantUid, "정보 미입력으로 인한 자동 취소");
 
+      expect(cancelPaymentMock).toHaveBeenCalledWith({
+        paymentId: order.merchantUid,
+        reason: "정보 미입력으로 인한 자동 취소",
+        requester: "ADMIN",
+      });
       const updatedOrder = await OrderModel.findById(order._id).lean();
       expect(updatedOrder?.orderStatus).toBe("CANCELLED");
       expect(updatedOrder?.cancelReason).toBe("정보 미입력으로 인한 자동 취소");

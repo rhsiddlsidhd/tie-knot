@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import type { ApiResponse } from "@/core/domain/error";
+import { parseGuestbookFormData } from "@/core/schemas/request/guestbook.schema";
 import { CreateGuestbookForm } from "./CreateGuestbookForm";
 
 type Props = React.ComponentProps<typeof CreateGuestbookForm>;
@@ -59,20 +60,33 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
     expect(formData.get("publicKey")).toBe("invitation-key");
   });
 
-  it("비밀글 스위치를 켜면 isPrivate가 FormData에 담겨 action에 전달된다", async () => {
-    const action = vi.fn();
-    const user = userEvent.setup();
-    renderForm({ action });
+  // 스위치가 보내는 값과 서버가 읽는 값이 어긋나면 비밀글이 공개로 저장되므로,
+  // 제출된 FormData를 실제 Action과 같은 파서로 해석한 결과를 확인한다.
+  it.each([
+    { turnOn: true, isPrivate: true },
+    { turnOn: false, isPrivate: false },
+  ])(
+    "비밀글 스위치 켬($turnOn)이 서버가 읽는 비밀글 여부($isPrivate)와 일치한다",
+    async (testCase) => {
+      const action = vi.fn();
+      const user = userEvent.setup();
+      renderForm({ action });
 
-    await user.type(screen.getByLabelText("이름"), "하객1");
-    await user.type(screen.getByLabelText("비밀번호"), "1234");
-    await user.type(screen.getByLabelText("메시지"), "축하합니다");
-    await user.click(screen.getByLabelText("비밀글"));
-    await user.click(screen.getByRole("button", { name: "축하 글 전달하기" }));
+      await user.type(screen.getByLabelText("이름"), "하객1");
+      await user.type(screen.getByLabelText("비밀번호"), "1234");
+      await user.type(screen.getByLabelText("메시지"), "축하합니다");
+      if (testCase.turnOn) await user.click(screen.getByLabelText("비밀글"));
+      await user.click(
+        screen.getByRole("button", { name: "축하 글 전달하기" }),
+      );
 
-    const formData = action.mock.calls[0][0] as FormData;
-    expect(formData.get("isPrivate")).toBe("on");
-  });
+      const formData = action.mock.calls[0][0] as FormData;
+      expect(parseGuestbookFormData(formData)).toMatchObject({
+        success: true,
+        data: { isPrivate: testCase.isPrivate },
+      });
+    },
+  );
 
   it("pending이 true면 제출 버튼을 비활성화하고 전송 중 라벨을 보여준다", () => {
     renderForm({ pending: true });

@@ -158,6 +158,19 @@ describe("user", () => {
       expect(email).toBe(input.email);
     });
 
+    it.each([
+      { field: "이름", input: { name: "홍길동", phone: "010-9999-9999" } },
+      { field: "전화번호", input: { name: "김철수", phone: "010-1234-5678" } },
+    ])("$field만 일치하면 AppError(NOT_FOUND)를 던진다", async ({ input }) => {
+      await UserModel.create(
+        buildUserInput({ name: "홍길동", phone: "010-1234-5678" }),
+      );
+
+      await expect(getUserEmail(input)).rejects.toMatchObject({
+        category: "NOT_FOUND",
+      });
+    });
+
     it("일치하는 유저가 없으면 AppError(NOT_FOUND)를 던진다", async () => {
       await expect(
         getUserEmail({ name: "없는사람", phone: "010-0000-0000" }),

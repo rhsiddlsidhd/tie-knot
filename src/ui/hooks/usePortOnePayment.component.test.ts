@@ -91,6 +91,31 @@ describe("usePortOnePayment", () => {
     expect(onSuccess).toHaveBeenCalledWith("merchant-1");
   });
 
+  it("주문의 결제 식별자·금액·결제수단·상품 ID로 결제를 요청한다", async () => {
+    requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
+    vi.mocked(completePayment).mockResolvedValue({
+      success: true,
+      data: { status: "PAID" },
+    });
+    const { result } = renderHook(() =>
+      usePortOnePayment({ onSuccess: vi.fn() }),
+    );
+
+    await act(async () => {
+      await result.current.triggerPayment(orderData);
+    });
+
+    expect(requestPaymentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        paymentId: "merchant-1",
+        totalAmount: 10000,
+        currency: "CURRENCY_KRW",
+        payMethod: "CARD",
+        customData: { productId: "product-1" },
+      }),
+    );
+  });
+
   it("서버 검증 실패 시 실패 상태로 전환하고 onError를 호출한다", async () => {
     requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
     vi.mocked(completePayment).mockResolvedValue({

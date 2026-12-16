@@ -2,15 +2,22 @@
 
 ## Purpose
 
-Integration Test는 제품의 서버·데이터 코드가 실제 Mongoose와 격리된 MongoDB에
-연결되었을 때 **경계 사이의 계약이 올바르게 동작하는지** 검증한다.
+Integration Test는 여러 앱 모듈을 실제로 연결했을 때 **경계 사이의 계약이 올바르게 동작하는지**
+검증한다. 대상은 다음 두 연결뿐이다.
+
+| 연결              | 진짜로 실행하는 것                           | 위치                | 실행 환경 |
+| ----------------- | -------------------------------------------- | ------------------- | --------- |
+| MongoDB           | 서버·데이터 코드 → Mongoose → 격리된 MongoDB | `test/integration/` | Node      |
+| Browser data flow | Hook·Component → SWR → fetcher               | 대상 코드 옆 `src/` | jsdom     |
+
+아래 [Browser Data Flow](#browser-data-flow)를 제외한 절은 MongoDB 연결의 규칙이다.
 
 파일명, 위치, 실행 명령, Arrange → Act → Assert와 공통 격리 원칙은
 [`README.md`](README.md)를 따른다.
 
 ## Scope
 
-실제 MongoDB 통과는 Integration의 필요조건이지만 충분조건은 아니다. 테스트는
+실제 MongoDB 통과는 이 연결의 필요조건이지만 충분조건은 아니다. 테스트는
 프로덕션 import 경로를 사용하면서 서버 또는 데이터 계층의 계약을 관찰해야 한다.
 별도의 Repository 계층은 없으며, 일반적인 업무 흐름에서 Service가 Mongoose Model을
 통해 MongoDB에 직접 접근한다.
@@ -25,7 +32,7 @@ Integration Test는 제품의 서버·데이터 코드가 실제 Mongoose와 격
 - Server Component / Page → Service → Mongoose Model → MongoDB
 - 여러 Service와 Model이 참여하는 transaction과 상태 전이
 
-모든 Integration Test는 다음 조건을 충족해야 한다.
+MongoDB Integration Test는 다음 조건을 충족해야 한다.
 
 1. 실제 Mongoose와 격리된 MongoDB 인스턴스를 통과한다.
 2. 검증 대상 경로는 프로덕션 import와 실제 연결 구조를 사용한다.
@@ -46,15 +53,15 @@ HTTP status, 응답 envelope와 DB 결과를 검증한다. 실제 서버, URL ro
 
 Server Component와 Page는 함수를 호출한 뒤 반환된 React tree의 타입·props·데이터
 전달만 확인할 때 Integration으로 허용한다. 하위 Component를 렌더링하거나 사용자
-관찰 결과를 검증하면 Component Test로 분리한다.
+관찰 결과를 검증하면 [jsdom Unit](component.md)으로 분리한다.
 
 같은 사용자 시나리오라도 Service 결과와 DB 상태는 Integration에서 검증하고, React
-렌더링은 factory 또는 fixture로 동등한 입력을 만들어 Component Test에서 독립적으로
+렌더링은 factory 또는 fixture로 동등한 입력을 만들어 jsdom Unit에서 독립적으로
 검증한다. 실제 URL·네트워크·브라우저 탐색은 E2E가 담당한다.
 
 ## Directory Structure
 
-Integration Test는 대상 제품 코드 옆 `src/`에 두지 않고 `test/integration/`에서
+MongoDB Integration Test는 대상 제품 코드 옆 `src/`에 두지 않고 `test/integration/`에서
 관리한다. 디렉터리는 검증을 시작하는 서버 진입점 또는 데이터 책임에 따라 나눈다.
 
 ```text
@@ -71,9 +78,29 @@ test/integration/
 하위 디렉터리는 검증 대상 제품 코드의 소유 경계에 맞추며, 기존 경계로 표현할 수 없을
 때만 새 최상위 디렉터리를 추가한다.
 
+## Browser Data Flow
+
+실제 Hook 또는 Component, SWR와 앱의 fetcher를 함께 실행하고 MSW가 앱 API의 HTTP 응답만 대체한다.
+다음 조건을 모두 충족해야 한다.
+
+1. Hook·Component → SWR → fetcher의 **연결 자체가 검증 대상**이다.
+2. 이 경로의 앱 코드와 `swr`을 대역으로 바꾸지 않는다.
+3. 요청과 응답이 이어진 결과를 Hook의 반환 상태나 화면에서 확인한다.
+
+서버 adapter의 `fetch` 처리나 `fetcher` 함수 단독 검증은 [Unit](unit.md)이다. 실제 Route Handler,
+Service, Mongoose와 MongoDB는 실행하지 않는다. 화면 상태의 전체 조합은 jsdom Unit에서 검증하고
+여기에는 연결을 확인할 대표 사례만 둔다.
+
+각 테스트는 새로운 SWR provider와 cache를 사용하며 처리되지 않은 MSW 요청은 즉시 실패시킨다.
+일반적으로 요청 key·payload와 loading → success·error·empty의 상태를 확인한다. 정확한 호출 횟수는
+deduplication이나 revalidation 자체가 계약일 때만 검증한다.
+
+파일은 대상 코드 옆에 `<target>.integration.test.{ts,tsx}`로 두며 `integration-dom` project가 수집한다.
+렌더링, 사용자 interaction, 격리 규칙은 [`component.md`](component.md)를 함께 따른다.
+
 ## Database
 
-Integration Test는 Vitest의 Node 환경에서 실행하며, 실제 MongoDB behavior와
+MongoDB Integration Test는 Vitest의 Node 환경에서 실행하며, 실제 MongoDB behavior와
 transaction을 검증하기 위해 `mongodb-memory-server`의 단일 노드 replica set을
 사용한다.
 
@@ -87,7 +114,7 @@ Mongoose
 mongodb-memory-server replica set
 ```
 
-검증 대상 경로의 Mongoose Model과 Service는 Mock하지 않는다. Production MongoDB에도
+검증 대상 경로의 Mongoose Model과 Service는 대역으로 바꾸지 않는다. Production MongoDB에도
 연결하지 않는다.
 
 ## Why mongodb-memory-server
@@ -144,7 +171,7 @@ setup에서 `syncIndexes()`처럼 기존 index를 변경하거나 삭제할 수 
 않는다. index 구조를 변경하는 테스트는 전용 DB를 사용하고 종료 시 폐기한다.
 
 각 suite는 Mongoose 연결과 session을 닫고, global teardown은 replica set을 중지한다.
-테스트가 만든 timer, background job, 환경변수 변경과 Mock도 종료 전에 복구한다. 정리되지
+테스트가 만든 timer, background job, 환경변수 변경과 대역도 종료 전에 복구한다. 정리되지
 않은 handle이나 지연된 DB 쓰기가 남으면 테스트 실패로 취급한다.
 
 ## Transactions and Failure Paths
@@ -178,32 +205,31 @@ constraint 적용 등 해당 경계의 직접 관찰 결과를 검증한다.
 
 ## What Not to Test
 
-Integration Test에서는 다음을 반복하거나 함께 검증하지 않는다.
+MongoDB Integration Test에서는 다음을 반복하거나 함께 검증하지 않는다.
 
 - 순수 함수의 모든 분기
 - React 렌더링과 사용자 관찰 결과
-- Hook → SWR → fetch → MSW 흐름
+- 브라우저의 Hook → SWR → fetcher 흐름
 - browser interaction과 실제 URL·네트워크 전송
 - 실제 Production MongoDB
 - 외부 API의 실제 동작
-- 검증 대상 Service나 그 반환값을 Mock해 만든 인위적인 연결
+- 검증 대상 Service나 그 반환값을 대체해 만든 인위적인 연결
 - 다른 테스트 파일이 만든 DB 상태를 이어받는 시나리오
 
-## Mocking
+## Test Doubles
 
-검증 대상 경로인 Service → Mongoose Model → MongoDB는 절대 Mock하지 않는다. 테스트
-대상 Service나 반환값을 Mock해 연결을 인위적으로 만들면 Integration으로 인정하지 않는다.
+검증 대상 경로인 Service → Mongoose Model → MongoDB는 절대 대역으로 바꾸지 않는다. 테스트
+대상 Service나 반환값을 대체해 연결을 인위적으로 만들면 Integration으로 인정하지 않는다.
 
 인증 session이나 현재 시각처럼 현재 테스트의 독립된 선행 조건은 제품의 공식 경계에서
-부분 Mock할 수 있다. 테스트에는 제외한 경계와 이유를 명시하고, 그 경계 자체는 별도
+부분적으로 stub할 수 있다. 테스트에는 제외한 경계와 이유를 명시하고, 그 경계 자체는 별도
 Integration Test가 담당해야 한다. 모듈 전체를 대체하지 말고 실제 구현을 유지한 채 필요한
 export만 대체한다.
 
 PortOne, Cloudinary, Nodemailer, Kakao와 공공 API처럼 네트워크·비용·외부 부작용이 있는
 시스템은 Adapter 또는 SDK 경계에서 대체하고 호출 인자와 시점을 검증한다. Integration
 runner는 모든 외부 네트워크를 차단하고, 처리되지 않은 요청을 즉시 실패시키도록 구성한다.
-Hook → SWR → fetch → MSW는 Component Test이고, 실제 외부 API 호환성은 이 문서의
-범위 밖인 opt-in contract 또는 smoke test가 담당한다.
+실제 외부 API 호환성은 이 문서의 범위 밖인 opt-in contract 또는 smoke test가 담당한다.
 
 ## API Integration
 
@@ -304,6 +330,79 @@ describe("GET /api/products", () => {
     expect(body.data).toEqual([
       expect.objectContaining({ title: input.title }),
     ]);
+  });
+});
+```
+
+다음 예제는 실제 Hook, SWR와 fetch를 유지하고 MSW가 HTTP 경계만 대체한다. 테스트마다
+새 cache를 사용하며 상대 URL을 테스트 origin으로 변환한 `fetch`도 종료 시 복구한다.
+
+```tsx
+import type { PropsWithChildren } from "react";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { renderHook, waitFor } from "@testing-library/react";
+import { HttpResponse, http } from "msw";
+import { setupServer } from "msw/node";
+import { SWRConfig } from "swr";
+import { useAuth } from "./useAuth";
+
+const session = {
+  role: "ADMIN" as const,
+  email: "admin@example.com",
+  userId: "user-1",
+};
+
+const server = setupServer(
+  http.get("http://localhost/api/auth/me", () =>
+    HttpResponse.json({ success: true, data: session }),
+  ),
+);
+const nativeFetch = globalThis.fetch;
+
+beforeAll(() => {
+  server.listen({ onUnhandledRequest: "error" });
+  const interceptedFetch = globalThis.fetch;
+  globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+    const resolved =
+      typeof input === "string" && input.startsWith("/")
+        ? new URL(input, "http://localhost")
+        : input;
+    return interceptedFetch(resolved, init);
+  }) as typeof fetch;
+});
+
+afterEach(() => server.resetHandlers());
+
+afterAll(() => {
+  server.close();
+  globalThis.fetch = nativeFetch;
+});
+
+const wrapper = ({ children }: PropsWithChildren) => (
+  <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+    {children}
+  </SWRConfig>
+);
+
+describe("useAuth", () => {
+  it("HTTP 응답의 session을 노출한다", async () => {
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.session).toEqual(session));
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it("session이 없으면 null을 노출한다", async () => {
+    server.use(
+      http.get("http://localhost/api/auth/me", () =>
+        HttpResponse.json({ success: true, data: null }),
+      ),
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.session).toBeNull();
   });
 });
 ```
