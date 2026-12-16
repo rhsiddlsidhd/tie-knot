@@ -15,7 +15,6 @@ import {
   buildProductInput,
   clearCollections,
 } from "@test/support";
-import { AppError } from "@/core/domain/error";
 import { EXPIRED_ORDER_BATCH_LIMIT } from "@/core/domain/order";
 import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
 import type { FeatureDocument } from "@/models/feature.model";
@@ -319,6 +318,42 @@ describe("order", () => {
         expect(await OrderModel.countDocuments({})).toBe(0);
       });
 
+      it.each([
+        { label: "받는 분", field: "receiver" },
+        { label: "연락처", field: "phone" },
+        { label: "주소", field: "address" },
+        { label: "상세 주소", field: "addressDetail" },
+      ])(
+        "실물 카테고리 주문에서 $label 하나만 비어도 VALIDATION을 던진다",
+        async ({ field }) => {
+          const productId = await buildPhysicalProductId();
+          const input = buildOrderInput({
+            product: {
+              productId,
+              title: "답례품 캔들",
+              category: "favor",
+              thumbnail: "https://example.com/thumbnail.jpg",
+              pricing: { originalPrice: 9900, discountedPrice: 9900 },
+              quantity: 1,
+              selectedFeatures: [],
+            },
+            shipping: {
+              receiver: "홍길동",
+              phone: "010-1234-5678",
+              address: "서울시 강남구",
+              addressDetail: "101동 202호",
+              [field]: "",
+            },
+          });
+
+          await expect(createOrderService(input)).rejects.toMatchObject({
+            category: "VALIDATION",
+            message: "배송 정보를 입력해주세요.",
+          });
+          expect(await OrderModel.countDocuments({})).toBe(0);
+        },
+      );
+
       it("실물 카테고리 + 배송 정보를 채우면 order.shipping/product.category가 저장된다", async () => {
         const productId = await buildPhysicalProductId();
         const input = buildOrderInput({
@@ -411,14 +446,15 @@ describe("order", () => {
       });
 
       it("소수점 결과는 내림한다", async () => {
-        const input = await buildPricedOrderInput({ price: 999 });
+        const input = await buildPricedOrderInput({ price: 990 });
 
         const result = await createOrderService({
           ...input,
           discountRate: 0.15,
         });
 
-        expect(result.finalPrice).toBe(849);
+        // 990 × 0.85 = 841.5
+        expect(result.finalPrice).toBe(841);
       });
     });
 
@@ -998,13 +1034,14 @@ describe("order", () => {
   });
 
   describe("getOrderSeviceByMerchantUid", () => {
-    it("존재하는 merchantUid면 주문을 리턴한다", async () => {
-      const input = buildOrderInputForTest();
-      const created = await createOrderService(input);
+    it("여러 주문 중 merchantUid가 일치하는 주문을 리턴한다", async () => {
+      await createOrderService(buildOrderInputForTest());
+      const target = await createOrderService(buildOrderInputForTest());
+      await createOrderService(buildOrderInputForTest());
 
-      const result = await getOrderSeviceByMerchantUid(created.merchantUid);
+      const result = await getOrderSeviceByMerchantUid(target.merchantUid);
 
-      expect(result?.merchantUid).toBe(created.merchantUid);
+      expect(result?._id.toString()).toBe(target._id.toString());
     });
 
     it("존재하지 않는 merchantUid면 null을 리턴한다", async () => {
@@ -1174,8 +1211,10 @@ describe("order", () => {
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
 
-    it("가상계좌가 발급된 PENDING 주문에는 입금 계좌를 붙인다", async () => {
-      const userId = new mongoose.Types.ObjectId().toString();
+    const createOrderWithVirtualAccount = async (
+      userId: string,
+      status: "PENDING" | "PAID" | "CANCELLED",
+    ) => {
       const order = await createOrderService(
         buildOrderInputForTest({ userId }),
       );
@@ -1187,7 +1226,7 @@ describe("order", () => {
         buyerTel: order.buyerPhone,
         requestAmount: order.finalPrice,
         payMethod: "VIRTUAL_ACCOUNT",
-        status: "PENDING",
+        status,
         methodDetail: {
           type: "PaymentMethodVirtualAccount",
           virtualAccount: {
@@ -1201,6 +1240,11 @@ describe("order", () => {
         { _id: order._id },
         { $set: { paymentId: payment._id } },
       );
+    };
+
+    it("가상계좌가 발급된 PENDING 주문에는 입금 계좌를 붙인다", async () => {
+      const userId = new mongoose.Types.ObjectId().toString();
+      await createOrderWithVirtualAccount(userId, "PENDING");
 
       const result = await getOrdersPageForUser({ userId });
 
@@ -1209,6 +1253,22 @@ describe("order", () => {
         accountNumber: "110-123-456789",
       });
     });
+
+    it.each([
+      { label: "입금이 끝난", status: "PAID" },
+      { label: "취소된", status: "CANCELLED" },
+    ] as const)(
+      "$label 주문에는 입금 계좌를 붙이지 않는다",
+      async ({ status }) => {
+        const userId = new mongoose.Types.ObjectId().toString();
+        await createOrderWithVirtualAccount(userId, status);
+
+        const result = await getOrdersPageForUser({ userId });
+
+        expect(result.items).toHaveLength(1);
+        expect(result.items[0].virtualAccount).toBeUndefined();
+      },
+    );
   });
 
   describe("getAdminOrdersPageService", () => {
@@ -1604,7 +1664,7 @@ describe("order", () => {
       expect(untouched?.orderStatus).toBe("PENDING");
     });
 
-    it("결제가 끝난 주문은 VALIDATION을 던진다", async () => {
+    it("결제가 끝난 주문은 VALIDATION을 던지고 상태를 바꾸지 않는다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
       authState.userId = userId;
       const order = await createOrderService(
@@ -1617,7 +1677,14 @@ describe("order", () => {
 
       await expect(
         cancelPendingOrderForCurrentUser(order._id.toString()),
-      ).rejects.toBeInstanceOf(AppError);
+      ).rejects.toMatchObject({
+        category: "VALIDATION",
+        message: "결제 전 주문만 취소할 수 있습니다.",
+      });
+
+      const untouched = await OrderModel.findById(order._id).lean();
+      expect(untouched?.orderStatus).toBe("CONFIRMED");
+      expect(untouched?.cancelledAt).toBeUndefined();
     });
 
     it("가상계좌 결제수단 주문은 결제 동기화 전이어도 취소하지 않는다", async () => {
