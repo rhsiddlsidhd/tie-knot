@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import * as z from "zod";
 import { parseSeoulOpenApiResponse } from "./seoul-open-api-parser";
 
 const SERVICE_NAME = "SearchSTNBySubwayLineInfo";
 
-type Row = { STATION_NM: string };
+const RowSchema = z.object({ STATION_NM: z.string() });
 
 describe("parseSeoulOpenApiResponse", () => {
   it("서비스명 wrapper가 있으면 success로 totalCount와 rows를 반환한다", () => {
@@ -15,7 +16,7 @@ describe("parseSeoulOpenApiResponse", () => {
       },
     };
 
-    expect(parseSeoulOpenApiResponse<Row>(SERVICE_NAME, json)).toEqual({
+    expect(parseSeoulOpenApiResponse(SERVICE_NAME, json, RowSchema)).toEqual({
       kind: "success",
       totalCount: 2,
       rows: [{ STATION_NM: "서울" }, { STATION_NM: "시청" }],
@@ -30,7 +31,7 @@ describe("parseSeoulOpenApiResponse", () => {
       },
     };
 
-    expect(parseSeoulOpenApiResponse<Row>(SERVICE_NAME, json)).toEqual({
+    expect(parseSeoulOpenApiResponse(SERVICE_NAME, json, RowSchema)).toEqual({
       kind: "success",
       totalCount: 0,
       rows: [],
@@ -42,7 +43,7 @@ describe("parseSeoulOpenApiResponse", () => {
       RESULT: { CODE: "INFO-200", MESSAGE: "해당 데이터가 없습니다." },
     };
 
-    expect(parseSeoulOpenApiResponse<Row>(SERVICE_NAME, json)).toEqual({
+    expect(parseSeoulOpenApiResponse(SERVICE_NAME, json, RowSchema)).toEqual({
       kind: "success",
       totalCount: 0,
       rows: [],
@@ -57,7 +58,7 @@ describe("parseSeoulOpenApiResponse", () => {
       },
     };
 
-    expect(parseSeoulOpenApiResponse<Row>(SERVICE_NAME, json)).toEqual({
+    expect(parseSeoulOpenApiResponse(SERVICE_NAME, json, RowSchema)).toEqual({
       kind: "failure",
       code: "ERROR-336",
       message: "일별 트래픽 제한을 초과했습니다.",
@@ -67,7 +68,7 @@ describe("parseSeoulOpenApiResponse", () => {
   it("RESULT조차 없는 예상 밖 응답은 UNKNOWN 코드의 failure로 정규화한다", () => {
     const json = {};
 
-    expect(parseSeoulOpenApiResponse<Row>(SERVICE_NAME, json)).toEqual({
+    expect(parseSeoulOpenApiResponse(SERVICE_NAME, json, RowSchema)).toEqual({
       kind: "failure",
       code: "UNKNOWN",
       message: "알 수 없는 오류",
@@ -84,10 +85,34 @@ describe("parseSeoulOpenApiResponse", () => {
       RESULT: { CODE: "INFO-200", MESSAGE: "해당 데이터가 없습니다." },
     };
 
-    expect(parseSeoulOpenApiResponse<Row>(SERVICE_NAME, json)).toEqual({
+    expect(parseSeoulOpenApiResponse(SERVICE_NAME, json, RowSchema)).toEqual({
       kind: "success",
       totalCount: 0,
       rows: [],
     });
+  });
+
+  it.each([
+    ["본문이 null", null],
+    ["본문이 배열", []],
+    ["서비스 값이 객체가 아님", { [SERVICE_NAME]: "점검 중" }],
+    ["list_total_count 없음", { [SERVICE_NAME]: { row: [] } }],
+    [
+      "row가 배열이 아님",
+      { [SERVICE_NAME]: { list_total_count: 1, row: { STATION_NM: "서울" } } },
+    ],
+    [
+      "행에 필요한 필드가 없음",
+      {
+        [SERVICE_NAME]: {
+          list_total_count: 2,
+          row: [{ STATION_NM: "서울" }, { STATION_NAME: "시청" }],
+        },
+      },
+    ],
+  ])("응답 형태가 다르면(%s) failure로 정규화한다", (_case, json) => {
+    expect(
+      parseSeoulOpenApiResponse(SERVICE_NAME, json, RowSchema),
+    ).toMatchObject({ kind: "failure" });
   });
 });

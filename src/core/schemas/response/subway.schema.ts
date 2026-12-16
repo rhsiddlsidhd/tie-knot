@@ -25,7 +25,14 @@ type SubwayStationLineInfoResponse = z.infer<
   typeof SubwayStationLineInfoResponseSchema
 >;
 
+// 서울 열린데이터광장 원본 행 — 앱이 읽는 필드만 고정한다.
+const SubwayStationRowSchema = z.object({ STATION_NM: z.string() });
+
+const SubwayStationLineRowSchema = z.object({ LINE_NUM: z.string() });
+
 export {
+  SubwayStationRowSchema,
+  SubwayStationLineRowSchema,
   SubwayStationOptionSchema,
   SubwayStationsResponseSchema,
   SubwayLineSchema,

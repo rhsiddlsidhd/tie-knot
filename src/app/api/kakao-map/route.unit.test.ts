@@ -27,7 +27,9 @@ describe("GET /api/kakao-map", () => {
 
   it("정상 JSON 응답이면 200과 데이터를 리턴한다", async () => {
     const body = JSON.stringify({
-      documents: [{ address_name: "서울시 강남구" }],
+      documents: [
+        { address_name: "서울시 강남구", x: "127.0473", y: "37.5172" },
+      ],
     });
     vi.mocked(fetch).mockResolvedValueOnce(mockResponse(200, true, body));
 
@@ -37,7 +39,11 @@ describe("GET /api/kakao-map", () => {
     expect(res.status).toBe(200);
     expect(json).toEqual({
       success: true,
-      data: { documents: [{ address_name: "서울시 강남구" }] },
+      data: {
+        documents: [
+          { address_name: "서울시 강남구", x: "127.0473", y: "37.5172" },
+        ],
+      },
     });
   });
 
@@ -88,7 +94,9 @@ describe("GET /api/kakao-map", () => {
 
   it("address 앞뒤 공백은 trim해 Adapter에 전달한다", async () => {
     const body = JSON.stringify({
-      documents: [{ address_name: "서울시 강남구" }],
+      documents: [
+        { address_name: "서울시 강남구", x: "127.0473", y: "37.5172" },
+      ],
     });
     vi.mocked(fetch).mockResolvedValueOnce(mockResponse(200, true, body));
 
