@@ -1364,6 +1364,7 @@ describe("product", () => {
 
       const deleted = await ProductModel.findById(saved!._id).lean();
       expect(deleted?.status).toBe("deleted");
+      expect(deleted?.deletedAt).toBeInstanceOf(Date);
     });
 
     it("존재하지 않는 id면 false를 리턴한다", async () => {
