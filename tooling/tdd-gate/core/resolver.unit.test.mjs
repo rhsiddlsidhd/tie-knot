@@ -9,6 +9,7 @@ import {
   computeTurnChanges,
   gitDirtySrcHashes,
   gitHead,
+  inspect,
   isFormattingOnlyChange,
   readTurnSnapshot,
   resolveRootFromCwd,
@@ -20,11 +21,13 @@ import {
 const MAIN_ROOT = ROOT;
 const PROBE_DIR = path.join(ROOT, "src", "core", "__gate_probe__");
 const PROBE_FILE = path.join(PROBE_DIR, "probe.ts");
+const UI_PROBE_DIR = path.join(ROOT, "src", "ui", "hooks", "__gate_probe__");
 const SESSION_ID = "resolver-unit-test-probe";
 
 function cleanup() {
   resolveRootFromCwd(MAIN_ROOT);
   fs.rmSync(PROBE_DIR, { recursive: true, force: true });
+  fs.rmSync(UI_PROBE_DIR, { recursive: true, force: true });
   fs.rmSync(snapshotFile(SESSION_ID), { force: true });
 }
 
@@ -161,6 +164,65 @@ describe("computeTurnChanges — 턴 중 HEAD 이동", () => {
     repoGit(["checkout", "-q", "base"]);
 
     expect(computeTurnChanges(SESSION_ID)).toEqual([]);
+  });
+});
+
+// 실제 vitest.config.ts 를 읽는다. project 이름이 바뀌어 gate 가 조용히 꺼지는 회귀를 잡는다.
+describe("inspect — 실제 vitest.config.ts", () => {
+  function writeProbe(dir, names) {
+    fs.mkdirSync(dir, { recursive: true });
+    for (const name of names) {
+      fs.writeFileSync(path.join(dir, name), "export {};\n");
+    }
+  }
+
+  it("형제 test 가 없는 Node 소스를 unit 으로 강제한다", async () => {
+    writeProbe(PROBE_DIR, ["probe.ts"]);
+
+    const target = await inspect("src/core/__gate_probe__/probe.ts");
+
+    expect(target).toMatchObject({
+      enforced: true,
+      tier: "unit",
+      siblings: [],
+      recommended: { path: "src/core/__gate_probe__/probe.unit.test.ts" },
+    });
+  });
+
+  it("형제 test 가 없는 UI 소스를 component 로 강제하고 권장한다", async () => {
+    writeProbe(UI_PROBE_DIR, ["probe.tsx"]);
+
+    const target = await inspect("src/ui/hooks/__gate_probe__/probe.tsx");
+
+    expect(target).toMatchObject({
+      enforced: true,
+      tier: "component",
+      siblings: [],
+      recommended: {
+        path: "src/ui/hooks/__gate_probe__/probe.component.test.tsx",
+      },
+    });
+  });
+
+  it("UI 소스 옆의 integration test 를 integration-dom 형제로 인정한다", async () => {
+    writeProbe(UI_PROBE_DIR, ["probe.ts", "probe.integration.test.tsx"]);
+
+    const target = await inspect("src/ui/hooks/__gate_probe__/probe.ts");
+
+    expect(target.siblings).toEqual([
+      {
+        path: "src/ui/hooks/__gate_probe__/probe.integration.test.tsx",
+        tier: "integration-dom",
+      },
+    ]);
+  });
+
+  it("Node 소스 옆의 integration test 는 형제로 인정하지 않는다", async () => {
+    writeProbe(PROBE_DIR, ["probe.ts", "probe.integration.test.ts"]);
+
+    const target = await inspect("src/core/__gate_probe__/probe.ts");
+
+    expect(target.siblings).toEqual([]);
   });
 });
 

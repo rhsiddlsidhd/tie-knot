@@ -56,22 +56,22 @@ npm run dev
 
 ## Scripts
 
-| Command                           | 설명                                                    |
-| --------------------------------- | ------------------------------------------------------- |
-| `npm run dev`                     | 개발 서버 실행(Turbopack)                               |
-| `npm run build`                   | 프로덕션 빌드                                           |
-| `npm run start`                   | 프로덕션 서버 실행                                      |
-| `npm run lint`                    | ESLint 검사                                             |
-| `npm run tsc`                     | 타입 검사(`next typegen` 포함)                          |
-| `npm run format` / `format:check` | Prettier 포맷 적용 / 검사                               |
-| `npm run test:unit`               | Unit 테스트(Vitest)                                     |
-| `npm run test:component`          | Component 테스트(Vitest + Testing Library)              |
-| `npm run test:integration`        | Integration 테스트(실제 MongoDB, mongodb-memory-server) |
-| `npm run test:e2e`                | E2E 테스트(Playwright)                                  |
+| Command                           | 설명                                                 |
+| --------------------------------- | ---------------------------------------------------- |
+| `npm run dev`                     | 개발 서버 실행(Turbopack)                            |
+| `npm run build`                   | 프로덕션 빌드                                        |
+| `npm run start`                   | 프로덕션 서버 실행                                   |
+| `npm run lint`                    | ESLint 검사                                          |
+| `npm run tsc`                     | 타입 검사(`next typegen` 포함)                       |
+| `npm run format` / `format:check` | Prettier 포맷 적용 / 검사                            |
+| `npm run test:unit`               | Unit 테스트(Vitest)                                  |
+| `npm run test:component`          | jsdom Unit 테스트(Vitest + Testing Library)          |
+| `npm run test:integration`        | Integration 테스트(실제 MongoDB, 브라우저 data flow) |
+| `npm run test:e2e`                | E2E 테스트(Playwright)                               |
 
 ## Testing
 
-Unit → Component → Integration → E2E 4단계 테스트 피라미드를 따른다. 각 레이어의 책임
+Unit → Integration → E2E 3계층 테스트를 따른다. 각 계층의 책임
 경계, 파일 명명·위치 규칙은 [`docs/__test/README.md`](docs/__test/README.md)에 정의돼
 있다.
 

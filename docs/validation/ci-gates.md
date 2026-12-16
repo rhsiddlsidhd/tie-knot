@@ -18,10 +18,10 @@ Prettier의 관리 대상은 `npm run format`과 `npm run format:check`로 통�
 
 `.github/workflows/test.yml`은 같은 pull request에서 테스트를 실행한다. 아직 필수 체크가 아니므로 실패해도 merge를 막지 않는다.
 
-| 검사     | 책임                                                                |
-| -------- | ------------------------------------------------------------------- |
-| `vitest` | unit, component, integration을 각각 별도 job으로 실행               |
-| `e2e`    | Playwright `core` 실행. 재시도 후 통과한 flaky 테스트도 실패로 처리 |
+| 검사     | 책임                                                                       |
+| -------- | -------------------------------------------------------------------------- |
+| `vitest` | `test:unit`, `test:component`, `test:integration`을 각각 별도 job으로 실행 |
+| `e2e`    | Playwright `core` 실행. 재시도 후 통과한 flaky 테스트도 실패로 처리        |
 
 - 승격: `dev` 대상 PR에서 연속 10회 코드와 무관한 실패가 없으면 해당 검사를 필수 체크에 추가한다.
 - 롤백: 코드와 무관한 실패가 반복되면 필수 체크에서 빼고 원인을 Issue로 등록한다. 검사 실행은 유지한다.

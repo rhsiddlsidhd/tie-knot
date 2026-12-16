@@ -37,7 +37,7 @@ Service → Mongoose → E2E 전용 MongoDB
 5. 앱 자체의 Route Handler·Server Action·Service와 business rule을 test double로 우회하지 않는다.
 
 실제 browser만 실행한다는 사실만으로 일반 E2E가 되지는 않는다. 앱의 API를 `page.route`로
-대체해 UI만 검증하면 Component 또는 별도로 정의한 browser contract 범위다. 실제 DB 결과를
+대체해 UI만 검증하면 jsdom Unit 또는 별도로 정의한 browser contract 범위다. 실제 DB 결과를
 React rendering 없이 확인하면 Integration이다. 외부 결제·메일·storage·지도는 제품의 공식
 adapter 또는 별도 local fake server에서 대체할 수 있다.
 
@@ -58,7 +58,7 @@ E2E는 여러 화면을 무조건 길게 연결하는 테스트가 아니다. �
 - mobile 또는 특정 browser에서만 위험한 핵심 journey
 
 각 흐름의 대표 성공 경로와 치명적인 실패 경로만 E2E에 둔다. validation 조합, UI state,
-Service 오류 분기와 DB constraint의 전체 경우는 Unit·Component·Integration에서 검증하고
+Service 오류 분기와 DB constraint의 전체 경우는 Unit·Integration에서 검증하고
 E2E에서 반복하지 않는다.
 
 ## Directory Structure
@@ -223,7 +223,7 @@ Playwright clock은 browser 시간만 변경하므로 Next.js server와 MongoDB 
 만료 전·후의 결정적인 timestamp를 가진 데이터를 준비한다. 실제 시간이 흐르기를 기다리거나
 OS 시간을 변경하지 않는다.
 
-browser timer만의 UI behavior는 Component에서 우선 검증한다. E2E에서는 server와 결합된 사용자
+browser timer만의 UI behavior는 jsdom Unit에서 우선 검증한다. E2E에서는 server와 결합된 사용자
 목표에 필수인 시간 동작만 다룬다.
 
 ## Lifecycle and Artifacts

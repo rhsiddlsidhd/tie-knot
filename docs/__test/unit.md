@@ -6,6 +6,9 @@ Unit Test는 하나의 공개 behavior를 소유한 제품 모듈을 직접 실�
 collaborator를 통제해 **입력 변환, 규칙, 위임, 오류와 반환 계약을 빠르게 검증**한다.
 Unit은 반드시 순수 함수일 필요가 없다.
 
+Unit은 세 계층의 기본값이다. 이 문서는 Unit 전체의 원칙과 Node에서 실행하는 Unit을 다룬다. React
+runtime이 필요한 Unit의 추가 규칙은 [`component.md`](component.md)에 있다.
+
 파일명, 위치, 실행 명령, Arrange → Act → Assert와 공통 격리 원칙은
 [`README.md`](README.md)를 따른다.
 
@@ -26,18 +29,18 @@ Unit의 경계는 실행한 파일이나 함수 개수가 아니라 하나의 �
 - 입력 정규화, collaborator 위임, 오류 매핑과 반환 계약을 소유한 orchestration 모듈
 - Node에서 직접 실행되는 프로젝트 도구의 입력 정규화와 정책 판정
 
-모든 Unit Test는 다음 조건을 충족해야 한다.
+Node에서 실행하는 Unit Test는 다음 조건을 충족해야 한다.
 
 1. 검증 대상으로 선택한 제품 모듈과 내부 helper를 실제로 실행한다.
 2. 실제 MongoDB, 실제 HTTP network와 React rendering을 사용하지 않는다.
 3. 대상 바깥의 collaborator만 공식 import·함수·SDK 경계에서 대체한다.
 4. 하나의 공개 behavior와 그 결과 또는 공개 side effect를 검증한다.
 
-React element를 반환한다는 사실만으로 Component Test가 되지는 않는다. Testing Library로
+React element를 반환한다는 사실만으로 jsdom이 필요하지는 않다. Testing Library로
 렌더링하지 않고 Page 함수를 직접 호출해 입력 정규화, Service 위임과 반환 element의 직접
 child type·props만 확인하면 server wiring Unit이다. 실제 MongoDB 결과가 props에 전달되는지
 확인하면 [Integration Test](integration.md), fixture로 반환 UI를 렌더링해 사용자 결과를
-확인하면 [Component Test](component.md)다. Unit에서는 깊은 React tree나 DOM 결과를
+확인하면 [jsdom Unit](component.md)이다. Node Unit에서는 깊은 React tree나 DOM 결과를
 검증하지 않는다.
 
 ## Environment
@@ -53,13 +56,13 @@ Unit의 기본 실행 환경은 Vitest의 Node 환경이다. `window`, `sessionS
 // @vitest-environment jsdom
 ```
 
-jsdom을 사용하더라도 React를 render하지 않고 lifecycle을 관찰하지 않으면 Unit이다. 반대로
+jsdom을 사용하더라도 React를 render하지 않고 lifecycle을 관찰하지 않으면 `unit` 접미사를 쓴다. 반대로
 환경 이름이 Node여도 실제 network나 MongoDB를 사용하면 Unit으로 인정하지 않는다.
 
-## Unit Boundary and Mocking
+## Unit Boundary and Test Doubles
 
-대상 모듈의 반환값이나 business behavior를 Mock하지 않는다. 같은 Unit에 속한 private helper도
-Mock하지 않는다. 내부 helper를 대체해야만 테스트할 수 있다면 독립 제품 모듈로 추출해 공개
+대상 모듈의 반환값이나 business behavior를 대역으로 바꾸지 않는다. 같은 Unit에 속한 private helper도
+바꾸지 않는다. 내부 helper를 대체해야만 테스트할 수 있다면 독립 제품 모듈로 추출해 공개
 collaborator 경계를 만든다.
 
 다음과 같이 Unit 바깥의 공식 경계는 대체할 수 있다.
@@ -67,14 +70,14 @@ collaborator 경계를 만든다.
 ```text
 Unit Under Test
       │
-      ├── Mock Service
-      ├── Mock fetch / Vendor SDK
-      ├── Mock Router / cache invalidation
+      ├── Service (stub·spy)
+      ├── fetch / Vendor SDK (stub·spy)
+      ├── Router / cache invalidation (spy)
       └── Injected clock / environment
 ```
 
 모듈 전체를 무조건 비우지 않고 가능한 한 실제 export를 유지하면서 필요한 공식 경계만
-대체한다. Mock이 정상 결과를 대신 만들어 테스트 대상의 logic을 우회해서는 안 된다.
+대체한다. 대역이 정상 결과를 대신 만들어 테스트 대상의 logic을 우회해서는 안 된다.
 
 여러 내부 모듈이 함께 실제로 실행되어도 하나의 공개 behavior에 속하면 Unit 범위를 유지한다.
 반면 여러 독립 제품 모듈의 계약을 한 파일에서 동시에 증명하거나 실패 원인을 특정하기
@@ -102,7 +105,7 @@ Action, Route Handler, Page와 adapter 같은 orchestration 모듈은 다음 공
 - 한 번만 실행되어야 하는 side effect와 의미 있는 호출 순서
 
 호출 인자·순서·횟수가 공개 계약이면 결과·오류 계약과 함께 검증할 수 있다. 단순히 구현에
-Mock이 있다는 이유로 `toHaveBeenCalledTimes(1)`을 추가하지 않으며 순수 함수나 내부 helper의
+spy가 있다는 이유로 `toHaveBeenCalledTimes(1)`을 추가하지 않으며 순수 함수나 내부 helper의
 호출 방식은 확인하지 않는다.
 
 공개 계약을 바꾸는 의미 있는 분기만 검증한다. 구현의 모든 `if`를 그대로 복제하거나 coverage
@@ -111,14 +114,14 @@ Mock이 있다는 이유로 `toHaveBeenCalledTimes(1)`을 추가하지 않으며
 
 ## HTTP and Browser Adapters
 
-Unit에서 `fetch`는 공식 collaborator 경계다. 실제 network 요청을 모두 차단하고 직접 Mock해
+Unit에서 `fetch`는 공식 collaborator 경계다. 실제 network 요청을 모두 차단하고 직접 stub해
 adapter가 만든 URL·method·header·body와 응답 parsing·오류 정규화를 검증한다. Hook → SWR →
-fetch 흐름은 MSW를 사용하는 Component Test이며, 실제 외부 API 호환성은 별도의 opt-in
+fetcher 연결은 MSW를 사용하는 [Integration Test](integration.md)이며, 실제 외부 API 호환성은 별도의 opt-in
 contract 또는 smoke test가 담당한다.
 
 PortOne과 같은 React 독립 browser adapter는 adapter 함수를 실제로 실행하고 vendor SDK를
-Mock한다. `sessionStorage`나 `window`가 필요하면 해당 파일에만 최소 환경을 제공한다. React를
-사용하는 browser Widget과 결제 버튼의 adapter 연결은 Component, 실제 popup과 browser 동작은
+대역으로 바꾼다. `sessionStorage`나 `window`가 필요하면 해당 파일에만 최소 환경을 제공한다. React를
+사용하는 browser Widget과 결제 버튼의 adapter 연결은 jsdom Unit, 실제 popup과 browser 동작은
 E2E 또는 browser smoke가 담당한다.
 
 ## Assertions
@@ -149,7 +152,7 @@ import한다. `resetModules()`는 해당 테스트의 최소 범위에서만 사
 테스트 종료 시 미해결 Promise, timer와 listener를 남기지 않는다. 예상하지 않은
 `console.error`, warning, unhandled rejection과 실제 network 요청은 실패로 취급한다. 로깅이나
 오류 보고가 공개 side effect인 경우만 해당 경계를 테스트 안에서 대체해 내용까지 확인하고
-복구한다. 출력을 숨기는 전역 console Mock은 허용하지 않는다.
+복구한다. 출력을 숨기는 전역 console 대역은 허용하지 않는다.
 
 ## Test Data
 
@@ -163,7 +166,7 @@ Mongoose document를 만드는 Integration factory와 UI 상태를 전제하는 
 
 ## Isolation and Cleanup
 
-각 테스트는 다른 테스트의 상태와 실행 순서를 가정하지 않는다. Mock, stubbed environment,
+각 테스트는 다른 테스트의 상태와 실행 순서를 가정하지 않는다. 대역, stubbed environment,
 global, timer, module state와 mutable Store를 종료 전에 원상 복구한다. 같은 runtime 전역을
 변경하는 테스트는 병렬 실행하지 않는다.
 
@@ -179,13 +182,13 @@ global, timer, module state와 mutable Store를 종료 전에 원상 복구한�
 
 ## What Not to Test
 
-Unit Test에서는 다음을 직접 또는 함께 검증하지 않는다.
+Node에서 실행하는 Unit Test에서는 다음을 직접 또는 함께 검증하지 않는다.
 
 - 실제 MongoDB와 Mongoose 적용 behavior
 - 실제 HTTP network와 외부 API 호환성
 - React rendering, lifecycle과 사용자 interaction
 - 실제 browser navigation, popup과 layout
-- 대상 모듈의 Mock 반환값으로 만든 business behavior
+- 대상 모듈의 stub 반환값으로 만든 business behavior
 - private helper의 호출 방식과 구현의 모든 분기
 - 깊은 React element tree와 대규모 snapshot
 - 여러 독립 제품 모듈의 계약을 한 번에 묶은 흐름
