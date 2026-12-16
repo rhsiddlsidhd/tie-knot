@@ -54,15 +54,19 @@ describe("deletePremiumFeature", () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("실패 응답에 서비스가 던진 메시지를 담는다", async () => {
+  it("실패 응답에 서비스가 던진 오류 종류와 메시지를 담는다", async () => {
     vi.mocked(deletePremiumFeatureAsAdminService).mockRejectedValue(
       new AppError("VALIDATION", "이 기능을 사용 중인 상품이 있습니다."),
     );
 
     const result = await deletePremiumFeature("feature-1");
 
-    expect(result.success === false && result.error.message).toBe(
-      "이 기능을 사용 중인 상품이 있습니다.",
-    );
+    expect(result).toMatchObject({
+      success: false,
+      error: {
+        category: "VALIDATION",
+        message: "이 기능을 사용 중인 상품이 있습니다.",
+      },
+    });
   });
 });

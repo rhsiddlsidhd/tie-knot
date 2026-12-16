@@ -1736,6 +1736,6 @@ describe("order", () => {
   });
 
   // cancelExpiredPendingOrders는 취소 전 PG 실제 상태를 확인하도록 payment.ts로
-  // 이관됐다(GH #78) — 관련 테스트는 src/services/payment.integration.test.ts의
+  // 이관됐다(GH #78) — 관련 테스트는 test/integration/services/payment.integration.test.ts의
   // describe("cancelExpiredPendingOrders", ...)로 옮겼다.
 });
