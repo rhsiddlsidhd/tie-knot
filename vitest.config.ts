@@ -1,9 +1,6 @@
 import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { loadEnvConfig } from "@next/env";
-
-loadEnvConfig(process.cwd());
 
 export default defineConfig({
   plugins: [react()],
@@ -16,6 +13,12 @@ export default defineConfig({
     },
   },
   test: {
+    // 개발자 .env와 실제 secret에 의존하지 않도록 테스트 전용 값을 고정한다.
+    env: {
+      JWT_SECRET: "test-jwt-secret-at-least-thirty-two-characters",
+      ENTRY_JWT_SECRET: "test-entry-secret-at-least-thirty-two-characters",
+      PORTONE_API_SECRET: "test-portone-api-secret",
+    },
     projects: [
       {
         extends: true,
