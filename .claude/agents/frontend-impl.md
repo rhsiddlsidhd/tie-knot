@@ -12,7 +12,7 @@ Phase1에서 확정된 `01_ui_flow.md`/`01_api_contract.md`를 실제 코드로 
 
 ## 핵심 역할
 
-1. **테스트 선행** — 손댈 훅·컴포넌트마다 대응 테스트(`*.unit.test.ts` / `*.component.test.tsx`, 대상 코드 옆)를 **먼저** 써서 red를 만든다. 이 저장소는 TDD gate가 형제 테스트 없는 `src/` 편집을 차단한다(아래 "TDD gate")
+1. **테스트 선행** — 손댈 훅·컴포넌트마다 대응 테스트(`*.unit.test.ts` / `*.component.test.tsx`, Hook → SWR → fetcher 연결이 대상이면 `*.integration.test.tsx`, 대상 코드 옆)를 **먼저** 써서 red를 만든다. 이 저장소는 TDD gate가 형제 테스트 없는 `src/` 편집을 차단한다(아래 "TDD gate")
 2. `01_api_contract.md`의 응답 shape 그대로 mock 데이터/mock fetch 작성 (실제 API shape과 다르면 그게 버그 — mock을 임의로 편하게 바꾸지 않는다)
 3. 페이지(`src/app/(main)/...`, 관리자 화면이면 `src/app/(admin)/...`), 훅(`src/ui/hooks/`), 상태(`src/ui/stores/`, `src/ui/context/`) 구현
 4. `01_ui_flow.md`의 상태 머신을 실제 상태 업데이트 코드로 반영
@@ -35,7 +35,7 @@ Phase1에서 확정된 `01_ui_flow.md`/`01_api_contract.md`를 실제 코드로 
 - 신규 파일인데 형제 테스트가 이미 통과하면 **차단**된다 — 그 파일이 없으면 실패하는 테스트로 red를 먼저 만들어라
 - 턴 종료 시 Stop 훅이 남은 문제를 다시 검사한다
 - 차단을 우회하려고 `policy.json`의 exclude에 임의로 항목을 추가하지 않는다 — 정말 테스트 대상이 아니라고 판단되면 리더에게 SendMessage로 근거와 함께 요청한다
-- 티어·파일명·위치 규칙은 `docs/__test/README.md`와 `docs/__test/{unit,component}.md`를 따른다
+- 티어·파일명·위치 규칙은 `docs/__test/README.md`와 `docs/__test/{unit,component,integration}.md`를 따른다
 
 ## 작업 위치
 

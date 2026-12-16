@@ -54,8 +54,11 @@ function configCachePath() {
   return path.join(cacheDir(), "projects.json");
 }
 
-/** 게이트가 다루는 tier. integration 은 test/ 아래 별도 트리라 형제 매핑 밖이다. */
-const GATE_TIERS = ["unit", "component"];
+/**
+ * 게이트가 다루는 vitest project. 이름이 vitest.config.ts 와 어긋나면 후보가 0개가 되어 gate 가
+ * 조용히 꺼진다. MongoDB 를 쓰는 integration 은 test/ 아래 별도 트리라 형제 매핑 밖이다.
+ */
+const GATE_TIERS = ["unit", "component", "integration-dom"];
 
 const TEST_FILE_RE = /\.(unit|component|integration)\.test\.tsx?$/;
 
@@ -285,7 +288,7 @@ function loadExcludes() {
 }
 
 /**
- * vitest.config.ts 의 unit·component project 에서 include/exclude 만 뽑는다.
+ * vitest.config.ts 의 GATE_TIERS project 에서 include/exclude 만 뽑는다.
  * 로드가 196ms 라 mtime 으로 캐시한다.
  */
 async function loadProjects() {
@@ -340,7 +343,14 @@ function matchesAny(globs, relPath) {
 async function resolveCandidates(relPath) {
   const projects = await loadProjects();
   const base = relPath.replace(/\.[^./]+$/, "");
-  const suffixes = ["unit.test.ts", "component.test.ts", "component.test.tsx"];
+  // 앞쪽이 권장 순서다. 새 test 는 기본 계층인 unit 을 먼저 권한다.
+  const suffixes = [
+    "unit.test.ts",
+    "component.test.ts",
+    "component.test.tsx",
+    "integration.test.ts",
+    "integration.test.tsx",
+  ];
 
   const candidates = [];
   for (const suffix of suffixes) {
@@ -382,7 +392,7 @@ function findSiblings(relPath, candidates) {
   const tierOf = new Map(candidates.map((c) => [c.suffix, c.tier]));
   const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp(
-    `^${escaped}(?:\\.[^.]+)?\\.((?:unit|component)\\.test\\.tsx?)$`,
+    `^${escaped}(?:\\.[^.]+)?\\.((?:unit|component|integration)\\.test\\.tsx?)$`,
   );
 
   const found = [];

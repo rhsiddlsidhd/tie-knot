@@ -5,7 +5,7 @@ import { ThemeAmbience } from "./ThemeAmbience";
 // BotanicalAmbience는 wrapper의 실제 렌더 높이를 ResizeObserver로 관찰해야만
 // svg 매듭을 그린다 — jsdom-polyfill의 기본 ResizeObserverMock은 콜백을
 // 저장하지 않는 no-op이라 리사이즈 발생을 재현할 수 없다.
-// GuestbookSection.component.test.tsx의 IntersectionObserver capturing mock과
+// GuestbookSection.integration.test.tsx의 IntersectionObserver capturing mock과
 // 동일한 패턴으로 콜백을 직접 캡처해 실행한다.
 let latestResizeCallback: ResizeObserverCallback | null = null;
 const nativeResizeObserver = globalThis.ResizeObserver;

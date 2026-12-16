@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { GuestbookListResponse } from "@/core/schemas/response/guestbook.schema";
 
-// GuestbookSection.component.test.tsx가 이미 실제 useSWRInfinite + MSW +
+// GuestbookSection.integration.test.tsx가 이미 실제 useSWRInfinite + MSW +
 // IntersectionObserver 결합으로 이 컨테이너를 통과시켜 첫 페이지 로드, 무한
 // 스크롤 이어붙이기, 모달 close 시 전체 재검증을 검증한다(GuestbookSection이
 // sample이 아닌 publicKey에서 바로 LiveGuestbookSection을 렌더하기 때문). 그
