@@ -1,16 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MOBILE_INVITATION_EXPIRY_DAYS } from "@/core/domain/mobile-invitation";
 import { isMobileInvitationExpired } from "./mobile-invitation";
 
 const weddingDateIso = "2026-06-10T14:00:00";
 const createWeddingDate = () => new Date(weddingDateIso);
 
-// 예식일 + MOBILE_INVITATION_EXPIRY_DAYS(10일)이 만료 시각이다.
-const expiresAt = () => {
-  const date = createWeddingDate();
-  date.setDate(date.getDate() + MOBILE_INVITATION_EXPIRY_DAYS);
-  return date;
-};
+// 정책: 예식 10일 뒤 같은 시각에 만료된다. 앱 상수로 계산하면 상수가 잘못 바뀌어도
+// 테스트가 따라가므로 기대 시각을 직접 적는다.
+const expiresAt = () => new Date("2026-06-20T14:00:00");
 
 const offsetFromExpiry = (ms: number) => new Date(expiresAt().getTime() + ms);
 
