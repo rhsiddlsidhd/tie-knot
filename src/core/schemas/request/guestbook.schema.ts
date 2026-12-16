@@ -35,7 +35,7 @@ const parseGuestbookFormData = (formData: FormData) =>
     author: formData.get("author") as string,
     password: formData.get("password") as string,
     message: formData.get("message") as string,
-    isPrivate: formData.get("isPrivate") === "true",
+    isPrivate: formData.get("isPrivate") === "on",
   });
 
 // deleteGuestbook 실제 Server Action과 데모 삭제 경로가 같은 FormData shape을
