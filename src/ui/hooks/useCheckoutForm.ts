@@ -40,7 +40,7 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
 
     if (!order) {
       toast.error("주문 정보를 찾을 수 없습니다. 다시 시도해주세요.");
-      router.replace(ROUTES.products.root);
+      router.replace(ROUTES.home);
       return;
     }
 

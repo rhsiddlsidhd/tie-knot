@@ -50,7 +50,7 @@ describe("useCheckoutForm", () => {
     vi.clearAllMocks();
   });
 
-  it("order가 없으면 에러 토스트와 함께 /products로 이동한다", () => {
+  it("order가 없으면 에러 토스트와 함께 홈으로 이동한다", () => {
     const routerReplace = vi.fn();
     const action = vi.fn();
     const { result } = renderHook(() =>
@@ -68,7 +68,7 @@ describe("useCheckoutForm", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "주문 정보를 찾을 수 없습니다. 다시 시도해주세요.",
     );
-    expect(routerReplace).toHaveBeenCalledWith("/products");
+    expect(routerReplace).toHaveBeenCalledWith("/");
     expect(action).not.toHaveBeenCalled();
   });
 
