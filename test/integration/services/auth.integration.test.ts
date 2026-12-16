@@ -125,6 +125,7 @@ describe("auth", () => {
           remember: false,
         }),
       ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+      expect(setCookie).not.toHaveBeenCalled();
     });
   });
 
@@ -154,6 +155,20 @@ describe("auth", () => {
         email: input.email,
         userId: saved._id.toString(),
       });
+    });
+
+    it("token의 role이 DB와 다르면 DB의 role을 따른다", async () => {
+      const saved = await UserModel.create(buildUserInput({ role: "USER" }));
+      const token = await encrypt({
+        id: saved._id.toString(),
+        role: "ADMIN",
+        type: "REFRESH",
+      });
+      vi.mocked(getCookie).mockResolvedValue({ name: "token", value: token });
+
+      const result = await getAuth();
+
+      expect(result?.role).toBe("USER");
     });
 
     it("token이 만료/변조됐으면 null을 리턴한다", async () => {
