@@ -443,6 +443,25 @@ describe("order", () => {
       ]);
     });
 
+    it("다른 유저의 만료 주문은 조회되지 않는다", async () => {
+      const otherUserId = new mongoose.Types.ObjectId().toString();
+      const created = await createOrderService(
+        buildOrderInputForTest({ userId: otherUserId }),
+      );
+      const eightDaysAgo = new Date();
+      eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
+      await OrderModel.updateOne(
+        { _id: created._id },
+        { orderStatus: "CONFIRMED", confirmedAt: eightDaysAgo },
+      );
+
+      const result = await findExpiredAwaitingMobileInvitationOrders(
+        new mongoose.Types.ObjectId().toString(),
+      );
+
+      expect(result).toEqual([]);
+    });
+
     it("7일이 안 지났으면 조회되지 않는다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
       const created = await createOrderService(
