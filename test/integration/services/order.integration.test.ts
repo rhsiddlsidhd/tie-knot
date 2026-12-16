@@ -10,6 +10,7 @@ import {
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
 import {
+  buildFeatureDocumentInput,
   buildOrderInput,
   buildProductInput,
   clearCollections,
@@ -17,6 +18,8 @@ import {
 import { AppError } from "@/core/domain/error";
 import { EXPIRED_ORDER_BATCH_LIMIT } from "@/core/domain/order";
 import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import type { FeatureDocument } from "@/models/feature.model";
+import { FeatureModel } from "@/models/feature.model";
 import { MobileInvitationModel } from "@/models/mobile-invitation.model";
 import { OrderModel } from "@/models/order.model";
 import { PaymentModel } from "@/models/payment.model";
@@ -91,6 +94,50 @@ describe("order", () => {
         productId: overrides?.product?.productId ?? defaultProductId,
       },
     };
+  };
+
+  // 실제 상품과 옵션을 만들고, 화면이 보내는 것과 같은 주문 입력을 돌려준다.
+  // discountedPrice를 넘기면 요청에 실리는 판매가만 바뀐다.
+  const buildPricedOrderInput = async ({
+    price,
+    quantity = 1,
+    features = [],
+    discountedPrice = price,
+    ...productOverrides
+  }: {
+    price: number;
+    quantity?: number;
+    features?: FeatureDocument[];
+    discountedPrice?: number;
+  } & Parameters<typeof buildProductInput>[0]) => {
+    const productInput = buildProductInput({
+      title: "가격 확인용 상품",
+      price,
+      isPremium: features.length > 0,
+      featureIds: features.map((feature) => feature._id.toString()),
+      ...productOverrides,
+    });
+    await createProductService(productInput);
+    const product = await ProductModel.findOne({
+      title: productInput.title,
+    }).lean();
+
+    return buildOrderInput({
+      product: {
+        productId: product!._id.toString(),
+        title: productInput.title,
+        category: productInput.category,
+        thumbnail: productInput.thumbnail,
+        pricing: { originalPrice: price, discountedPrice },
+        quantity,
+        selectedFeatures: features.map((feature) => ({
+          featureId: feature._id.toString(),
+          code: feature.code,
+          label: feature.label,
+          price: feature.additionalPrice,
+        })),
+      },
+    });
   };
 
   describe("createOrderService", () => {
@@ -315,110 +362,187 @@ describe("order", () => {
 
     describe("finalPrice 계산", () => {
       it("할인 없으면 상품가*수량 + 옵션가 합산이 finalPrice다", async () => {
-        const input = buildOrderInput({
-          discountRate: 0,
-          discountAmount: 0,
-          product: {
-            productId: defaultProductId,
-            title: "봄맞이 청첩장",
-            category: MOBILE_INVITATION_CATEGORY,
-            thumbnail: "https://example.com/thumbnail.jpg",
-            pricing: { originalPrice: 10000, discountedPrice: 10000 },
-            quantity: 2,
-            selectedFeatures: [
-              {
-                featureId: new mongoose.Types.ObjectId().toString(),
-                code: "f1",
-                label: "옵션1",
-                price: 500,
-              },
-            ],
-          },
+        const feature = await FeatureModel.create(
+          buildFeatureDocumentInput({ additionalPrice: 500 }),
+        );
+        const input = await buildPricedOrderInput({
+          price: 10000,
+          quantity: 2,
+          features: [feature],
         });
 
         const result = await createOrderService(input);
 
-        expect(result.finalPrice).toBe(10000 * 2 + 500);
+        expect(result.finalPrice).toBe(20500);
       });
 
       it("discountRate를 소계에 적용한다", async () => {
-        const input = buildOrderInput({
-          discountRate: 0.1,
-          discountAmount: 0,
-          product: {
-            productId: defaultProductId,
-            title: "봄맞이 청첩장",
-            category: MOBILE_INVITATION_CATEGORY,
-            thumbnail: "https://example.com/thumbnail.jpg",
-            pricing: { originalPrice: 10000, discountedPrice: 10000 },
-            quantity: 1,
-            selectedFeatures: [],
-          },
-        });
+        const input = await buildPricedOrderInput({ price: 10000 });
 
-        const result = await createOrderService(input);
+        const result = await createOrderService({
+          ...input,
+          discountRate: 0.1,
+        });
 
         expect(result.finalPrice).toBe(9000);
       });
 
       it("discountRate 적용 후 discountAmount를 추가 차감한다", async () => {
-        const input = buildOrderInput({
+        const input = await buildPricedOrderInput({ price: 10000 });
+
+        const result = await createOrderService({
+          ...input,
           discountRate: 0.1,
           discountAmount: 500,
-          product: {
-            productId: defaultProductId,
-            title: "봄맞이 청첩장",
-            category: MOBILE_INVITATION_CATEGORY,
-            thumbnail: "https://example.com/thumbnail.jpg",
-            pricing: { originalPrice: 10000, discountedPrice: 10000 },
-            quantity: 1,
-            selectedFeatures: [],
-          },
         });
-
-        const result = await createOrderService(input);
 
         expect(result.finalPrice).toBe(8500);
       });
 
       it("계산 결과가 음수면 0으로 방지한다", async () => {
-        const input = buildOrderInput({
-          discountRate: 0,
-          discountAmount: 999999,
-          product: {
-            productId: defaultProductId,
-            title: "봄맞이 청첩장",
-            category: MOBILE_INVITATION_CATEGORY,
-            thumbnail: "https://example.com/thumbnail.jpg",
-            pricing: { originalPrice: 1000, discountedPrice: 1000 },
-            quantity: 1,
-            selectedFeatures: [],
-          },
-        });
+        const input = await buildPricedOrderInput({ price: 1000 });
 
-        const result = await createOrderService(input);
+        const result = await createOrderService({
+          ...input,
+          discountAmount: 999999,
+        });
 
         expect(result.finalPrice).toBe(0);
       });
 
       it("소수점 결과는 내림한다", async () => {
-        const input = buildOrderInput({
+        const input = await buildPricedOrderInput({ price: 999 });
+
+        const result = await createOrderService({
+          ...input,
           discountRate: 0.15,
-          discountAmount: 0,
-          product: {
-            productId: defaultProductId,
-            title: "봄맞이 청첩장",
-            category: MOBILE_INVITATION_CATEGORY,
-            thumbnail: "https://example.com/thumbnail.jpg",
-            pricing: { originalPrice: 999, discountedPrice: 999 },
-            quantity: 1,
-            selectedFeatures: [],
-          },
+        });
+
+        expect(result.finalPrice).toBe(849);
+      });
+    });
+
+    describe("서버 기준 상품 정보", () => {
+      it("상품에 걸린 할인을 적용한 가격으로 주문을 저장한다", async () => {
+        const input = await buildPricedOrderInput({
+          price: 10000,
+          discount: { discountType: "amount", value: 3000 },
+          discountedPrice: 7000,
         });
 
         const result = await createOrderService(input);
 
-        expect(result.finalPrice).toBe(Math.floor(999 * 0.85));
+        const saved = await OrderModel.findById(result._id).lean();
+        expect(saved?.finalPrice).toBe(7000);
+        expect(saved?.product.pricing).toEqual({
+          originalPrice: 10000,
+          discountedPrice: 7000,
+        });
+      });
+
+      it.each([
+        { label: "1원 적으면", discountedPrice: 9999 },
+        { label: "1원 많으면", discountedPrice: 10001 },
+      ])(
+        "요청한 상품 가격이 실제 가격보다 $label 주문을 거부한다",
+        async ({ discountedPrice }) => {
+          const input = await buildPricedOrderInput({
+            price: 10000,
+            discountedPrice,
+          });
+
+          await expect(createOrderService(input)).rejects.toMatchObject({
+            category: "VALIDATION",
+            message:
+              "상품 가격이 변경되었습니다. 상품 페이지에서 다시 주문해주세요.",
+          });
+          expect(await OrderModel.countDocuments({})).toBe(0);
+        },
+      );
+
+      it("요청한 정가와 상관없이 실제 정가를 저장한다", async () => {
+        const input = await buildPricedOrderInput({ price: 10000 });
+        input.product.pricing.originalPrice = 99999;
+
+        const result = await createOrderService(input);
+
+        expect(result.product.pricing.originalPrice).toBe(10000);
+      });
+
+      it("요청한 옵션 가격이 실제 가격과 다르면 주문을 거부한다", async () => {
+        const feature = await FeatureModel.create(
+          buildFeatureDocumentInput({ additionalPrice: 3000 }),
+        );
+        const input = await buildPricedOrderInput({
+          price: 10000,
+          features: [feature],
+        });
+        input.product.selectedFeatures[0].price = 2999;
+
+        await expect(createOrderService(input)).rejects.toMatchObject({
+          category: "VALIDATION",
+        });
+        expect(await OrderModel.countDocuments({})).toBe(0);
+      });
+
+      it("상품에 연결되지 않은 옵션이면 주문을 거부한다", async () => {
+        const feature = await FeatureModel.create(
+          buildFeatureDocumentInput({ additionalPrice: 3000 }),
+        );
+        const input = await buildPricedOrderInput({
+          price: 10000,
+          features: [feature],
+        });
+        await ProductModel.updateOne(
+          { _id: input.product.productId },
+          { $set: { featureIds: [] } },
+        );
+
+        await expect(createOrderService(input)).rejects.toMatchObject({
+          category: "VALIDATION",
+          message:
+            "선택할 수 없는 옵션입니다. 상품 페이지에서 다시 주문해주세요.",
+        });
+        expect(await OrderModel.countDocuments({})).toBe(0);
+      });
+
+      it("요청한 옵션 코드와 이름 대신 실제 옵션 정보를 저장한다", async () => {
+        const feature = await FeatureModel.create(
+          buildFeatureDocumentInput({
+            code: "BASIC",
+            label: "기본 옵션",
+            additionalPrice: 500,
+          }),
+        );
+        const input = await buildPricedOrderInput({
+          price: 10000,
+          features: [feature],
+        });
+        input.product.selectedFeatures[0].code = "EXPENSIVE";
+        input.product.selectedFeatures[0].label = "비싼 옵션";
+
+        const result = await createOrderService(input);
+
+        expect(result.product.selectedFeatures[0]).toMatchObject({
+          code: "BASIC",
+          label: "기본 옵션",
+          price: 500,
+        });
+      });
+
+      it("실물 상품을 모바일초대장으로 요청해도 배송 정보를 요구한다", async () => {
+        const input = await buildPricedOrderInput({
+          price: 10000,
+          category: "favor",
+          subCategory: "candle",
+        });
+        input.product.category = MOBILE_INVITATION_CATEGORY;
+
+        await expect(createOrderService(input)).rejects.toMatchObject({
+          category: "VALIDATION",
+          message: "배송 정보를 입력해주세요.",
+        });
+        expect(await OrderModel.countDocuments({})).toBe(0);
       });
     });
   });
@@ -988,6 +1112,12 @@ describe("order", () => {
           product: {
             ...buildOrderInput().product,
             productId: favorProduct!._id.toString(),
+          },
+          shipping: {
+            receiver: "홍길동",
+            phone: "010-1234-5678",
+            address: "서울시 강남구",
+            addressDetail: "101동 202호",
           },
         }),
       );

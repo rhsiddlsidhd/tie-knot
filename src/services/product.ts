@@ -113,11 +113,20 @@ const transformProduct = (
   };
 };
 
-// REQ-5(주문 수량 검증) 전용 — 클라이언트가 보낸 minQuantity/maxQuantity를 신뢰하지 않고
+type ProductOrderTerms = {
+  minQuantity: number;
+  maxQuantity: number;
+  category: ProductCategory;
+  originalPrice: number;
+  discountedPrice: number;
+  featureIds: string[];
+};
+
+// 주문 생성 전용 — 클라이언트가 보낸 수량 범위·가격·카테고리·옵션을 신뢰하지 않고
 // order.service가 이 함수로 DB를 재조회한다.
-const getProductQuantityBoundsService = async (
+const getProductOrderTermsService = async (
   productId: string,
-): Promise<{ minQuantity: number; maxQuantity: number } | null> => {
+): Promise<ProductOrderTerms | null> => {
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(productId)) {
@@ -128,7 +137,7 @@ const getProductQuantityBoundsService = async (
     _id: productId,
     deletedAt: null,
   })
-    .select("minQuantity maxQuantity")
+    .select("minQuantity maxQuantity category price discount featureIds")
     .lean();
 
   if (!product) return null;
@@ -136,6 +145,10 @@ const getProductQuantityBoundsService = async (
   return {
     minQuantity: product.minQuantity,
     maxQuantity: product.maxQuantity,
+    category: product.category,
+    originalPrice: product.price,
+    discountedPrice: calculatePrice(product.price, product.discount),
+    featureIds: (product.featureIds ?? []).map((id) => id.toString()),
   };
 };
 
@@ -970,7 +983,7 @@ const toggleProductLikeForCurrentUserService = async (
 };
 
 export {
-  getProductQuantityBoundsService,
+  getProductOrderTermsService,
   createProductService,
   getProductService,
   incrementProductViewsService,
