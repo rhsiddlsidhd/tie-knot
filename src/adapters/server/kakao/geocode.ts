@@ -1,5 +1,6 @@
 import "server-only";
 import { AppError } from "@/core/domain/error";
+import { KakaomapResponseSchema } from "@/core/schemas/response/kakaomap.schema";
 import type { KakaomapResponse } from "@/core/schemas/response/kakaomap.schema";
 
 const GEOCODE_URL = "https://dapi.kakao.com/v2/local/search/address";
@@ -11,6 +12,7 @@ type KakaoErrorBody = { errorType?: string; message?: string };
  *
  * 카카오는 인증 실패·잘못된 파라미터를 상태코드로만 알리지 않고 200 본문의
  * `errorType`으로도 알린다. 그래서 `response.ok`만으로는 성공을 판정할 수 없다.
+ * 성공으로 보이는 응답도 스키마로 검증해, 좌표 없는 본문이 성공으로 나가지 않게 한다.
  */
 const geocodeAddress = async (address: string): Promise<KakaomapResponse> => {
   const restApiKey = process.env.KAKAO_REST_API_KEY;
@@ -29,7 +31,7 @@ const geocodeAddress = async (address: string): Promise<KakaomapResponse> => {
   }
 
   const text = await response.text();
-  let data: KakaomapResponse & KakaoErrorBody;
+  let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
@@ -39,14 +41,23 @@ const geocodeAddress = async (address: string): Promise<KakaomapResponse> => {
     );
   }
 
-  if (!response.ok || data.errorType) {
+  const errorBody = data as KakaoErrorBody | null;
+  if (!response.ok || errorBody?.errorType) {
     throw new AppError(
       "EXTERNAL_SERVICE",
-      data.message ?? "주소 검색에 실패했습니다.",
+      errorBody?.message ?? "주소 검색에 실패했습니다.",
     );
   }
 
-  return data;
+  const parsed = KakaomapResponseSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new AppError(
+      "EXTERNAL_SERVICE",
+      "카카오맵 API 응답 형태가 예상과 다릅니다.",
+    );
+  }
+
+  return parsed.data;
 };
 
 export { geocodeAddress };

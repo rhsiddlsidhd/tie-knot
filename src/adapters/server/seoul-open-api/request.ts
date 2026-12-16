@@ -1,10 +1,12 @@
 import "server-only";
+import type * as z from "zod";
 import { AppError } from "@/core/domain/error";
 import { parseSeoulOpenApiResponse } from "@/core/utils/seoul-open-api-parser";
 
 const fetchSeoulOpenApi = async <T>(
   serviceName: string,
   pathParams: (string | number)[],
+  rowSchema: z.ZodType<T>,
 ): Promise<T[]> => {
   const path = [
     serviceName,
@@ -33,7 +35,7 @@ const fetchSeoulOpenApi = async <T>(
     );
   }
 
-  const result = parseSeoulOpenApiResponse<T>(serviceName, json);
+  const result = parseSeoulOpenApiResponse(serviceName, json, rowSchema);
   if (result.kind === "failure") {
     throw new AppError(
       "EXTERNAL_SERVICE",

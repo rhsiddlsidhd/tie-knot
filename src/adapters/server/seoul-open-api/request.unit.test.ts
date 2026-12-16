@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import * as z from "zod";
 import { fetchSeoulOpenApi } from "./request";
 
 const SERVICE_NAME = "SearchSTNBySubwayLineInfo";
 
-type Row = { STATION_NM: string };
+const RowSchema = z.object({ STATION_NM: z.string() });
 
 const mockResponse = (
   status: number,
@@ -40,7 +41,7 @@ describe("fetchSeoulOpenApi", () => {
       mockResponse(200, true, "application/json", body),
     );
 
-    const rows = await fetchSeoulOpenApi<Row>(SERVICE_NAME, [1, 1000]);
+    const rows = await fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], RowSchema);
 
     expect(rows).toEqual([{ STATION_NM: "서울" }]);
   });
@@ -53,7 +54,7 @@ describe("fetchSeoulOpenApi", () => {
     );
 
     await expect(
-      fetchSeoulOpenApi<Row>(SERVICE_NAME, [1, 1000]),
+      fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], RowSchema),
     ).rejects.toMatchObject({
       category: "EXTERNAL_SERVICE",
     });
@@ -65,7 +66,7 @@ describe("fetchSeoulOpenApi", () => {
     );
 
     await expect(
-      fetchSeoulOpenApi<Row>(SERVICE_NAME, [1, 1000]),
+      fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], RowSchema),
     ).rejects.toMatchObject({
       category: "EXTERNAL_SERVICE",
       message: expect.stringContaining("500"),
@@ -78,7 +79,7 @@ describe("fetchSeoulOpenApi", () => {
     );
 
     await expect(
-      fetchSeoulOpenApi<Row>(SERVICE_NAME, [1, 1000]),
+      fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], RowSchema),
     ).rejects.toMatchObject({
       category: "EXTERNAL_SERVICE",
     });
@@ -88,7 +89,7 @@ describe("fetchSeoulOpenApi", () => {
     vi.mocked(fetch).mockRejectedValueOnce(new TypeError("fetch failed"));
 
     await expect(
-      fetchSeoulOpenApi<Row>(SERVICE_NAME, [1, 1000]),
+      fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], RowSchema),
     ).rejects.toMatchObject({
       category: "EXTERNAL_SERVICE",
     });
@@ -106,11 +107,28 @@ describe("fetchSeoulOpenApi", () => {
     );
 
     await expect(
-      fetchSeoulOpenApi<Row>(SERVICE_NAME, [1, 1000]),
+      fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], RowSchema),
     ).rejects.toMatchObject({
       category: "EXTERNAL_SERVICE",
       message: expect.stringContaining("ERROR-336"),
     });
+  });
+
+  it("행에 필요한 필드가 없으면 EXTERNAL_SERVICE로 분류한다", async () => {
+    const body = JSON.stringify({
+      [SERVICE_NAME]: {
+        list_total_count: 1,
+        RESULT: { CODE: "INFO-000", MESSAGE: "정상 처리되었습니다" },
+        row: [{ STATION_NAME: "서울" }],
+      },
+    });
+    vi.mocked(fetch).mockResolvedValueOnce(
+      mockResponse(200, true, "application/json", body),
+    );
+
+    await expect(
+      fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], RowSchema),
+    ).rejects.toMatchObject({ category: "EXTERNAL_SERVICE" });
   });
 
   it("결과 0건(INFO-200)은 실패가 아니라 빈 배열이다", async () => {
@@ -121,11 +139,11 @@ describe("fetchSeoulOpenApi", () => {
       mockResponse(200, true, "application/json", body),
     );
 
-    const rows = await fetchSeoulOpenApi<Row>(SERVICE_NAME, [
-      1,
-      50,
-      "존재안함역",
-    ]);
+    const rows = await fetchSeoulOpenApi(
+      SERVICE_NAME,
+      [1, 50, "존재안함역"],
+      RowSchema,
+    );
 
     expect(rows).toEqual([]);
   });
