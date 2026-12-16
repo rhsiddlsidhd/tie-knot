@@ -28,13 +28,13 @@ const useCheckoutData = () => {
   // hydration 완료 후에만 order 유무 체크
   const error =
     !skip && hasHydrated && !order
-      ? "주문 정보가 없습니다. 상품 페이지로 이동합니다."
+      ? "주문 정보가 없습니다. 홈으로 이동합니다."
       : null;
 
   useEffect(() => {
     if (error) {
       toast.error(error);
-      router.replace(ROUTES.products.root);
+      router.replace(ROUTES.home);
     }
   }, [error, router]);
 
