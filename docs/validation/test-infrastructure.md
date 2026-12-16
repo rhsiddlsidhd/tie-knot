@@ -8,13 +8,25 @@
 - `component`: ui, app UI, 브라우저 adapter의 `*.component.test.ts(x)`를 jsdom에서 실행한다. MongoDB 없이 Hook·컴포넌트 경계를 관통하는 파일(예: Hook → SWR → fetch → MSW)도 이 접미사로 여기 속한다 — `docs/__test/component.md` 참고.
 - `integration`: `test/integration/`의 `*.integration.test.ts(x)`로 actions/db/services/API와 DB를 관통하는 계약을 실행한다. 단일 replica set을 공유하므로 파일을 직렬 실행한다. jsdom이 필요한 파일은 `@vitest-environment jsdom`을 선언한다.
 
-루트 설정은 `@next/env`로 환경 파일을 로드하고 Vite의 `resolve.tsconfigPaths`로 TypeScript alias를 해석한다. `server-only`는 테스트 전용 빈 shim으로 해석하되 제품 코드의 서버 경계는 변경하지 않는다.
+루트 설정은 `.env`를 읽지 않고 필요한 비밀값을 `test.env`의 테스트 전용 값으로 고정하며, Vite의 `resolve.tsconfigPaths`로 TypeScript alias를 해석한다. `server-only`는 테스트 전용 빈 shim으로 해석하되 제품 코드의 서버 경계는 변경하지 않는다.
 
 ## MongoDB
 
 `test/support/setup/mongo-server.ts`의 global setup은 단일 노드 replica set을 하나 띄우고 `MONGO_TEST_URI`를 설정한다. replica set과 WiredTiger는 transaction을 실제 조건에 가깝게 검증하기 위한 제약이다. mongod 버전은 이 setup 파일에서 고정하며 운영 버전 변경 시 함께 검토한다.
 
 여러 DB 테스트 파일이 같은 인스턴스를 공유하므로 integration은 파일을 순차 실행한다. 각 테스트의 `beforeEach`에서 `clearCollections`로 관련 상태를 비운다는 격리 전략은 이 순차 실행을 전제로 한다. DB project의 파일 병렬 실행을 켜면 한 파일의 정리가 다른 파일의 데이터를 지울 수 있다.
+
+## 외부 네트워크 차단
+
+세 project는 모두 `test/support/setup/block-network.ts`를 setup으로 불러온다. 이 setup은 Node 소켓 연결에서 loopback이 아닌 호스트를 차단한다. 제품 코드가 연결 오류를 잡아 처리해도 놓치지 않도록, 차단된 호스트가 있으면 해당 테스트의 `afterEach`에서 실패시킨다.
+
+MSW가 처리한 요청은 소켓을 열지 않고 테스트용 MongoDB는 loopback이므로 영향을 받지 않는다. 실패하면 허용 목록을 늘리지 말고 MSW 또는 adapter 경계에서 요청을 대체한다. 실제 외부 API를 호출하는 contract 설정에는 이 setup을 넣지 않는다.
+
+## E2E 서버와 상태 초기화
+
+`scripts/e2e/server.mjs`는 replica set, fake 외부 서버, Next.js와 함께 `127.0.0.1:3197`에 test-only control server를 띄운다. `POST /reset`은 모든 collection을 비우고 기본 사용자와 상품을 다시 seed한다. `test/e2e/fixtures.ts`의 자동 fixture가 각 테스트 시작 전에 이를 호출하므로 spec은 `@playwright/test`가 아니라 `./fixtures`에서 `test`와 `expect`를 가져온다.
+
+DB 하나를 공유하므로 worker는 로컬과 CI 모두 1개다. 기본 실행은 서버를 매번 새로 띄운다. 로컬 디버깅에서 재사용하려면 `node scripts/e2e/server.mjs`를 먼저 실행하고 `E2E_REUSE_SERVER=1`을 지정한다. 이때 `playwright.config.ts`의 `webServer.env` 값은 직접 넣어야 하며, CI에서는 이 변수를 무시한다.
 
 ## 공개 명령
 
@@ -23,6 +35,7 @@
 - `npm run test:integration`: MongoDB integration
 - `npm test`: 전체 Vitest project
 - `npm run test:e2e`: Playwright core 시나리오
+- `npm run test:contract`: 실제 외부 API 응답 형식(별도 설정, `npm test`에 미포함)
 
 `dbConnect()`는 연결 시점에 테스트 URI를 선택하고 검증해야 한다. 모듈 로드 시점에 DB 환경을 요구하면 MongoDB를 띄우지 않는 unit 테스트도 이 모듈을 그래프에 포함하는 것만으로 실패한다.
 

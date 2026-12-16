@@ -1,4 +1,12 @@
-import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  afterAll,
+  vi,
+} from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
 import {
@@ -777,6 +785,73 @@ describe("order", () => {
         newer._id.toString(),
       ]);
     });
+  });
+
+  // 기한을 "넘긴" 주문만 만료다. 정각은 아직 만료가 아니다.
+  describe("주문 만료 기한 경계", () => {
+    // Date만 고정한다 — MongoDB driver가 쓰는 실제 timer는 그대로 둔다.
+    beforeEach(() => {
+      vi.useFakeTimers({
+        toFake: ["Date"],
+        now: new Date("2026-08-10T12:00:00+09:00"),
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it.each([
+      {
+        label: "1ms 전",
+        confirmedAt: "2026-08-03T12:00:00.001+09:00",
+        found: 0,
+      },
+      { label: "정각", confirmedAt: "2026-08-03T12:00:00.000+09:00", found: 0 },
+      {
+        label: "1ms 후",
+        confirmedAt: "2026-08-03T11:59:59.999+09:00",
+        found: 1,
+      },
+    ])(
+      "청첩장 미입력 주문: 결제 7일 $label이면 $found건 조회된다",
+      async ({ confirmedAt, found }) => {
+        const userId = new mongoose.Types.ObjectId().toString();
+        const order = await createOrderService(
+          buildOrderInputForTest({ userId }),
+        );
+        await OrderModel.updateOne(
+          { _id: order._id },
+          { orderStatus: "CONFIRMED", confirmedAt: new Date(confirmedAt) },
+        );
+
+        expect(
+          await findExpiredAwaitingMobileInvitationOrders(userId),
+        ).toHaveLength(found);
+        expect(
+          await findExpiredAwaitingMobileInvitationOrdersForAllUsers(),
+        ).toHaveLength(found);
+      },
+    );
+
+    it.each([
+      { label: "1ms 전", createdAt: "2026-08-09T12:00:00.001+09:00", found: 0 },
+      { label: "정각", createdAt: "2026-08-09T12:00:00.000+09:00", found: 0 },
+      { label: "1ms 후", createdAt: "2026-08-09T11:59:59.999+09:00", found: 1 },
+    ])(
+      "미결제 주문: 생성 24시간 $label이면 $found건 조회된다",
+      async ({ createdAt, found }) => {
+        const order = await createOrderService(buildOrderInputForTest());
+        await OrderModel.collection.updateOne(
+          { _id: order._id },
+          { $set: { createdAt: new Date(createdAt) } },
+        );
+
+        const { orders } = await findExpiredPendingOrdersForAllUsers();
+
+        expect(orders).toHaveLength(found);
+      },
+    );
   });
 
   describe("getOrderSeviceByMerchantUid", () => {

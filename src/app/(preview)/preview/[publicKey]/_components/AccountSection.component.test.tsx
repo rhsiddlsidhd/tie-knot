@@ -56,8 +56,10 @@ describe("AccountSection", () => {
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith("111-111");
-      expect(copiedCard.querySelector(".text-success")).not.toBeNull();
+      expect(within(copiedCard).getByRole("status")).toHaveTextContent(
+        "복사되었습니다",
+      );
     });
-    expect(untouchedCard.querySelector(".text-success")).toBeNull();
+    expect(within(untouchedCard).getByRole("status")).toBeEmptyDOMElement();
   });
 });

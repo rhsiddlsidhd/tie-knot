@@ -135,11 +135,13 @@ describe("ProductFilters", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "청첩장" })).toHaveClass(
-      "bg-primary",
+    expect(screen.getByRole("button", { name: "청첩장" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
-    expect(screen.getByRole("button", { name: "전체" })).not.toHaveClass(
-      "bg-primary",
+    expect(screen.getByRole("button", { name: "전체" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
     );
   });
 

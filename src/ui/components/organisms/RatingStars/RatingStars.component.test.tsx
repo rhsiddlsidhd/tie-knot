@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { REVIEW_RATING_MAX } from "@/core/domain/review";
 import { RatingStars } from "./RatingStars";
 
 describe("RatingStars", () => {
@@ -14,10 +13,10 @@ describe("RatingStars", () => {
     ).toBeInTheDocument();
   });
 
-  it("onChange가 있으면 별마다 클릭 가능한 버튼을 표시한다", () => {
+  it("onChange가 있으면 별 5개를 클릭 가능한 버튼으로 표시한다", () => {
     render(<RatingStars value={3} onChange={vi.fn()} />);
 
-    expect(screen.getAllByRole("button")).toHaveLength(REVIEW_RATING_MAX);
+    expect(screen.getAllByRole("button")).toHaveLength(5);
   });
 
   it("별을 클릭하면 해당 값으로 onChange를 호출한다", async () => {

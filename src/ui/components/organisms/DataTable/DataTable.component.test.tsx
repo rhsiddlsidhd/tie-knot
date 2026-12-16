@@ -44,12 +44,11 @@ describe("DataTable", () => {
     );
   });
 
-  it("재검증 중에는 body를 busy 상태로 흐리게 표시하고 children을 유지한다", () => {
+  it("재검증 중에는 body를 busy 상태로 알리고 children을 유지한다", () => {
     renderTable({ isRefreshing: true });
 
     const body = screen.getByRole("rowgroup", { name: "목록" });
     expect(body).toHaveAttribute("aria-busy", "true");
-    expect(body).toHaveClass("opacity-50");
     expect(screen.getByText("청첩장")).toBeVisible();
   });
 

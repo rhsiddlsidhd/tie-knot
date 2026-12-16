@@ -21,7 +21,6 @@ import type * as ProductServiceModule from "@/services/product";
 import { dbConnect } from "@/db/connect";
 import { buildProductInput, clearCollections } from "@test/support";
 import { ProductModel } from "@/models/product.model";
-import { POPULAR_PRODUCTS_LIMIT } from "@/core/domain/product";
 
 // getPopularProductsService만 vi.fn으로 감싸 개별 테스트에서 override할 수
 // 있게 하고, 기본 동작은 실제 구현(actual)을 그대로 위임한다 — 그 외
@@ -90,10 +89,8 @@ describe("(public)/page — 통합(DB~page.tsx 데이터 배선)", () => {
         (p: { isLiked: boolean }) => p.isLiked === false,
       ),
     ).toBe(true);
-    // page.tsx가 POPULAR_PRODUCTS_LIMIT을 명시적으로 넘겨 호출하는 배선 확인.
-    expect(getPopularProductsService).toHaveBeenCalledWith(
-      POPULAR_PRODUCTS_LIMIT,
-    );
+    // page.tsx가 인기 상품 상한 8개를 명시적으로 넘겨 호출하는 배선 확인.
+    expect(getPopularProductsService).toHaveBeenCalledWith(8);
   });
 
   it("에러 흐름: getPopularProductsService가 throw해도 page()는 reject하지 않고 popularProducts가 빈 배열로 흡수된다 (.catch(() => []))", async () => {

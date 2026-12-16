@@ -83,7 +83,8 @@ Unit Under Test
 ## Pure Rules and Mongoose Boundary
 
 Zod schema, 계산과 Mongoose에서 분리된 validator는 입력과 출력으로 직접 검증한다. 대표값과
-경계값을 사용하고 누락 위험이 큰 규칙의 반복 입력은 `it.each`로 명시할 수 있다.
+경계값을 사용하고 누락 위험이 큰 규칙의 반복 입력은 `it.each`로 명시할 수 있다. 경계와 조건 조합을
+고르는 기준은 [`README.md`](README.md#10-tests-must-detect-the-error)를 따른다.
 
 Mongoose Model·Schema의 casting, default, middleware, discriminator와 validation 적용은 DB
 없는 Unit으로 검증하지 않는다. 순수 규칙은 함수로 추출해 Unit에서 검증하고, Mongoose에

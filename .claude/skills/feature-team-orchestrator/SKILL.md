@@ -118,7 +118,7 @@ Phase2("구현")와 Phase3("검증 루프")는 별도 팀 재구성 없이 **하
 1. `_workspace/feat/{name}/` 보존(삭제하지 않음 — 브랜치는 나중에 머지되면 삭제돼도 이 디렉토리는 남는다. 재실행 시 Phase0 3번 분기가 처리)
 2. **모든 REQ의 acceptance가 충족됐다면(Phase4 통과), 확인질문 없이 `gh pr create --base dev`로 PR을 생성한다.** PR 본문에 `04_integration_report.md` 요약과 `MANUAL_INTERVENTION_REQUIRED` 항목(있다면 반드시)을 포함시킨다. **Merge는 항상 사람이 직접 한다** — 하네스는 merge를 실행하지 않고, auto-merge 설정도 걸지 않는다.
    - **PR 제목은 프로젝트 `AGENTS.md`의 한국어 규칙을 따른다**: `feat: {한국어 서술형}` 또는 `feat({scope}): {한국어 서술형}`, 72자 이내, 마침표 없음, squash merge 결과로 써도 의미가 완전할 것. 로컬 커밋 메시지는 영문 그대로다
-   - **CI required check는 `static`(lint/tsc/build) 하나뿐이고 vitest·playwright는 CI에서 돌지 않는다**(`docs/validation/ci-gates.md`). PR 본문의 test plan에 `04_test_report.md`가 기록한 실행 명령과 결과를 그대로 옮긴다 — 그게 유일한 테스트 근거다
+   - **CI required check는 `static`(lint/tsc/build) 하나뿐이고 vitest·playwright 검사는 실패해도 merge를 막지 않는다**(`docs/validation/ci-gates.md`). PR 본문의 test plan에 `04_test_report.md`가 기록한 실행 명령과 결과를 그대로 옮긴다
 3. 시작점이 된 GitHub Issue 번호가 있으면 PR 본문에 `Closes #번호`를 남긴다. 직접 해결하지 않고 관련만 있으면 `Related to #번호`를 사용한다.
 4. 사용자에게 요약 보고: 완료된 REQ 항목, 남은 `MANUAL_INTERVENTION_REQUIRED` 항목(있다면 강조), PR 링크와 Issue 연결 상태, 생성/수정된 주요 파일 목록
 

@@ -22,13 +22,13 @@ describe("geocodeAddress", () => {
   it("정상 응답이면 documents를 포함한 응답을 그대로 반환한다", async () => {
     const body = JSON.stringify({
       meta: { total_count: 1 },
-      documents: [{ address_name: "서울 강남구" }],
+      documents: [{ address_name: "서울 강남구", x: "127.0473", y: "37.5172" }],
     });
     vi.mocked(fetch).mockResolvedValueOnce(mockResponse(200, true, body));
 
     await expect(geocodeAddress("서울 강남구")).resolves.toEqual({
       meta: { total_count: 1 },
-      documents: [{ address_name: "서울 강남구" }],
+      documents: [{ address_name: "서울 강남구", x: "127.0473", y: "37.5172" }],
     });
   });
 
@@ -66,6 +66,37 @@ describe("geocodeAddress", () => {
 
     await expect(geocodeAddress("서울 강남구")).rejects.toMatchObject({
       category: "EXTERNAL_SERVICE",
+    });
+  });
+
+  it.each([
+    ["본문이 null", null],
+    ["documents 없음", { meta: { total_count: 1 } }],
+    ["documents가 배열이 아님", { documents: {} }],
+    ["좌표 없음", { documents: [{ address_name: "서울 강남구" }] }],
+    ["좌표가 빈 문자열", { documents: [{ x: "", y: "" }] }],
+    ["좌표가 숫자 형식이 아님", { documents: [{ x: "동경", y: "북위" }] }],
+  ])(
+    "status 200이어도 응답 형태가 다르면(%s) EXTERNAL_SERVICE로 분류한다",
+    async (_case, body) => {
+      vi.mocked(fetch).mockResolvedValue(
+        mockResponse(200, true, JSON.stringify(body)),
+      );
+
+      await expect(geocodeAddress("서울 강남구")).rejects.toMatchObject({
+        category: "EXTERNAL_SERVICE",
+        message: "카카오맵 API 응답 형태가 예상과 다릅니다.",
+      });
+    },
+  );
+
+  it("검색 결과가 없으면 빈 documents를 반환한다", async () => {
+    const body = JSON.stringify({ meta: { total_count: 0 }, documents: [] });
+    vi.mocked(fetch).mockResolvedValueOnce(mockResponse(200, true, body));
+
+    await expect(geocodeAddress("없는 주소")).resolves.toEqual({
+      meta: { total_count: 0 },
+      documents: [],
     });
   });
 

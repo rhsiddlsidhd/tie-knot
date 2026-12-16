@@ -20,7 +20,7 @@ const useKakaomapGeocode = (address: string): NullableCoordinates => {
     console.error(error.message);
   }, [error]);
 
-  const document = data?.documents?.[0];
+  const document = data?.documents[0];
 
   return document
     ? { lat: Number(document.y), lng: Number(document.x) }

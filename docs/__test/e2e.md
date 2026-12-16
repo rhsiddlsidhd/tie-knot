@@ -70,7 +70,6 @@ test/e2e/
 ├── auth.spec.ts
 ├── products.spec.ts
 ├── checkout.spec.ts
-├── portone-smoke.spec.ts  # 기본 E2E에서 제외한 manual browser smoke
 └── ...                    # 독립된 다른 사용자 목표
 ```
 
@@ -98,7 +97,8 @@ CLI 탐색에서 발견한 회귀는 독립된 데이터와 안정된 locator를
 
 기본 E2E 명령은 전용 port에서 E2E MongoDB, 외부 local fake server와 Next.js server를 직접
 시작하고 readiness를 확인한 뒤 테스트를 실행한다. 이미 실행 중인 개발 서버를 신뢰 가능한
-기본 실행에서 재사용하지 않는다. server 재사용은 명시적인 로컬 디버깅 모드에서만 허용한다.
+기본 실행에서 재사용하지 않는다. server 재사용은 명시적인 로컬 디버깅 모드
+(`E2E_REUSE_SERVER=1`)에서만 허용한다.
 
 현재 일반 E2E는 `next dev`에서 실제 Chromium·Next.js·MongoDB 경로를 검증한다. 이 결과는
 Production build, bundling, asset, hydration과 배포 설정까지 증명하지 않는다. 해당 계약은
@@ -113,7 +113,8 @@ CI와 신뢰 가능한 기본 실행에서는 테스트 전용 환경변수와 D
 각 테스트는 이전 테스트의 cookie·storage·DB 상태를 전혀 가정하지 않는다. 하나의 E2E DB를
 공유하면 runner를 직렬로 실행하고, 각 테스트 시작 전에 모든 애플리케이션 collection을 정리한
 뒤 기본 사용자·상품과 해당 시나리오에 필요한 데이터만 다시 seed한다. 병렬 실행은 worker별
-독립 DB와 seed를 제공할 때만 허용한다.
+독립 DB와 seed를 제공할 때만 허용한다. 초기화는 `test/e2e/fixtures.ts`의 자동 fixture가
+수행하므로 spec은 `test`와 `expect`를 이 파일에서 가져온다.
 
 선행 데이터와 식별자는 결정적인 테스트 전용 값으로 만들되 서로 충돌하지 않아야 한다. 제품이
 생성하는 ID 자체가 검증 대상이 아니면 정규식이나 이후 사용자 결과로 관찰하고 특정 실행의
@@ -271,7 +272,7 @@ manual smoke는 worker 하나와 retry 없이 실행한다. 성공, assertion �
 seed한다는 전제다.
 
 ```ts
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 const image = {
   name: "product.png",

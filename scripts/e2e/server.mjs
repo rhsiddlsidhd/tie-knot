@@ -7,6 +7,7 @@ import { MongoMemoryReplSet } from "mongodb-memory-server";
 const APP_PORT = 3100;
 const CLOUDINARY_PORT = 3199;
 const PORTONE_PORT = 3198;
+const CONTROL_PORT = 3197;
 const ADMIN_EMAIL = "admin-e2e@example.com";
 const ADMIN_PASSWORD = "Admin-e2e1!";
 const USER_EMAIL = "user-e2e@example.com";
@@ -35,78 +36,94 @@ const mongoUri = replSet.getUri("tie-knot-e2e");
 await mongoose.connect(mongoUri);
 const users = mongoose.connection.collection("users");
 await users.createIndex({ email: 1 }, { unique: true });
-await users.insertOne({
-  email: ADMIN_EMAIL,
-  name: "E2E 관리자",
-  phone: "01012345678",
-  password: await bcrypt.hash(ADMIN_PASSWORD, 12),
-  role: "ADMIN",
-  isDelete: false,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-});
-await users.insertOne({
-  email: USER_EMAIL,
-  name: "E2E 구매자",
-  phone: "01012345679",
-  password: await bcrypt.hash(USER_PASSWORD, 12),
-  role: "USER",
-  isDelete: false,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-});
-await mongoose.connection.collection("products").insertOne({
-  authorId: "e2e-seed",
-  title: "E2E 기존 이미지 상품",
-  description: "기존 이미지를 유지하는 수정 흐름 검증 상품입니다.",
-  thumbnail:
-    "https://res.cloudinary.com/e2e/image/upload/existing-thumbnail.png",
-  price: 15000,
-  category: "favor",
-  subCategory: "candle",
-  isPremium: false,
-  featureIds: [],
-  isFeatured: false,
-  priority: 0,
-  likes: [],
-  views: 0,
-  salesCount: 0,
-  discount: { discountType: "rate", value: 0 },
-  status: "active",
-  deletedAt: null,
-  images: ["https://res.cloudinary.com/e2e/image/upload/existing-detail.png"],
-  minQuantity: 1,
-  maxQuantity: 0,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-});
-await mongoose.connection.collection("products").insertOne({
-  _id: CHECKOUT_PRODUCT_ID,
-  authorId: "e2e-seed",
-  title: "E2E 결제 상품",
-  description: "주문 생성과 mock 결제 완료 흐름을 검증하는 상품입니다.",
-  thumbnail: "https://res.cloudinary.com/e2e/image/upload/checkout.png",
-  price: 12000,
-  category: "mobile-invitation",
-  subCategory: "wedding-invitation",
-  isPremium: false,
-  featureIds: [],
-  isFeatured: false,
-  priority: 0,
-  likes: [],
-  views: 0,
-  salesCount: 0,
-  discount: { discountType: "rate", value: 0 },
-  status: "active",
-  deletedAt: null,
-  images: [],
-  minQuantity: 1,
-  maxQuantity: 0,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-});
+const adminPasswordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
+const userPasswordHash = await bcrypt.hash(USER_PASSWORD, 12);
+
+async function seed() {
+  await users.insertOne({
+    email: ADMIN_EMAIL,
+    name: "E2E 관리자",
+    phone: "01012345678",
+    password: adminPasswordHash,
+    role: "ADMIN",
+    isDelete: false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  await users.insertOne({
+    email: USER_EMAIL,
+    name: "E2E 구매자",
+    phone: "01012345679",
+    password: userPasswordHash,
+    role: "USER",
+    isDelete: false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  await mongoose.connection.collection("products").insertOne({
+    authorId: "e2e-seed",
+    title: "E2E 기존 이미지 상품",
+    description: "기존 이미지를 유지하는 수정 흐름 검증 상품입니다.",
+    thumbnail:
+      "https://res.cloudinary.com/e2e/image/upload/existing-thumbnail.png",
+    price: 15000,
+    category: "favor",
+    subCategory: "candle",
+    isPremium: false,
+    featureIds: [],
+    isFeatured: false,
+    priority: 0,
+    likes: [],
+    views: 0,
+    salesCount: 0,
+    discount: { discountType: "rate", value: 0 },
+    status: "active",
+    deletedAt: null,
+    images: ["https://res.cloudinary.com/e2e/image/upload/existing-detail.png"],
+    minQuantity: 1,
+    maxQuantity: 0,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  await mongoose.connection.collection("products").insertOne({
+    _id: CHECKOUT_PRODUCT_ID,
+    authorId: "e2e-seed",
+    title: "E2E 결제 상품",
+    description: "주문 생성과 mock 결제 완료 흐름을 검증하는 상품입니다.",
+    thumbnail: "https://res.cloudinary.com/e2e/image/upload/checkout.png",
+    price: 12000,
+    category: "mobile-invitation",
+    subCategory: "wedding-invitation",
+    isPremium: false,
+    featureIds: [],
+    isFeatured: false,
+    priority: 0,
+    likes: [],
+    views: 0,
+    salesCount: 0,
+    discount: { discountType: "rate", value: 0 },
+    status: "active",
+    deletedAt: null,
+    images: [],
+    minQuantity: 1,
+    maxQuantity: 0,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+}
 
 let uploadSequence = 0;
+
+async function resetState() {
+  const collections = await mongoose.connection.db.collections();
+  // deleteMany로 비워야 앱이 만든 index가 유지된다.
+  await Promise.all(collections.map((collection) => collection.deleteMany({})));
+  uploadSequence = 0;
+  await seed();
+}
+
+await seed();
+
 const cloudinary = http.createServer((request, response) => {
   if (request.method !== "POST" || !request.url?.endsWith("/image/upload")) {
     response.writeHead(404).end();
@@ -190,6 +207,26 @@ if (portone) {
   );
 }
 
+// 테스트가 시작 전에 상태를 초기화하는 test-only control server.
+// 앱 밖의 별도 프로세스 포트라서 Production build에 노출되지 않는다.
+const control = http.createServer(async (request, response) => {
+  if (request.method !== "POST" || request.url !== "/reset") {
+    response.writeHead(404).end();
+    return;
+  }
+
+  try {
+    await resetState();
+    response.writeHead(204).end();
+  } catch (error) {
+    console.error("E2E 상태 초기화 실패", error);
+    response.writeHead(500).end(String(error));
+  }
+});
+await new Promise((resolve) =>
+  control.listen(CONTROL_PORT, "127.0.0.1", resolve),
+);
+
 const app = spawn(
   process.execPath,
   [
@@ -236,6 +273,7 @@ async function shutdown(signal) {
   if (!app.killed) app.kill(signal);
   await new Promise((resolve) => cloudinary.close(resolve));
   if (portone) await new Promise((resolve) => portone.close(resolve));
+  await new Promise((resolve) => control.close(resolve));
   await mongoose.disconnect();
   await replSet.stop();
 }
