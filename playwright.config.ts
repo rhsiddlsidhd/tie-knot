@@ -7,7 +7,8 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // 모든 테스트가 DB 하나를 공유하고 테스트마다 초기화하므로 직렬로 실행한다.
+  workers: 1,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL, trace: "retain-on-failure" },
   webServer: {
@@ -18,7 +19,9 @@ export default defineConfig({
       DEPLOYMENT_BASE_URL: baseURL,
       NEXT_PUBLIC_KAKAO_MAP_API_KEY: "kakao-map-e2e",
     },
-    reuseExistingServer: !process.env.CI,
+    // 로컬 디버깅에서만 E2E_REUSE_SERVER=1로 이미 띄운 E2E 서버를 재사용한다.
+    reuseExistingServer:
+      !process.env.CI && process.env.E2E_REUSE_SERVER === "1",
     timeout: 120_000,
   },
   projects: [
