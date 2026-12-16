@@ -98,6 +98,9 @@ const createOrderService = async (
   if (!terms) {
     throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }
+  if (terms.status !== "active") {
+    throw new AppError("VALIDATION", "현재 판매하지 않는 상품입니다.");
+  }
   const { minQuantity, maxQuantity, category } = terms;
   const quantity = data.product.quantity;
   if (!Number.isInteger(quantity) || quantity < minQuantity) {
