@@ -51,7 +51,13 @@ describe("createPremiumFeature", () => {
       buildFormData({ code: "MAP" }),
     );
 
-    expect(result.success).toBe(false);
+    expect(result).toMatchObject({
+      success: false,
+      error: {
+        category: "VALIDATION",
+        fieldErrors: { code: expect.any(Array) },
+      },
+    });
     expect(createPremiumFeatureAsAdminService).not.toHaveBeenCalled();
   });
 });

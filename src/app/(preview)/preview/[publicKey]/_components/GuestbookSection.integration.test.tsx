@@ -26,7 +26,7 @@ let testStore: AppStoreApi;
 
 // 테스트마다 새 SWR 캐시를 준다 — 기본 전역 캐시를 쓰면 같은 key(publicKey)로
 // 렌더하는 뒤쪽 테스트가 앞선 테스트의 캐시를 그대로 재사용해 네트워크 호출
-// 자체가 생략된다(useProductSearch.integration.test.tsx와 동일한 패턴).
+// 자체가 생략된다.
 const renderGuestbookSection = () =>
   render(
     <StoreProvider store={testStore}>

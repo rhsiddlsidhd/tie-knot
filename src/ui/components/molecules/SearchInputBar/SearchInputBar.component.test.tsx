@@ -16,9 +16,10 @@ describe("SearchInputBar", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "상품 검색" }), {
       target: { value: "  카드  " },
     });
+    act(() => vi.advanceTimersByTime(299));
     expect(onSearch).not.toHaveBeenCalled();
 
-    act(() => vi.advanceTimersByTime(300));
+    act(() => vi.advanceTimersByTime(1));
 
     expect(onSearch).toHaveBeenCalledOnce();
     expect(onSearch).toHaveBeenCalledWith("카드");

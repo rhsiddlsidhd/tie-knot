@@ -40,6 +40,9 @@ describe("setMobileInvitationStatus", () => {
 
     const result = await setMobileInvitationStatus("order-1", "published");
 
-    expect(result.success).toBe(false);
+    expect(result).toMatchObject({
+      success: false,
+      error: { category: "NOT_FOUND", message: "청첩장을 찾을 수 없습니다." },
+    });
   });
 });

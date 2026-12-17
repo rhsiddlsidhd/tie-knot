@@ -49,10 +49,14 @@ describe("useCopy", () => {
     await act(async () => {
       await result.current.copyToClipboard("hello");
     });
+
+    act(() => {
+      vi.advanceTimersByTime(1999);
+    });
     expect(result.current.isCopied).toBe(true);
 
     act(() => {
-      vi.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(1);
     });
 
     expect(result.current.isCopied).toBe(false);

@@ -32,10 +32,13 @@ describe("useCountdown", () => {
 
     const { result } = renderHook(() => useCountdown(target));
 
+    act(() => {
+      vi.advanceTimersByTime(999);
+    });
     expect(result.current.countdown.sec).toBe(1);
 
     act(() => {
-      vi.advanceTimersByTime(1000);
+      vi.advanceTimersByTime(1);
     });
 
     expect(result.current.countdown).toEqual({

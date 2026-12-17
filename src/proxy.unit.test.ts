@@ -36,7 +36,7 @@ describe("proxy", () => {
       expect(isNext(res)).toBe(true);
     });
 
-    it("token이 만료/변조됐으면 /login으로 리다이렉트한다", async () => {
+    it("token 형식이 잘못됐으면 /login으로 리다이렉트한다", async () => {
       const res = await proxy(buildRequest("/my-profile", "invalid-token"));
 
       expect(redirectsTo(res, "/login")).toBe(true);
@@ -108,7 +108,7 @@ describe("proxy", () => {
       expect(redirectsTo(res, "/")).toBe(true);
     });
 
-    it("만료/변조된 token 쿠키가 있으면 지우고 통과시킨다", async () => {
+    it("형식이 잘못된 token 쿠키가 있으면 지우고 통과시킨다", async () => {
       const res = await proxy(buildRequest("/login", "invalid-token"));
 
       expect(isNext(res)).toBe(true);

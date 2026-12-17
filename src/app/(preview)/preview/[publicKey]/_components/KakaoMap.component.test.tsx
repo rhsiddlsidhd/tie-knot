@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 
@@ -20,7 +20,11 @@ import { KakaoMap } from "./KakaoMap";
 describe("KakaoMap", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    process.env.NEXT_PUBLIC_KAKAO_MAP_API_KEY = "test-key";
+    vi.stubEnv("NEXT_PUBLIC_KAKAO_MAP_API_KEY", "test-key");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("좌표가 없으면 스켈레톤을 보여준다", () => {

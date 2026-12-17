@@ -64,6 +64,12 @@ describe("updateProduct", () => {
 
     expect(updateProductWorkflow).not.toHaveBeenCalled();
     expect(revalidatePath).not.toHaveBeenCalled();
-    expect(result.success).toBe(false);
+    expect(result).toMatchObject({
+      success: false,
+      error: {
+        category: "VALIDATION",
+        fieldErrors: { subCategory: expect.any(Array) },
+      },
+    });
   });
 });

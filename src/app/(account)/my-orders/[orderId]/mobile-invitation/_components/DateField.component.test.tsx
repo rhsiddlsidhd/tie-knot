@@ -1,9 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DateField } from "./DateField";
 
 describe("DateField", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("defaultValue가 없으면 placeholder를 보여준다", () => {
     render(
       <DateField id="weddingDate" name="weddingDate">
@@ -42,7 +46,9 @@ describe("DateField", () => {
     expect(hiddenInput.value).toBe("");
   });
 
-  it("달력에서 날짜를 선택하면 버튼 텍스트와 hidden input 값이 갱신된다", async () => {
+  it("달력에서 선택한 날짜가 버튼 텍스트와 hidden input 값에 반영된다", async () => {
+    // 달력은 오늘이 속한 달로 열린다.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 4, 10) });
     const user = userEvent.setup();
     const { container } = render(
       <DateField id="weddingDate" name="weddingDate">
@@ -51,16 +57,15 @@ describe("DateField", () => {
     );
 
     await user.click(screen.getByText("날짜를 선택하세요"));
-    const dayButton = (
-      await screen.findAllByRole("button", { hidden: false })
-    ).find((el) => el.hasAttribute("data-day")) as HTMLButtonElement;
-    await user.click(dayButton);
+    await user.click(
+      await screen.findByRole("button", { name: /May 15th, 2026/ }),
+    );
 
-    expect(screen.queryByText("날짜를 선택하세요")).not.toBeInTheDocument();
+    expect(screen.getByText("2026년 5월 15일")).toBeInTheDocument();
     const hiddenInput = container.querySelector(
       'input[name="weddingDate"]',
     ) as HTMLInputElement;
-    expect(hiddenInput.value).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(hiddenInput.value).toBe("2026-05-15");
   });
 
   it("defaultValue가 리렌더 중 바뀌면 값이 재동기화된다", () => {

@@ -30,12 +30,18 @@ describe("deleteProduct", () => {
     expect(result.success).toBe(true);
   });
 
-  it("서비스가 실패하면 재검증하지 않고 에러를 반환한다", async () => {
+  it("서비스가 실패하면 재검증하지 않고 원본 메시지를 숨긴 에러를 반환한다", async () => {
     vi.mocked(deleteProductAsAdminService).mockRejectedValue(new Error("boom"));
 
     const result = await deleteProduct("product-1");
 
     expect(revalidatePath).not.toHaveBeenCalled();
-    expect(result.success).toBe(false);
+    expect(result).toEqual({
+      success: false,
+      error: {
+        category: "INTERNAL",
+        message: "서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
+      },
+    });
   });
 });
