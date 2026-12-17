@@ -34,6 +34,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | 2026-09-17 | 경로 drift 수정 — `src/server/*`→`src/{actions,models,services}`+`src/boundary.ts`, `src/client/*`→`src/ui/*`, `src/shared/schemas/*`→`src/core/schemas/*`, `src/client/store/`→`src/ui/stores/` 로 전면 갱신 | api-designer.md, backend-impl.md, frontend-impl.md, ui-designer.md, db-migrator.md, boundary-verify/SKILL.md | 8/17 UI레이어 통합 리팩토링(#36) 이후 미반영 방치(8/28 감사 지적, 9/3 수정 때도 누락) 확인 후 정리 |
 | 2026-09-29 | atomic design 5티어 전환 반영 — shadcn 산출물이 `atoms/`에서 `ui/`로 분리되고 `atoms/`는 프로젝트 자체 최소 컴포넌트 전담으로 의미 변경(`atoms/molecules/organisms/templates`→`ui/atoms/molecules/organisms/templates`) | ui-designer.md, frontend-impl.md, backend-impl.md | ui/atoms 계층 분리 리팩토링 반영, tdd-gate 제외 대상도 atoms→ui로 이전 |
 | 2026-09-17 | Phase별 전수 감사 반영 — TDD gate 절차 명문화(impl 2종+api-designer), test-suite의 Playwright 부재 오서술·티어 위반·배치 위치 교정, 워크트리 부트스트랩을 `npm ci`+`.env` 복사로 수정, boundary-verify 판정 파일 규약(verdict enum·파일명) 추가, PR 제목 한국어 규칙과 CI 범위 명시 | 에이전트 7종 + 스킬 2종 + AGENTS.md | 정의서와 저장소 실측·과거 실행 로그 6건 대조 감사 |
+| 2026-12-17 | 기존 Atomic 계층 컨벤션 문서 폐기에 맞춰 계층 판정·티어 AGENTS.md 참조 제거 | frontend-impl.md, ui-designer.md | 계층 컨벤션 재정립 전 기존 문서 삭제 |
 
 ---
 
