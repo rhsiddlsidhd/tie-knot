@@ -16,23 +16,14 @@ Prettier의 관리 대상은 `npm run format`과 `npm run format:check`로 통�
 
 ## 테스트 검사
 
-`.github/workflows/test.yml`은 같은 pull request에서 테스트를 실행한다. 모두 필수 체크이므로 하나라도 실패하면 merge할 수 없다.
-
-| 검사     | 책임                                                                       |
-| -------- | -------------------------------------------------------------------------- |
-| `vitest` | `test:unit`, `test:component`, `test:integration`을 각각 별도 job으로 실행 |
-| `e2e`    | Playwright `core` 실행. 재시도 후 통과한 flaky 테스트도 실패로 처리        |
+`.github/workflows/test.yml`은 같은 pull request에서 테스트를 실행한다. Playwright는 재시도 후 통과한 flaky 테스트도 실패로 처리한다.
 
 - 승격: 새 검사는 `dev` 대상 PR에서 연속 10회 코드와 무관한 실패가 없으면 필수 체크에 추가한다.
 - 롤백: 코드와 무관한 실패가 반복되면 필수 체크에서 빼고 원인을 Issue로 등록한다. 검사 실행은 유지한다.
 
-실제 외부 API 검증은 PR이 아니라 `.github/workflows/contract.yml`이 매일 실행한다. 기준은 [Contract Test](../__test/contract.md)를 따른다.
-
-배포된 운영 앱은 `.github/workflows/smoke.yml`이 매일 확인한다. 기준은 [Deployment Smoke](../__test/smoke.md)를 따른다.
-
 ## 브랜치 보호
 
-GitHub 브랜치 보호의 필수 상태 체크는 `static`, `vitest (unit)`, `vitest (component)`, `vitest (integration)`, `e2e`로 맞춘다. `dev`와 `main` 모두 최신 기준 브랜치 반영, 관리자 포함 적용, 선형 히스토리, 대화 해결을 요구하며 force-push와 삭제를 허용하지 않는다.
+`dev`와 `main` 모두 최신 기준 브랜치 반영, 관리자 포함 적용, 선형 히스토리, 대화 해결을 요구하며 force-push와 삭제를 허용하지 않는다.
 
 저장소 workflow의 `pull_request.branches`는 `dev`와 `main`을 모두 포함한다 — `main`으로 직접 PR하는 sync 등도 필수 체크가 정상적으로 생성된다.
 

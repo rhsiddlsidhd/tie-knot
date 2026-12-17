@@ -9,8 +9,7 @@ import { BotanicalInteraction } from "./BotanicalInteraction";
 // 애니메이션 프레임이 흐르기 전까지는 두 값이 일치한다 — 이 결정적인 마운트
 // 직후 상태(둘 다 같은 좌표)만 jsdom에서 검증한다. 이후 프레임에서 둘이
 // 갈라지며 덩굴손이 늘어나는 것은 실제 browser rAF 타이밍에 의존하는 애니메이션
-// geometry라 Component tier 범위 밖이다(docs/__test/component.md "Browser
-// Limitations").
+// geometry라 Component tier 범위 밖이다.
 const createMotionValue = (initial: number) => {
   const { result } = renderHook(() => useMotionValue(initial));
   return result.current;

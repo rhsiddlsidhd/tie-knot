@@ -69,7 +69,7 @@ describe("createStateContext", () => {
 
   it("Provider 밖에서 훅을 사용하면 에러를 던진다", () => {
     // 이 테스트는 의도된 throw 시나리오다 — React가 발생시키는 console.error를
-    // 이 테스트 범위에서만 억제하고 종료 전에 복구한다(docs/__test/component.md).
+    // 이 테스트 범위에서만 억제하고 종료 전에 복구한다.
     const consoleErrorSpy = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});

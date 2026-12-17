@@ -34,7 +34,7 @@ async function checkBeforeEdit(paths, timeoutMs = 180_000) {
           `TDD gate: ${relPath} 에 대응하는 ${tier} test 가 없다.`,
           "",
           `먼저 작성할 파일: ${recommended.path}`,
-          `tier: ${tier} — 작성 규칙은 docs/__test/${tier}.md 를 따른다.${jsxHint}`,
+          `tier: ${tier}${jsxHint}`,
           "",
           "test 를 먼저 쓰고 나서 이 편집을 다시 시도해라.",
           "이 파일이 정말 test 대상이 아니라면 tooling/tdd-gate/policy.json 의 exclude 에 추가해라.",

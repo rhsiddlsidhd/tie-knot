@@ -42,7 +42,7 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # 재시도 후 통과도 실패로 본다 — docs/__test/e2e.md
+      # 재시도 후 통과도 실패로 본다
       - run: npm run test:e2e -- --fail-on-flaky-tests
       - uses: actions/upload-artifact@v4
         if: failure()

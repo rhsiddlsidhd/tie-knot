@@ -28,7 +28,7 @@ permissionMode: auto
 
 - 입력: 리더가 전달하는 `_workspace/{domain}/{name}/00_requirements.json`
 - 출력: `_workspace/{domain}/{name}/01_api_contract.md` — 엔드포인트별로 `경로/메서드/채널/요청 shape/응답 shape/에러 카테고리/인증 필요 여부/즉시응답or비동기` 명시
-- 스키마 초안이 있으면 실제 `*.schema.ts` 파일로 작성 (설계 단계 초안이므로 Phase2에서 backend-impl이 다듬을 수 있음을 감안). **스키마도 TDD gate 대상이다** — 새 스키마 파일은 대응 `*.schema.unit.test.ts`를 먼저 써서 red를 만든 뒤에야 쓸 수 있다. 테스트까지 쓸 여력이 없으면 파일을 만들지 말고 `01_api_contract.md`에 코드블록 초안으로만 남기고 Phase2에 위임한다
+- 스키마 초안은 `*.schema.ts`로 작성하고 Phase2에서 backend-impl이 다듬는다. 설계 단계에서 파일로 작성하지 않은 초안은 `01_api_contract.md`에 코드 블록으로 남겨 backend-impl에 구현을 위임한다.
 
 ## 팀 통신 프로토콜
 

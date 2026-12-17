@@ -10,9 +10,7 @@
 
 - **인증 흐름** — Proxy(낙관적 검사)→`page.tsx`(재검증)→Service(재확인) 3중 게이트로
   어느 레이어도 상위 통과를 신뢰하지 않는 인가 구조. ([인증 흐름](#인증-흐름) 참고)
-- **AI 활용 — 하네스 엔지니어링** — 에이전트의 Write/Edit를 hook으로 가로채 테스트
-  없는 구현을 차단하는 자체 TDD 게이트와, 설계→구현→검증→PR을 조율하는 멀티에이전트
-  하네스. ([AI 활용](#ai-활용--하네스-엔지니어링) 참고)
+- **AI 활용 — 하네스 엔지니어링** — 훅 기반 TDD 게이트와 설계→구현→검증→PR을 조율하는 멀티에이전트 하네스. ([AI 활용](#ai-활용--하네스-엔지니어링) 참고)
 
 ## Tech Stack
 
@@ -24,7 +22,7 @@
 - **Auth**: JWT(`jose`) + `bcryptjs`
 - **Payment**: PortOne (구 아임포트)
 - **External services**: Cloudinary(이미지), Kakao Maps(지도), Daum Postcode(우편번호), Nodemailer
-- **Test**: Vitest(unit/component/integration), Playwright(e2e)
+- **Test**: Vitest, Playwright
 
 ## Getting Started
 
@@ -68,12 +66,6 @@ npm run dev
 | `npm run test:contract`           | 실제 외부 API 응답 형식 검사                         |
 | `npm run test:smoke`              | 배포된 운영 앱 응답 검사                             |
 | `npm run bench:admin-products`    | 관리자 상품 목록 정렬 속도 측정(로컬 전용)           |
-
-## Testing
-
-Unit → Integration → E2E 3계층 테스트를 따른다. 각 계층의 책임
-경계, 파일 명명·위치 규칙은 [`docs/__test/README.md`](docs/__test/README.md)에 정의돼
-있다.
 
 ## Design Highlights
 
@@ -123,32 +115,12 @@ Proxy 통과를 인가 완료로 취급하지 않는다 — 낙관적 체크일 
 이 저장소는 Claude Code/Codex 같은 AI 코딩 에이전트를 보조 도구가 아니라 정해진
 프로세스를 따르는 팀원으로 편입시키는 자체 하네스를 갖추고 있다.
 
-### TDD Gate — 에이전트 편집을 테스트 우선으로 강제한다
+### TDD Gate
 
-[`tooling/tdd-gate/`](tooling/tdd-gate)는 Claude Code/Codex 훅(`PreToolUse`,
-`PostToolUse`, `Stop`)에 꽂혀, 에이전트가 테스트 없이 구현 코드부터 쓰는 경로를
-차단한다.
-
-```
-에이전트가 src/*.ts 수정 시도
-  ▼
-PreToolUse hook (hook.mjs pre)
-  │  해당 파일을 커버하는 테스트가 먼저 "실패" 상태로 기록됐는지 확인
-  │  실패 기록 없음 ──▶ permissionDecision: deny (편집 차단, 사유 반환)
-  ▼  통과
-Write / Edit 실행
-  ▼
-PostToolUse hook (hook.mjs post)
-  │  이번 편집을 세션에 기록 (recordEdits)
-  ▼
-Stop hook (hook.mjs stop)
-  │  세션 종료 전 테스트 재실행 — 여전히 실패/미작성 ──▶ decision: block
-```
-
-`policy.json`이 계층별 제외 glob(`page.tsx`/`layout.tsx`/타입 전용 파일처럼 동작을
-직접 소유하지 않는 파일)을 관리하고, Claude Code와 Codex 양쪽 payload를 각각
-`adapters/claude.mjs` / `adapters/codex.mjs`로 정규화해 같은 게이트 로직
-(`core/gate.mjs`)을 공유한다 — 에이전트 종류가 바뀌어도 강제 규칙은 하나다.
+[`tooling/tdd-gate/hook.mjs`](tooling/tdd-gate/hook.mjs)는 Claude Code와 Codex의
+`PreToolUse`, `PostToolUse`, `Stop` 이벤트를 각각 `pre`, `post`, `stop`으로 처리한다.
+`adapters/claude.mjs`와 `adapters/codex.mjs`가 각 도구의 입력을 정규화해
+`core/gate.mjs`의 게이트 로직을 공유한다.
 
 ### feature-team-orchestrator — 설계 팬아웃 멀티에이전트 하네스
 
@@ -168,6 +140,5 @@ Stop hook (hook.mjs stop)
 - [`docs/decisions/`](docs/decisions/README.md) — 아키텍처 결정 기록(ADR)
 - [`docs/security/`](docs/security/README.md) — 인증/인가, 접근 제어
 - [`docs/validation/`](docs/validation/README.md) — 테스트 인프라, CI 게이트
-- [`docs/__test/`](docs/__test/README.md) — 테스트 설계 원칙과 티어별 규칙
 
 작업에 적용되는 코딩 지침은 해당 `AGENTS.md`를 우선 확인한다.

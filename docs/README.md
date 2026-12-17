@@ -10,7 +10,7 @@
 | [결정 기록](decisions/README.md)   | 중요한 아키텍처 선택의 배경, 대안 및 결과 |
 | [보안](security/README.md)         | 인증·인가와 접근 제어 경계                |
 | [컨벤션](conventions/README.md)    | 프로젝트 전반의 명명 및 작성 규칙         |
-| [검증](validation/README.md)       | 정적 검증과 테스트 전략                   |
+| [검증](validation/README.md)       | 검증 도구와 CI 운영                       |
 
 ## 문서 배치 원칙
 

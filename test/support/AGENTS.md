@@ -4,28 +4,14 @@
 
 ## Overview
 
-여러 테스트 파일이 공유하는 지원 자산 전담 — 실행 인프라(`setup/`), DB 헬퍼(`db.ts`), 도메인 픽스처(`factories/`).
+테스트에서 공유하는 DB 헬퍼와 팩토리, 실행 환경 설정을 관리한다.
 
-제품 런타임 축인 `src/` 밖에서 테스트타임 자산만 관리한다. 내용물도 server 전용(`db.ts`, `factories/`, `setup/mongo-server.ts`)과 client 전용(`setup/jsdom-polyfill.ts`)이 섞여 있어 어느 한쪽 제품 트리에 속하지 않는다.
-
-## Structure
-
-```
-test/support/
-├── index.ts        # 배럴 — db.ts + factories만 재수출(setup/ 제외)
-├── db.ts           # clearCollections — 테스트가 직접 호출
-├── setup/          # vitest.config.ts 전용 진입점
-│   ├── mongo-server.ts    # globalSetup: mongod replSet 기동/종료
-│   ├── block-network.ts   # setupFiles: 외부 네트워크 차단(구현은 network-guard.ts)
-│   └── jsdom-polyfill.ts  # setupFiles: jsdom 미구현 API 대체
-└── factories/      # 도메인당 파일 1개, src/server/models/와 1:1
-    ├── index.ts
-    └── {도메인}.factory.ts
-```
+- `index.ts`는 `db.ts`와 `factories/`만 재수출한다. 테스트에서 `db.ts`의 `clearCollections`를 직접 호출한다.
+- `setup/mongo-server.ts`는 Vitest의 `globalSetup`에서 MongoDB replica set을 시작하고 종료한다.
+- Vitest의 `setupFiles`에서 `setup/block-network.ts`는 `network-guard.ts`로 외부 연결을 차단하고, `setup/jsdom-polyfill.ts`는 jsdom에 없는 API를 보완한다.
 
 ## Critical Convention
 
-- **이 폴더에 테스트 파일(`*.unit.test.ts(x)`, `*.component.test.ts(x)`, `*.integration.test.ts(x)`)을 두지 않는다** — Unit과 브라우저 data flow Integration은 대상 파일 옆에 colocate하고 MongoDB Integration은 `test/integration/`에 둔다(`docs/__test/README.md`). 이 폴더는 지원 자산 전용이다.
 - **`setup/` 하위는 `vitest.config.ts`에서만 참조하고 배럴(`index.ts`)에 넣지 않는다** — `jsdom-polyfill.ts`는 import되는 즉시 전역(`Element.prototype`, `globalThis.ResizeObserver` 등)을 변조하므로, 배럴에 실리면 `@test/support`를 import하는 것만으로 node 환경 테스트까지 이 부수효과를 받는다.
 - **jsdom 폴리필은 `jsdom-polyfill.ts`의 `if (typeof window !== "undefined")` 가드 안에 추가한다** — 가드 밖에 쓰면 `// @vitest-environment node`로 도는 service/action 테스트가 `Element is not defined`로 터진다.
 - **팩토리는 순수 객체만 리턴하고 DB에 쓰지 않는다** — `Model.create()` 호출은 테스트가 직접 한다. 팩토리가 DB까지 건드리면 어떤 문서가 언제 저장됐는지가 테스트 본문에서 안 보인다.

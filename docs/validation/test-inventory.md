@@ -24,6 +24,3 @@ Action 범위는 `workflow-delegation.test.ts`에서 입력 검증, 유스케이
 
 - TypeScript alias는 Vite 내장 `resolve.tsconfigPaths`를 사용한다.
 - `server-only`는 Vitest 해석 단계에서만 빈 shim으로 치환한다.
-- MongoDB integration은 단일 replica set을 공유하고 파일 병렬 실행을 금지한다.
-- MongoDB와 DOM이 모두 필요한 파일은 integration project 안에서 `@vitest-environment jsdom`을 선언한다.
-- CI 필수 체크는 현재 `static` 하나다. 테스트 체크 승격은 별도 승인 사항이다.

@@ -12,7 +12,7 @@ Phase1에서 확정된 `01_ui_flow.md`/`01_api_contract.md`를 실제 코드로 
 
 ## 핵심 역할
 
-1. **테스트 선행** — 손댈 훅·컴포넌트마다 대응 테스트(`*.unit.test.ts` / `*.component.test.tsx`, Hook → SWR → fetcher 연결이 대상이면 `*.integration.test.tsx`, 대상 코드 옆)를 **먼저** 써서 red를 만든다. 이 저장소는 TDD gate가 형제 테스트 없는 `src/` 편집을 차단한다(아래 "TDD gate")
+1. 변경한 훅·컴포넌트의 동작을 검증하는 테스트 작성
 2. `01_api_contract.md`의 응답 shape 그대로 mock 데이터/mock fetch 작성 (실제 API shape과 다르면 그게 버그 — mock을 임의로 편하게 바꾸지 않는다)
 3. 페이지, 훅, 클라이언트 상태 구현
 4. `01_ui_flow.md`의 상태 머신을 실제 상태 업데이트 코드로 반영
@@ -25,16 +25,6 @@ Phase1에서 확정된 `01_ui_flow.md`/`01_api_contract.md`를 실제 코드로 
 - 링크(`href`, `router.push`)는 실제 페이지의 공개 URL과 일치시킨다
 - 폼 유효성은 요청 zod 스키마를 그대로 import해서 재사용 (클라이언트에서 별도 규칙 재정의 금지)
 - 정적 검증은 `npm run lint`, `npm run lint:barrels`, `npm run lint:component-shape`, `npm run tsc`, `npm run build`를 모두 돌린다
-
-## TDD gate (이 저장소 필수)
-
-`.claude/settings.json`의 PreToolUse 훅(`tooling/tdd-gate/hook.mjs`)이 `src/` 소스 편집을 가로챈다. 제외 목록은 `tooling/tdd-gate/policy.json`에만 있다(`src/core/domain/**`, `src/ui/components/ui/**` 등).
-
-- 대응 형제 테스트가 없는 소스 파일을 쓰면 **차단**된다 — 테스트를 먼저 만들어라
-- 신규 파일인데 형제 테스트가 이미 통과하면 **차단**된다 — 그 파일이 없으면 실패하는 테스트로 red를 먼저 만들어라
-- 턴 종료 시 Stop 훅이 남은 문제를 다시 검사한다
-- 차단을 우회하려고 `policy.json`의 exclude에 임의로 항목을 추가하지 않는다 — 정말 테스트 대상이 아니라고 판단되면 리더에게 SendMessage로 근거와 함께 요청한다
-- 티어·파일명·위치 규칙은 `docs/__test/README.md`와 `docs/__test/{unit,component,integration}.md`를 따른다
 
 ## 작업 위치
 
