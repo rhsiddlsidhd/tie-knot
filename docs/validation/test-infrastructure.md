@@ -43,6 +43,7 @@ DB 하나를 공유하므로 worker는 로컬과 CI 모두 1개다. 기본 실�
 - `npm test`: 전체 Vitest project
 - `npm run test:e2e`: Playwright core 시나리오
 - `npm run test:contract`: 실제 외부 API 응답 형식(별도 설정, `npm test`에 미포함)
+- `npm run test:smoke`: 배포된 운영 앱 응답(별도 설정, `npm test`에 미포함)
 
 `dbConnect()`는 연결 시점에 테스트 URI를 선택하고 검증해야 한다. 모듈 로드 시점에 DB 환경을 요구하면 MongoDB를 띄우지 않는 unit 테스트도 이 모듈을 그래프에 포함하는 것만으로 실패한다.
 

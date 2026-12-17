@@ -47,7 +47,7 @@ describe("DateField", () => {
   });
 
   it("달력에서 선택한 날짜가 버튼 텍스트와 hidden input 값에 반영된다", async () => {
-    // 달력은 오늘이 속한 달로 열린다.
+    // 선택한 날짜가 없으면 달력은 오늘이 속한 달로 열린다.
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 4, 10) });
     const user = userEvent.setup();
     const { container } = render(
@@ -66,6 +66,26 @@ describe("DateField", () => {
       'input[name="weddingDate"]',
     ) as HTMLInputElement;
     expect(hiddenInput.value).toBe("2026-05-15");
+  });
+
+  it("저장된 날짜가 있으면 달력이 그 날짜의 달로 열린다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 4, 10) });
+    const user = userEvent.setup();
+    render(
+      <DateField
+        id="weddingDate"
+        name="weddingDate"
+        defaultValue={new Date(2026, 8, 20)}
+      >
+        예식일
+      </DateField>,
+    );
+
+    await user.click(screen.getByText("2026년 9월 20일"));
+
+    expect(await screen.findByRole("grid")).toHaveAccessibleName(
+      "September 2026",
+    );
   });
 
   it("defaultValue가 리렌더 중 바뀌면 값이 재동기화된다", () => {

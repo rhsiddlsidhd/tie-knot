@@ -456,6 +456,17 @@ describe("order", () => {
         // 990 × 0.85 = 841.5
         expect(result.finalPrice).toBe(841);
       });
+
+      it("할인율을 적용해도 소수 계산 오차로 1원이 줄지 않는다", async () => {
+        const input = await buildPricedOrderInput({ price: 10000 });
+
+        const result = await createOrderService({
+          ...input,
+          discountRate: 0.8,
+        });
+
+        expect(result.finalPrice).toBe(2000);
+      });
     });
 
     describe("서버 기준 상품 정보", () => {
