@@ -44,6 +44,18 @@ const buildSortedEntries = (
     })),
   ].sort((a, b) => a.order - b.order);
 
+const isWithinHref = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
+
+// 하위 경로(/admin/products/new, /admin/premium-features/{id}/products)에서도 메뉴 하나가
+// 활성으로 보이도록, 현재 경로를 포함하는 메뉴 경로 중 가장 긴 것을 고른다.
+const findActiveHref = (pathname: string, hrefs: string[]) =>
+  hrefs
+    .filter((href) => isWithinHref(pathname, href))
+    .reduce<
+      string | null
+    >((longest, href) => (longest === null || href.length > longest.length ? href : longest), null);
+
 // 현재 경로는 라우트 쪽(layout)이 읽어 넘긴다 — 공용 컴포넌트는 라우터 훅을 쓰지 않는다.
 const SidebarNavigationMenu = ({
   type,
@@ -56,7 +68,25 @@ const SidebarNavigationMenu = ({
 }) => {
   const { state, isMobile } = useSidebar();
   const { groups, links } = NAVIGATION_BY_TYPE[type];
-  const [openGroupIds, setOpenGroupIds] = useState<Set<string>>(new Set());
+  const activeHref = findActiveHref(pathname, [
+    ...groups.flatMap((group) => group.submenu.map((subItem) => subItem.href)),
+    ...links.map((link) => link.href),
+  ]);
+  const activeGroupId =
+    groups.find((group) =>
+      group.submenu.some((subItem) => subItem.href === activeHref),
+    )?.id ?? null;
+  const [openGroupIds, setOpenGroupIds] = useState<Set<string>>(
+    () => new Set(activeGroupId ? [activeGroupId] : []),
+  );
+  // 다른 그룹의 메뉴로 이동했을 때만 그 그룹을 펼친다. 펼친 뒤에는 사용자가 접을 수 있다.
+  const [expandedForGroupId, setExpandedForGroupId] = useState(activeGroupId);
+  if (expandedForGroupId !== activeGroupId) {
+    setExpandedForGroupId(activeGroupId);
+    if (activeGroupId) {
+      setOpenGroupIds((prev) => new Set(prev).add(activeGroupId));
+    }
+  }
   const isCollapsedRail = state === "collapsed" && !isMobile;
 
   const toggleGroup = (id: string) => {
@@ -84,7 +114,7 @@ const SidebarNavigationMenu = ({
               <SidebarMenuButton
                 asChild
                 tooltip={entry.label}
-                isActive={pathname === entry.href}
+                isActive={activeHref === entry.href}
               >
                 <Link href={entry.href} onClick={onNavigate}>
                   {ItemIcon ? <ItemIcon /> : null}
@@ -100,6 +130,7 @@ const SidebarNavigationMenu = ({
         const groupButton = (
           <SidebarMenuButton
             type="button"
+            isActive={entry.id === activeGroupId}
             tooltip={isCollapsedRail ? undefined : entry.label}
             aria-expanded={isCollapsedRail ? undefined : isOpen}
             onClick={isCollapsedRail ? undefined : () => toggleGroup(entry.id)}
@@ -133,7 +164,7 @@ const SidebarNavigationMenu = ({
                       onClick={onNavigate}
                       className={cn(
                         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground block rounded-sm px-2 py-1.5 text-sm",
-                        pathname === subItem.href &&
+                        activeHref === subItem.href &&
                           "bg-sidebar-accent text-sidebar-accent-foreground",
                       )}
                     >
@@ -155,7 +186,7 @@ const SidebarNavigationMenu = ({
                   <SidebarMenuSubItem key={subItem.id}>
                     <SidebarMenuSubButton
                       asChild
-                      isActive={pathname === subItem.href}
+                      isActive={activeHref === subItem.href}
                     >
                       <Link href={subItem.href} onClick={onNavigate}>
                         {subItem.label}
