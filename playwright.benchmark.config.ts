@@ -10,10 +10,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   workers: 1,
   retries: 0,
-  reporter: [
-    ["list"],
-    ["json", { outputFile: "test-results/admin-products-benchmark.json" }],
-  ],
+  reporter: [["list"], ["json", { outputFile: "test-results/benchmark.json" }]],
   use: { ...baseConfig.use, ...devices["Desktop Chrome"], baseURL },
   webServer: {
     command: "node scripts/e2e/server.mjs",
