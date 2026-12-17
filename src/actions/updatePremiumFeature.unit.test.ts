@@ -48,13 +48,16 @@ describe("updatePremiumFeature", () => {
     );
   });
 
-  it("featureId가 없으면 서비스를 호출하지 않는다", async () => {
+  it("featureId가 없으면 서비스를 호출하지 않고 VALIDATION을 리턴한다", async () => {
     const formData = buildFormData();
     formData.delete("featureId");
 
     const result = await updatePremiumFeature(null, formData);
 
-    expect(result.success).toBe(false);
+    expect(result).toMatchObject({
+      success: false,
+      error: { category: "VALIDATION" },
+    });
     expect(updatePremiumFeatureAsAdminService).not.toHaveBeenCalled();
   });
 });

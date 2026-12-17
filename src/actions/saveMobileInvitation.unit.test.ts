@@ -67,7 +67,10 @@ describe("saveMobileInvitation", () => {
 
     const result = await saveMobileInvitation(null, formData);
 
-    expect(result.success).toBe(false);
+    expect(result).toMatchObject({
+      success: false,
+      error: { category: "VALIDATION" },
+    });
     expect(saveMobileInvitationForCurrentUser).not.toHaveBeenCalled();
   });
 

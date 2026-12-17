@@ -41,7 +41,7 @@ import {
 } from "@/services/product";
 import page from "@/app/(public)/page";
 
-// product.service.test.ts / PopularProductsSection.integration.test.tsx와 동일한 헬퍼.
+// product.integration.test.ts와 동일한 헬퍼.
 const likeNTimes = async (productId: string, n: number) => {
   for (let i = 0; i < n; i++) {
     await updateProductLikeService(

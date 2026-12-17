@@ -33,7 +33,10 @@ describe("openApp", () => {
   it("openTmap: 3초 뒤에도 안 돌아오면 네이버 지도 웹으로 폴백한다", () => {
     openApp.openTmap("서울시청");
 
-    vi.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(2999);
+    expect(window.open).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
 
     expect(window.open).toHaveBeenCalledWith(
       expect.stringContaining("map.naver.com"),
@@ -48,7 +51,10 @@ describe("openApp", () => {
       address: "서울시청",
     });
 
-    vi.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(2999);
+    expect(window.open).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
 
     expect(window.open).toHaveBeenCalledWith(
       expect.stringContaining("map.naver.com"),
@@ -63,7 +69,10 @@ describe("openApp", () => {
       address: "서울시청",
     });
 
-    vi.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(2999);
+    expect(window.open).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
 
     expect(window.open).toHaveBeenCalledWith(
       expect.stringContaining("map.kakao.com"),

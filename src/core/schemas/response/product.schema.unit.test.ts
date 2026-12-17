@@ -75,7 +75,7 @@ describe("ProductResponseSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("theme이 blossom/default가 아니면 실패한다", () => {
+  it("theme이 정해진 테마가 아니면 실패한다", () => {
     const result = ProductResponseSchema.safeParse(
       buildValidProduct({ theme: "sunset" }),
     );

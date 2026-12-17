@@ -114,6 +114,60 @@ describe("user", () => {
       );
     });
 
+    describe("재요청 제한", () => {
+      const NOW = new Date("2026-08-10T12:01:00.000+09:00");
+
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+        vi.stubEnv("NODE_ENV", "production");
+        vi.stubEnv("DEPLOYMENT_BASE_URL", "https://tie-knot-pi.vercel.app");
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      const createUserRequestedAt = async (requestedAt: string) => {
+        const input = buildUserInput();
+        const user = await UserModel.create(input);
+        await UserModel.updateOne(
+          { _id: user._id },
+          { $set: { lastPasswordResetRequestedAt: new Date(requestedAt) } },
+        );
+        return input.email;
+      };
+
+      it.each([
+        { label: "60초 1ms 전", requestedAt: "2026-08-10T12:00:00.001+09:00" },
+        { label: "60초 정각", requestedAt: "2026-08-10T12:00:00.000+09:00" },
+      ])(
+        "마지막 요청 뒤 $label이면 거부하고 메일을 보내지 않는다",
+        async ({ requestedAt }) => {
+          const email = await createUserRequestedAt(requestedAt);
+
+          await expect(
+            requestPasswordResetService(email),
+          ).rejects.toMatchObject({
+            category: "VALIDATION",
+            message: "잠시 후 다시 시도해주세요.",
+          });
+          expect(sendEmailMock).not.toHaveBeenCalled();
+        },
+      );
+
+      it("마지막 요청 뒤 60초가 지나면 메일을 보내고 요청 시각을 갱신한다", async () => {
+        const email = await createUserRequestedAt(
+          "2026-08-10T11:59:59.999+09:00",
+        );
+
+        await requestPasswordResetService(email);
+
+        expect(sendEmailMock).toHaveBeenCalledOnce();
+        const saved = await UserModel.findOne({ email }).lean();
+        expect(saved?.lastPasswordResetRequestedAt).toEqual(NOW);
+      });
+    });
+
     it("선택된 base url 환경변수가 없으면 INTERNAL을 던진다", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("DEPLOYMENT_BASE_URL", "");
@@ -224,12 +278,17 @@ describe("user", () => {
     });
 
     it("탈퇴(deletedAt: 비-null)한 유저는 갱신되지 않는다", async () => {
-      const input = buildUserInput({ deletedAt: new Date() });
+      const input = buildUserInput({
+        deletedAt: new Date(),
+        password: "old-hashed",
+      });
       await UserModel.create(input);
 
       const result = await changePassword(input.email, "new-password");
 
       expect(result).toBe(false);
+      const saved = await UserModel.findOne({ email: input.email }).lean();
+      expect(saved?.password).toBe("old-hashed");
     });
   });
 

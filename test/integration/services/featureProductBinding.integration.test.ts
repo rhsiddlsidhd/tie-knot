@@ -255,7 +255,7 @@ describe("featureProductBinding", () => {
   });
 
   describe("attachPremiumFeatureToProductService", () => {
-    it("상품의 featureIds에 기능을 추가한다", async () => {
+    it("기존 기능을 유지한 채 상품의 featureIds에 기능을 추가한다", async () => {
       const other = await FeatureModel.create(
         buildFeatureDocumentInput({ code: "OTHER" }),
       );
@@ -267,7 +267,10 @@ describe("featureProductBinding", () => {
       await attachPremiumFeatureToProductService(productId, featureId);
 
       const saved = await ProductModel.findById(productId).lean();
-      expect(saved?.featureIds?.map(String)).toContain(featureId);
+      expect(saved?.featureIds?.map(String)).toEqual([
+        String(other._id),
+        featureId,
+      ]);
     });
 
     it("이미 붙어 있으면 중복으로 넣지 않는다", async () => {

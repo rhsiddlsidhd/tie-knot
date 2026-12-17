@@ -18,7 +18,7 @@ const buildParams = (orderId: string) => ({
   params: Promise.resolve({ orderId }),
 });
 
-describe("GET /api/invitations/[orderId]", () => {
+describe("GET /api/mobile-invitations/[orderId]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

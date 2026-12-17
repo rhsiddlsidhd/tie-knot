@@ -29,10 +29,13 @@ describe("useDebouncedValue", () => {
     );
 
     rerender({ value: "ab", delay: 300 });
+    act(() => {
+      vi.advanceTimersByTime(299);
+    });
     expect(result.current).toBe("a");
 
     act(() => {
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(1);
     });
 
     expect(result.current).toBe("ab");

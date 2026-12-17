@@ -286,6 +286,7 @@ describe("product", () => {
       expect(result).toEqual({
         minQuantity: 2,
         maxQuantity: 5,
+        status: "active",
         category: "mobile-invitation",
         originalPrice: 10000,
         discountedPrice: 7000,
@@ -1364,6 +1365,7 @@ describe("product", () => {
 
       const deleted = await ProductModel.findById(saved!._id).lean();
       expect(deleted?.status).toBe("deleted");
+      expect(deleted?.deletedAt).toBeInstanceOf(Date);
     });
 
     it("존재하지 않는 id면 false를 리턴한다", async () => {

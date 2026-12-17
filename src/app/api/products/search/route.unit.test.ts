@@ -50,7 +50,7 @@ describe("GET /api/products/search", () => {
     expect(searchProductsService).toHaveBeenCalledWith("돌잔");
   });
 
-  it("q가 101자를 넘으면 400 VALIDATION을 리턴하고 서비스는 호출되지 않는다", async () => {
+  it("q가 100자를 넘으면 400 VALIDATION을 리턴하고 서비스는 호출되지 않는다", async () => {
     const res = await GET(buildRequest(`?q=${"가".repeat(101)}`));
     const body = await res.json();
 

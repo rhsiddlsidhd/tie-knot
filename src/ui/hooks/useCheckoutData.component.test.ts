@@ -51,18 +51,18 @@ describe("useCheckoutData", () => {
     expect(routerReplaceMock).not.toHaveBeenCalled();
   });
 
-  it("hydration 후 order가 없으면 에러 메시지와 함께 /products로 이동한다", () => {
+  it("hydration 후 order가 없으면 에러 메시지와 함께 홈으로 이동한다", () => {
     mockState({ order: null, _hasHydrated: true });
 
     const { result } = renderHook(() => useCheckoutData());
 
     expect(result.current.error).toBe(
-      "주문 정보가 없습니다. 상품 페이지로 이동합니다.",
+      "주문 정보가 없습니다. 홈으로 이동합니다.",
     );
     expect(toast.error).toHaveBeenCalledWith(
-      "주문 정보가 없습니다. 상품 페이지로 이동합니다.",
+      "주문 정보가 없습니다. 홈으로 이동합니다.",
     );
-    expect(routerReplaceMock).toHaveBeenCalledWith("/products");
+    expect(routerReplaceMock).toHaveBeenCalledWith("/");
   });
 
   it("order가 있으면 이동하지 않는다", () => {
@@ -95,9 +95,9 @@ describe("useCheckoutData", () => {
       const { result } = renderHook(() => useCheckoutData());
 
       expect(result.current.error).toBe(
-        "주문 정보가 없습니다. 상품 페이지로 이동합니다.",
+        "주문 정보가 없습니다. 홈으로 이동합니다.",
       );
-      expect(routerReplaceMock).toHaveBeenCalledWith("/products");
+      expect(routerReplaceMock).toHaveBeenCalledWith("/");
     },
   );
 });

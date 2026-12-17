@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { LoginForm } from "./LoginForm";
 
 describe("LoginForm", () => {
-  it("제출 시 action이 호출된다", async () => {
-    const action = vi.fn();
+  it("제출하면 입력한 이메일과 비밀번호를 action에 전달한다", async () => {
+    const action = vi.fn<(formData: FormData) => void>();
     const user = userEvent.setup();
     render(<LoginForm action={action} pending={false} />);
 
@@ -13,7 +13,10 @@ describe("LoginForm", () => {
     await user.type(screen.getByLabelText("비밀번호"), "password1234");
     await user.click(screen.getByRole("button", { name: "로그인" }));
 
-    expect(action).toHaveBeenCalled();
+    expect(action).toHaveBeenCalledOnce();
+    const formData = action.mock.calls[0][0];
+    expect(formData.get("email")).toBe("a@b.com");
+    expect(formData.get("password")).toBe("password1234");
   });
 
   it("비밀번호 찾기/회원가입/아이디 찾기 링크를 보여준다", () => {
