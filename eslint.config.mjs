@@ -169,6 +169,67 @@ const eslintConfig = [
               from: "./src/actions",
               message: "서비스는 action을 모른다",
             },
+            // Atomic 계층은 아래 방향으로만 의존한다. ui는 shadcn 원본이라 어떤 계층도 모른다.
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/ui/components/atoms",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/ui/components/molecules",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/ui/components/organisms",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/ui/components/templates",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/atoms",
+              from: "./src/ui/components/molecules",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/atoms",
+              from: "./src/ui/components/organisms",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/atoms",
+              from: "./src/ui/components/templates",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/molecules",
+              from: "./src/ui/components/organisms",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/molecules",
+              from: "./src/ui/components/templates",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/organisms",
+              from: "./src/ui/components/templates",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
           ],
         },
       ],
@@ -369,36 +430,68 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/app/**/_components/**/*.{ts,tsx}"],
-    ignores: [
-      "src/app/**/_components/**/*.test.ts",
-      "src/app/**/_components/**/*.test.tsx",
-    ],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@/actions/*"],
-              allowTypeImports: true,
-              message:
-                "Server Action을 결합하는 컴포넌트는 _components가 아니라 동급 _containers에 둔다 — src/app/AGENTS.md §Structure",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
     files: ["src/actions/**/*.unit.test.ts"],
     rules: {
       "import/no-restricted-paths": "off",
     },
   },
   {
+    // 공용 컴포넌트는 데이터 조회·Server Action·라우터 훅·전역 스토어에 묶이지 않는다.
+    // 값은 props, 동작은 callback으로 받고, 이런 결합은 라우트(page.tsx·_components)나 layout이 맡는다.
+    files: [
+      "src/ui/components/{atoms,molecules,organisms,templates}/**/*.{ts,tsx}",
+    ],
+    ignores: [
+      "src/ui/components/**/*.test.ts",
+      "src/ui/components/**/*.test.tsx",
+    ],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/navigation",
+              importNames: [
+                "useRouter",
+                "usePathname",
+                "useSearchParams",
+                "useParams",
+                "useSelectedLayoutSegment",
+                "useSelectedLayoutSegments",
+              ],
+              message:
+                "공용 컴포넌트는 라우터 훅을 쓰지 않는다 — 경로·이동은 props와 callback으로 받는다",
+            },
+            {
+              name: "swr",
+              message:
+                "공용 컴포넌트는 데이터를 조회하지 않는다 — 값은 props로 받는다",
+            },
+          ],
+          patterns: [
+            {
+              group: [
+                "swr/*",
+                "@/actions/*",
+                "@/services/*",
+                "@/ui/stores",
+                "@/ui/stores/*",
+              ],
+              allowTypeImports: true,
+              message:
+                "공용 컴포넌트는 데이터 조회·Server Action·서비스·전역 스토어에 묶이지 않는다",
+            },
+          ],
+        },
+      ],
+      // 같은 계층 조합을 허용하는 대신 순환은 막는다.
+      "import/no-cycle": "error",
+    },
+  },
+  {
     // ui와 atoms는 flat 구조라 kebab-case 파일명, molecules/organisms/templates는
-    // 컴포넌트별 디렉토리(PascalCase)와 파일명이 일치해야 한다 — src/ui/components/AGENTS.md
+    // 컴포넌트별 디렉토리(PascalCase)와 파일명이 일치해야 한다 — docs/decisions/0007-per-component-directory-barrel.md
     files: ["src/ui/components/**/*.{ts,tsx}"],
     plugins: {
       "check-file": checkFile,

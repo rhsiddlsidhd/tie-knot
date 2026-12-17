@@ -1,4 +1,4 @@
-// src/ui/components/AGENTS.md: ui와 atoms는 flat 구조를 유지하고, molecules/organisms/templates는
+// docs/decisions/0007-per-component-directory-barrel.md: ui와 atoms는 flat 구조를 유지하고, molecules/organisms/templates는
 // 컴포넌트마다 동일 이름 디렉토리(`{Component}/{Component}.tsx`)를 둔다.
 //
 // eslint-plugin-check-file은 이름 케이스만 검사하고 "이 파일이 여기 직접 있으면 안 된다"는
@@ -36,7 +36,7 @@ for (const tier of NESTED_TIERS) {
 
 if (problems.length > 0) {
   console.error(
-    `컴포넌트 티어 구조 위반 ${problems.length}건 — src/ui/components/AGENTS.md\n`,
+    `컴포넌트 티어 구조 위반 ${problems.length}건 — docs/decisions/0007-per-component-directory-barrel.md\n`,
   );
   problems.forEach((p) => console.error(`  ${p}`));
   process.exit(1);
