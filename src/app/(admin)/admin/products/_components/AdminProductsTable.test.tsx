@@ -312,4 +312,28 @@ describe("AdminProductsTable", () => {
       screen.queryByText("등록된 상품이 없습니다"),
     ).not.toBeInTheDocument();
   });
+
+  it("상태 필터만 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({
+        items: [],
+        params: { softDeleted: null, status: "active", type: null },
+      }),
+    );
+    renderTable();
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
+  });
+
+  it("휴지통 보기는 필터로 보지 않고 휴지통 빈 목록 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({
+        items: [],
+        params: { softDeleted: "true", status: null, type: null },
+      }),
+    );
+    renderTable();
+
+    expect(screen.getByText("삭제된 상품이 없습니다")).toBeInTheDocument();
+  });
 });

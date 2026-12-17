@@ -49,10 +49,13 @@ interface DataTableProps<T, S extends string> {
   filters?: ReactNode;
   search: DataTableSearch;
   emptyDescription: string;
+  // 검색어 없이 필터만 걸린 빈 목록을 "데이터 없음"과 구분하기 위한 값이다.
+  isFiltered?: boolean;
   renderRow: (item: T) => ReactNode;
 }
 
 const SEARCH_EMPTY_DESCRIPTION = "검색 결과가 없습니다";
+const FILTERED_EMPTY_DESCRIPTION = "조건에 맞는 결과가 없습니다";
 
 const DataTable = <T, S extends string>({
   list,
@@ -60,6 +63,7 @@ const DataTable = <T, S extends string>({
   filters,
   search,
   emptyDescription,
+  isFiltered = false,
   renderRow,
 }: DataTableProps<T, S>) => {
   const items = list.items ?? [];
@@ -114,7 +118,11 @@ const DataTable = <T, S extends string>({
             isLoading={isLoading}
             hasItems={hasItems}
             emptyDescription={
-              list.q ? SEARCH_EMPTY_DESCRIPTION : emptyDescription
+              list.q
+                ? SEARCH_EMPTY_DESCRIPTION
+                : isFiltered
+                  ? FILTERED_EMPTY_DESCRIPTION
+                  : emptyDescription
             }
             onRetry={refresh}
           >

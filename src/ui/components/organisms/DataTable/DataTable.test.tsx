@@ -191,4 +191,19 @@ describe("DataTable", () => {
       2,
     );
   });
+
+  it("필터가 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    renderTable({ list: buildList({ items: [] }), isFiltered: true });
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
+  });
+
+  it("검색어와 필터가 함께 있으면 검색 결과 없음 문구를 우선한다", () => {
+    renderTable({
+      list: buildList({ items: [], q: "없는 이름" }),
+      isFiltered: true,
+    });
+
+    expect(screen.getByText("검색 결과가 없습니다")).toBeVisible();
+  });
 });

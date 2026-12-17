@@ -76,6 +76,11 @@ const AdminProductsTable = () => {
       emptyDescription={
         isDelete ? PRODUCT_EMPTY_MESSAGES.trash : PRODUCT_EMPTY_MESSAGES.active
       }
+      // 휴지통은 필터가 아니라 보기 전환이고, 휴지통에서는 필터를 숨긴다.
+      isFiltered={
+        !isDelete &&
+        (table.params.status !== null || table.params.type !== null)
+      }
       renderRow={(product) => (
         <ProductTableRow
           key={product._id}

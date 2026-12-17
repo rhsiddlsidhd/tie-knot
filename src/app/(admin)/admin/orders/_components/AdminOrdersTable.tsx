@@ -48,6 +48,7 @@ const AdminOrdersTable = () => {
         placeholder: "주문번호, 고객명, 이메일, 전화번호",
       }}
       emptyDescription="주문이 없습니다"
+      isFiltered={table.params.status !== null}
       renderRow={(order) => (
         <TableRow key={order.id}>
           <TableCell>{order.merchantUid}</TableCell>

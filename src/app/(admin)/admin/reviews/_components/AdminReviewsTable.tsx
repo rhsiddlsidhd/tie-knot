@@ -48,6 +48,7 @@ const AdminReviewsTable = () => {
       }
       search={{ label: "리뷰 검색", placeholder: "작성자 이메일, 상품명" }}
       emptyDescription="등록된 리뷰가 없습니다"
+      isFiltered={table.params.rating !== null}
       renderRow={(review) => (
         <TableRow key={review.id}>
           <TableCell>{review.productTitle}</TableCell>

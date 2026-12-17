@@ -51,6 +51,7 @@ const FeatureProductBindingTable = ({
       }
       search={{ label: "상품 검색", placeholder: "상품명으로 검색" }}
       emptyDescription="연결할 수 있는 프리미엄 상품이 없습니다"
+      isFiltered={table.params.attached !== null}
       renderRow={(product) => (
         <FeatureProductBindingRow
           key={product._id}

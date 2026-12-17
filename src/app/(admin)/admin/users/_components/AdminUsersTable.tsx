@@ -55,6 +55,7 @@ const AdminUsersTable = () => {
       }
       search={{ label: "사용자 검색", placeholder: "이름, 이메일" }}
       emptyDescription="회원이 없습니다"
+      isFiltered={table.params.role !== null || table.params.status !== null}
       renderRow={(user) => (
         <TableRow key={user.id}>
           <TableCell>{user.name}</TableCell>

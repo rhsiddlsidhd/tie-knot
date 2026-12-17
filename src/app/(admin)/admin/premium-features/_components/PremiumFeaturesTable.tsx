@@ -49,6 +49,7 @@ const PremiumFeaturesTable = () => {
       }
       search={{ label: "기능 검색", placeholder: "기능 코드, 기능 이름" }}
       emptyDescription="등록된 기능이 없습니다"
+      isFiltered={table.params.status !== null}
       renderRow={(feature) => (
         <TableRow key={feature._id}>
           <TableCell>
