@@ -1,6 +1,6 @@
 # ADR-0007: 컴포넌트 디렉토리 단일 재수출 배럴 예외
 
-- 상태: Accepted
+- 상태: Superseded by 저장소 밖 디렉터리 아키텍처 컨벤션
 - 결정일: 2026-09-14
 - 적용 범위: `src/ui/components/{molecules,organisms,templates}/`
 

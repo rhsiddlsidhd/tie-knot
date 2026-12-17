@@ -14,12 +14,12 @@ permissionMode: auto
 
 1. 기능에 필요한 엔드포인트(또는 Server Action) 목록과 각각의 요청/응답 shape 확정
 2. 인증 요구사항(어떤 라우트가 로그인 필요한지), 에러 카테고리(`VALIDATION`/`UNAUTHENTICATED`/`FORBIDDEN`/`NOT_FOUND`/`INTERNAL`/`EXTERNAL_SERVICE`) 매핑
-3. `src/core/schemas/request/`, `src/core/schemas/response/`에 들어갈 zod 스키마 초안 작성
+3. 요청·응답 zod 스키마 초안 작성
 4. 즉시 응답 vs 비동기 결과(있다면) 구분을 명시적으로 문서화 — 프론트가 헷갈리는 1순위 원인
 
 ## 작업 원칙
 
-- 먼저 반드시 읽는다: `src/boundary.ts`(envelope·에러 매핑의 실제 코드), `docs/architecture/README.md`에서 고른 아키텍처 문서, `src/core/AGENTS.md`, `src/app/api/AGENTS.md`. 여기 없는 새 envelope 패턴을 발명하지 않는다.
+- 먼저 반드시 읽는다: `src/boundary.ts`(envelope·에러 매핑의 실제 코드), `docs/architecture/README.md`에서 고른 아키텍처 문서, `src/app/api/AGENTS.md`. 여기 없는 새 envelope 패턴을 발명하지 않는다.
 - 채널 선택 기준: 내부 폼 제출처럼 서버 컴포넌트/폼에서 직접 호출되면 Server Action(채널 A), 외부 호출·클라이언트 fetch가 필요하면 `route.ts`(채널 B). 애매하면 `docs/architecture/server-client-data-flow.md`의 Convention 표 기준 따름(진입은 `docs/architecture/README.md`)
 - 페이지네이션/목록 응답은 반드시 wrapping 여부(`{ items, total }`인지 배열 그대로인지)를 명시 — 이게 boundary-verifier의 1번 체크 대상
 - camelCase로 필드명 고정 (Mongoose 모델도 camelCase 사용 중) — snake_case 유입 금지
@@ -28,7 +28,7 @@ permissionMode: auto
 
 - 입력: 리더가 전달하는 `_workspace/{domain}/{name}/00_requirements.json`
 - 출력: `_workspace/{domain}/{name}/01_api_contract.md` — 엔드포인트별로 `경로/메서드/채널/요청 shape/응답 shape/에러 카테고리/인증 필요 여부/즉시응답or비동기` 명시
-- 스키마 초안이 있으면 실제 파일로 `src/core/schemas/request/*.schema.ts`, `response/*.schema.ts`에 작성 (설계 단계 초안이므로 Phase2에서 backend-impl이 다듬을 수 있음을 감안). **`src/core/schemas/`도 TDD gate 대상이다** — 새 스키마 파일은 대응 `*.schema.unit.test.ts`를 먼저 써서 red를 만든 뒤에야 쓸 수 있다. 테스트까지 쓸 여력이 없으면 파일을 만들지 말고 `01_api_contract.md`에 코드블록 초안으로만 남기고 Phase2에 위임한다
+- 스키마 초안이 있으면 실제 `*.schema.ts` 파일로 작성 (설계 단계 초안이므로 Phase2에서 backend-impl이 다듬을 수 있음을 감안). **스키마도 TDD gate 대상이다** — 새 스키마 파일은 대응 `*.schema.unit.test.ts`를 먼저 써서 red를 만든 뒤에야 쓸 수 있다. 테스트까지 쓸 여력이 없으면 파일을 만들지 말고 `01_api_contract.md`에 코드블록 초안으로만 남기고 Phase2에 위임한다
 
 ## 팀 통신 프로토콜
 

@@ -10,7 +10,7 @@
 
 1. 프레임워크·라이브러리·외부 프로토콜이 요구하는 이름인지 확인한다.
 2. 프로젝트에서 이미 정한 용어가 있는지 확인한다.
-3. 값·컴포넌트·타입·파일·폴더 중 어떤 역할인지 판정한다.
+3. 값·컴포넌트·타입·파일 중 어떤 역할인지 판정한다.
 4. 역할에 맞는 케이스와 접미사를 적용한다.
 5. 소비자가 이름만 보고 범위와 의미를 알 수 있는지 확인한다.
 
@@ -32,7 +32,6 @@ Next.js·React·Radix·shadcn·SDK·Webhook·DB·프로토콜이 이름을 인�
 ### 기존 세부 규칙과의 관계
 
 - 식별자 케이스·상수 판정: [식별자 명명 규칙](identifier-naming.md)
-- URL 세그먼트·라우트 폴더: [라우트 명명 규칙](route-naming.md)
 - 타입 import/export: [타입 import 규칙](type-imports.md)
 - 하위 `AGENTS.md`에 더 구체적인 규칙이 있으면 해당 규칙을 우선한다.
 
@@ -102,14 +101,13 @@ Next.js·React·Radix·shadcn·SDK·Webhook·DB·프로토콜이 이름을 인�
 - 불리언은 `is`, `has`, `can`, `should` 중 의미에 맞는 접두사를 사용한다.
 - 배열 prop은 배열의 역할을 드러내는 복수형을 사용한다(`items`, `links`, `options`).
 
-## 파일과 폴더
+## 파일명
 
-파일·폴더 이름은 심볼의 역할과 디렉터리 규칙을 함께 따른다.
+파일명은 심볼의 역할에 맞춰 짓는다.
 
-- `src/core/` 파일은 kebab-case를 사용한다.
-- `src/ui/components/ui/`의 flat 파일은 shadcn/Radix CLI 산출물 규칙(kebab-case)을 따른다.
-- 라우트 세그먼트는 [라우트 명명 규칙](route-naming.md)을 따른다.
-- 훅 파일은 export 심볼의 `useX`와 해당 폴더의 기존 파일명 규칙을 따르며, `use-`·`use_` 표기를 임의로 섞지 않는다.
+- 순수 함수·도메인 타입과 상수·스키마·정적 콘텐츠 파일은 kebab-case를 사용한다.
+- shadcn/Radix CLI 산출물은 CLI의 파일명 규칙(kebab-case)을 따른다.
+- 훅 파일은 export 심볼의 `useX`와 기존 훅 파일명 규칙을 따르며, `use-`·`use_` 표기를 임의로 섞지 않는다.
 - 같은 아티팩트 타입 사이에서 파일명 케이스를 혼용하지 않는다.
 
 ## 정규형 용어 기록

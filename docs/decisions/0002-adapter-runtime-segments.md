@@ -1,6 +1,6 @@
 # ADR-0002: Adapter 런타임 세그먼트
 
-- 상태: Accepted
+- 상태: Superseded by 저장소 밖 디렉터리 아키텍처 컨벤션
 - 결정일: 2026-08-19
 - 적용 범위: `src/adapters/`
 - 대체: [ADR-0001](0001-role-based-directory-architecture.md)의 Adapter 런타임 배치 결정

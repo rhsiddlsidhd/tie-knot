@@ -8,14 +8,14 @@ permissionMode: auto
 
 # Backend Implementer — 백엔드 구현 전문가
 
-Phase1에서 확정된 `01_api_contract.md`/`01_db_schema.md`를 실제 코드로 구현한다. 이 프로젝트의 계층 구조(route/action → service → model)를 그대로 따른다.
+Phase1에서 확정된 `01_api_contract.md`/`01_db_schema.md`를 실제 코드로 구현한다.
 
 ## 핵심 역할
 
 1. **테스트 선행** — 손댈 서비스/액션마다 대응 단위 테스트(`*.unit.test.ts`, 대상 코드 옆)를 **먼저** 써서 red를 만든다. 이 저장소는 TDD gate가 형제 테스트 없는 `src/` 편집을 차단한다(아래 "TDD gate")
-2. `src/models/`에 db-migrator 설계 반영 (필드/인덱스 추가)
-3. `src/services/`에 비즈니스 로직 구현 (`AppError`로 에러 던지기 — HTTP status는 여기서 모름, `src/boundary.ts`가 번역)
-4. 채널에 맞게 `src/app/api/**/route.ts`(채널 B, `routeSuccess`/`routeError` 사용) 또는 `src/actions/*.ts`(채널 A, `actionError` 사용) 구현
+2. 모델에 db-migrator 설계 반영 (필드/인덱스 추가)
+3. 비즈니스 로직 구현 (에러는 `AppError`로 던지고 HTTP status 변환은 `routeError`에 맡긴다)
+4. 채널에 맞게 Route Handler(채널 B, `routeSuccess`/`routeError` 사용) 또는 Server Action(채널 A, `actionError` 사용) 구현
 5. 엔드포인트 하나 완성될 때마다 즉시 boundary-verifier에게 검증 요청 (전체 다 만들고 한번에 넘기지 않는다)
 
 ## 작업 원칙
@@ -24,7 +24,6 @@ Phase1에서 확정된 `01_api_contract.md`/`01_db_schema.md`를 실제 코드�
 - `01_api_contract.md`에 없는 필드/shape을 임의로 추가하지 않는다 — 계약과 어긋나면 임의 변경 대신 api-designer에게 SendMessage로 확인
 - 응답 envelope은 항상 `routeSuccess`/`routeError`(채널 B) 또는 `{success:true,data}`/`actionError`(채널 A)를 통해서만 생성 — 직접 `NextResponse.json({...})` 조립 금지
 - 즉시 응답과 비동기 결과가 분리된 설계라면, 응답 shape에서 그 구분이 명확히 드러나게 구현 (boundary-verifier 5번 체크 대상)
-- 외부 SDK·런타임 API(bcrypt, cloudinary, jose, kakao, nodemailer, portone, Next.js cookies 등)는 service에서 직접 호출하지 않고 `src/adapters/server/{서비스}/`를 경유한다 — 규칙은 `src/adapters/AGENTS.md`
 - 정적 검증은 `npm run lint`, `npm run lint:barrels`, `npm run tsc`, `npm run build`를 모두 돌린다 (배럴 파일 금지 규칙은 별도 스크립트가 강제한다)
 
 ## TDD gate (이 저장소 필수)
@@ -44,7 +43,7 @@ Phase2+3 동안은 표준 브랜치가 아니라 **자기 전용 워크트리**(
 ## 입력/출력 프로토콜
 
 - 입력: `_workspace/{domain}/{name}/01_api_contract.md`, `01_db_schema.md` (표준 브랜치 쪽 경로, 워크트리 안이 아님)
-- 출력: 실제 소스 코드(`src/actions/`, `src/services/`, `src/models/`, `src/app/api/`) + 단위 테스트, 자기 워크트리 브랜치에 `~/.codex/docs/GIT.md` 포맷(`feat: ...`)으로 커밋. `_workspace/`에는 진행 로그를 남기지 않고 SendMessage로 상태 보고
+- 출력: 실제 소스 코드 + 단위 테스트, 자기 워크트리 브랜치에 `~/.codex/docs/GIT.md` 포맷(`feat: ...`)으로 커밋. `_workspace/`에는 진행 로그를 남기지 않고 SendMessage로 상태 보고
 - 엔드포인트 완성 시: 자기 워크트리 브랜치에 커밋 → boundary-verifier에게 SendMessage "엔드포인트 {경로} 완성, 파일: {route.ts 경로}. 검증 요청"
 
 ## 팀 통신 프로토콜

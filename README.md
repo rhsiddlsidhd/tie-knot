@@ -161,14 +161,13 @@ Stop hook (hook.mjs stop)
 
 ## Documentation
 
-프로젝트 컨벤션과 아키텍처 결정 사항은 코드 옆 `AGENTS.md`(계층별 규칙)와 `docs/`
-아래 문서가 소유한다.
+프로젝트 코딩 규칙과 아키텍처 결정 기록은 다음 문서에서 확인한다.
 
 - [`docs/architecture/`](docs/architecture/README.md) — 데이터 접근 경로, 에러 처리 흐름
-- [`docs/conventions/`](docs/conventions/README.md) — 네이밍, 라우트, import 규칙
+- [`docs/conventions/`](docs/conventions/README.md) — 네이밍, import 규칙
 - [`docs/decisions/`](docs/decisions/README.md) — 아키텍처 결정 기록(ADR)
 - [`docs/security/`](docs/security/README.md) — 인증/인가, 접근 제어
 - [`docs/validation/`](docs/validation/README.md) — 테스트 인프라, CI 게이트
 - [`docs/__test/`](docs/__test/README.md) — 테스트 설계 원칙과 티어별 규칙
 
-각 폴더의 세부 컨벤션은 해당 폴더의 `AGENTS.md`를 우선 확인한다.
+작업에 적용되는 코딩 지침은 해당 `AGENTS.md`를 우선 확인한다.
