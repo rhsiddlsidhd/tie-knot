@@ -22,7 +22,8 @@
     "test:contract": "vitest run --config vitest.contract.config.ts",
     "test:smoke": "vitest run --config vitest.smoke.config.ts",
     "test:e2e": "playwright test --project=core",
-    "bench:admin-products": "playwright test --config=playwright.benchmark.config.ts"
+    "bench:admin-products": "playwright test --config=playwright.benchmark.config.ts admin-products-cache",
+    "bench:admin-lists": "playwright test --config=playwright.benchmark.config.ts admin-lists-sort"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
