@@ -6,7 +6,7 @@ import { getDashboardStatsService } from "@/services/dashboard";
 import { DashboardStatCard } from "./_components/DashboardStatCard";
 import { RecentOrdersCard } from "./_components/RecentOrdersCard";
 import { TypographyMuted } from "@/ui/components/atoms/typography";
-import { formatSignedPercent } from "@/core/utils/percent";
+import { formatSignedPercent } from "./_utils/percent";
 import { formatPriceWithComma } from "@/core/utils/price";
 
 export default async function AdminDashboard() {

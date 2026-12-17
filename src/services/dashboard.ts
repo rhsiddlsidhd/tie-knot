@@ -35,7 +35,8 @@ type RecentOrderLean = {
 };
 
 // Q1 — 매출 + 결제 주문수(이번달/전달 한 방). 결제 반영 상태(CONFIRMED|COMPLETED)만,
-// 기준 시각은 confirmedAt. { orderStatus: 1, confirmedAt: 1 } 인덱스가 완전 커버한다.
+// 기준 시각은 confirmedAt. { orderStatus: 1, confirmedAt: 1 } 인덱스가 $match를 지원한다
+// — finalPrice는 인덱스에 없어 문서를 읽는다.
 const queryMonthlyPaidOrders = ({
   startOfLastMonth,
   startOfThisMonth,
@@ -78,7 +79,8 @@ const buildMonthlyCountPipeline = (startOfThisMonth: Date): PipelineStage[] => [
   },
 ];
 
-// Q2 — 최근 주문 5건. 상태 필터 없이 createdAt desc. { createdAt: -1 } 인덱스 필요.
+// Q2 — 최근 주문 5건. 상태 필터 없이 createdAt desc.
+// { createdAt: -1, _id: -1 } 인덱스의 선두 키로 정렬한다.
 const queryRecentOrders = () =>
   OrderModel.find()
     .sort({ createdAt: -1 })
