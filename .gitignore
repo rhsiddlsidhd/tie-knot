@@ -45,6 +45,7 @@ next-env.d.ts
 
 # MCP
 .mcp.json
+.omc*
 
 # Claude Code temp files
 tmpclaude-*-cwd
