@@ -150,7 +150,8 @@ const createOrderService = async (
   const subTotal = productTotal + optionsTotal;
   const discounted =
     subTotal * (1 - (data.discountRate || 0)) - (data.discountAmount || 0);
-  const finalPrice = Math.max(0, Math.floor(discounted));
+  // 10000 * (1 - 0.8)은 1999.9999…가 되므로, 소수 계산 오차를 먼저 없앤 뒤 내림한다.
+  const finalPrice = Math.max(0, Math.floor(Number(discounted.toFixed(6))));
 
   // DB 저장을 위한 최종 데이터 가공(Trans)
   const orderData = {
