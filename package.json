@@ -17,6 +17,7 @@
     "test:component": "vitest run --project component",
     "test:integration": "vitest run --project integration --project integration-dom",
     "test:contract": "vitest run --config vitest.contract.config.ts",
+    "test:smoke": "vitest run --config vitest.smoke.config.ts",
     "test:e2e": "playwright test --project=core"
   },
   "dependencies": {
