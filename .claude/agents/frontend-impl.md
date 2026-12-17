@@ -24,6 +24,7 @@ Phase1에서 확정된 `01_ui_flow.md`/`01_api_contract.md`를 실제 코드로 
 - fetch 응답 타입은 `01_api_contract.md`에 명시된 shape 그대로 제네릭에 박는다 — 응답이 `{ items, total }`인데 배열로 캐스팅하는 식의 편의적 타입 우회 금지 (이게 boundary-verifier가 가장 많이 잡는 버그 유형)
 - 링크(`href`, `router.push`)는 실제 페이지의 공개 URL과 일치시킨다
 - 폼 유효성은 요청 zod 스키마를 그대로 import해서 재사용 (클라이언트에서 별도 규칙 재정의 금지)
+- 신규·기존 동작 모두 테스트를 먼저 작성하고 예상한 이유로 실패한 출력(red)을 확인한 뒤 구현한다. 관련 테스트를 다시 실행해 통과(green)를 확인하고 짝 테스트 검사(`npm run check:test-pairs`)를 통과한다. 검토를 위해 red·green 출력을 요약해 리더에게 전달한다.
 - 정적 검증은 `npm run lint`, `npm run lint:barrels`, `npm run lint:component-shape`, `npm run tsc`, `npm run build`를 모두 돌린다
 
 ## 작업 위치

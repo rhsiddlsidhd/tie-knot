@@ -89,6 +89,7 @@ Phase2("구현")와 Phase3("검증 루프")는 별도 팀 재구성 없이 **하
    - 동료 2명의 id
    - `01_api_contract.md`/`01_ui_flow.md`/`01_db_schema.md` 경로(표준 브랜치 쪽 `_workspace/`, 워크트리 안이 아님)
    - "표준 브랜치는 `~/.codex/docs/GIT.md`의 '작업 1개=브랜치 1개' 그 자체다. 지금 워크트리는 병렬 쓰기 충돌을 막는 내부 메커니즘이고 이 Phase 끝나면 사라진다"
+   - backend-impl/frontend-impl에게 다음 절차를 전달하고 리더가 red·green 결과를 검토한다. 테스트를 먼저 작성하고 예상한 이유로 실패한 출력(red)을 확인한 뒤 구현한다. 관련 테스트를 다시 실행해 통과(green)를 확인하고 짝 테스트 검사(`npm run check:test-pairs`)를 통과한다.
    - frontend-impl에게: "backend 완성 기다리지 말고 계약 shape 그대로 mock부터 만들어 전부 연결하라(mock-first)"
    - backend-impl/frontend-impl에게: "유닛(엔드포인트/화면) 하나 끝나면 자기 워크트리 브랜치에 `~/.codex/docs/GIT.md` 포맷(`feat: ...`)으로 커밋 → boundary-verifier에게 검증 요청 → PASS 받으면 그 즉시 리더에게 병합 요청 SendMessage(브랜치명+커밋 확인 포함) — 다 끝날 때까지 몰아두지 말 것"
    - boundary-verifier에게: "완성 알림마다 즉시 판정, 두 워크트리 절대경로를 동시에 Read해서 교차비교, REDO 카운터는 `_workspace/feat/{name}/03_boundary/{endpoint-slug}.json`에 기록"

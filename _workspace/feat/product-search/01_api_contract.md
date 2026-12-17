@@ -407,6 +407,6 @@ db-migrator `01_db_schema.md`와 결론 일치:
 | 미작성(초안만) | `src/shared/utils/category.ts` — `findProductCategoriesByTerm` / `findSubCategoriesByTerm` 추가 | §4.4 |
 | 재사용(변경 없음) | `src/shared/schemas/response/product.schema.ts` — `productsResponseSchema` | §5.1 |
 
-> **이 저장소에는 TDD 게이트 훅이 걸려 있다** — `src/` 아래 파일을 쓰기 전에 대응하는 `*.test.ts`가 먼저 존재해야 한다(Bash 우회 금지). backend-impl은 위 미작성 항목마다 테스트를 먼저 작성해야 한다.
+> backend-impl은 위 미작성 항목마다 테스트를 먼저 작성하고 예상한 이유로 실패한 출력(red)을 확인한 뒤 구현한다. 관련 테스트를 다시 실행해 통과(green)를 확인하고 짝 테스트 검사(`npm run check:test-pairs`)를 통과한다.
 >
 > 코드 블록은 **설계 초안**이다. Phase2에서 backend-impl이 다듬을 수 있되, §2.2 edge case 표·§4 결정 사항·§5.1 응답 shape·§6 에러 카테고리는 계약이므로 임의로 바꾸지 않는다.

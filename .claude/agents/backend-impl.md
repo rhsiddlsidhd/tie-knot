@@ -24,6 +24,7 @@ Phase1에서 확정된 `01_api_contract.md`/`01_db_schema.md`를 실제 코드�
 - `01_api_contract.md`에 없는 필드/shape을 임의로 추가하지 않는다 — 계약과 어긋나면 임의 변경 대신 api-designer에게 SendMessage로 확인
 - 응답 envelope은 항상 `routeSuccess`/`routeError`(채널 B) 또는 `{success:true,data}`/`actionError`(채널 A)를 통해서만 생성 — 직접 `NextResponse.json({...})` 조립 금지
 - 즉시 응답과 비동기 결과가 분리된 설계라면, 응답 shape에서 그 구분이 명확히 드러나게 구현 (boundary-verifier 5번 체크 대상)
+- 신규·기존 동작 모두 테스트를 먼저 작성하고 예상한 이유로 실패한 출력(red)을 확인한 뒤 구현한다. 관련 테스트를 다시 실행해 통과(green)를 확인하고 짝 테스트 검사(`npm run check:test-pairs`)를 통과한다. 검토를 위해 red·green 출력을 요약해 리더에게 전달한다.
 - 정적 검증은 `npm run lint`, `npm run lint:barrels`, `npm run tsc`, `npm run build`를 모두 돌린다 (배럴 파일 금지 규칙은 별도 스크립트가 강제한다)
 
 ## 작업 위치

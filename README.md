@@ -10,7 +10,7 @@
 
 - **인증 흐름** — Proxy(낙관적 검사)→`page.tsx`(재검증)→Service(재확인) 3중 게이트로
   어느 레이어도 상위 통과를 신뢰하지 않는 인가 구조. ([인증 흐름](#인증-흐름) 참고)
-- **AI 활용 — 하네스 엔지니어링** — 훅 기반 TDD 게이트와 설계→구현→검증→PR을 조율하는 멀티에이전트 하네스. ([AI 활용](#ai-활용--하네스-엔지니어링) 참고)
+- **AI 활용 — 하네스 엔지니어링** — 짝 테스트 검사와 설계→구현→검증→PR을 조율하는 멀티에이전트 하네스. ([AI 활용](#ai-활용--하네스-엔지니어링) 참고)
 
 ## Tech Stack
 
@@ -57,6 +57,8 @@ npm run dev
 | `npm run build`                   | 프로덕션 빌드                                        |
 | `npm run start`                   | 프로덕션 서버 실행                                   |
 | `npm run lint`                    | ESLint 검사                                          |
+| `npm run check:test-pairs`        | 소스 옆 짝 테스트 및 고아 검사                       |
+| `npm run test:test-pairs`         | 짝 검사 스크립트 자체 테스트                         |
 | `npm run tsc`                     | 타입 검사(`next typegen` 포함)                       |
 | `npm run format` / `format:check` | Prettier 포맷 적용 / 검사                            |
 | `npm run test:unit`               | Unit 테스트(Vitest)                                  |
@@ -115,12 +117,15 @@ Proxy 통과를 인가 완료로 취급하지 않는다 — 낙관적 체크일 
 이 저장소는 Claude Code/Codex 같은 AI 코딩 에이전트를 보조 도구가 아니라 정해진
 프로세스를 따르는 팀원으로 편입시키는 자체 하네스를 갖추고 있다.
 
-### TDD Gate
+### 테스트 선행과 짝 검사
 
-[`tooling/tdd-gate/hook.mjs`](tooling/tdd-gate/hook.mjs)는 Claude Code와 Codex의
-`PreToolUse`, `PostToolUse`, `Stop` 이벤트를 각각 `pre`, `post`, `stop`으로 처리한다.
-`adapters/claude.mjs`와 `adapters/codex.mjs`가 각 도구의 입력을 정규화해
-`core/gate.mjs`의 게이트 로직을 공유한다.
+신규·기존 동작 모두 테스트를 먼저 작성한다. 예상한 이유로 실패한 출력(red)을 확인한 뒤 구현하고, 관련 테스트가 통과하는지(green) 확인한다. 검토할 때 두 실행 결과를 함께 확인한다.
+
+CI의 lint 작업에서 `npm run check:test-pairs`로 `src/`의 TypeScript 소스와 같은 폴더에 `<대상>.test.ts(x)` 또는 `<대상>.integration.test.ts(x)`가 있는지 검사한다. 소스가 없는 테스트도 보고한다. 이름은 확장자를 제외하고 정확히 일치해야 하며, 기존 `.unit.test`와 `.component.test`는 이름 변경 전까지 짝으로 인정하지 않는다.
+
+화면 특수 파일, shadcn 원본, 선언·타입 전용 파일, 순수 상수는 짝을 요구하지 않는다. `route.ts`와 배럴 `index.ts`는 검사한다. E2E·contract·smoke는 별도 시나리오다.
+
+[`scripts/test-pairs-baseline.json`](scripts/test-pairs-baseline.json)은 마이그레이션 이전 부채만 담는다. 개별 예외를 추가할 수 없으며 목록은 줄어들기만 한다. 새 위반과 이미 해소된 항목 모두 검사에 실패한다. 새 위반을 해결한 뒤 `npm run check:test-pairs -- --update-baseline`으로 해소된 경로를 삭제한다.
 
 ### feature-team-orchestrator — 설계 팬아웃 멀티에이전트 하네스
 

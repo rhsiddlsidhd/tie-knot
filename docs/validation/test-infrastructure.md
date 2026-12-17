@@ -10,9 +10,9 @@
 
 여러 파일이 같은 DB를 공유하므로 파일을 순차 실행한다. 각 테스트의 `beforeEach`에서 `clearCollections`로 데이터를 비울 때 병렬로 실행 중인 다른 파일의 데이터까지 지울 수 있기 때문이다.
 
-## TDD gate와 project 이름
+## 짝 테스트 검사
 
-`tooling/tdd-gate/core/resolver.mjs`는 `vitest.config.ts`에서 project 이름을 읽어 `GATE_TIERS`와 대조한다. 이름이 어긋나면 gate가 오류 없이 꺼질 수 있어 `resolver.unit.test.mjs`에서 실제 설정을 읽어 확인한다.
+`npm run check:test-pairs`는 소스와 테스트의 위치·파일명을 검사한다. Vitest의 수집 여부와 테스트 실행 결과는 별도로 확인한다. 검사기 자체는 `npm run test:test-pairs`로 임시 디렉터리에서 검증한다.
 
 ## 외부 네트워크 차단
 

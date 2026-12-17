@@ -25,6 +25,8 @@ jobs:
       - run: npm run lint
       - run: npm run lint:barrels
       - run: npm run lint:component-shape
+      - run: npm run check:test-pairs
+      - run: npm run test:test-pairs
 
   tsc:
     runs-on: ubuntu-latest

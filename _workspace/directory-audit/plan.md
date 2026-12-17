@@ -138,7 +138,7 @@ Q3 대상 12건의 성격 분류:
 
 **리스크**: 낮음. 순수 이동. 다만 상대 경로가 얽혀 있어 부분 커밋 시 빌드가 깨진다 — 단일 커밋.
 
-**TDD gate 주의**: `.claude/settings.json`의 훅 matcher는 `Write|Edit|MultiEdit`이다. 순수 이동 리팩터에는 새로 쓸 테스트가 없으므로 `git mv` + `sed` 경로 치환(Bash)으로 진행한다. 훅 우회가 아니라 리네임에 맞는 도구 선택이다.
+이동 시 소스와 짝 테스트를 함께 옮기고 `npm run check:test-pairs`로 확인한다.
 
 **검증**: `npm run tsc` + `npm run lint` + `npm run lint:barrels` + `npm run test:unit` + `npm run test:component`.
 
