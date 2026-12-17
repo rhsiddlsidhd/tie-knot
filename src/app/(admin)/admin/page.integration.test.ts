@@ -1,13 +1,11 @@
 // @vitest-environment node
 //
-// page.tsx가 verifySession → getDashboardStatsService → AdminDashboardTemplate로
+// page.tsx가 verifySession → getDashboardStatsService → 통계 카드·최근 주문으로
 // 이어지는 배선을 실제로 올바르게 연결하는지 검증한다. 서비스 내부 집계 로직
-// 자체는 src/services/dashboard.integration.test.ts가, Template 렌더
-// 계약(상태 A~D)은 AdminDashboardTemplate.test.tsx가 이미 담당하므로
-// 여기서 다시 검증하지 않는다. (public)/page.integration.test.ts와 같은 이유로
-// JSX는 함수 호출이 아니라 엘리먼트 서술자라, `await page()`가 반환한 엘리먼트의
-// props만 검사하고 렌더링은 하지 않는다(jsdom 불필요, 하위 Template 바디도
-// 실행되지 않는다).
+// 자체는 src/services/dashboard.integration.test.ts가, 화면에 보이는
+// 결과는 page.test.tsx가 이미 담당하므로 여기서 다시 검증하지 않는다.
+// JSX는 함수 호출이 아니라 엘리먼트 서술자라, `await page()`가 반환한 트리에서
+// 카드 엘리먼트의 props만 검사하고 렌더링은 하지 않는다(jsdom 불필요).
 //
 // 인증 경계는 auth.integration.test.ts가 verifySession() 자체의 redirect 계약을
 // (세션 없음/role 불일치/성공 3가지) 이미 촘촘히 덮고 있다. 여기서는 그 함수
@@ -17,6 +15,8 @@
 // — route.integration.test.ts가 requireAuth를 partial mock으로 대체하는 것과
 // 같은 원리(세션/쿠키/JWT 발급 자체는 이 페이지의 검증 대상이 아니다).
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
+import { Children, isValidElement } from "react";
+import type { ComponentType, ReactNode } from "react";
 import mongoose from "mongoose";
 import type * as AuthServiceModule from "@/services/auth";
 import type * as DashboardServiceModule from "@/services/dashboard";
@@ -66,6 +66,28 @@ import { getDashboardStatsService } from "@/services/dashboard";
 import { verifySession } from "@/services/auth";
 import { UserModel } from "@/models/user.model";
 import page from "./page";
+import { DashboardStatCard } from "./_components/DashboardStatCard";
+import { RecentOrdersCard } from "./_components/RecentOrdersCard";
+
+const findProps = <Props>(
+  node: ReactNode,
+  component: ComponentType<Props>,
+): Props[] =>
+  Children.toArray(node).flatMap((child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return [];
+    if (child.type === component) return [child.props as Props];
+    return findProps(child.props.children, component);
+  });
+
+const readDashboard = (element: ReactNode) => ({
+  cardValues: Object.fromEntries(
+    findProps(element, DashboardStatCard).map(({ title, value }) => [
+      title,
+      value,
+    ]),
+  ),
+  recentOrders: findProps(element, RecentOrdersCard)[0].orders,
+});
 
 describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
   beforeEach(async () => {
@@ -80,7 +102,7 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
     await mongoose.disconnect();
   });
 
-  it("골든패스: DB에 시딩한 실제 데이터가 getDashboardStatsService를 거쳐 AdminDashboardTemplate의 stats prop으로 그대로 전달된다", async () => {
+  it("골든패스: DB에 시딩한 실제 데이터가 getDashboardStatsService를 거쳐 통계 카드와 최근 주문에 전달된다", async () => {
     const productInput = buildProductInput({ title: "실데이터 검증용 상품" });
     await createProductService(productInput);
     const product = await ProductModel.findOne({
@@ -102,34 +124,31 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
 
     await UserModel.create(buildUserDocumentInput());
 
-    const element = (await page()) as any;
+    const { cardValues, recentOrders } = readDashboard(await page());
 
     expect(verifySession).toHaveBeenCalledWith("ADMIN");
     expect(getDashboardStatsService).toHaveBeenCalledTimes(1);
 
-    const stats = element.props.stats;
-    expect(stats.totalProducts).toBe(1);
-    expect(stats.totalUsers).toBe(1);
-    expect(stats.paidOrderCountThisMonth).toBe(1);
-    expect(stats.revenueThisMonth).toBe(order.finalPrice);
-    expect(stats.recentOrders).toHaveLength(1);
-    expect(stats.recentOrders[0].merchantUid).toBe(order.merchantUid);
+    expect(cardValues).toEqual({
+      "등록 상품": "1",
+      "총 매출": `₩${order.finalPrice.toLocaleString()}`,
+      "결제 주문": "1",
+      "활동 회원": "1",
+    });
+    expect(recentOrders).toHaveLength(1);
+    expect(recentOrders[0].merchantUid).toBe(order.merchantUid);
   });
 
-  it("빈 DB 상태(상태 C+D — 머지 직후 실제로 보게 될 화면, 01_ui_flow.md §5.1): 주문/상품/회원이 0건이어도 에러 없이 렌더되고 전 지표가 0·recentOrders는 빈 배열로 전달된다", async () => {
-    const element = (await page()) as any;
+  it("빈 DB 상태(상태 C+D — 머지 직후 실제로 보게 될 화면, 01_ui_flow.md §5.1): 주문/상품/회원이 0건이어도 에러 없이 전 지표가 0·최근 주문은 빈 배열로 전달된다", async () => {
+    const { cardValues, recentOrders } = readDashboard(await page());
 
-    expect(element.props.stats).toEqual({
-      totalProducts: 0,
-      productsCreatedThisMonth: 0,
-      totalUsers: 0,
-      usersCreatedThisMonth: 0,
-      revenueThisMonth: 0,
-      revenuePreviousMonth: 0,
-      paidOrderCountThisMonth: 0,
-      paidOrderCountPreviousMonth: 0,
-      recentOrders: [],
+    expect(cardValues).toEqual({
+      "등록 상품": "0",
+      "총 매출": "₩0",
+      "결제 주문": "0",
+      "활동 회원": "0",
     });
+    expect(recentOrders).toEqual([]);
   });
 
   it("회귀: ADMIN이 아닌 세션이면 verifySession이 거부하고 getDashboardStatsService는 호출되지 않는다", async () => {

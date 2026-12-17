@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { DashboardStats } from "@/core/domain/dashboard";
 
 const { verifySessionMock, getDashboardStatsServiceMock } = vi.hoisted(() => ({
@@ -14,18 +14,9 @@ vi.mock("@/services/dashboard", () => ({
   getDashboardStatsService: getDashboardStatsServiceMock,
 }));
 
-vi.mock(
-  "./_components/AdminDashboardTemplate",
-  () => ({
-    AdminDashboardTemplate: ({ stats }: { stats: DashboardStats }) => (
-      <div>템플릿:totalProducts={stats.totalProducts}</div>
-    ),
-  }),
-);
-
 import AdminDashboard from "./page";
 
-const stats: DashboardStats = {
+const buildStats = (overrides?: Partial<DashboardStats>): DashboardStats => ({
   totalProducts: 24,
   productsCreatedThisMonth: 2,
   totalUsers: 342,
@@ -34,7 +25,29 @@ const stats: DashboardStats = {
   revenuePreviousMonth: 1000000,
   paidOrderCountThisMonth: 89,
   paidOrderCountPreviousMonth: 80,
-  recentOrders: [],
+  recentOrders: [
+    {
+      merchantUid: "TK-20260821-0142",
+      buyerName: "김민준",
+      productTitle: "봄빛 청첩장 세트",
+      finalPrice: 31000,
+      orderStatus: "CONFIRMED",
+      createdAt: new Date("2026-08-27T10:00:00.000Z"),
+    },
+  ],
+  ...overrides,
+});
+
+const renderPage = async (overrides?: Partial<DashboardStats>) => {
+  getDashboardStatsServiceMock.mockResolvedValue(buildStats(overrides));
+  render(await AdminDashboard());
+};
+
+const getCard = (titleText: string) => {
+  const title = screen.getByText(titleText);
+  const card = title.closest('[data-slot="card"]');
+  if (!card) throw new Error(`카드(${titleText})를 찾지 못했습니다`);
+  return within(card as HTMLElement);
 };
 
 describe("관리자 홈 /admin", () => {
@@ -45,11 +58,10 @@ describe("관리자 홈 /admin", () => {
       email: "a@x.com",
       userId: "1",
     });
-    getDashboardStatsServiceMock.mockResolvedValue(stats);
   });
 
   it("ADMIN 권한으로 verifySession을 호출한다", async () => {
-    await AdminDashboard();
+    await renderPage();
 
     expect(verifySessionMock).toHaveBeenCalledWith("ADMIN");
   });
@@ -62,9 +74,84 @@ describe("관리자 홈 /admin", () => {
     expect(getDashboardStatsServiceMock).not.toHaveBeenCalled();
   });
 
-  it("service가 반환한 통계를 Template props로 전달한다", async () => {
-    render(await AdminDashboard());
+  it("통계 카드 4개의 값과 증감, 최근 주문을 보여준다", async () => {
+    await renderPage();
 
-    expect(screen.getByText("템플릿:totalProducts=24")).toBeInTheDocument();
+    expect(getCard("등록 상품").getByText("24")).toBeInTheDocument();
+    expect(getCard("등록 상품").getByText("+2개 이번 달")).toBeInTheDocument();
+
+    expect(getCard("총 매출").getByText("₩1,234,000")).toBeInTheDocument();
+    expect(
+      getCard("총 매출").getByText("+23.4% 지난 달 대비"),
+    ).toBeInTheDocument();
+
+    expect(getCard("결제 주문").getByText("89")).toBeInTheDocument();
+    expect(
+      getCard("결제 주문").getByText("+11.3% 지난 달 대비"),
+    ).toBeInTheDocument();
+
+    expect(getCard("활동 회원").getByText("342")).toBeInTheDocument();
+    expect(getCard("활동 회원").getByText("+23명 이번 달")).toBeInTheDocument();
+
+    expect(
+      getCard("등록 상품").getByText("삭제 제외 전체 상품"),
+    ).toBeInTheDocument();
+    expect(
+      getCard("총 매출").getByText("이번 달 결제 완료 기준"),
+    ).toBeInTheDocument();
+    expect(
+      getCard("결제 주문").getByText("이번 달 결제 완료 주문"),
+    ).toBeInTheDocument();
+    expect(
+      getCard("활동 회원").getByText("탈퇴 제외 가입 회원"),
+    ).toBeInTheDocument();
+
+    expect(screen.getByText("TK-20260821-0142")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "전체 보기" })).toHaveAttribute(
+      "href",
+      "/admin/orders",
+    );
+  });
+
+  it("전월 실적이 0이면 매출과 결제 주문의 증감을 표시하지 않는다", async () => {
+    await renderPage({
+      revenuePreviousMonth: 0,
+      paidOrderCountPreviousMonth: 0,
+    });
+
+    expect(screen.queryByText(/지난 달 대비/)).not.toBeInTheDocument();
+    // 상품과 회원의 증감은 이번 달 증가분 기준이라 영향받지 않는다.
+    expect(getCard("등록 상품").getByText("+2개 이번 달")).toBeInTheDocument();
+    expect(getCard("활동 회원").getByText("+23명 이번 달")).toBeInTheDocument();
+  });
+
+  it("주문이 없으면 빈 상태 문구를 보여주고 통계 카드는 그대로 보여준다", async () => {
+    await renderPage({ recentOrders: [] });
+
+    expect(screen.getByText("아직 주문이 없습니다")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(getCard("등록 상품").getByText("24")).toBeInTheDocument();
+    expect(getCard("총 매출").getByText("₩1,234,000")).toBeInTheDocument();
+  });
+
+  it("모든 지표가 0이면 값 0은 보여주고 증감은 모두 생략한다", async () => {
+    await renderPage({
+      totalProducts: 0,
+      productsCreatedThisMonth: 0,
+      totalUsers: 0,
+      usersCreatedThisMonth: 0,
+      revenueThisMonth: 0,
+      revenuePreviousMonth: 0,
+      paidOrderCountThisMonth: 0,
+      paidOrderCountPreviousMonth: 0,
+      recentOrders: [],
+    });
+
+    expect(getCard("등록 상품").getByText("0")).toBeInTheDocument();
+    expect(getCard("총 매출").getByText("₩0")).toBeInTheDocument();
+    expect(getCard("결제 주문").getByText("0")).toBeInTheDocument();
+    expect(getCard("활동 회원").getByText("0")).toBeInTheDocument();
+    expect(screen.queryByText(/이번 달$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/지난 달 대비/)).not.toBeInTheDocument();
   });
 });
