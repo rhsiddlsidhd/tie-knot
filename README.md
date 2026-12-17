@@ -68,6 +68,9 @@ npm run dev
 | `npm run test:component`          | jsdom Unit 테스트(Vitest + Testing Library)          |
 | `npm run test:integration`        | Integration 테스트(실제 MongoDB, 브라우저 data flow) |
 | `npm run test:e2e`                | E2E 테스트(Playwright)                               |
+| `npm run test:contract`           | 실제 외부 API 응답 형식 검사                         |
+| `npm run test:smoke`              | 배포된 운영 앱 응답 검사                             |
+| `npm run bench:admin-products`    | 관리자 상품 목록 정렬 속도 측정(로컬 전용)           |
 
 ## Testing
 
