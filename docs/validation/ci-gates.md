@@ -28,6 +28,8 @@ Prettier의 관리 대상은 `npm run format`과 `npm run format:check`로 통�
 
 실제 외부 API 검증은 PR이 아니라 `.github/workflows/contract.yml`이 매일 실행한다. 기준은 [Contract Test](../__test/contract.md)를 따른다.
 
+배포된 운영 앱은 `.github/workflows/smoke.yml`이 매일 확인한다. 기준은 [Deployment Smoke](../__test/smoke.md)를 따른다.
+
 ## 브랜치 보호
 
 GitHub 브랜치 보호의 필수 상태 체크는 `static`, `vitest (unit)`, `vitest (component)`, `vitest (integration)`, `e2e`로 맞춘다. `dev`와 `main` 모두 최신 기준 브랜치 반영, 관리자 포함 적용, 선형 히스토리, 대화 해결을 요구하며 force-push와 삭제를 허용하지 않는다.

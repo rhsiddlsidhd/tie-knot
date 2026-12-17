@@ -13,6 +13,7 @@
 | `integration.md` | Integration         | Vitest + mongodb-memory-server 또는 MSW | 서버 코드와 실제 MongoDB, 또는 브라우저 data flow의 연결 검증 |
 | `e2e.md`         | E2E                 | Playwright Test                         | 실제 browser·server·DB를 통과하는 핵심 사용자 목표 검증       |
 | `contract.md`    | 계층 밖의 정기 검사 | Vitest                                  | 실제 외부 API의 현재 응답 형식 검증                           |
+| `smoke.md`       | 계층 밖의 정기 검사 | Vitest                                  | 배포된 운영 앱의 핵심 화면·조회 API 응답 확인                 |
 
 ## Test Layers
 
