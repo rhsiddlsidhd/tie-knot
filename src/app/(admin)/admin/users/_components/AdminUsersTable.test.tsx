@@ -68,6 +68,29 @@ describe("AdminUsersTable", () => {
     expect(within(row).getByText("활동중")).toBeInTheDocument();
   });
 
+  it("역할·상태가 없으면 전체 역할과 전체 상태를 선택한다", () => {
+    useOffsetListMock.mockReturnValue(buildTable());
+    render(<AdminUsersTable />);
+
+    expect(
+      within(screen.getByRole("combobox", { name: "역할 필터" })).getByText(
+        "전체 역할",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("combobox", { name: "상태 필터" })).getByText(
+        "전체 상태",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("검색어 없이 회원이 없으면 빈 목록 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(buildTable({ items: [] }));
+    render(<AdminUsersTable />);
+
+    expect(screen.getByText("회원이 없습니다")).toBeInTheDocument();
+  });
+
   it("역할 필터를 고르면 role 파라미터를 바꾸고 전체로 돌리면 지운다", async () => {
     const table = buildTable({ params: { role: "USER" } });
     useOffsetListMock.mockReturnValue(table);

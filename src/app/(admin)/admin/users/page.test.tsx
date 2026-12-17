@@ -38,7 +38,7 @@ describe("관리자 사용자 목록 페이지", () => {
     render(await UsersPage());
 
     expect(
-      screen.getByRole("heading", { name: "사용자 관리" }),
+      screen.getByRole("heading", { name: "회원 관리" }),
     ).toBeInTheDocument();
   });
 });

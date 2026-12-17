@@ -38,7 +38,7 @@ describe("관리자 프리미엄 기능 목록 페이지", () => {
     render(await PremiumFeaturesPage());
 
     expect(
-      screen.getByRole("heading", { name: "프리미엄 기능 관리" }),
+      screen.getByRole("heading", { name: "프리미엄 기능 목록" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("상품에 추가할 수 있는 유료 기능을 관리합니다."),

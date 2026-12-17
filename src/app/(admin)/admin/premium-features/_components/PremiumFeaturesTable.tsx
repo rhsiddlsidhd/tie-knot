@@ -41,7 +41,7 @@ const PremiumFeaturesTable = () => {
       filters={
         <FilterSelect
           ariaLabel="상태 필터"
-          allOptionLabel="전체"
+          allOptionLabel="전체 상태"
           options={STATUS_FILTER_OPTIONS}
           value={table.params.status}
           onValueChange={(value) => table.setParam("status", value)}

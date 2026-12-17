@@ -25,20 +25,18 @@ const FeatureProductsPage = async ({
     <ListPage
       title={`"${feature.label}" 연결 상품`}
       description="체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다."
+      actions={
+        <LinkButton
+          variant="ghost"
+          size="sm"
+          href={ROUTES.admin.premiumFeatures.root}
+        >
+          <ArrowLeft className="mr-1 h-4 w-4" />
+          기능 목록
+        </LinkButton>
+      }
     >
-      <div className="space-y-4">
-        <div className="flex justify-end">
-          <LinkButton
-            variant="ghost"
-            size="sm"
-            href={ROUTES.admin.premiumFeatures.root}
-          >
-            <ArrowLeft className="mr-1 h-4 w-4" />
-            기능 목록
-          </LinkButton>
-        </div>
-        <FeatureProductBindingTable featureId={id} />
-      </div>
+      <FeatureProductBindingTable featureId={id} />
     </ListPage>
   );
 };

@@ -76,7 +76,6 @@ const AdminProductsTable = () => {
       emptyDescription={
         isDelete ? PRODUCT_EMPTY_MESSAGES.trash : PRODUCT_EMPTY_MESSAGES.active
       }
-      searchEmptyDescription={PRODUCT_EMPTY_MESSAGES.search}
       renderRow={(product) => (
         <ProductTableRow
           key={product._id}

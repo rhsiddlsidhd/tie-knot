@@ -168,6 +168,23 @@ const NAVIGATION_BY_TYPE: Readonly<
   MY_PROFILE: { groups: [], links: authUserProfileNavigationLinks },
 };
 
+// 메뉴에 등록된 경로의 라벨이다. 브레드크럼과 목록 화면 제목이 같은 이름을 쓰도록 여기서 한 번 만든다.
+const NAVIGATION_LABEL_BY_HREF: Readonly<Record<string, string>> =
+  Object.values(NAVIGATION_BY_TYPE).reduce<Record<string, string>>(
+    (labelByHref, section) => {
+      section.groups.forEach((group) => {
+        group.submenu.forEach((subItem) => {
+          labelByHref[subItem.href] = subItem.label;
+        });
+      });
+      section.links.forEach((link) => {
+        labelByHref[link.href] = link.label;
+      });
+      return labelByHref;
+    },
+    {},
+  );
+
 const ADMIN_NAVIGATION_ITEMS: NavigationLinkItem[] = [
   {
     id: "dashboard",
@@ -193,6 +210,7 @@ export {
   ADMIN_NAVIGATION_ITEMS,
   USER_NAVIGATION_ITEMS,
   NAVIGATION_BY_TYPE,
+  NAVIGATION_LABEL_BY_HREF,
   type NavigationSection,
   type NavigationLinkItem,
   type NavigationGroup,

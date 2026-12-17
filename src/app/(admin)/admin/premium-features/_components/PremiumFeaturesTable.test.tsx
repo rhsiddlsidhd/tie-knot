@@ -91,6 +91,14 @@ describe("PremiumFeaturesTable", () => {
     expect(screen.getByText("+3,000원")).toBeInTheDocument();
   });
 
+  it("status가 없으면 전체 상태를 선택한다", () => {
+    useOffsetListMock.mockReturnValue(buildTable());
+    renderTable();
+
+    const combobox = screen.getByRole("combobox", { name: "상태 필터" });
+    expect(within(combobox).getByText("전체 상태")).toBeInTheDocument();
+  });
+
   it("상태 필터를 고르면 status 파라미터를 바꾼다", async () => {
     const table = buildTable();
     useOffsetListMock.mockReturnValue(table);

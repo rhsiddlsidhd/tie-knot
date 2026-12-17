@@ -281,7 +281,7 @@ describe("AdminProductsTable", () => {
     );
     renderTable();
 
-    expect(screen.getByText("등록된 상품이 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("등록된 상품이 없습니다")).toBeInTheDocument();
   });
 
   it("휴지통이 켜진 상태의 빈 목록 문구를 보여준다", () => {
@@ -294,7 +294,7 @@ describe("AdminProductsTable", () => {
     );
     renderTable();
 
-    expect(screen.getByText("삭제된 상품이 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("삭제된 상품이 없습니다")).toBeInTheDocument();
   });
 
   it("검색 결과가 비었으면 검색 빈 결과 문구를 보여준다", () => {
@@ -307,9 +307,9 @@ describe("AdminProductsTable", () => {
     );
     renderTable();
 
-    expect(screen.getByText("검색 결과가 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("검색 결과가 없습니다")).toBeInTheDocument();
     expect(
-      screen.queryByText("등록된 상품이 없습니다."),
+      screen.queryByText("등록된 상품이 없습니다"),
     ).not.toBeInTheDocument();
   });
 });

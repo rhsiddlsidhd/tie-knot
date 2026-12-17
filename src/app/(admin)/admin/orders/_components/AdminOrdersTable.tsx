@@ -47,7 +47,7 @@ const AdminOrdersTable = () => {
         label: "주문 검색",
         placeholder: "주문번호, 고객명, 이메일, 전화번호",
       }}
-      emptyDescription="조건에 해당하는 주문이 없습니다"
+      emptyDescription="주문이 없습니다"
       renderRow={(order) => (
         <TableRow key={order.id}>
           <TableCell>{order.merchantUid}</TableCell>

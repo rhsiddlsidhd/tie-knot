@@ -70,6 +70,13 @@ describe("AdminOrdersTable", () => {
     expect(within(combobox).getByText("전체 상태")).toBeInTheDocument();
   });
 
+  it("검색어 없이 주문이 없으면 빈 목록 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(buildTable({ items: [] }));
+    render(<AdminOrdersTable />);
+
+    expect(screen.getByText("주문이 없습니다")).toBeInTheDocument();
+  });
+
   it("상태 필터를 고르면 status 파라미터를 바꾸고 전체로 돌리면 지운다", async () => {
     const table = buildTable({ params: { status: "PENDING" } });
     useOffsetListMock.mockReturnValue(table);

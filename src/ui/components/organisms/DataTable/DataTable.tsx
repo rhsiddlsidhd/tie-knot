@@ -49,11 +49,10 @@ interface DataTableProps<T, S extends string> {
   filters?: ReactNode;
   search: DataTableSearch;
   emptyDescription: string;
-  searchEmptyDescription?: string;
   renderRow: (item: T) => ReactNode;
 }
 
-const DEFAULT_SEARCH_EMPTY_DESCRIPTION = "검색 결과가 없습니다";
+const SEARCH_EMPTY_DESCRIPTION = "검색 결과가 없습니다";
 
 const DataTable = <T, S extends string>({
   list,
@@ -61,7 +60,6 @@ const DataTable = <T, S extends string>({
   filters,
   search,
   emptyDescription,
-  searchEmptyDescription = DEFAULT_SEARCH_EMPTY_DESCRIPTION,
   renderRow,
 }: DataTableProps<T, S>) => {
   const items = list.items ?? [];
@@ -116,7 +114,7 @@ const DataTable = <T, S extends string>({
             isLoading={isLoading}
             hasItems={hasItems}
             emptyDescription={
-              list.q ? searchEmptyDescription : emptyDescription
+              list.q ? SEARCH_EMPTY_DESCRIPTION : emptyDescription
             }
             onRetry={refresh}
           >

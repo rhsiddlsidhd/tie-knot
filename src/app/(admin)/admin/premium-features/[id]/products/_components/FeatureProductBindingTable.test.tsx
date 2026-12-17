@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -67,6 +67,14 @@ describe("FeatureProductBindingTable", () => {
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["연결", "상품명", "가격", "상태"]);
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
+  });
+
+  it("attached가 없으면 전체 연결 여부를 선택한다", () => {
+    useOffsetListMock.mockReturnValue(buildTable());
+    renderTable();
+
+    const combobox = screen.getByRole("combobox", { name: "연결 여부 필터" });
+    expect(within(combobox).getByText("전체 연결 여부")).toBeInTheDocument();
   });
 
   it("연결 여부 필터를 고르면 attached 파라미터를 바꾼다", async () => {

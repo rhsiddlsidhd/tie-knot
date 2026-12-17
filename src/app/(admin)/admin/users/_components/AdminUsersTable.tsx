@@ -46,7 +46,7 @@ const AdminUsersTable = () => {
           />
           <FilterSelect
             ariaLabel="상태 필터"
-            allOptionLabel="전체"
+            allOptionLabel="전체 상태"
             options={STATUS_FILTER_OPTIONS}
             value={table.params.status}
             onValueChange={(value) => table.setParam("status", value)}
@@ -54,7 +54,7 @@ const AdminUsersTable = () => {
         </>
       }
       search={{ label: "사용자 검색", placeholder: "이름, 이메일" }}
-      emptyDescription="해당 역할의 사용자가 없습니다"
+      emptyDescription="회원이 없습니다"
       renderRow={(user) => (
         <TableRow key={user.id}>
           <TableCell>{user.name}</TableCell>

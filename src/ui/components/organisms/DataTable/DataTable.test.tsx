@@ -115,15 +115,6 @@ describe("DataTable", () => {
     expect(screen.getByText("검색 결과가 없습니다")).toBeVisible();
   });
 
-  it("검색 결과 없음 문구를 화면에서 바꿀 수 있다", () => {
-    renderTable({
-      list: buildList({ items: [], q: "없는 이름" }),
-      searchEmptyDescription: "검색 결과가 없습니다.",
-    });
-
-    expect(screen.getByText("검색 결과가 없습니다.")).toBeVisible();
-  });
-
   it("필터와 현재 검색어가 채워진 검색 입력을 툴바에 보여준다", () => {
     renderTable({
       list: buildList({ q: "청첩" }),
