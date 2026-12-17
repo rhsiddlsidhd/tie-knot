@@ -65,9 +65,9 @@ import { createProductService } from "@/services/product";
 import { getDashboardStatsService } from "@/services/dashboard";
 import { verifySession } from "@/services/auth";
 import { UserModel } from "@/models/user.model";
-import page from "@/app/(admin)/admin/dashboard/page";
+import page from "./page";
 
-describe("(admin)/admin/dashboard/page — 통합(DB~page.tsx 데이터 배선)", () => {
+describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
   beforeEach(async () => {
     await dbConnect();
     await clearCollections();

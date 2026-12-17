@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const { pathnameMock, searchParamsMock } = vi.hoisted(() => ({
-  pathnameMock: vi.fn(() => "/admin/dashboard"),
+  pathnameMock: vi.fn(() => "/admin"),
   searchParamsMock: vi.fn(() => new URLSearchParams()),
 }));
 vi.mock("next/navigation", () => ({
@@ -30,19 +30,19 @@ const renderInSheet = (section: typeof admin) =>
 
 describe("SheetNavigationList", () => {
   it("링크 항목을 href와 함께 표시한다", () => {
-    pathnameMock.mockReturnValue("/admin/dashboard");
+    pathnameMock.mockReturnValue("/admin");
     searchParamsMock.mockReturnValue(new URLSearchParams());
 
     renderInSheet(admin);
 
     expect(screen.getByRole("link", { name: /대시보드/ })).toHaveAttribute(
       "href",
-      "/admin/dashboard",
+      "/admin",
     );
   });
 
   it("그룹 메뉴는 기본으로 접혀 있다", () => {
-    pathnameMock.mockReturnValue("/admin/dashboard");
+    pathnameMock.mockReturnValue("/admin");
     searchParamsMock.mockReturnValue(new URLSearchParams());
 
     renderInSheet(admin);
@@ -53,7 +53,7 @@ describe("SheetNavigationList", () => {
   });
 
   it("그룹 메뉴를 클릭하면 하위 항목을 펼친다", async () => {
-    pathnameMock.mockReturnValue("/admin/dashboard");
+    pathnameMock.mockReturnValue("/admin");
     searchParamsMock.mockReturnValue(new URLSearchParams());
     const user = userEvent.setup();
 
@@ -68,7 +68,7 @@ describe("SheetNavigationList", () => {
   });
 
   it("그룹 없는 링크는 아코디언 바깥에 둔다", () => {
-    pathnameMock.mockReturnValue("/admin/dashboard");
+    pathnameMock.mockReturnValue("/admin");
     searchParamsMock.mockReturnValue(new URLSearchParams());
 
     renderInSheet(admin);
@@ -117,7 +117,7 @@ describe("SheetNavigationList", () => {
   });
 
   it("현재 경로와 일치하는 그룹 없는 링크를 active로 표시한다", () => {
-    pathnameMock.mockReturnValue("/admin/dashboard");
+    pathnameMock.mockReturnValue("/admin");
     searchParamsMock.mockReturnValue(new URLSearchParams());
 
     renderInSheet(admin);

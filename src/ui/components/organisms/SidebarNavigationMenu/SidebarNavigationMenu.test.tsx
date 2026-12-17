@@ -11,7 +11,7 @@ const renderMenu = (
 ) => {
   return render(
     <SidebarProvider defaultOpen={open}>
-      <SidebarNavigationMenu type={type} pathname="/admin/dashboard" />
+      <SidebarNavigationMenu type={type} pathname="/admin" />
     </SidebarProvider>,
   );
 };
@@ -22,7 +22,7 @@ describe("SidebarNavigationMenu", () => {
 
     expect(screen.getByRole("link", { name: /대시보드/ })).toHaveAttribute(
       "href",
-      "/admin/dashboard",
+      "/admin",
     );
   });
 

@@ -15,7 +15,7 @@ vi.mock("@/services/dashboard", () => ({
 }));
 
 vi.mock(
-  "@/app/(admin)/admin/dashboard/_components/AdminDashboardTemplate",
+  "./_components/AdminDashboardTemplate",
   () => ({
     AdminDashboardTemplate: ({ stats }: { stats: DashboardStats }) => (
       <div>템플릿:totalProducts={stats.totalProducts}</div>
@@ -37,7 +37,7 @@ const stats: DashboardStats = {
   recentOrders: [],
 };
 
-describe("관리자 대시보드 페이지", () => {
+describe("관리자 홈 /admin", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     verifySessionMock.mockResolvedValue({

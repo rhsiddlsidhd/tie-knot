@@ -1,10 +1,12 @@
-import { redirect } from "next/navigation";
-import { ROUTES } from "@/core/domain/routes";
+export const dynamic = "force-dynamic";
+
 import { verifySession } from "@/services/auth";
+import { getDashboardStatsService } from "@/services/dashboard";
+import { AdminDashboardTemplate } from "./_components/AdminDashboardTemplate";
 
-const AdminIndexPage = async () => {
+export default async function AdminDashboard() {
   await verifySession("ADMIN");
-  redirect(ROUTES.admin.dashboard);
-};
+  const stats = await getDashboardStatsService();
 
-export default AdminIndexPage;
+  return <AdminDashboardTemplate stats={stats} />;
+}

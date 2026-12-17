@@ -16,6 +16,18 @@ async function loginAsAdmin(page: Page) {
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
 }
 
+test("관리자 홈에 접속하면 같은 주소에서 대시보드를 표시한다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(
+    page.getByText(/관리자 대시보드에 오신 것을 환영합니다/),
+  ).toBeVisible();
+});
+
 async function loginAsUser(page: Page) {
   await page.goto("/login");
   await page.getByLabel("이메일").fill(buyer.email);

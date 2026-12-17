@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/admin/dashboard",
+  usePathname: () => "/admin",
 }));
 vi.mock("@/ui/components/organisms/SidebarToggle", () => ({
   SidebarToggle: (): null => null,

@@ -42,7 +42,7 @@ const ROUTES = {
     samplePublicKey: "sample",
   },
   admin: {
-    dashboard: "/admin/dashboard",
+    dashboard: "/admin",
     orders: "/admin/orders",
     reviews: "/admin/reviews",
     users: "/admin/users",

@@ -40,13 +40,13 @@ describe("ErrorFallback", () => {
       <ErrorFallback
         error={error}
         retry={vi.fn()}
-        backPath="/admin/dashboard"
+        backPath="/admin"
         backLabel="관리자 대시보드로"
       />,
     );
 
     const link = screen.getByRole("link", { name: /관리자 대시보드로/ });
-    expect(link).toHaveAttribute("href", "/admin/dashboard");
+    expect(link).toHaveAttribute("href", "/admin");
   });
 
   it("개발 모드에서는 에러 메시지와 digest를 보여준다", () => {

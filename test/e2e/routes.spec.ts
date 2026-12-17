@@ -30,7 +30,6 @@ const PROTECTED_ROUTES = [
   "/payment",
   "/payment/success?orderId=order-smoke",
   "/admin",
-  "/admin/dashboard",
   "/admin/orders",
   "/admin/products",
   "/admin/products/new",
