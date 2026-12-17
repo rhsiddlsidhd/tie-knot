@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-const { verifySessionMock } = vi.hoisted(() => ({
+const { verifySessionMock, searchParams } = vi.hoisted(() => ({
   verifySessionMock: vi.fn(),
+  searchParams: new URLSearchParams(),
 }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => searchParams }));
 vi.mock("@/services/auth", () => ({ verifySession: verifySessionMock }));
 vi.mock("./_components/AdminProductsTable", () => ({
   AdminProductsTable: () => <div>상품 테이블</div>,
@@ -14,6 +16,7 @@ import ProductsPage from "./page";
 describe("관리자 상품 목록 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    searchParams.delete("softDeleted");
     verifySessionMock.mockResolvedValue({
       role: "ADMIN",
       email: "a@x.com",
@@ -32,5 +35,41 @@ describe("관리자 상품 목록 페이지", () => {
     verifySessionMock.mockRejectedValue(new Error("redirect"));
 
     await expect(ProductsPage()).rejects.toThrow("redirect");
+  });
+
+  it("상품 목록에서는 제목·설명·휴지통 이동·등록 링크를 보여준다", async () => {
+    render(await ProductsPage());
+
+    expect(
+      screen.getByRole("heading", { name: "상품 목록" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("등록된 템플릿 상품을 관리합니다."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "휴지통" })).toHaveAttribute(
+      "href",
+      "/admin/products?softDeleted=true",
+    );
+    expect(screen.getByRole("link", { name: "상품 등록" })).toHaveAttribute(
+      "href",
+      "/admin/products/new",
+    );
+  });
+
+  it("휴지통에서는 제목·설명·상품 목록 이동 링크를 보여주고 등록 링크를 숨긴다", async () => {
+    searchParams.set("softDeleted", "true");
+    render(await ProductsPage());
+
+    expect(screen.getByRole("heading", { name: "휴지통" })).toBeInTheDocument();
+    expect(
+      screen.getByText("삭제된 상품을 조회하고 복구합니다."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "상품 목록" })).toHaveAttribute(
+      "href",
+      "/admin/products",
+    );
+    expect(
+      screen.queryByRole("link", { name: "상품 등록" }),
+    ).not.toBeInTheDocument();
   });
 });

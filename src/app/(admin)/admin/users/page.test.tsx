@@ -33,4 +33,12 @@ describe("관리자 사용자 목록 페이지", () => {
 
     await expect(UsersPage()).rejects.toThrow("redirect");
   });
+
+  it("제목을 보여준다", async () => {
+    render(await UsersPage());
+
+    expect(
+      screen.getByRole("heading", { name: "사용자 관리" }),
+    ).toBeInTheDocument();
+  });
 });

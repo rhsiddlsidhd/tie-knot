@@ -60,9 +60,6 @@ describe("AdminReviewsTable", () => {
       params: { rating: RATING_FILTER_VALUES },
     });
     expect(
-      screen.getByRole("heading", { name: "리뷰 관리" }),
-    ).toBeInTheDocument();
-    expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["상품", "작성자", "평점", "내용", "작성일", "관리"]);
     expect(screen.getByText("김민준")).toBeInTheDocument();

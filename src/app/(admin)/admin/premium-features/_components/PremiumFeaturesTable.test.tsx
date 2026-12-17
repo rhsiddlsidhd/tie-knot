@@ -68,7 +68,7 @@ describe("PremiumFeaturesTable", () => {
     testStore = createAppStore();
   });
 
-  it("프리미엄 기능 API를 조회하고 제목·등록 버튼·열을 렌더링한다", () => {
+  it("프리미엄 기능 API를 조회하고 열을 렌더링한다", () => {
     useOffsetListMock.mockReturnValue(buildTable());
     renderTable();
 
@@ -77,16 +77,6 @@ describe("PremiumFeaturesTable", () => {
       sortKeys: ADMIN_PREMIUM_FEATURE_SORT_KEYS,
       params: { status: ADMIN_PREMIUM_FEATURE_STATUS_FILTERS },
     });
-    expect(
-      screen.getByRole("heading", { name: "프리미엄 기능 관리" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("상품에 추가할 수 있는 유료 기능을 관리합니다."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "기능 등록" })).toHaveAttribute(
-      "href",
-      "/admin/premium-features/new",
-    );
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual([

@@ -33,4 +33,12 @@ describe("관리자 리뷰 목록 페이지", () => {
 
     await expect(ReviewsPage()).rejects.toThrow("redirect");
   });
+
+  it("제목을 보여준다", async () => {
+    render(await ReviewsPage());
+
+    expect(
+      screen.getByRole("heading", { name: "리뷰 관리" }),
+    ).toBeInTheDocument();
+  });
 });

@@ -33,4 +33,19 @@ describe("관리자 프리미엄 기능 목록 페이지", () => {
 
     await expect(PremiumFeaturesPage()).rejects.toThrow("redirect");
   });
+
+  it("제목·설명·기능 등록 링크를 보여준다", async () => {
+    render(await PremiumFeaturesPage());
+
+    expect(
+      screen.getByRole("heading", { name: "프리미엄 기능 관리" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("상품에 추가할 수 있는 유료 기능을 관리합니다."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "기능 등록" })).toHaveAttribute(
+      "href",
+      "/admin/premium-features/new",
+    );
+  });
 });

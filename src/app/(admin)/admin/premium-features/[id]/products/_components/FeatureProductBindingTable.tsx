@@ -1,13 +1,10 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
 import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
 import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination/OffsetPagination";
 import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar/SearchInputBar";
 import { TableQueryState } from "@/ui/components/molecules/TableQueryState/TableQueryState";
 import { DataTable } from "@/ui/components/organisms/DataTable";
-import { ListPage } from "@/ui/components/templates/ListPage";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
 import type {
   FeatureProductBinding,
@@ -17,19 +14,16 @@ import {
   FEATURE_PRODUCT_BINDING_SORT_KEYS,
   FEATURE_PRODUCT_BINDING_STATUS_FILTERS,
 } from "@/core/domain/premium-feature";
-import { ROUTES } from "@/core/domain/routes";
 import { ATTACHED_FILTER_OPTIONS } from "../_constants/filterOptions";
 import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "../_constants/tableColumns";
 import { FeatureProductBindingRow } from "./FeatureProductBindingRow";
 
 interface FeatureProductBindingTableProps {
   featureId: string;
-  featureLabel: string;
 }
 
 const FeatureProductBindingTable = ({
   featureId,
-  featureLabel,
 }: FeatureProductBindingTableProps) => {
   const table = useOffsetList<
     FeatureProductBinding,
@@ -57,76 +51,60 @@ const FeatureProductBindingTable = ({
   const pageInfo = table.error ? null : table.pageInfo;
 
   return (
-    <ListPage
-      title={`"${featureLabel}" 연결 상품`}
-      description="체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다."
-    >
-      <div className="space-y-4">
-        <div className="flex justify-end">
-          <LinkButton
-            variant="ghost"
-            size="sm"
-            href={ROUTES.admin.premiumFeatures.root}
-          >
-            <ArrowLeft className="mr-1 h-4 w-4" />
-            기능 목록
-          </LinkButton>
-        </div>
-
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <FilterSelect
-            ariaLabel="연결 여부 필터"
-            allOptionLabel="전체"
-            options={ATTACHED_FILTER_OPTIONS}
-            value={table.params.attached}
-            onValueChange={(value) => table.setParam("attached", value)}
+    <div className="space-y-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <FilterSelect
+          ariaLabel="연결 여부 필터"
+          allOptionLabel="전체"
+          options={ATTACHED_FILTER_OPTIONS}
+          value={table.params.attached}
+          onValueChange={(value) => table.setParam("attached", value)}
+        />
+        <div className="w-full sm:max-w-sm">
+          <SearchInputBar
+            value={table.q}
+            onSearch={table.setSearch}
+            label="상품 검색"
+            placeholder="상품명으로 검색"
           />
-          <div className="w-full sm:max-w-sm">
-            <SearchInputBar
-              value={table.q}
-              onSearch={table.setSearch}
-              label="상품 검색"
-              placeholder="상품명으로 검색"
-            />
-          </div>
         </div>
-
-        <DataTable
-          columns={FEATURE_PRODUCT_BINDING_TABLE_COLUMNS}
-          sortState={table.sortState}
-          onSort={table.toggleSort}
-          isLoading={isLoadingRows}
-          isRefreshing={isRefreshing}
-        >
-          <TableQueryState
-            columnsCount={FEATURE_PRODUCT_BINDING_TABLE_COLUMNS.length}
-            error={table.error}
-            isLoading={isLoadingRows}
-            hasItems={hasItems}
-            emptyDescription={emptyDescription}
-            onRetry={refresh}
-          >
-            {items.map((product) => (
-              <FeatureProductBindingRow
-                key={product._id}
-                product={product}
-                featureId={featureId}
-                onRefreshed={refresh}
-              />
-            ))}
-          </TableQueryState>
-        </DataTable>
-
-        {pageInfo && (
-          <OffsetPagination
-            page={table.page}
-            totalPages={pageInfo.totalPages}
-            total={pageInfo.total}
-            onPageChange={table.setPage}
-          />
-        )}
       </div>
-    </ListPage>
+
+      <DataTable
+        columns={FEATURE_PRODUCT_BINDING_TABLE_COLUMNS}
+        sortState={table.sortState}
+        onSort={table.toggleSort}
+        isLoading={isLoadingRows}
+        isRefreshing={isRefreshing}
+      >
+        <TableQueryState
+          columnsCount={FEATURE_PRODUCT_BINDING_TABLE_COLUMNS.length}
+          error={table.error}
+          isLoading={isLoadingRows}
+          hasItems={hasItems}
+          emptyDescription={emptyDescription}
+          onRetry={refresh}
+        >
+          {items.map((product) => (
+            <FeatureProductBindingRow
+              key={product._id}
+              product={product}
+              featureId={featureId}
+              onRefreshed={refresh}
+            />
+          ))}
+        </TableQueryState>
+      </DataTable>
+
+      {pageInfo && (
+        <OffsetPagination
+          page={table.page}
+          totalPages={pageInfo.totalPages}
+          total={pageInfo.total}
+          onPageChange={table.setPage}
+        />
+      )}
+    </div>
   );
 };
 

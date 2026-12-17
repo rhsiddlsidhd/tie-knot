@@ -129,43 +129,6 @@ describe("AdminProductsTable", () => {
     });
   });
 
-  it("상품 목록에서는 제목·등록 버튼·휴지통 이동 링크를 보여준다", () => {
-    useOffsetListMock.mockReturnValue(buildTable());
-    renderTable();
-
-    expect(
-      screen.getByRole("heading", { name: "상품 목록" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("등록된 템플릿 상품을 관리합니다."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "상품 등록" })).toHaveAttribute(
-      "href",
-      "/admin/products/new",
-    );
-    expect(screen.getByRole("link", { name: "휴지통" })).toHaveAttribute(
-      "href",
-      "/admin/products?softDeleted=true",
-    );
-  });
-
-  it("휴지통에서는 제목·상품 목록 이동 링크를 보여주고 등록 버튼을 숨긴다", () => {
-    useOffsetListMock.mockReturnValue(buildTable({ params: trashParams }));
-    renderTable();
-
-    expect(screen.getByRole("heading", { name: "휴지통" })).toBeInTheDocument();
-    expect(
-      screen.getByText("삭제된 상품을 조회하고 복구합니다."),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", { name: "상품 등록" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "상품 목록" })).toHaveAttribute(
-      "href",
-      "/admin/products",
-    );
-  });
-
   it("상품 목록에서는 상태 열을 렌더링한다", () => {
     useOffsetListMock.mockReturnValue(buildTable());
     renderTable();

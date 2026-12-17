@@ -7,7 +7,6 @@ import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination/Off
 import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar/SearchInputBar";
 import { TableQueryState } from "@/ui/components/molecules/TableQueryState/TableQueryState";
 import { DataTable } from "@/ui/components/organisms/DataTable";
-import { ListPage } from "@/ui/components/templates/ListPage";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
 import type { AdminUserListItem, AdminUserSortKey } from "@/core/domain/user";
 import {
@@ -51,79 +50,77 @@ const AdminUsersTable = () => {
   const pageInfo = table.error ? null : table.pageInfo;
 
   return (
-    <ListPage title="사용자 관리">
-      <div className="space-y-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-wrap gap-4">
-            <FilterSelect
-              ariaLabel="역할 필터"
-              allOptionLabel="전체 역할"
-              options={ROLE_FILTER_OPTIONS}
-              value={table.params.role}
-              onValueChange={(value) => table.setParam("role", value)}
-            />
-            <FilterSelect
-              ariaLabel="상태 필터"
-              allOptionLabel="전체"
-              options={STATUS_FILTER_OPTIONS}
-              value={table.params.status}
-              onValueChange={(value) => table.setParam("status", value)}
-            />
-          </div>
-          <div className="w-full sm:max-w-sm">
-            <SearchInputBar
-              value={table.q}
-              onSearch={table.setSearch}
-              label="사용자 검색"
-              placeholder="이름, 이메일"
-            />
-          </div>
-        </div>
-
-        <DataTable
-          columns={USER_TABLE_COLUMNS}
-          sortState={table.sortState}
-          onSort={table.toggleSort}
-          isLoading={isLoadingRows}
-          isRefreshing={isRefreshing}
-        >
-          <TableQueryState
-            columnsCount={USER_TABLE_COLUMNS.length}
-            error={table.error}
-            isLoading={isLoadingRows}
-            hasItems={hasItems}
-            emptyDescription={emptyDescription}
-            onRetry={refresh}
-          >
-            {items.map((user) => (
-              <TableRow key={user.id}>
-                <TableCell>{user.name}</TableCell>
-                <TableCell>{user.email}</TableCell>
-                <TableCell>{formatKstDate(user.createdAt)}</TableCell>
-                <TableCell>{USER_ROLE_LABELS[user.role]}</TableCell>
-                <TableCell>
-                  <Badge variant={user.deletedAt ? "secondary" : "default"}>
-                    {user.deletedAt ? "탈퇴" : "활동중"}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-center">
-                  <UserActionsMenu />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableQueryState>
-        </DataTable>
-
-        {pageInfo && (
-          <OffsetPagination
-            page={table.page}
-            totalPages={pageInfo.totalPages}
-            total={pageInfo.total}
-            onPageChange={table.setPage}
+    <div className="space-y-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-wrap gap-4">
+          <FilterSelect
+            ariaLabel="역할 필터"
+            allOptionLabel="전체 역할"
+            options={ROLE_FILTER_OPTIONS}
+            value={table.params.role}
+            onValueChange={(value) => table.setParam("role", value)}
           />
-        )}
+          <FilterSelect
+            ariaLabel="상태 필터"
+            allOptionLabel="전체"
+            options={STATUS_FILTER_OPTIONS}
+            value={table.params.status}
+            onValueChange={(value) => table.setParam("status", value)}
+          />
+        </div>
+        <div className="w-full sm:max-w-sm">
+          <SearchInputBar
+            value={table.q}
+            onSearch={table.setSearch}
+            label="사용자 검색"
+            placeholder="이름, 이메일"
+          />
+        </div>
       </div>
-    </ListPage>
+
+      <DataTable
+        columns={USER_TABLE_COLUMNS}
+        sortState={table.sortState}
+        onSort={table.toggleSort}
+        isLoading={isLoadingRows}
+        isRefreshing={isRefreshing}
+      >
+        <TableQueryState
+          columnsCount={USER_TABLE_COLUMNS.length}
+          error={table.error}
+          isLoading={isLoadingRows}
+          hasItems={hasItems}
+          emptyDescription={emptyDescription}
+          onRetry={refresh}
+        >
+          {items.map((user) => (
+            <TableRow key={user.id}>
+              <TableCell>{user.name}</TableCell>
+              <TableCell>{user.email}</TableCell>
+              <TableCell>{formatKstDate(user.createdAt)}</TableCell>
+              <TableCell>{USER_ROLE_LABELS[user.role]}</TableCell>
+              <TableCell>
+                <Badge variant={user.deletedAt ? "secondary" : "default"}>
+                  {user.deletedAt ? "탈퇴" : "활동중"}
+                </Badge>
+              </TableCell>
+              <TableCell className="text-center">
+                <UserActionsMenu />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableQueryState>
+      </DataTable>
+
+      {pageInfo && (
+        <OffsetPagination
+          page={table.page}
+          totalPages={pageInfo.totalPages}
+          total={pageInfo.total}
+          onPageChange={table.setPage}
+        />
+      )}
+    </div>
   );
 };
 

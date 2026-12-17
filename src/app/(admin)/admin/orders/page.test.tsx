@@ -33,4 +33,12 @@ describe("관리자 주문 목록 페이지", () => {
 
     await expect(OrdersPage()).rejects.toThrow("redirect");
   });
+
+  it("제목을 보여준다", async () => {
+    render(await OrdersPage());
+
+    expect(
+      screen.getByRole("heading", { name: "주문 관리" }),
+    ).toBeInTheDocument();
+  });
 });

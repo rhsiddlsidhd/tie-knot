@@ -47,19 +47,14 @@ const buildTable = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const renderTable = () =>
-  render(
-    <FeatureProductBindingTable
-      featureId="feature-1"
-      featureLabel="갤러리 확대 보기"
-    />,
-  );
+  render(<FeatureProductBindingTable featureId="feature-1" />);
 
 afterEach(() => vi.useRealTimers());
 
 describe("FeatureProductBindingTable", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("기능별 연결 상품 API를 조회하고 제목·돌아가기 링크·열을 렌더링한다", () => {
+  it("기능별 연결 상품 API를 조회하고 열을 렌더링한다", () => {
     useOffsetListMock.mockReturnValue(buildTable());
     renderTable();
 
@@ -68,13 +63,6 @@ describe("FeatureProductBindingTable", () => {
       sortKeys: FEATURE_PRODUCT_BINDING_SORT_KEYS,
       params: { attached: FEATURE_PRODUCT_BINDING_STATUS_FILTERS },
     });
-    expect(
-      screen.getByRole("heading", { name: '"갤러리 확대 보기" 연결 상품' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "기능 목록" })).toHaveAttribute(
-      "href",
-      "/admin/premium-features",
-    );
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["연결", "상품명", "가격", "상태"]);

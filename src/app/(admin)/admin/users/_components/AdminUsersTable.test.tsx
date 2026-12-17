@@ -62,9 +62,6 @@ describe("AdminUsersTable", () => {
       params: { role: USER_ROLES, status: ADMIN_USER_STATUS_FILTERS },
     });
     expect(
-      screen.getByRole("heading", { name: "사용자 관리" }),
-    ).toBeInTheDocument();
-    expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["이름", "이메일", "가입일", "역할", "상태", "관리"]);
     const row = screen.getByText("minjun@example.com").closest("tr")!;

@@ -7,7 +7,6 @@ import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar/SearchI
 import { TableQueryState } from "@/ui/components/molecules/TableQueryState/TableQueryState";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
-import { ListPage } from "@/ui/components/templates/ListPage";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
 import type {
   AdminReviewListItem,
@@ -49,75 +48,73 @@ const AdminReviewsTable = () => {
   const pageInfo = table.error ? null : table.pageInfo;
 
   return (
-    <ListPage title="리뷰 관리">
-      <div className="space-y-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <FilterSelect
-            ariaLabel="평점 필터"
-            allOptionLabel="전체 평점"
-            options={RATING_FILTER_OPTIONS}
-            value={table.params.rating}
-            onValueChange={(value) => table.setParam("rating", value)}
+    <div className="space-y-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <FilterSelect
+          ariaLabel="평점 필터"
+          allOptionLabel="전체 평점"
+          options={RATING_FILTER_OPTIONS}
+          value={table.params.rating}
+          onValueChange={(value) => table.setParam("rating", value)}
+        />
+        <div className="w-full sm:max-w-sm">
+          <SearchInputBar
+            value={table.q}
+            onSearch={table.setSearch}
+            label="리뷰 검색"
+            placeholder="작성자 이메일, 상품명"
           />
-          <div className="w-full sm:max-w-sm">
-            <SearchInputBar
-              value={table.q}
-              onSearch={table.setSearch}
-              label="리뷰 검색"
-              placeholder="작성자 이메일, 상품명"
-            />
-          </div>
         </div>
-
-        <DataTable
-          columns={REVIEW_TABLE_COLUMNS}
-          sortState={table.sortState}
-          onSort={table.toggleSort}
-          isLoading={isLoadingRows}
-          isRefreshing={isRefreshing}
-        >
-          <TableQueryState
-            columnsCount={REVIEW_TABLE_COLUMNS.length}
-            error={table.error}
-            isLoading={isLoadingRows}
-            hasItems={hasItems}
-            emptyDescription={emptyDescription}
-            onRetry={refresh}
-          >
-            {items.map((review) => (
-              <TableRow key={review.id}>
-                <TableCell>{review.productTitle}</TableCell>
-                <TableCell>{review.authorName}</TableCell>
-                <TableCell>
-                  <RatingStars value={review.rating} size="sm" />
-                </TableCell>
-                <TableCell className="max-w-xs">
-                  <p className="line-clamp-2">{review.content}</p>
-                </TableCell>
-                <TableCell>{formatKstDate(review.createdAt)}</TableCell>
-                <TableCell>
-                  <ReviewDeleteButton
-                    reviewId={review.id}
-                    authorName={review.authorName}
-                    productTitle={review.productTitle}
-                    onRefreshed={refresh}
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableQueryState>
-        </DataTable>
-
-        {pageInfo && (
-          <OffsetPagination
-            page={table.page}
-            totalPages={pageInfo.totalPages}
-            total={pageInfo.total}
-            onPageChange={table.setPage}
-          />
-        )}
       </div>
-    </ListPage>
+
+      <DataTable
+        columns={REVIEW_TABLE_COLUMNS}
+        sortState={table.sortState}
+        onSort={table.toggleSort}
+        isLoading={isLoadingRows}
+        isRefreshing={isRefreshing}
+      >
+        <TableQueryState
+          columnsCount={REVIEW_TABLE_COLUMNS.length}
+          error={table.error}
+          isLoading={isLoadingRows}
+          hasItems={hasItems}
+          emptyDescription={emptyDescription}
+          onRetry={refresh}
+        >
+          {items.map((review) => (
+            <TableRow key={review.id}>
+              <TableCell>{review.productTitle}</TableCell>
+              <TableCell>{review.authorName}</TableCell>
+              <TableCell>
+                <RatingStars value={review.rating} size="sm" />
+              </TableCell>
+              <TableCell className="max-w-xs">
+                <p className="line-clamp-2">{review.content}</p>
+              </TableCell>
+              <TableCell>{formatKstDate(review.createdAt)}</TableCell>
+              <TableCell>
+                <ReviewDeleteButton
+                  reviewId={review.id}
+                  authorName={review.authorName}
+                  productTitle={review.productTitle}
+                  onRefreshed={refresh}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableQueryState>
+      </DataTable>
+
+      {pageInfo && (
+        <OffsetPagination
+          page={table.page}
+          totalPages={pageInfo.totalPages}
+          total={pageInfo.total}
+          onPageChange={table.setPage}
+        />
+      )}
+    </div>
   );
 };
 

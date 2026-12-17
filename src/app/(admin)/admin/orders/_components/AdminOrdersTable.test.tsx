@@ -56,9 +56,6 @@ describe("AdminOrdersTable", () => {
       params: { status: ORDER_STATUSES },
     });
     expect(
-      screen.getByRole("heading", { name: "주문 관리" }),
-    ).toBeInTheDocument();
-    expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["주문번호", "고객명", "상품", "상태", "금액", "주문일"]);
     expect(screen.getByText("ORD-20260901-0001")).toBeInTheDocument();
