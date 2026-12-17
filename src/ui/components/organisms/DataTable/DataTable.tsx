@@ -4,7 +4,10 @@ import type { ReactNode } from "react";
 
 import type { SortState } from "@/core/utils/sort-cycle";
 
+import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination/OffsetPagination";
+import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar/SearchInputBar";
 import { TableColumnHeader } from "@/ui/components/molecules/TableColumnHeader/TableColumnHeader";
+import { TableQueryState } from "@/ui/components/molecules/TableQueryState/TableQueryState";
 import {
   Table,
   TableBody,
@@ -18,49 +21,121 @@ interface DataTableColumn<S extends string> {
   className?: string;
 }
 
-interface DataTableProps<S extends string> {
-  columns: readonly DataTableColumn<S>[];
-  sortState: SortState<S>;
-  onSort: (key: S) => void;
-  // 오류 여부는 호출부가 이미 걸러서 넘긴다 — 골격은 오류 자체를 모른다.
+// 서버 페이지네이션 목록의 controlled state다. useOffsetList의 반환값을 그대로 넘길 수 있게
+// 필요한 필드만 구조적으로 정의한다 — 골격은 이 값이 URL이나 SWR에서 왔는지 모른다.
+interface DataTableList<T, S extends string> {
+  items?: readonly T[];
+  pageInfo: { total: number; totalPages: number } | null;
   isLoading: boolean;
-  isRefreshing: boolean;
-  children: ReactNode;
+  isValidating: boolean;
+  error?: { message: string };
+  mutate: () => unknown;
+  page: number;
+  q: string;
+  sortState: SortState<S>;
+  setPage: (page: number) => void;
+  setSearch: (q: string) => void;
+  toggleSort: (key: S) => void;
 }
 
-const DataTable = <S extends string>({
-  columns,
-  sortState,
-  onSort,
-  isLoading,
-  isRefreshing,
-  children,
-}: DataTableProps<S>) => (
-  <Table>
-    <TableHeader className="bg-muted border-b">
-      <TableRow>
-        {columns.map((column, index) => (
-          <TableColumnHeader
-            key={index}
-            label={column.label}
-            sortKey={column.sort}
-            sortState={sortState}
-            onSort={onSort}
-            className={column.className}
-          />
-        ))}
-      </TableRow>
-    </TableHeader>
+interface DataTableSearch {
+  label: string;
+  placeholder?: string;
+}
 
-    <TableBody
-      aria-label={isLoading ? "목록 불러오는 중" : "목록"}
-      aria-busy={isLoading || isRefreshing ? "true" : undefined}
-      className={isRefreshing ? "opacity-50" : undefined}
-    >
-      {children}
-    </TableBody>
-  </Table>
-);
+interface DataTableProps<T, S extends string> {
+  list: DataTableList<T, S>;
+  columns: readonly DataTableColumn<S>[];
+  filters?: ReactNode;
+  search: DataTableSearch;
+  emptyDescription: string;
+  searchEmptyDescription?: string;
+  renderRow: (item: T) => ReactNode;
+}
+
+const DEFAULT_SEARCH_EMPTY_DESCRIPTION = "검색 결과가 없습니다";
+
+const DataTable = <T, S extends string>({
+  list,
+  columns,
+  filters,
+  search,
+  emptyDescription,
+  searchEmptyDescription = DEFAULT_SEARCH_EMPTY_DESCRIPTION,
+  renderRow,
+}: DataTableProps<T, S>) => {
+  const items = list.items ?? [];
+  const hasItems = items.length > 0;
+  // 오류를 로딩·재검증보다 먼저 판정한다. TableQueryState도 오류를 먼저 보므로 같은 값을 넘긴다.
+  const isLoading = !list.error && list.isLoading;
+  const isRefreshing = !list.error && list.isValidating && hasItems;
+  // 첫 로딩·오류 중에는 건수를 모른다 — "총 0건"으로 보이지 않게 숨긴다.
+  const pageInfo = list.error ? null : list.pageInfo;
+  const refresh = () => {
+    void list.mutate();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-wrap gap-4">{filters}</div>
+        <div className="w-full sm:max-w-sm">
+          <SearchInputBar
+            value={list.q}
+            onSearch={list.setSearch}
+            label={search.label}
+            placeholder={search.placeholder}
+          />
+        </div>
+      </div>
+
+      <Table>
+        <TableHeader className="bg-muted border-b">
+          <TableRow>
+            {columns.map((column, index) => (
+              <TableColumnHeader
+                key={index}
+                label={column.label}
+                sortKey={column.sort}
+                sortState={list.sortState}
+                onSort={list.toggleSort}
+                className={column.className}
+              />
+            ))}
+          </TableRow>
+        </TableHeader>
+
+        <TableBody
+          aria-label={isLoading ? "목록 불러오는 중" : "목록"}
+          aria-busy={isLoading || isRefreshing ? "true" : undefined}
+          className={isRefreshing ? "opacity-50" : undefined}
+        >
+          <TableQueryState
+            columnsCount={columns.length}
+            error={list.error}
+            isLoading={isLoading}
+            hasItems={hasItems}
+            emptyDescription={
+              list.q ? searchEmptyDescription : emptyDescription
+            }
+            onRetry={refresh}
+          >
+            {items.map(renderRow)}
+          </TableQueryState>
+        </TableBody>
+      </Table>
+
+      {pageInfo && (
+        <OffsetPagination
+          page={list.page}
+          totalPages={pageInfo.totalPages}
+          total={pageInfo.total}
+          onPageChange={list.setPage}
+        />
+      )}
+    </div>
+  );
+};
 
 export { DataTable };
-export type { DataTableColumn, DataTableProps };
+export type { DataTableColumn, DataTableList, DataTableProps, DataTableSearch };
