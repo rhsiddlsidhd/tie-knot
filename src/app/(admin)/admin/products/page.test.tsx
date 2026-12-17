@@ -72,4 +72,21 @@ describe("관리자 상품 목록 페이지", () => {
       screen.queryByRole("link", { name: "상품 등록" }),
     ).not.toBeInTheDocument();
   });
+
+  it.each([
+    ["앞뒤 공백이 있어도", [" true "]],
+    ["같은 이름이 여러 번 오면 첫 값을 따라", ["true", "false"]],
+  ])(
+    "softDeleted 값이 %s 목록과 같은 기준으로 휴지통을 판정한다",
+    async (_case, softDeleted) => {
+      for (const value of softDeleted) {
+        searchParams.append("softDeleted", value);
+      }
+      render(await ProductsPage());
+
+      expect(
+        screen.getByRole("heading", { name: "휴지통" }),
+      ).toBeInTheDocument();
+    },
+  );
 });
