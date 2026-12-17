@@ -28,6 +28,18 @@ test("관리자 홈에 접속하면 같은 주소에서 대시보드를 표시�
   ).toBeVisible();
 });
 
+test("이전 대시보드 주소에 접속하면 관리자 홈으로 이동한다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+
+  await page.goto("/admin/dashboard");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(
+    page.getByText(/관리자 대시보드에 오신 것을 환영합니다/),
+  ).toBeVisible();
+});
+
 async function loginAsUser(page: Page) {
   await page.goto("/login");
   await page.getByLabel("이메일").fill(buyer.email);
