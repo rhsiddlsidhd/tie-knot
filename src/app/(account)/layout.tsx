@@ -14,10 +14,10 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   return (
     <SidebarProvider>
       <div className="bg-background flex min-h-screen w-full min-w-0 pt-16">
-        <AppSidebar navigationType={navigationType} />
+        <AppSidebar navigationType={navigationType} pathname={pathname} />
         <main className="min-w-0 flex-1">
           <div className="container mx-auto px-4 pt-4 pb-20">
-            <SidebarToggle />
+            <SidebarToggle pathname={pathname} />
             <div className="pt-4">{children}</div>
           </div>
         </main>

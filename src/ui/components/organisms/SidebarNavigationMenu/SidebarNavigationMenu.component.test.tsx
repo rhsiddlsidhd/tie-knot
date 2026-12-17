@@ -1,11 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SidebarProvider } from "@/ui/components/ui/sidebar";
-
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/admin/dashboard",
-}));
 
 import { SidebarNavigationMenu } from "./SidebarNavigationMenu";
 
@@ -15,7 +11,7 @@ const renderMenu = (
 ) => {
   return render(
     <SidebarProvider defaultOpen={open}>
-      <SidebarNavigationMenu type={type} />
+      <SidebarNavigationMenu type={type} pathname="/admin/dashboard" />
     </SidebarProvider>,
   );
 };

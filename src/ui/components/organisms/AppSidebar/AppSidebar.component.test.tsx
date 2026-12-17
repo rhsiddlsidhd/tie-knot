@@ -1,17 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SidebarProvider } from "@/ui/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 
-vi.mock("next/navigation", () => ({
-  usePathname: () => "/admin/dashboard",
-}));
-
 const renderSidebar = (navigationType: "ADMIN" | "MY_PROFILE" | "MY_ORDER") => {
   return render(
     <SidebarProvider defaultOpen>
-      <AppSidebar navigationType={navigationType} />
+      <AppSidebar navigationType={navigationType} pathname="/admin/dashboard" />
     </SidebarProvider>,
   );
 };

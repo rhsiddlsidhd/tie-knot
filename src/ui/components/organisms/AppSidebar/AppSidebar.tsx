@@ -5,16 +5,19 @@ import { SidebarNavigationMenu } from "@/ui/components/organisms/SidebarNavigati
 
 interface AppSidebarProps {
   navigationType: "ADMIN" | "MY_PROFILE" | "MY_ORDER";
+  pathname: string;
 }
 
 interface SidebarPanelProps {
   navigationType: "MAIN" | AppSidebarProps["navigationType"];
+  pathname: string;
   onClose: () => void;
   onNavigate?: () => void;
 }
 
 const SidebarPanel = ({
   navigationType,
+  pathname,
   onClose,
   onNavigate,
 }: SidebarPanelProps) => {
@@ -45,7 +48,11 @@ const SidebarPanel = ({
       </div>
 
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
-        <SidebarNavigationMenu type={navigationType} onNavigate={onNavigate} />
+        <SidebarNavigationMenu
+          type={navigationType}
+          pathname={pathname}
+          onNavigate={onNavigate}
+        />
       </div>
 
       <div className="border-border/40 border-t px-6 py-5 group-data-[collapsible=icon]:hidden">
@@ -57,7 +64,7 @@ const SidebarPanel = ({
   );
 };
 
-const AppSidebar = ({ navigationType }: AppSidebarProps) => {
+const AppSidebar = ({ navigationType, pathname }: AppSidebarProps) => {
   const { toggleSidebar } = useSidebar();
 
   return (
@@ -67,6 +74,7 @@ const AppSidebar = ({ navigationType }: AppSidebarProps) => {
     >
       <SidebarPanel
         navigationType={navigationType}
+        pathname={pathname}
         onClose={toggleSidebar}
         onNavigate={toggleSidebar}
       />

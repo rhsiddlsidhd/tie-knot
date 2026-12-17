@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import type {
   NavigationGroup,
@@ -45,14 +44,16 @@ const buildSortedEntries = (
     })),
   ].sort((a, b) => a.order - b.order);
 
+// 현재 경로는 라우트 쪽(layout)이 읽어 넘긴다 — 공용 컴포넌트는 라우터 훅을 쓰지 않는다.
 const SidebarNavigationMenu = ({
   type,
+  pathname,
   onNavigate,
 }: {
   type: keyof typeof NAVIGATION_BY_TYPE;
+  pathname: string;
   onNavigate?: () => void;
 }) => {
-  const pathname = usePathname();
   const { state, isMobile } = useSidebar();
   const { groups, links } = NAVIGATION_BY_TYPE[type];
   const [openGroupIds, setOpenGroupIds] = useState<Set<string>>(new Set());

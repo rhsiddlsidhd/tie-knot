@@ -11,7 +11,6 @@ import {
 import { SidebarTrigger } from "@/ui/components/ui/sidebar";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Fragment, useMemo } from "react";
 
 const HIDDEN_SEGMENTS = ["admin"] as const;
@@ -30,9 +29,8 @@ const NAVIGATION_LABEL_BY_HREF = Object.values(NAVIGATION_BY_TYPE).reduce<
   return labelByHref;
 }, {});
 
-const SidebarToggle = () => {
-  const pathName = usePathname();
-
+// 현재 경로는 라우트 쪽(layout)이 읽어 넘긴다 — 공용 컴포넌트는 라우터 훅을 쓰지 않는다.
+const SidebarToggle = ({ pathname: pathName }: { pathname: string }) => {
   const breadcrumbs = useMemo(() => {
     const segments = pathName.split("/").filter(Boolean);
 
