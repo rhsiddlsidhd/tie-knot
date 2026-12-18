@@ -60,9 +60,6 @@ describe("AdminReviewsTable", () => {
       params: { rating: RATING_FILTER_VALUES },
     });
     expect(
-      screen.getByRole("heading", { name: "리뷰 관리" }),
-    ).toBeInTheDocument();
-    expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["상품", "작성자", "평점", "내용", "작성일", "관리"]);
     expect(screen.getByText("김민준")).toBeInTheDocument();
@@ -142,7 +139,7 @@ describe("AdminReviewsTable", () => {
     expect(table.mutate).toHaveBeenCalledOnce();
   });
 
-  it("검색 결과가 없으면 검색 빈 문구를 보여준다", () => {
+  it("검색 결과가 없으면 조건 결과 없음 문구를 보여준다", () => {
     useOffsetListMock.mockReturnValue(
       buildTable({
         items: [],
@@ -152,6 +149,15 @@ describe("AdminReviewsTable", () => {
     );
     render(<AdminReviewsTable />);
 
-    expect(screen.getByText("검색 결과가 없습니다")).toBeInTheDocument();
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
+  });
+
+  it("평점 필터만 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({ items: [], params: { rating: "1" } }),
+    );
+    render(<AdminReviewsTable />);
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
   });
 });

@@ -90,10 +90,16 @@ const buildTable = (overrides: Record<string, unknown> = {}) => ({
 
 let testStore: AppStoreApi;
 
-const renderTable = (isDelete = false) =>
+const trashParams: Record<"softDeleted" | "status" | "type", string | null> = {
+  softDeleted: "true",
+  status: null,
+  type: null,
+};
+
+const renderTable = () =>
   render(
     <StoreProvider store={testStore}>
-      <AdminProductsTable isDelete={isDelete} />
+      <AdminProductsTable />
     </StoreProvider>,
   );
 
@@ -123,9 +129,9 @@ describe("AdminProductsTable", () => {
     });
   });
 
-  it("isDelete가 false면 상태 열을 렌더링한다", () => {
+  it("상품 목록에서는 상태 열을 렌더링한다", () => {
     useOffsetListMock.mockReturnValue(buildTable());
-    renderTable(false);
+    renderTable();
 
     expect(columnHeaders()).toEqual([
       "썸네일",
@@ -143,13 +149,14 @@ describe("AdminProductsTable", () => {
     ]);
   });
 
-  it("isDelete가 true면 삭제일 열을 렌더링하고 복구 버튼을 보여준다", () => {
+  it("휴지통에서는 삭제일 열을 렌더링하고 복구 버튼을 보여준다", () => {
     useOffsetListMock.mockReturnValue(
       buildTable({
         items: [buildProduct({ deletedAt: "2026-09-10T03:00:00.000Z" })],
+        params: trashParams,
       }),
     );
-    renderTable(true);
+    renderTable();
 
     expect(columnHeaders()[5]).toBe("삭제일");
     expect(screen.getByRole("button", { name: "복구" })).toBeInTheDocument();
@@ -179,9 +186,9 @@ describe("AdminProductsTable", () => {
     expect(table.setParam).toHaveBeenCalledWith("type", "premium");
   });
 
-  it("isDelete가 true면 상태 필터와 타입 필터를 모두 숨긴다", () => {
-    useOffsetListMock.mockReturnValue(buildTable());
-    renderTable(true);
+  it("휴지통에서는 상태 필터와 타입 필터를 모두 숨긴다", () => {
+    useOffsetListMock.mockReturnValue(buildTable({ params: trashParams }));
+    renderTable();
 
     expect(
       screen.queryByRole("combobox", { name: "상태 필터" }),
@@ -192,10 +199,10 @@ describe("AdminProductsTable", () => {
   });
 
   it("통계·등록일 열로 정렬을 바꾸고 휴지통에서는 삭제일로 정렬한다", async () => {
-    const table = buildTable();
+    const table = buildTable({ params: trashParams });
     useOffsetListMock.mockReturnValue(table);
     const user = userEvent.setup();
-    renderTable(true);
+    renderTable();
 
     await user.click(screen.getByRole("button", { name: "좋아요 정렬" }));
     await user.click(screen.getByRole("button", { name: "등록일 정렬" }));
@@ -272,21 +279,25 @@ describe("AdminProductsTable", () => {
     useOffsetListMock.mockReturnValue(
       buildTable({ items: [], pageInfo: { total: 0, totalPages: 0 } }),
     );
-    renderTable(false);
+    renderTable();
 
-    expect(screen.getByText("등록된 상품이 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("등록된 상품이 없습니다")).toBeInTheDocument();
   });
 
   it("휴지통이 켜진 상태의 빈 목록 문구를 보여준다", () => {
     useOffsetListMock.mockReturnValue(
-      buildTable({ items: [], pageInfo: { total: 0, totalPages: 0 } }),
+      buildTable({
+        items: [],
+        pageInfo: { total: 0, totalPages: 0 },
+        params: trashParams,
+      }),
     );
-    renderTable(true);
+    renderTable();
 
-    expect(screen.getByText("삭제된 상품이 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("삭제된 상품이 없습니다")).toBeInTheDocument();
   });
 
-  it("검색 결과가 비었으면 검색 빈 결과 문구를 보여준다", () => {
+  it("검색 결과가 비었으면 조건 결과 없음 문구를 보여준다", () => {
     useOffsetListMock.mockReturnValue(
       buildTable({
         items: [],
@@ -296,9 +307,33 @@ describe("AdminProductsTable", () => {
     );
     renderTable();
 
-    expect(screen.getByText("검색 결과가 없습니다.")).toBeInTheDocument();
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
     expect(
-      screen.queryByText("등록된 상품이 없습니다."),
+      screen.queryByText("등록된 상품이 없습니다"),
     ).not.toBeInTheDocument();
+  });
+
+  it("상태 필터만 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({
+        items: [],
+        params: { softDeleted: null, status: "active", type: null },
+      }),
+    );
+    renderTable();
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
+  });
+
+  it("휴지통 보기는 필터로 보지 않고 휴지통 빈 목록 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({
+        items: [],
+        params: { softDeleted: "true", status: null, type: null },
+      }),
+    );
+    renderTable();
+
+    expect(screen.getByText("삭제된 상품이 없습니다")).toBeInTheDocument();
   });
 });

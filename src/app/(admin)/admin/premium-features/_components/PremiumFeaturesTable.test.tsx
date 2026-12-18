@@ -68,7 +68,7 @@ describe("PremiumFeaturesTable", () => {
     testStore = createAppStore();
   });
 
-  it("프리미엄 기능 API를 조회하고 제목·등록 버튼·열을 렌더링한다", () => {
+  it("프리미엄 기능 API를 조회하고 열을 렌더링한다", () => {
     useOffsetListMock.mockReturnValue(buildTable());
     renderTable();
 
@@ -77,16 +77,6 @@ describe("PremiumFeaturesTable", () => {
       sortKeys: ADMIN_PREMIUM_FEATURE_SORT_KEYS,
       params: { status: ADMIN_PREMIUM_FEATURE_STATUS_FILTERS },
     });
-    expect(
-      screen.getByRole("heading", { name: "프리미엄 기능 관리" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("상품에 추가할 수 있는 유료 기능을 관리합니다."),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "기능 등록" })).toHaveAttribute(
-      "href",
-      "/admin/premium-features/new",
-    );
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual([
@@ -99,6 +89,14 @@ describe("PremiumFeaturesTable", () => {
       "관리",
     ]);
     expect(screen.getByText("+3,000원")).toBeInTheDocument();
+  });
+
+  it("status가 없으면 전체 상태를 선택한다", () => {
+    useOffsetListMock.mockReturnValue(buildTable());
+    renderTable();
+
+    const combobox = screen.getByRole("combobox", { name: "상태 필터" });
+    expect(within(combobox).getByText("전체 상태")).toBeInTheDocument();
   });
 
   it("상태 필터를 고르면 status 파라미터를 바꾼다", async () => {
@@ -188,5 +186,23 @@ describe("PremiumFeaturesTable", () => {
 
     expect(testStore.getState().adminModalType).toBe("EDIT-PREMIUMFEATURE");
     expect(table.mutate).toHaveBeenCalledOnce();
+  });
+
+  it("검색어가 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({ items: [], q: "없는 검색어" }),
+    );
+    renderTable();
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
+  });
+
+  it("상태 필터만 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({ items: [], params: { status: "inactive" } }),
+    );
+    renderTable();
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
   });
 });

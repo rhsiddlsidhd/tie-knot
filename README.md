@@ -71,6 +71,7 @@ npm run dev
 | `npm run test:contract`                   | 실제 외부 API 응답 형식 검사                         |
 | `npm run test:smoke`                      | 배포된 운영 앱 응답 검사                             |
 | `npm run bench:admin-products`            | 관리자 상품 목록 정렬 속도 측정(로컬 전용)           |
+| `npm run bench:admin-lists`               | 관리자 목록 5개 첫 정렬 속도 측정(로컬 전용)         |
 
 `npm run lint`는 ESLint만 실행한다.
 

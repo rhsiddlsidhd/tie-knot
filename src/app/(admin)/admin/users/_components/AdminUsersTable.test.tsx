@@ -62,13 +62,33 @@ describe("AdminUsersTable", () => {
       params: { role: USER_ROLES, status: ADMIN_USER_STATUS_FILTERS },
     });
     expect(
-      screen.getByRole("heading", { name: "사용자 관리" }),
-    ).toBeInTheDocument();
-    expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["이름", "이메일", "가입일", "역할", "상태", "관리"]);
     const row = screen.getByText("minjun@example.com").closest("tr")!;
     expect(within(row).getByText("활동중")).toBeInTheDocument();
+  });
+
+  it("역할·상태가 없으면 전체 역할과 전체 상태를 선택한다", () => {
+    useOffsetListMock.mockReturnValue(buildTable());
+    render(<AdminUsersTable />);
+
+    expect(
+      within(screen.getByRole("combobox", { name: "역할 필터" })).getByText(
+        "전체 역할",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("combobox", { name: "상태 필터" })).getByText(
+        "전체 상태",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("검색어 없이 회원이 없으면 빈 목록 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(buildTable({ items: [] }));
+    render(<AdminUsersTable />);
+
+    expect(screen.getByText("회원이 없습니다")).toBeInTheDocument();
   });
 
   it("역할 필터를 고르면 role 파라미터를 바꾸고 전체로 돌리면 지운다", async () => {
@@ -137,5 +157,23 @@ describe("AdminUsersTable", () => {
     act(() => vi.advanceTimersByTime(300));
 
     expect(table.setSearch).toHaveBeenCalledWith("minjun");
+  });
+
+  it("검색어가 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({ items: [], q: "없는 검색어" }),
+    );
+    render(<AdminUsersTable />);
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
+  });
+
+  it("상태 필터만 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({ items: [], params: { role: null, status: "withdrawn" } }),
+    );
+    render(<AdminUsersTable />);
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
   });
 });

@@ -1,11 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/admin/dashboard",
-}));
-vi.mock("@/ui/components/organisms/SidebarToggle", () => ({
-  SidebarToggle: (): null => null,
+  usePathname: () => "/admin",
 }));
 vi.mock("@/app/(admin)/admin/_components/AdminModal", () => ({
   AdminModal: (): null => null,
@@ -21,7 +18,10 @@ describe("(admin) AdminLayout", () => {
       "href",
       "/",
     );
-    expect(screen.getByRole("link", { name: /대시보드/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /대시보드/ })).toHaveLength(2);
+    expect(
+      within(screen.getByRole("main")).getByRole("link", { name: "대시보드" }),
+    ).toHaveAttribute("href", "/admin");
     expect(screen.getByText("관리자 페이지")).toBeInTheDocument();
   });
 });

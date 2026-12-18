@@ -51,7 +51,7 @@ describe("proxy", () => {
     });
 
     it("token이 없으면 /login으로 리다이렉트한다", async () => {
-      const res = await proxy(buildRequest("/admin/dashboard"));
+      const res = await proxy(buildRequest("/admin"));
 
       expect(redirectsTo(res, "/login")).toBe(true);
     });
@@ -63,7 +63,7 @@ describe("proxy", () => {
         type: "REFRESH",
       });
 
-      const res = await proxy(buildRequest("/admin/dashboard", token));
+      const res = await proxy(buildRequest("/admin", token));
 
       expect(redirectsTo(res, "/")).toBe(true);
     });
@@ -75,7 +75,7 @@ describe("proxy", () => {
         type: "REFRESH",
       });
 
-      const res = await proxy(buildRequest("/admin/dashboard", token));
+      const res = await proxy(buildRequest("/admin", token));
 
       expect(isNext(res)).toBe(true);
     });

@@ -15,7 +15,7 @@ const current = {
     "src/adapters/browser/**/*",
   ],
   // 기존 진입점 테스트도 보존한다. page의 DB 배선은 렌더링 없이 검사한다.
-  screens: ["src/app/**/{page,layout,global-error}"],
+  screens: ["src/app/**/{page,layout,error,global-error}"],
   db: ["src/app/**/page"],
 };
 

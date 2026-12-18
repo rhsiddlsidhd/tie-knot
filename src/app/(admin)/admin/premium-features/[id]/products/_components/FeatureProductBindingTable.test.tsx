@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -47,19 +47,14 @@ const buildTable = (overrides: Record<string, unknown> = {}) => ({
 });
 
 const renderTable = () =>
-  render(
-    <FeatureProductBindingTable
-      featureId="feature-1"
-      featureLabel="갤러리 확대 보기"
-    />,
-  );
+  render(<FeatureProductBindingTable featureId="feature-1" />);
 
 afterEach(() => vi.useRealTimers());
 
 describe("FeatureProductBindingTable", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("기능별 연결 상품 API를 조회하고 제목·돌아가기 링크·열을 렌더링한다", () => {
+  it("기능별 연결 상품 API를 조회하고 열을 렌더링한다", () => {
     useOffsetListMock.mockReturnValue(buildTable());
     renderTable();
 
@@ -69,16 +64,17 @@ describe("FeatureProductBindingTable", () => {
       params: { attached: FEATURE_PRODUCT_BINDING_STATUS_FILTERS },
     });
     expect(
-      screen.getByRole("heading", { name: '"갤러리 확대 보기" 연결 상품' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "기능 목록" })).toHaveAttribute(
-      "href",
-      "/admin/premium-features",
-    );
-    expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["연결", "상품명", "가격", "상태"]);
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
+  });
+
+  it("attached가 없으면 전체 연결 여부를 선택한다", () => {
+    useOffsetListMock.mockReturnValue(buildTable());
+    renderTable();
+
+    const combobox = screen.getByRole("combobox", { name: "연결 여부 필터" });
+    expect(within(combobox).getByText("전체 연결 여부")).toBeInTheDocument();
   });
 
   it("연결 여부 필터를 고르면 attached 파라미터를 바꾼다", async () => {
@@ -150,5 +146,14 @@ describe("FeatureProductBindingTable", () => {
       attached: true,
     });
     expect(table.mutate).toHaveBeenCalledOnce();
+  });
+
+  it("연결 여부 필터만 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({ items: [], params: { attached: "attached" } }),
+    );
+    renderTable();
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
   });
 });

@@ -7,7 +7,7 @@ import { AppSidebar } from "./AppSidebar";
 const renderSidebar = (navigationType: "ADMIN" | "MY_PROFILE" | "MY_ORDER") => {
   return render(
     <SidebarProvider defaultOpen>
-      <AppSidebar navigationType={navigationType} pathname="/admin/dashboard" />
+      <AppSidebar navigationType={navigationType} pathname="/admin" />
     </SidebarProvider>,
   );
 };

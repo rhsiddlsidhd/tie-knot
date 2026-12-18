@@ -14,13 +14,9 @@ vi.mock("@/services/premiumFeature", () => ({
 }));
 vi.mock("next/navigation", () => ({ notFound: notFoundMock }));
 vi.mock("./_components/FeatureProductBindingTable", () => ({
-  FeatureProductBindingTable: ({
-    featureId,
-    featureLabel,
-  }: {
-    featureId: string;
-    featureLabel: string;
-  }) => <div>{`테이블:${featureId}:${featureLabel}`}</div>,
+  FeatureProductBindingTable: ({ featureId }: { featureId: string }) => (
+    <div>{`테이블:${featureId}`}</div>
+  ),
 }));
 
 import FeatureProductsPage from "./page";
@@ -44,12 +40,27 @@ describe("기능별 연결 상품 페이지", () => {
     expect(featureMock).toHaveBeenCalledWith(["feature-1"]);
   });
 
-  it("기능 id와 이름을 테이블에 전달한다", async () => {
+  it("기능 id를 테이블에 전달한다", async () => {
+    render(await callPage());
+
+    expect(screen.getByText("테이블:feature-1")).toBeInTheDocument();
+  });
+
+  it("기능 이름이 들어간 제목·설명과 기능 목록 이동 링크를 보여준다", async () => {
     render(await callPage());
 
     expect(
-      screen.getByText("테이블:feature-1:갤러리 확대 보기"),
+      screen.getByRole("heading", { name: '"갤러리 확대 보기" 연결 상품' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "기능 목록" })).toHaveAttribute(
+      "href",
+      "/admin/premium-features",
+    );
   });
 
   it("기능이 없으면 notFound를 호출한다", async () => {

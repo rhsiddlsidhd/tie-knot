@@ -56,9 +56,6 @@ describe("AdminOrdersTable", () => {
       params: { status: ORDER_STATUSES },
     });
     expect(
-      screen.getByRole("heading", { name: "주문 관리" }),
-    ).toBeInTheDocument();
-    expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["주문번호", "고객명", "상품", "상태", "금액", "주문일"]);
     expect(screen.getByText("ORD-20260901-0001")).toBeInTheDocument();
@@ -71,6 +68,13 @@ describe("AdminOrdersTable", () => {
 
     const combobox = screen.getByRole("combobox", { name: "주문 상태 필터" });
     expect(within(combobox).getByText("전체 상태")).toBeInTheDocument();
+  });
+
+  it("검색어 없이 주문이 없으면 빈 목록 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(buildTable({ items: [] }));
+    render(<AdminOrdersTable />);
+
+    expect(screen.getByText("주문이 없습니다")).toBeInTheDocument();
   });
 
   it("상태 필터를 고르면 status 파라미터를 바꾸고 전체로 돌리면 지운다", async () => {
@@ -141,5 +145,23 @@ describe("AdminOrdersTable", () => {
     await user.click(screen.getByRole("button", { name: "다시 시도" }));
 
     expect(table.mutate).toHaveBeenCalledOnce();
+  });
+
+  it("검색어가 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({ items: [], q: "없는 검색어" }),
+    );
+    render(<AdminOrdersTable />);
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
+  });
+
+  it("상태 필터만 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    useOffsetListMock.mockReturnValue(
+      buildTable({ items: [], params: { status: "CANCELLED" } }),
+    );
+    render(<AdminOrdersTable />);
+
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
   });
 });
