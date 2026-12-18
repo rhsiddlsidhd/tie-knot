@@ -28,8 +28,8 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
 
-vi.mock("@/server/actions/save-mobile-invitation", () => ({
-  saveMobileInvitation: vi.fn(),
+vi.mock("@/server/actions/save-mobile-invitation-action", () => ({
+  saveMobileInvitationAction: vi.fn(),
 }));
 
 vi.mock("./useImageUpload", () => ({

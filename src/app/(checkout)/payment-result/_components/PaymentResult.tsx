@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { completePayment } from "@/server/actions/complete-payment";
+import { completePaymentAction } from "@/server/actions/complete-payment-action";
 import { ROUTES } from "@/domain/route";
 import { useOrderStore } from "@/ui/stores/use-app-store";
 import { PaymentResultTemplate } from "./PaymentResultTemplate";
@@ -27,7 +27,7 @@ const PaymentResult = ({ paymentId }: PaymentResultProps) => {
 
     startTransition(async () => {
       try {
-        const result = await completePayment(paymentId);
+        const result = await completePaymentAction(paymentId);
 
         if (result.success === false) {
           setErrorMessage(result.error.message);

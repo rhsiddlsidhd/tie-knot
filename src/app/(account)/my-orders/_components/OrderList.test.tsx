@@ -12,8 +12,8 @@ vi.mock("@/ui/stores/use-app-store", () => ({
   ) => selector({ setOrder: vi.fn() }),
 }));
 
-vi.mock("@/server/actions/cancel-order", () => ({
-  cancelOrder: vi.fn(),
+vi.mock("@/server/actions/cancel-order-action", () => ({
+  cancelOrderAction: vi.fn(),
 }));
 
 // 더보기 네트워크 왕복이 아니라 "첫 페이지를 그대로 그리는가"가 이 테스트의 대상이라

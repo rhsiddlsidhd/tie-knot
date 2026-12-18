@@ -3,20 +3,20 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const actions = vi.hoisted(() => ({
-  createReview: vi.fn(),
-  updateReview: vi.fn(),
-  deleteReview: vi.fn(),
+  createReviewAction: vi.fn(),
+  updateReviewAction: vi.fn(),
+  deleteReviewAction: vi.fn(),
 }));
 const refresh = vi.hoisted(() => vi.fn());
 
-vi.mock("@/server/actions/create-review", () => ({
-  createReview: actions.createReview,
+vi.mock("@/server/actions/create-review-action", () => ({
+  createReviewAction: actions.createReviewAction,
 }));
-vi.mock("@/server/actions/update-review", () => ({
-  updateReview: actions.updateReview,
+vi.mock("@/server/actions/update-review-action", () => ({
+  updateReviewAction: actions.updateReviewAction,
 }));
-vi.mock("@/server/actions/delete-review", () => ({
-  deleteReview: actions.deleteReview,
+vi.mock("@/server/actions/delete-review-action", () => ({
+  deleteReviewAction: actions.deleteReviewAction,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("@/adapters/browser/cloudinary/widget", () => ({
@@ -83,7 +83,7 @@ describe("ReviewFormDialog", () => {
   });
 
   it("평점을 선택하고 제출하면 createReview에 orderId와 함께 위임한다", async () => {
-    actions.createReview.mockResolvedValue(successResponse);
+    actions.createReviewAction.mockResolvedValue(successResponse);
     const user = userEvent.setup();
     render(<ReviewFormDialog orderId="order-1" review={null} />);
 
@@ -95,8 +95,8 @@ describe("ReviewFormDialog", () => {
     );
     await user.click(screen.getByRole("button", { name: "등록하기" }));
 
-    expect(actions.createReview).toHaveBeenCalledTimes(1);
-    const [, formData] = actions.createReview.mock.calls[0];
+    expect(actions.createReviewAction).toHaveBeenCalledTimes(1);
+    const [, formData] = actions.createReviewAction.mock.calls[0];
     expect(formData.get("orderId")).toBe("order-1");
     expect(formData.get("rating")).toBe("5");
     expect(formData.get("content")).toBe("만족스러운 상품이었습니다.");
@@ -135,12 +135,12 @@ describe("ReviewFormDialog", () => {
     expect(
       screen.getByRole("heading", { name: "리뷰 수정" }),
     ).toBeInTheDocument();
-    expect(actions.deleteReview).not.toHaveBeenCalled();
+    expect(actions.deleteReviewAction).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "리뷰 삭제" })).toHaveFocus();
   });
 
   it("삭제를 확인해 성공하면 확인창과 리뷰 다이얼로그가 함께 닫힌다", async () => {
-    actions.deleteReview.mockResolvedValue(successResponse);
+    actions.deleteReviewAction.mockResolvedValue(successResponse);
     const user = await openDeleteConfirm();
 
     await user.click(
@@ -149,14 +149,14 @@ describe("ReviewFormDialog", () => {
       }),
     );
 
-    expect(actions.deleteReview).toHaveBeenCalledWith("review-1");
+    expect(actions.deleteReviewAction).toHaveBeenCalledWith("review-1");
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(screen.queryByRole("heading", { name: "리뷰 수정" })).toBeNull();
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it("삭제에 실패하면 확인창과 리뷰 다이얼로그가 모두 남는다", async () => {
-    actions.deleteReview.mockResolvedValue({
+    actions.deleteReviewAction.mockResolvedValue({
       success: false,
       error: { category: "INTERNAL", message: "삭제에 실패했습니다." },
     });
@@ -178,7 +178,7 @@ describe("ReviewFormDialog", () => {
 
   it("삭제가 진행되는 동안 확인 버튼을 다시 눌러도 deleteReview를 중복 호출하지 않는다", async () => {
     const deferred = createDeferred<typeof successResponse>();
-    actions.deleteReview.mockReturnValue(deferred.promise);
+    actions.deleteReviewAction.mockReturnValue(deferred.promise);
     const user = await openDeleteConfirm();
 
     const dialog = screen.getByRole("alertdialog");
@@ -187,7 +187,7 @@ describe("ReviewFormDialog", () => {
       within(dialog).getByRole("button", { name: "삭제 중..." }),
     );
 
-    expect(actions.deleteReview).toHaveBeenCalledTimes(1);
+    expect(actions.deleteReviewAction).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       deferred.resolve(successResponse);

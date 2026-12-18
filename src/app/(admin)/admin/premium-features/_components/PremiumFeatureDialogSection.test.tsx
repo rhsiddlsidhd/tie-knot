@@ -3,14 +3,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PremiumFeature } from "@/domain/premium-feature";
 
-vi.mock("@/server/actions/update-premium-feature", () => ({
-  updatePremiumFeature: vi.fn(),
+vi.mock("@/server/actions/update-premium-feature-action", () => ({
+  updatePremiumFeatureAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-import { updatePremiumFeature } from "@/server/actions/update-premium-feature";
+import { updatePremiumFeatureAction } from "@/server/actions/update-premium-feature-action";
 import { toast } from "sonner";
 import { PremiumFeatureDialogSection } from "./PremiumFeatureDialogSection";
 
@@ -32,7 +32,7 @@ describe("PremiumFeatureDialogSection", () => {
   });
 
   it("수정에 성공하면 성공 메시지를 toast로 표시하고 목록을 갱신한다", async () => {
-    vi.mocked(updatePremiumFeature).mockResolvedValue({
+    vi.mocked(updatePremiumFeatureAction).mockResolvedValue({
       success: true,
       data: { message: "프리미엄 기능이 수정되었습니다." },
     });
@@ -55,7 +55,7 @@ describe("PremiumFeatureDialogSection", () => {
   });
 
   it("필드 에러 없는 실패면 에러 메시지를 toast로 표시한다", async () => {
-    vi.mocked(updatePremiumFeature).mockResolvedValue({
+    vi.mocked(updatePremiumFeatureAction).mockResolvedValue({
       success: false,
       error: {
         category: "INTERNAL",
@@ -81,7 +81,7 @@ describe("PremiumFeatureDialogSection", () => {
   });
 
   it("필드 에러가 있는 실패면 toast 대신 필드 에러를 인라인으로 표시한다", async () => {
-    vi.mocked(updatePremiumFeature).mockResolvedValue({
+    vi.mocked(updatePremiumFeatureAction).mockResolvedValue({
       success: false,
       error: {
         category: "VALIDATION",

@@ -10,8 +10,8 @@ const { useOffsetListMock, deleteReviewByAdminMock } = vi.hoisted(() => ({
 vi.mock("@/ui/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
-vi.mock("@/server/actions/delete-review-by-admin", () => ({
-  deleteReviewByAdmin: deleteReviewByAdminMock,
+vi.mock("@/server/actions/delete-review-by-admin-action", () => ({
+  deleteReviewByAdminAction: deleteReviewByAdminMock,
 }));
 
 import { ADMIN_REVIEW_SORT_KEYS } from "@/domain/review";

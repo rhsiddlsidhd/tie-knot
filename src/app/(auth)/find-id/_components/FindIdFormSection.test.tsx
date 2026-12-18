@@ -2,12 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/server/actions/find-user-email", () => ({
-  findUserEmail: vi.fn(),
+vi.mock("@/server/actions/find-user-email-action", () => ({
+  findUserEmailAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
-import { findUserEmail } from "@/server/actions/find-user-email";
+import { findUserEmailAction } from "@/server/actions/find-user-email-action";
 import { toast } from "sonner";
 import { FindIdFormSection } from "./FindIdFormSection";
 
@@ -17,7 +17,7 @@ describe("FindIdFormSection", () => {
   });
 
   it("아이디 찾기 성공 시 결과 이메일을 화면에 보여준다", async () => {
-    vi.mocked(findUserEmail).mockResolvedValue({
+    vi.mocked(findUserEmailAction).mockResolvedValue({
       success: true,
       data: { email: "a@b.com" },
     });
@@ -33,7 +33,7 @@ describe("FindIdFormSection", () => {
   });
 
   it("필드 에러 없는 실패 시 toast로 에러 메시지를 보여준다", async () => {
-    vi.mocked(findUserEmail).mockResolvedValue({
+    vi.mocked(findUserEmailAction).mockResolvedValue({
       success: false,
       error: { category: "NOT_FOUND", message: "일치하는 회원이 없습니다." },
     });
@@ -50,7 +50,7 @@ describe("FindIdFormSection", () => {
   });
 
   it("필드 에러가 있는 실패 시 toast를 띄우지 않고 필드 에러를 보여준다", async () => {
-    vi.mocked(findUserEmail).mockResolvedValue({
+    vi.mocked(findUserEmailAction).mockResolvedValue({
       success: false,
       error: {
         category: "VALIDATION",

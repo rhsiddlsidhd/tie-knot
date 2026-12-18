@@ -9,8 +9,8 @@ const { usePremiumFeatureMock, closeModalMock } = vi.hoisted(() => ({
   closeModalMock: vi.fn(),
 }));
 
-vi.mock("@/server/actions/update-product", () => ({
-  updateProduct: vi.fn(),
+vi.mock("@/server/actions/update-product-action", () => ({
+  updateProductAction: vi.fn(),
 }));
 vi.mock("@/ui/hooks/usePremiumFeatures", () => ({
   usePremiumFeature: usePremiumFeatureMock,
@@ -42,7 +42,7 @@ vi.mock("@/adapters/browser/cloudinary/widget", () => ({
     }),
 }));
 
-import { updateProduct } from "@/server/actions/update-product";
+import { updateProductAction } from "@/server/actions/update-product-action";
 import { toast } from "sonner";
 import { ProductEditDialog } from "./ProductEditDialog";
 
@@ -182,7 +182,7 @@ describe("ProductEditDialog (컨테이너)", () => {
   });
 
   it("필드 에러가 있으면 각 필드 아래에 에러 메시지를 렌더링하고 에러 toast는 호출하지 않는다", async () => {
-    vi.mocked(updateProduct).mockResolvedValue({
+    vi.mocked(updateProductAction).mockResolvedValue({
       success: false,
       error: {
         category: "VALIDATION",
@@ -203,7 +203,7 @@ describe("ProductEditDialog (컨테이너)", () => {
   });
 
   it("수정에 성공하면 성공 메시지를 toast로 표시하고 목록을 갱신한 뒤 모달을 닫는다", async () => {
-    vi.mocked(updateProduct).mockResolvedValue({
+    vi.mocked(updateProductAction).mockResolvedValue({
       success: true,
       data: { message: "상품이 수정되었습니다." },
     });
@@ -220,7 +220,7 @@ describe("ProductEditDialog (컨테이너)", () => {
   });
 
   it("필드 에러 없는 실패면 에러 메시지를 toast로 표시하고 모달을 닫지 않는다", async () => {
-    vi.mocked(updateProduct).mockResolvedValue({
+    vi.mocked(updateProductAction).mockResolvedValue({
       success: false,
       error: {
         category: "INTERNAL",

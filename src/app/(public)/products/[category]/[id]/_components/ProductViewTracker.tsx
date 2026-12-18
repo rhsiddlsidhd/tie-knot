@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useTransition } from "react";
-import { incrementProductViews } from "@/server/actions/increment-product-views";
+import { incrementProductViewsAction } from "@/server/actions/increment-product-views-action";
 
 interface ProductViewTrackerProps {
   productId: string;
@@ -12,7 +12,7 @@ const ProductViewTracker = ({ productId }: ProductViewTrackerProps): null => {
 
   useEffect(() => {
     const trackView = async (): Promise<void> => {
-      await incrementProductViews(productId);
+      await incrementProductViewsAction(productId);
     };
     startTransition(() => {
       trackView();

@@ -22,11 +22,11 @@ vi.mock("sonner", () => ({
   toast: { error: toastErrorMock, success: toastSuccessMock },
 }));
 
-vi.mock("@/server/actions/delete-premium-feature", () => ({
-  deletePremiumFeature: vi.fn(),
+vi.mock("@/server/actions/delete-premium-feature-action", () => ({
+  deletePremiumFeatureAction: vi.fn(),
 }));
 
-import { deletePremiumFeature } from "@/server/actions/delete-premium-feature";
+import { deletePremiumFeatureAction } from "@/server/actions/delete-premium-feature-action";
 import { PremiumFeatureRowAction } from "./PremiumFeatureRowAction";
 
 const feature: PremiumFeature = {
@@ -94,7 +94,7 @@ describe("PremiumFeatureRowAction", () => {
 
   it("확인하면 deletePremiumFeature를 호출하고 목록을 갱신한다", async () => {
     const user = userEvent.setup();
-    vi.mocked(deletePremiumFeature).mockResolvedValue({
+    vi.mocked(deletePremiumFeatureAction).mockResolvedValue({
       success: true,
       data: { message: "프리미엄 기능이 삭제되었습니다." },
     });
@@ -109,7 +109,7 @@ describe("PremiumFeatureRowAction", () => {
     await user.click(screen.getByRole("button", { name: "기능 삭제" }));
     await user.click(dialogButton("삭제"));
 
-    expect(deletePremiumFeature).toHaveBeenCalledWith("feature-1");
+    expect(deletePremiumFeatureAction).toHaveBeenCalledWith("feature-1");
     expect(toastSuccessMock).toHaveBeenCalledWith(
       "프리미엄 기능이 삭제되었습니다.",
     );
@@ -131,12 +131,12 @@ describe("PremiumFeatureRowAction", () => {
     await user.click(dialogButton("취소"));
 
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(deletePremiumFeature).not.toHaveBeenCalled();
+    expect(deletePremiumFeatureAction).not.toHaveBeenCalled();
   });
 
   it("참조 상품 때문에 실패하면 서버 메시지를 알리고 확인창을 열어둔다", async () => {
     const user = userEvent.setup();
-    vi.mocked(deletePremiumFeature).mockResolvedValue({
+    vi.mocked(deletePremiumFeatureAction).mockResolvedValue({
       success: false,
       error: {
         category: "VALIDATION",

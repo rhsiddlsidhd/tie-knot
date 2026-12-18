@@ -28,8 +28,8 @@ vi.mock("@/ui/stores/use-app-store", () => ({
     }),
 }));
 
-vi.mock("@/server/actions/complete-payment", () => ({
-  completePayment: completePaymentMock,
+vi.mock("@/server/actions/complete-payment-action", () => ({
+  completePaymentAction: completePaymentMock,
 }));
 
 import { PaymentButton } from "./PaymentButton";

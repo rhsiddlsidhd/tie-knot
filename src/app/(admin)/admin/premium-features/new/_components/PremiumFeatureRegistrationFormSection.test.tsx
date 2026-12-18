@@ -2,11 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/server/actions/create-premium-feature", () => ({
-  createPremiumFeature: vi.fn(),
+vi.mock("@/server/actions/create-premium-feature-action", () => ({
+  createPremiumFeatureAction: vi.fn(),
 }));
 
-import { createPremiumFeature } from "@/server/actions/create-premium-feature";
+import { createPremiumFeatureAction } from "@/server/actions/create-premium-feature-action";
 import { PremiumFeatureRegistrationFormSection } from "./PremiumFeatureRegistrationFormSection";
 
 const fillAndSubmit = async () => {
@@ -39,7 +39,7 @@ describe("PremiumFeatureRegistrationFormSection", () => {
   });
 
   it("등록에 성공하면 성공 메시지를 alert로 표시한다", async () => {
-    vi.mocked(createPremiumFeature).mockResolvedValue({
+    vi.mocked(createPremiumFeatureAction).mockResolvedValue({
       success: true,
       data: { message: "프리미엄 기능을 등록하였습니다." },
     });
@@ -52,14 +52,14 @@ describe("PremiumFeatureRegistrationFormSection", () => {
   });
 
   it("등록에 실패하면 alert를 호출하지 않는다", async () => {
-    vi.mocked(createPremiumFeature).mockResolvedValue({
+    vi.mocked(createPremiumFeatureAction).mockResolvedValue({
       success: false,
       error: { category: "VALIDATION", message: "입력값을 확인해주세요" },
     });
 
     await fillAndSubmit();
 
-    await waitFor(() => expect(createPremiumFeature).toHaveBeenCalled());
+    await waitFor(() => expect(createPremiumFeatureAction).toHaveBeenCalled());
     expect(alertSpy).not.toHaveBeenCalled();
   });
 });

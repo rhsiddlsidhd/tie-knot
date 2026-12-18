@@ -1,9 +1,11 @@
+import { getPortOneWebhookSecret } from "@/server/data/environment";
+import { getPortOneStoreId } from "@/adapters/browser/portone/public-config";
 import { Webhook } from "@portone/server-sdk";
 import { syncPayment } from "@/server/data/payment";
 
 const POST = async (request: Request): Promise<Response> => {
-  const secret = process.env.PORTONE_WEBHOOK_SECRET;
-  const expectedStoreId = process.env.NEXT_PUBLIC_PORTONE_STORE_ID;
+  const secret = getPortOneWebhookSecret();
+  const expectedStoreId = getPortOneStoreId();
   if (!secret || !expectedStoreId) {
     return Response.json(
       { error: "PortOne webhook is not configured" },

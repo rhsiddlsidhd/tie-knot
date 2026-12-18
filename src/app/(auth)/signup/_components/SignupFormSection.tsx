@@ -4,7 +4,7 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { signupUser } from "@/server/actions/signup-user";
+import { signupUserAction } from "@/server/actions/signup-user-action";
 import { hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { SignupForm } from "./SignupForm";
@@ -14,7 +14,7 @@ const SignupFormSection = () => {
   const [state, action, pending] = useActionState<
     ApiResponse<{ message: string }>,
     FormData
-  >(signupUser, null);
+  >(signupUserAction, null);
 
   useEffect(() => {
     if (!state) return;

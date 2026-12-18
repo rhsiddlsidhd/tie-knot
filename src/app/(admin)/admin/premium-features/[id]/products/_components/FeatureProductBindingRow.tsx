@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { setProductPremiumFeature } from "@/server/actions/set-product-premium-feature";
+import { setProductPremiumFeatureAction } from "@/server/actions/set-product-premium-feature-action";
 import { Badge } from "@/ui/components/ui/badge";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { TableCell, TableRow } from "@/ui/components/ui/table";
@@ -31,7 +31,7 @@ const FeatureProductBindingRow = ({
     setIsPending(true);
 
     try {
-      const result = await setProductPremiumFeature({
+      const result = await setProductPremiumFeatureAction({
         productId: product._id,
         featureId,
         attached: next,

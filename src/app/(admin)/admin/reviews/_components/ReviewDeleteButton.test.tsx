@@ -8,9 +8,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
 }));
 
-const deleteReviewByAdmin = vi.fn();
-vi.mock("@/server/actions/delete-review-by-admin", () => ({
-  deleteReviewByAdmin: (...args: unknown[]) => deleteReviewByAdmin(...args),
+const deleteReviewByAdminAction = vi.fn();
+vi.mock("@/server/actions/delete-review-by-admin-action", () => ({
+  deleteReviewByAdminAction: (...args: unknown[]) =>
+    deleteReviewByAdminAction(...args),
 }));
 
 import { ReviewDeleteButton } from "./ReviewDeleteButton";
@@ -27,11 +28,11 @@ describe("ReviewDeleteButton", () => {
   beforeEach(() => {
     refreshMock.mockClear();
     onRefreshed.mockClear();
-    deleteReviewByAdmin.mockClear();
+    deleteReviewByAdminAction.mockClear();
   });
 
   it("삭제 확인창은 대상 리뷰와 복구 불가를 알리고, 확인하면 삭제 후 목록을 갱신한다", async () => {
-    deleteReviewByAdmin.mockResolvedValue({
+    deleteReviewByAdminAction.mockResolvedValue({
       success: true,
       data: { message: "리뷰가 삭제되었습니다." },
     });
@@ -54,7 +55,7 @@ describe("ReviewDeleteButton", () => {
 
     await user.click(within(dialog).getByRole("button", { name: "삭제" }));
 
-    expect(deleteReviewByAdmin).toHaveBeenCalledWith("review-1");
+    expect(deleteReviewByAdminAction).toHaveBeenCalledWith("review-1");
     expect(onRefreshed).toHaveBeenCalledTimes(1);
     expect(refreshMock).not.toHaveBeenCalled();
     expect(screen.queryByRole("alertdialog")).toBeNull();
@@ -79,11 +80,11 @@ describe("ReviewDeleteButton", () => {
     );
 
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(deleteReviewByAdmin).not.toHaveBeenCalled();
+    expect(deleteReviewByAdminAction).not.toHaveBeenCalled();
   });
 
   it("삭제에 실패하면 확인창을 열어둔 채 재시도할 수 있다", async () => {
-    deleteReviewByAdmin.mockResolvedValue({
+    deleteReviewByAdminAction.mockResolvedValue({
       success: false,
       error: { category: "INTERNAL", message: "삭제에 실패했습니다." },
     });
@@ -113,7 +114,7 @@ describe("ReviewDeleteButton", () => {
       success: true;
       data: { message: string };
     }>();
-    deleteReviewByAdmin.mockReturnValue(deferred.promise);
+    deleteReviewByAdminAction.mockReturnValue(deferred.promise);
     const user = userEvent.setup();
     render(
       <ReviewDeleteButton
@@ -131,7 +132,7 @@ describe("ReviewDeleteButton", () => {
       within(dialog).getByRole("button", { name: "삭제 중..." }),
     );
 
-    expect(deleteReviewByAdmin).toHaveBeenCalledTimes(1);
+    expect(deleteReviewByAdminAction).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       deferred.resolve({ success: true, data: { message: "삭제되었습니다." } });

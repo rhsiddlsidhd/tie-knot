@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { saveMobileInvitation } from "@/server/actions/save-mobile-invitation";
+import { saveMobileInvitationAction } from "@/server/actions/save-mobile-invitation-action";
 
 import type { ApiResponse } from "@/domain/error";
 import { useImageUpload } from "./useImageUpload";
@@ -21,7 +21,7 @@ const useMobileInvitationForm = () => {
   const [state, action] = useActionState<
     ApiResponse<Record<string, string>>,
     FormData
-  >(saveMobileInvitation, null);
+  >(saveMobileInvitationAction, null);
 
   const { data, isLoading } = useFetchMobileInvitation(orderId);
   const { banks } = useBanks();

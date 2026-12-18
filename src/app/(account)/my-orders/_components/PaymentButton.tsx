@@ -9,7 +9,7 @@ import type { OrderJson } from "@/domain/order";
 import type { CheckoutItem } from "@/domain/checkout";
 import { ROUTES } from "@/domain/route";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
-import { completePayment } from "@/server/actions/complete-payment";
+import { completePaymentAction } from "@/server/actions/complete-payment-action";
 
 const PaymentButton = ({ order }: { order: OrderJson }) => {
   const router = useRouter();
@@ -23,7 +23,7 @@ const PaymentButton = ({ order }: { order: OrderJson }) => {
     // 실패해 PENDING으로 남은 주문에 이 버튼을 누르면 새 merchantUid로 새 주문이
     // 생성돼 실제 결제가 한 번 더 일어난다. completePayment는 PG 조회 + 동기화를
     // 수행하고 PAID였다면 이 호출로 이미 CONFIRMED 반영까지 끝낸다.
-    const result = await completePayment(order.merchantUid);
+    const result = await completePaymentAction(order.merchantUid);
     setIsChecking(false);
 
     if (result.success && result.data.status === "PAID") {

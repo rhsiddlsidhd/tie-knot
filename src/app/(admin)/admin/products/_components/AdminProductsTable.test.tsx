@@ -10,17 +10,17 @@ const { useOffsetListMock, deleteProductMock } = vi.hoisted(() => ({
 vi.mock("@/ui/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
-vi.mock("@/server/actions/delete-product", () => ({
-  deleteProduct: deleteProductMock,
+vi.mock("@/server/actions/delete-product-action", () => ({
+  deleteProductAction: deleteProductMock,
 }));
-vi.mock("@/server/actions/restore-product", () => ({
-  restoreProduct: vi.fn(),
+vi.mock("@/server/actions/restore-product-action", () => ({
+  restoreProductAction: vi.fn(),
 }));
-vi.mock("@/server/actions/permanently-delete-product", () => ({
-  permanentlyDeleteProduct: vi.fn(),
+vi.mock("@/server/actions/permanently-delete-product-action", () => ({
+  permanentlyDeleteProductAction: vi.fn(),
 }));
-vi.mock("@/server/actions/update-product-status", () => ({
-  updateProductStatus: vi.fn(),
+vi.mock("@/server/actions/update-product-status-action", () => ({
+  updateProductStatusAction: vi.fn(),
 }));
 
 import type { Product } from "@/domain/product";

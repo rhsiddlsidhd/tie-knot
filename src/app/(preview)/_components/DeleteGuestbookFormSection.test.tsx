@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/server/actions/delete-guestbook", () => ({
-  deleteGuestbook: vi.fn(),
+vi.mock("@/server/actions/delete-guestbook-action", () => ({
+  deleteGuestbookAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { error: vi.fn() }),
 }));
 
-import { deleteGuestbook } from "@/server/actions/delete-guestbook";
+import { deleteGuestbookAction } from "@/server/actions/delete-guestbook-action";
 import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
@@ -62,7 +62,7 @@ describe("DeleteGuestbookFormSection", () => {
 
   describe("live (일반 청첩장)", () => {
     it("payload의 id/publicKey로 deleteGuestbook을 호출한다 (useParams 미사용)", async () => {
-      vi.mocked(deleteGuestbook).mockResolvedValue({
+      vi.mocked(deleteGuestbookAction).mockResolvedValue({
         success: true,
         data: { message: "게시글이 성공적으로 삭제되었습니다." },
       });
@@ -75,8 +75,9 @@ describe("DeleteGuestbookFormSection", () => {
       renderForm({ id: "entry-1", publicKey: "real-invitation" });
       await submitPassword("1234");
 
-      await waitFor(() => expect(deleteGuestbook).toHaveBeenCalled());
-      const formData = vi.mocked(deleteGuestbook).mock.calls[0][1] as FormData;
+      await waitFor(() => expect(deleteGuestbookAction).toHaveBeenCalled());
+      const formData = vi.mocked(deleteGuestbookAction).mock
+        .calls[0][1] as FormData;
       expect(formData.get("guestbookId")).toBe("entry-1");
       expect(formData.get("publicKey")).toBe("real-invitation");
 
@@ -97,7 +98,7 @@ describe("DeleteGuestbookFormSection", () => {
       await waitFor(() =>
         expect(screen.getByText("대상항목:삭제됨")).toBeInTheDocument(),
       );
-      expect(deleteGuestbook).not.toHaveBeenCalled();
+      expect(deleteGuestbookAction).not.toHaveBeenCalled();
     });
 
     it("비밀번호가 틀리면 항목을 유지하고 기존과 동일하게 오류를 표시한다", async () => {
@@ -111,7 +112,7 @@ describe("DeleteGuestbookFormSection", () => {
         ),
       );
       expect(screen.getByText("대상항목:존재")).toBeInTheDocument();
-      expect(deleteGuestbook).not.toHaveBeenCalled();
+      expect(deleteGuestbookAction).not.toHaveBeenCalled();
     });
 
     it("데모 안내 문구를 표시한다", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { isDevelopment } from "@/adapters/browser/is-development";
 import { usePathname } from "next/navigation";
 import { ErrorFallback } from "@/ui/components/organisms/ErrorFallback";
 import { ROUTES } from "@/domain/route";
@@ -14,6 +15,7 @@ export default function AdminError({ error, unstable_retry }: ErrorProps) {
 
   return (
     <ErrorFallback
+      showDetails={isDevelopment()}
       error={error}
       retry={unstable_retry}
       title="관리자 페이지 오류"

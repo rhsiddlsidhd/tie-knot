@@ -13,8 +13,8 @@ const {
   setPaymentStatusMock: vi.fn(),
 }));
 
-vi.mock("@/server/actions/complete-payment", () => ({
-  completePayment: completePaymentMock,
+vi.mock("@/server/actions/complete-payment-action", () => ({
+  completePaymentAction: completePaymentMock,
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: replaceMock }),

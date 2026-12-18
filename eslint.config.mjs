@@ -73,6 +73,11 @@ const SERVER_ONLY = {
   message: '서버 모듈 상단에 import "server-only";를 추가하세요.',
 };
 
+const ENV_ACCESS =
+  "MemberExpression[object.name='process']:matches([property.name='env'], [property.value='env'])";
+const PUBLIC_ENV =
+  ":matches([property.name=/^NEXT_PUBLIC_/], [property.value=/^NEXT_PUBLIC_/])";
+
 const MODULE_DEPENDENCIES = {
   "server/db": [],
   "server/integrations": [],
@@ -269,6 +274,53 @@ const eslintConfig = [
     files: ["src/server/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     rules: {
       "no-restricted-syntax": [...RESTRICTED_SYNTAX, SERVER_ONLY],
+    },
+  },
+  {
+    files: ["src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    ignores: [
+      "src/**/*.{test,spec,config}.*",
+      "src/server/{data,integrations,db}/**/*",
+      "src/adapters/browser/**/*",
+    ],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "process",
+          property: "env",
+          message: "서버 설정 또는 브라우저 어댑터를 통해 읽으세요.",
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/server/{data,integrations,db}/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+    ],
+    ignores: ["src/**/*.{test,spec,config}.*"],
+    rules: {
+      "no-restricted-syntax": [
+        ...RESTRICTED_SYNTAX,
+        SERVER_ONLY,
+        {
+          selector: `MemberExpression${PUBLIC_ENV} > ${ENV_ACCESS}.object`,
+          message: "NEXT_PUBLIC_*는 브라우저 어댑터에서만 읽으세요.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/adapters/browser/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    ignores: ["src/**/*.{test,spec,config}.*"],
+    rules: {
+      "no-restricted-syntax": [
+        ...RESTRICTED_SYNTAX,
+        {
+          selector: `${ENV_ACCESS}:not(MemberExpression:matches(${PUBLIC_ENV}, [property.name='NODE_ENV'], [property.value='NODE_ENV']) > .object)`,
+          message: "브라우저에서는 NEXT_PUBLIC_*와 NODE_ENV만 읽으세요.",
+        },
+      ],
     },
   },
   {
@@ -484,6 +536,16 @@ const eslintConfig = [
     files: ["src/server/actions/**/*.{ts,tsx}"],
     ignores: ["src/server/actions/**/*.test.{ts,tsx}"],
     rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        ...NAMING_CONVENTIONS,
+        {
+          ...CAMEL_CASE_FUNCTION,
+          modifiers: ["exported"],
+          custom: { regex: "Action$", match: true },
+        },
+        CAMEL_CASE_FUNCTION,
+      ],
       "no-restricted-syntax": [
         ...RESTRICTED_SYNTAX,
         SERVER_ONLY,

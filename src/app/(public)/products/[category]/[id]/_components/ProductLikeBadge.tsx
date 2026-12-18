@@ -5,7 +5,7 @@ import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/ui/components/ui/badge";
 import { cn } from "@/lib/cn";
-import { toggleProductLike } from "@/server/actions/toggle-product-like";
+import { toggleProductLikeAction } from "@/server/actions/toggle-product-like-action";
 import { useAuth } from "@/ui/hooks/useAuth";
 interface ProductLikeBadgeProps {
   productId: string;
@@ -43,7 +43,7 @@ const ProductLikeBadge = ({
     );
 
     startTransition(async () => {
-      const result = await toggleProductLike(productId);
+      const result = await toggleProductLikeAction(productId);
 
       if (result.success === false) {
         setLocalLikes(previousLikes);

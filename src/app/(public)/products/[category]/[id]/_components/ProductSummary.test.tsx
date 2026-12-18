@@ -4,8 +4,8 @@ import type { Product } from "@/domain/product";
 
 const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
 
-vi.mock("@/server/actions/toggle-product-like", () => ({
-  toggleProductLike: vi.fn(),
+vi.mock("@/server/actions/toggle-product-like-action", () => ({
+  toggleProductLikeAction: vi.fn(),
 }));
 
 vi.mock("sonner", () => ({

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Edit, Link2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { deletePremiumFeature } from "@/server/actions/delete-premium-feature";
+import { deletePremiumFeatureAction } from "@/server/actions/delete-premium-feature-action";
 import { Button } from "@/ui/components/ui/button";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
@@ -29,7 +29,7 @@ const PremiumFeatureRowAction = ({
     setIsDeleting(true);
 
     try {
-      const result = await deletePremiumFeature(premiumFeature._id);
+      const result = await deletePremiumFeatureAction(premiumFeature._id);
 
       if (result.success === false) {
         toast.error(result.error.message || "삭제에 실패했습니다.");

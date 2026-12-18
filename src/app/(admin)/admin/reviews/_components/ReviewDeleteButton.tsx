@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/ui/components/ui/button";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
-import { deleteReviewByAdmin } from "@/server/actions/delete-review-by-admin";
+import { deleteReviewByAdminAction } from "@/server/actions/delete-review-by-admin-action";
 
 interface ReviewDeleteButtonProps {
   reviewId: string;
@@ -24,7 +24,7 @@ const ReviewDeleteButton = ({
 
   const handleDelete = () => {
     startDeleting(async () => {
-      const result = await deleteReviewByAdmin(reviewId);
+      const result = await deleteReviewByAdminAction(reviewId);
       if (result.success === false) {
         // 실패하면 다이얼로그를 열어둔 채 재시도할 수 있게 남긴다.
         toast.error(result.error.message);

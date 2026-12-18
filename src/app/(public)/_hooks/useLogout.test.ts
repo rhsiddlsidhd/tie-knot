@@ -11,12 +11,12 @@ vi.mock("swr", () => ({ mutate: mutateMock }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock, refresh: refreshMock }),
 }));
-vi.mock("@/server/actions/logout-user", () => ({
-  logoutUser: vi.fn(),
+vi.mock("@/server/actions/logout-user-action", () => ({
+  logoutUserAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-import { logoutUser } from "@/server/actions/logout-user";
+import { logoutUserAction } from "@/server/actions/logout-user-action";
 import { toast } from "sonner";
 import { useLogout } from "./useLogout";
 
@@ -26,7 +26,10 @@ describe("useLogout", () => {
   });
 
   it("로그아웃 성공 시 세션 캐시를 비우고 홈으로 이동한다", async () => {
-    vi.mocked(logoutUser).mockResolvedValue({ success: true, data: null });
+    vi.mocked(logoutUserAction).mockResolvedValue({
+      success: true,
+      data: null,
+    });
 
     const { result } = renderHook(() => useLogout());
 
@@ -34,7 +37,7 @@ describe("useLogout", () => {
       await result.current.logout();
     });
 
-    expect(logoutUser).toHaveBeenCalledOnce();
+    expect(logoutUserAction).toHaveBeenCalledOnce();
     expect(mutateMock).toHaveBeenCalledWith("/api/auth/me", null, false);
     expect(toast.success).toHaveBeenCalledWith("로그아웃되었습니다.");
     expect(pushMock).toHaveBeenCalledWith("/");
@@ -42,7 +45,7 @@ describe("useLogout", () => {
   });
 
   it("로그아웃 실패 시 에러 토스트만 띄우고 이동하지 않는다", async () => {
-    vi.mocked(logoutUser).mockResolvedValue({
+    vi.mocked(logoutUserAction).mockResolvedValue({
       success: false,
       error: {
         category: "INTERNAL",

@@ -2,12 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/server/actions/request-password-reset", () => ({
-  requestPasswordReset: vi.fn(),
+vi.mock("@/server/actions/request-password-reset-action", () => ({
+  requestPasswordResetAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
-import { requestPasswordReset } from "@/server/actions/request-password-reset";
+import { requestPasswordResetAction } from "@/server/actions/request-password-reset-action";
 import { toast } from "sonner";
 import { ForgotPasswordFormSection } from "./ForgotPasswordFormSection";
 
@@ -17,7 +17,7 @@ describe("ForgotPasswordFormSection", () => {
   });
 
   it("재설정 요청 성공 시 전송된 이메일을 화면에 보여준다", async () => {
-    vi.mocked(requestPasswordReset).mockResolvedValue({
+    vi.mocked(requestPasswordResetAction).mockResolvedValue({
       success: true,
       data: { message: "전송됨", email: "a@b.com" },
     });
@@ -32,7 +32,7 @@ describe("ForgotPasswordFormSection", () => {
   });
 
   it("필드 에러 없는 실패 시 toast로 에러 메시지를 보여준다", async () => {
-    vi.mocked(requestPasswordReset).mockResolvedValue({
+    vi.mocked(requestPasswordResetAction).mockResolvedValue({
       success: false,
       error: { category: "NOT_FOUND", message: "일치하는 회원이 없습니다." },
     });
@@ -48,7 +48,7 @@ describe("ForgotPasswordFormSection", () => {
   });
 
   it("필드 에러가 있는 실패 시 toast를 띄우지 않고 필드 에러를 보여준다", async () => {
-    vi.mocked(requestPasswordReset).mockResolvedValue({
+    vi.mocked(requestPasswordResetAction).mockResolvedValue({
       success: false,
       error: {
         category: "VALIDATION",

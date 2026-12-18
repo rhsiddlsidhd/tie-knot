@@ -23,9 +23,9 @@ import { useImageList } from "@/ui/hooks/useImageList";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import type { OrderReviewSummary } from "@/domain/order";
-import { createReview } from "@/server/actions/create-review";
-import { deleteReview } from "@/server/actions/delete-review";
-import { updateReview } from "@/server/actions/update-review";
+import { createReviewAction } from "@/server/actions/create-review-action";
+import { deleteReviewAction } from "@/server/actions/delete-review-action";
+import { updateReviewAction } from "@/server/actions/update-review-action";
 
 interface ReviewFormDialogProps {
   orderId: string;
@@ -74,8 +74,8 @@ const ReviewFormDialog = ({
 
     startSubmitting(async () => {
       const response = isEdit
-        ? await updateReview(null, formData)
-        : await createReview(null, formData);
+        ? await updateReviewAction(null, formData)
+        : await createReviewAction(null, formData);
       setResult(response);
 
       if (response.success === true) {
@@ -90,7 +90,7 @@ const ReviewFormDialog = ({
     if (!review) return;
 
     startDeleting(async () => {
-      const response = await deleteReview(review.id);
+      const response = await deleteReviewAction(review.id);
 
       if (response.success === false) {
         // 실패하면 확인창과 리뷰 다이얼로그를 모두 열어둔 채 재시도할 수 있게 남긴다.

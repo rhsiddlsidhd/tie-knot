@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { updateProductStatus } from "@/server/actions/update-product-status";
+import { updateProductStatusAction } from "@/server/actions/update-product-status-action";
 import { toast } from "sonner";
 import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
 import type { Product } from "@/domain/product";
@@ -24,7 +24,10 @@ const ProductTableRowSelect = ({
     setStatus(statusOption.value);
 
     try {
-      const result = await updateProductStatus(product._id, statusOption.value);
+      const result = await updateProductStatusAction(
+        product._id,
+        statusOption.value,
+      );
 
       if (result.success === false) {
         toast.error(result.error.message || "상태 변경에 실패했습니다.");

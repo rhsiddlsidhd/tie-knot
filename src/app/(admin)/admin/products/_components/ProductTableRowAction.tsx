@@ -1,7 +1,7 @@
 "use client";
-import { deleteProduct } from "@/server/actions/delete-product";
-import { permanentlyDeleteProduct } from "@/server/actions/permanently-delete-product";
-import { restoreProduct } from "@/server/actions/restore-product";
+import { deleteProductAction } from "@/server/actions/delete-product-action";
+import { permanentlyDeleteProductAction } from "@/server/actions/permanently-delete-product-action";
+import { restoreProductAction } from "@/server/actions/restore-product-action";
 import type { ProductTableRowProps } from "./ProductTableRow";
 import { Button } from "@/ui/components/ui/button";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
@@ -29,7 +29,7 @@ const ProductTableRowAction = ({
     setIsDeleting(true);
 
     try {
-      const result = await deleteProduct(product._id);
+      const result = await deleteProductAction(product._id);
 
       if (result.success === false) {
         toast.error(result.error.message || "삭제에 실패했습니다.");
@@ -50,7 +50,7 @@ const ProductTableRowAction = ({
     setIsRestoring(true);
 
     try {
-      const result = await restoreProduct(product._id);
+      const result = await restoreProductAction(product._id);
 
       if (result.success === false) {
         toast.error(result.error.message || "복구에 실패했습니다.");
@@ -71,7 +71,7 @@ const ProductTableRowAction = ({
     setIsPurging(true);
 
     try {
-      const result = await permanentlyDeleteProduct(product._id);
+      const result = await permanentlyDeleteProductAction(product._id);
 
       if (result.success === false) {
         toast.error(result.error.message || "영구 삭제에 실패했습니다.");

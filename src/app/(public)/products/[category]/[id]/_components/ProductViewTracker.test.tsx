@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 
-vi.mock("@/server/actions/increment-product-views", () => ({
-  incrementProductViews: vi.fn(),
+vi.mock("@/server/actions/increment-product-views-action", () => ({
+  incrementProductViewsAction: vi.fn(),
 }));
 
-import { incrementProductViews } from "@/server/actions/increment-product-views";
+import { incrementProductViewsAction } from "@/server/actions/increment-product-views-action";
 import { ProductViewTracker } from "./ProductViewTracker";
 
 describe("ProductViewTracker", () => {
@@ -17,9 +17,9 @@ describe("ProductViewTracker", () => {
     render(<ProductViewTracker productId="product-1" />);
 
     await waitFor(() => {
-      expect(incrementProductViews).toHaveBeenCalledWith("product-1");
+      expect(incrementProductViewsAction).toHaveBeenCalledWith("product-1");
     });
-    expect(incrementProductViews).toHaveBeenCalledTimes(1);
+    expect(incrementProductViewsAction).toHaveBeenCalledTimes(1);
   });
 
   it("아무것도 렌더하지 않는다", () => {
