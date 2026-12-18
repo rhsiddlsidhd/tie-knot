@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { completePaymentAction } from "@/server/actions/complete-payment-action";
 import { ROUTES } from "@/domain/route";
-import { useOrderStore } from "@/ui/stores/use-app-store";
+import { useOrderStore } from "@/client/stores/useOrderStore";
 import { PaymentResultTemplate } from "./PaymentResultTemplate";
 
 interface PaymentResultProps {

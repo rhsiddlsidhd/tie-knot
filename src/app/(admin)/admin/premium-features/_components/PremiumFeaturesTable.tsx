@@ -5,7 +5,7 @@ import { TableCell, TableRow } from "@/ui/components/ui/table";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { FilterSelect } from "@/ui/components/atoms/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
-import { useOffsetList } from "@/ui/hooks/useOffsetList";
+import { useOffsetList } from "@/client/hooks/useOffsetList";
 import type {
   AdminPremiumFeatureSortKey,
   PremiumFeature,

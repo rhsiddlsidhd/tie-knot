@@ -7,7 +7,7 @@ const { useOffsetListMock, deleteProductMock } = vi.hoisted(() => ({
   deleteProductMock: vi.fn(),
 }));
 
-vi.mock("@/ui/hooks/useOffsetList", () => ({
+vi.mock("@/client/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
 vi.mock("@/server/actions/delete-product-action", () => ({
@@ -31,9 +31,9 @@ import {
   EDITABLE_PRODUCT_STATUSES,
 } from "@/domain/product";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
-import { createAppStore } from "@/ui/stores/app.store";
-import type { AppStoreApi } from "@/ui/stores/app.store";
-import { StoreProvider } from "@/ui/stores/provider";
+import { createAppStore } from "@/client/stores/create-app-store";
+import type { AppStoreApi } from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 import { AdminProductsTable } from "./AdminProductsTable";
 
 const buildProduct = (overrides?: Partial<Product>): Product => ({

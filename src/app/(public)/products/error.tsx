@@ -1,6 +1,6 @@
 "use client";
 
-import { isDevelopment } from "@/adapters/browser/is-development";
+import { isDevelopment } from "@/client/integrations/next/is-development";
 import { Button } from "@/ui/components/ui/button";
 import { Card } from "@/ui/components/ui/card";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";

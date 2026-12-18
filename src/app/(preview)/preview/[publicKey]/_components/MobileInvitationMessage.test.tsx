@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { createAppStore } from "@/ui/stores/app.store";
-import { StoreProvider } from "@/ui/stores/provider";
+import { createAppStore } from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 import { MobileInvitationMessage } from "./MobileInvitationMessage";
 import type { MobileInvitationMessageMappedProps } from "../_utils/mobileInvitationMessage.mapper";
 

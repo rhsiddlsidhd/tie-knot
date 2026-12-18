@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ThumbnailSlide } from "./ThumbnailSlide";
 
-vi.mock("@/adapters/browser/cloudinary/widget", () => ({
+vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
     children,
     onUpload,

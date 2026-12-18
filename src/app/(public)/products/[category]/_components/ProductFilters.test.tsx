@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { initialFilterState } from "@/ui/context/productFilter/reducer";
+import { initialFilterState } from "@/client/context/product-filter/reducer";
 import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import type { SubCategory } from "@/domain/product-category";

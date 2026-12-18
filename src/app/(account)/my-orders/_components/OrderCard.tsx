@@ -20,7 +20,7 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Alert, AlertTitle, AlertDescription } from "@/ui/components/ui/alert";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
-import { useCopy } from "@/ui/hooks/useCopy";
+import { useCopy } from "@/client/hooks/useCopy";
 import { CreditCard, Edit, EllipsisVertical, Link2 } from "lucide-react";
 import type { OrderListItem, OrderStatus } from "@/domain/order";
 import { CUSTOMER_INPUT_ROUTES } from "@/domain/product-category";

@@ -28,19 +28,19 @@ vi.mock("@/server/actions/save-mobile-invitation-action", () => ({
   saveMobileInvitationAction: saveMobileInvitationMock,
 }));
 
-vi.mock("@/ui/hooks/useBanks", () => ({
+vi.mock("@/client/hooks/useBanks", () => ({
   useBanks: (): { banks: BanksResponse } => ({ banks: [] }),
 }));
-vi.mock("@/ui/hooks/useSubwayStations", () => ({
+vi.mock("../_hooks/useSubwayStations", () => ({
   useSubwayStations: (): { subwayStations: SubwayStationsResponse } => ({
     subwayStations: [],
   }),
 }));
 
-vi.mock("@/adapters/browser/daum/useDaumPopup", () => ({
+vi.mock("@/client/integrations/daum/useDaumPopup", () => ({
   useDaumPopup: () => ({ address: "", handleDaumAddressPopup: vi.fn() }),
 }));
-vi.mock("@/adapters/browser/cloudinary/widget", () => ({
+vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
     children,
   }: {
@@ -54,7 +54,7 @@ vi.mock("@/adapters/browser/cloudinary/widget", () => ({
 const { useFetchMobileInvitationMock } = vi.hoisted(() => ({
   useFetchMobileInvitationMock: vi.fn(),
 }));
-vi.mock("@/ui/hooks/useFetchMobileInvitation", () => ({
+vi.mock("../_hooks/useFetchMobileInvitation", () => ({
   useFetchMobileInvitation: useFetchMobileInvitationMock,
 }));
 

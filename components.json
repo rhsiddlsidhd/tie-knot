@@ -16,7 +16,7 @@
     "utils": "@/lib/cn",
     "ui": "@/ui/components/ui",
     "lib": "@/lib",
-    "hooks": "@/ui/hooks"
+    "hooks": "@/client/hooks"
   },
   "registries": {}
 }

@@ -85,6 +85,6 @@ description: "API, Server Action, 서버 조회와 외부 연동의 실제 소�
 경계면: GET /api/mobile-invitations/[orderId] ↔ useFetchMobileInvitation
 기준: #1 응답 래핑, #7 nullable 처리
 생산자: src/app/api/mobile-invitations/[orderId]/route.ts:15에서 초대장이 없으면 routeSuccess(null)을 반환한다.
-소비자: src/ui/hooks/useFetchMobileInvitation.ts:11에서 fetcher<MobileInvitationEditor | null>(url)로 data를 받는다.
+소비자: src/app/(account)/my-orders/[orderId]/mobile-invitation/_hooks/useFetchMobileInvitation.ts:11에서 fetcher<MobileInvitationEditor | null>(url)로 data를 받는다.
 결과: 두 기준 모두 일치한다. 정상 응답의 null은 SWR이 아직 데이터를 받지 못한 undefined와 구별한다.
 ```

@@ -1,6 +1,6 @@
 "use client";
 
-import { useIsMobile } from "@/ui/hooks/useMobile";
+import { useIsMobile } from "@/client/hooks/useIsMobile";
 import { SidebarProvider } from "@/ui/components/ui/sidebar";
 import { SidebarToggle } from "@/ui/components/organisms/SidebarToggle";
 import { AppSidebar } from "@/ui/components/organisms/AppSidebar";

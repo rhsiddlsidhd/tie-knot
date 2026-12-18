@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh }),
 }));
 
-vi.mock("@/ui/stores/use-app-store", () => ({
+vi.mock("@/client/stores/useOrderStore", () => ({
   useOrderStore: (
     selector: (s: { setOrder: (item: unknown) => void }) => unknown,
   ) => selector({ setOrder: vi.fn() }),

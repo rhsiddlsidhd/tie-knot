@@ -7,7 +7,7 @@ import type { Product } from "@/domain/product";
 import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/domain/product";
 import { Spinner } from "@/ui/components/ui/spinner";
 import { DiscountField } from "@/ui/components/molecules/DiscountField";
-import { CloudinaryWidget } from "@/adapters/browser/cloudinary/widget";
+import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
 import { ImageField } from "@/ui/components/molecules/ImageField";
 import { InputField } from "@/ui/components/molecules/InputField";
 import { SelectField } from "@/ui/components/molecules/SelectField";
@@ -21,8 +21,8 @@ import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldLabel, FieldError } from "@/ui/components/ui/field";
 import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
 
-import { usePremiumFeature } from "@/ui/hooks/usePremiumFeatures";
-import { useImageList } from "@/ui/hooks/useImageList";
+import { usePremiumFeature } from "@/client/hooks/usePremiumFeature";
+import { useImageList } from "@/client/hooks/useImageList";
 
 import {
   getCategoryOptions,
@@ -33,7 +33,7 @@ import { getFieldError, hasFieldErrors } from "@/domain/error";
 import type { ProductCategory } from "@/domain/product-category";
 import { getMobileInvitationThemeOptions } from "@/domain/theme";
 import { toast } from "sonner";
-import { useAdminModalStore } from "@/ui/stores/use-app-store";
+import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
 import {
   createProductEditFormState,
   productEditFormReducer,

@@ -5,7 +5,7 @@ const { useAdminModalStoreMock } = vi.hoisted(() => ({
   useAdminModalStoreMock: vi.fn(),
 }));
 
-vi.mock("@/ui/stores/use-app-store", () => ({
+vi.mock("@/client/stores/useAdminModalStore", () => ({
   useAdminModalStore: useAdminModalStoreMock,
 }));
 vi.mock("../products/_components/ProductEditDialog", () => ({

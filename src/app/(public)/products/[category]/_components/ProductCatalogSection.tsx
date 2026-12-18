@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import useSWRInfinite from "swr/infinite";
-import { fetcher } from "@/ui/fetcher";
-import { usePremiumFeature } from "@/ui/hooks/usePremiumFeatures";
+import { fetcher } from "@/client/fetcher";
+import { usePremiumFeature } from "@/client/hooks/usePremiumFeature";
 import { ProductCatalog } from "./ProductCatalog";
 import type { PublicProductListPage } from "@/domain/product";
 import type { ProductCategory, SubCategory } from "@/domain/product-category";

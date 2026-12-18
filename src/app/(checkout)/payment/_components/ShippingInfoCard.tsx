@@ -5,7 +5,7 @@ import {
   CardTitle,
 } from "@/ui/components/ui/card";
 import { Input } from "@/ui/components/ui/input";
-import { useDaumPopup } from "@/adapters/browser/daum/useDaumPopup";
+import { useDaumPopup } from "@/client/integrations/daum/useDaumPopup";
 import { AddressField } from "@/ui/components/molecules/AddressField";
 import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
 import type { ShippingInfo } from "@/domain/schemas/order";

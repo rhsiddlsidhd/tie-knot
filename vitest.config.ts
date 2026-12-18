@@ -7,11 +7,6 @@ const client = ["src/client/**/*", "src/app/**/{_components,_hooks}/**/*"];
 
 // 현재 폴더 — 소스 이관 후 이 블록과 아래의 current 참조를 함께 제거한다.
 const current = {
-  client: [
-    "src/ui/{hooks,stores,context,utils}/**/*",
-    "src/ui/fetcher",
-    "src/adapters/browser/**/*",
-  ],
   // 기존 진입점 테스트도 보존한다. page의 DB 배선은 렌더링 없이 검사한다.
   screens: ["src/app/**/{page,layout,error,global-error}"],
   db: ["src/app/**/page"],
@@ -72,7 +67,6 @@ export default defineConfig({
           include: unit([
             ...client,
             "src/ui/components/**/*",
-            ...current.client,
             ...current.screens,
           ]),
           exclude: [...unitExclude, "src/app/api/**", "src/app/**/_utils/**"],
@@ -101,7 +95,7 @@ export default defineConfig({
         test: {
           name: "integration-dom",
           environment: "jsdom",
-          include: integration([...client, ...current.client]),
+          include: integration(client),
           exclude: [...configDefaults.exclude, "src/app/api/**"],
           setupFiles: [
             network,

@@ -7,7 +7,7 @@ const { getAvailableSubCategoriesServiceMock } = vi.hoisted(() => ({
   getAvailableSubCategoriesServiceMock: vi.fn(),
 }));
 
-vi.mock("@/ui/hooks/useAuth", () => ({
+vi.mock("@/client/hooks/useAuth", () => ({
   useAuth: () => ({ session: null as unknown, isLoading: false }),
 }));
 vi.mock("next/navigation", () => ({

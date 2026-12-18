@@ -3,9 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import type { BanksResponse } from "@/domain/schemas/bank";
-import type * as UseBanksModule from "@/ui/hooks/useBanks";
+import type * as UseBanksModule from "@/client/hooks/useBanks";
 
-vi.mock("@/ui/hooks/useBanks", async (importOriginal) => {
+vi.mock("@/client/hooks/useBanks", async (importOriginal) => {
   const hooks = await importOriginal<typeof UseBanksModule>();
 
   return {

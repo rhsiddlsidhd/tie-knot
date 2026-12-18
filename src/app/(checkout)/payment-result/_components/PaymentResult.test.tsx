@@ -19,7 +19,7 @@ vi.mock("@/server/actions/complete-payment-action", () => ({
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: replaceMock }),
 }));
-vi.mock("@/ui/stores/use-app-store", () => ({
+vi.mock("@/client/stores/useOrderStore", () => ({
   useOrderStore: (
     selector: (state: {
       clearOrder: typeof clearOrderMock;

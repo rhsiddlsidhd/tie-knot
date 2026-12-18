@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 
-import { useOrderStore } from "@/ui/stores/use-app-store";
+import { useOrderStore } from "@/client/stores/useOrderStore";
 import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 

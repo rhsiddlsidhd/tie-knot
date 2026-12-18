@@ -8,8 +8,8 @@ const { useSWRInfiniteMock, usePremiumFeatureMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("swr/infinite", () => ({ default: useSWRInfiniteMock }));
-vi.mock("@/ui/fetcher", () => ({ fetcher: vi.fn() }));
-vi.mock("@/ui/hooks/usePremiumFeatures", () => ({
+vi.mock("@/client/fetcher", () => ({ fetcher: vi.fn() }));
+vi.mock("@/client/hooks/usePremiumFeature", () => ({
   usePremiumFeature: usePremiumFeatureMock,
 }));
 

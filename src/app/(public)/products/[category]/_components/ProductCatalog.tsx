@@ -2,12 +2,10 @@
 
 import { getProductCardData } from "@/domain/get-product-card-data";
 import type { RefObject } from "react";
-import { initialFilterState } from "@/ui/context/productFilter/reducer";
-import {
-  ProductFilterProvider,
-  useProductFilter,
-} from "@/ui/context/productFilter/provider";
-import { useVisibleProducts } from "@/ui/hooks/useVisibleProducts";
+import { initialFilterState } from "@/client/context/product-filter/reducer";
+import { ProductFilterProvider } from "@/client/context/product-filter/ProductFilterProvider";
+import { useProductFilter } from "@/client/context/product-filter/useProductFilter";
+import { useVisibleProducts } from "../_hooks/useVisibleProducts";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ProductFilters } from "./ProductFilters";

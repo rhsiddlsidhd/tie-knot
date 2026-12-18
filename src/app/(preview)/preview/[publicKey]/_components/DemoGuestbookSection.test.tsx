@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { GuestbookDemoProvider } from "@/ui/context/guestbookDemo/provider";
-import { initialGuestbookDemoState } from "@/ui/context/guestbookDemo/reducer";
-import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
-import { StoreProvider } from "@/ui/stores/provider";
+import { GuestbookDemoProvider } from "@/client/context/guestbook-demo/GuestbookDemoProvider";
+import { initialGuestbookDemoState } from "@/client/context/guestbook-demo/reducer";
+import {
+  createAppStore,
+  type AppStoreApi,
+} from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 import { DemoGuestbookSection } from "./DemoGuestbookSection";
 
 // jsdom-polyfill.ts의 IntersectionObserverMock은 콜백을 저장하지 않는 no-op이라

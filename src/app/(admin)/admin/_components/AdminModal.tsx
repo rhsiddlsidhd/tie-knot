@@ -4,8 +4,8 @@ import { ProductEditDialog } from "../products/_components/ProductEditDialog";
 import type {
   AdminModalPropsMap,
   AdminModalType,
-} from "@/ui/stores/use-app-store";
-import { useAdminModalStore } from "@/ui/stores/use-app-store";
+} from "@/client/stores/slices/create-admin-modal-slice";
+import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
 
 import {
   Dialog,

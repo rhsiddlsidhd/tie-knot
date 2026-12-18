@@ -8,8 +8,11 @@ import { mswServer } from "@test/support/fake-servers/msw-server";
 import { TestSWR } from "@test/support/setup/test-swr";
 import { http, HttpResponse } from "msw";
 import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
-import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
-import { StoreProvider } from "@/ui/stores/provider";
+import {
+  createAppStore,
+  type AppStoreApi,
+} from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 import { GuestbookSection } from "./GuestbookSection";
 
 const PUBLIC_KEY = "guestbook-infinite-scroll-test";

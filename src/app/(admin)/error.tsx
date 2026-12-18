@@ -1,6 +1,6 @@
 "use client";
 
-import { isDevelopment } from "@/adapters/browser/is-development";
+import { isDevelopment } from "@/client/integrations/next/is-development";
 import { usePathname } from "next/navigation";
 import { ErrorFallback } from "@/ui/components/organisms/ErrorFallback";
 import { ROUTES } from "@/domain/route";

@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type * as UseProductSearchModule from "@/ui/hooks/useProductSearch";
+import type * as UseProductSearchModule from "../_hooks/useProductSearch";
 
 const { useProductSearchMock } = vi.hoisted(() => ({
   useProductSearchMock: vi.fn(),
 }));
 
-vi.mock("@/ui/hooks/useProductSearch", async (importOriginal) => {
+vi.mock("../_hooks/useProductSearch", async (importOriginal) => {
   const actual = await importOriginal<typeof UseProductSearchModule>();
   return {
     ...actual,

@@ -7,7 +7,7 @@ const { useOffsetListMock, deletePremiumFeatureMock } = vi.hoisted(() => ({
   deletePremiumFeatureMock: vi.fn(),
 }));
 
-vi.mock("@/ui/hooks/useOffsetList", () => ({
+vi.mock("@/client/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
 vi.mock("@/server/actions/delete-premium-feature-action", () => ({
@@ -18,9 +18,9 @@ import {
   ADMIN_PREMIUM_FEATURE_SORT_KEYS,
   ADMIN_PREMIUM_FEATURE_STATUS_FILTERS,
 } from "@/domain/premium-feature";
-import { createAppStore } from "@/ui/stores/app.store";
-import type { AppStoreApi } from "@/ui/stores/app.store";
-import { StoreProvider } from "@/ui/stores/provider";
+import { createAppStore } from "@/client/stores/create-app-store";
+import type { AppStoreApi } from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 import { PremiumFeaturesTable } from "./PremiumFeaturesTable";
 
 const buildTable = (overrides: Record<string, unknown> = {}) => ({

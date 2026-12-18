@@ -1,9 +1,9 @@
 "use client";
 
 import { memo } from "react";
-import { CloudinaryWidget } from "@/adapters/browser/cloudinary/widget";
+import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
 import { ImageField } from "@/ui/components/molecules/ImageField";
-import type { ImageItem } from "@/ui/hooks/useImageList";
+import type { ImageItem } from "@/client/hooks/useImageList";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 
 interface PreviewImageSlideProps {

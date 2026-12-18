@@ -6,7 +6,7 @@ const { useOffsetListMock } = vi.hoisted(() => ({
   useOffsetListMock: vi.fn(),
 }));
 
-vi.mock("@/ui/hooks/useOffsetList", () => ({
+vi.mock("@/client/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
 

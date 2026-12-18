@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { CreateOrderResult } from "@/server/actions/create-order-action";
+import type { CreateOrderResult } from "@/domain/checkout";
 import { RetryPaymentCard } from "./RetryPaymentCard";
 
 const order: CreateOrderResult = {

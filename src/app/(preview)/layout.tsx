@@ -1,6 +1,5 @@
-import { GuestbookModal } from "@/app/(preview)/_components/GuestbookModal";
-import { GuestbookDemoProvider } from "@/ui/context/guestbookDemo/provider";
-import { initialGuestbookDemoState } from "@/ui/context/guestbookDemo/reducer";
+import { GuestbookModal } from "./_components/GuestbookModal";
+import { GuestbookDemoProvider } from "@/client/context/guestbook-demo/GuestbookDemoProvider";
 import React from "react";
 
 const PreviewLayout = ({ children }: { children: React.ReactNode }) => {
@@ -9,7 +8,7 @@ const PreviewLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="min-h-screen bg-[var(--preview-background)]">
       <div className="bg-background border-muted-foreground-foreground mx-auto min-h-screen max-w-lg">
-        <GuestbookDemoProvider initialValue={initialGuestbookDemoState}>
+        <GuestbookDemoProvider>
           {children}
           <GuestbookModal />
         </GuestbookDemoProvider>

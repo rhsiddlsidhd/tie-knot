@@ -7,7 +7,7 @@ const { logoutMock, useAuthMock } = vi.hoisted(() => ({
   useAuthMock: vi.fn(),
 }));
 
-vi.mock("@/ui/hooks/useAuth", () => ({
+vi.mock("@/client/hooks/useAuth", () => ({
   useAuth: useAuthMock,
 }));
 vi.mock("../_hooks/useLogout", () => ({

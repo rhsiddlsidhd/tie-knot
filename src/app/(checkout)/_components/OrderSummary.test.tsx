@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import type { CheckoutItem } from "@/domain/checkout";
-import { useCheckoutData } from "@/ui/hooks/useCheckoutData";
+import { useCheckoutData } from "@/client/hooks/useCheckoutData";
 import { OrderSummary } from "./OrderSummary";
 
-vi.mock("@/ui/hooks/useCheckoutData", () => ({ useCheckoutData: vi.fn() }));
+vi.mock("@/client/hooks/useCheckoutData", () => ({ useCheckoutData: vi.fn() }));
 
 const ORDER: CheckoutItem = {
   productId: "product-1",

@@ -73,6 +73,13 @@ const SERVER_ONLY = {
   message: '서버 모듈 상단에 import "server-only";를 추가하세요.',
 };
 
+const CLIENT_ONLY = {
+  selector:
+    "Program:not([body.0.directive='use client']):not(:has(ImportDeclaration[source.value='client-only'][importKind!='type'][specifiers.length=0]))",
+  message:
+    '클라이언트 모듈에 import "client-only"; 또는 "use client";를 명시하세요.',
+};
+
 const ENV_ACCESS =
   "MemberExpression[object.name='process']:matches([property.name='env'], [property.value='env'])";
 const PUBLIC_ENV =
@@ -195,9 +202,9 @@ const eslintConfig = [
             },
             ...moduleZones(),
             {
-              target: "./src/ui",
-              from: "./src/server",
-              message: "공용 UI는 서버 모듈을 가져올 수 없다",
+              target: ["./src/proxy.ts", "./src/server/actions"],
+              from: "./src/server/actions",
+              message: "공개 Action은 client와 app에서만 호출하세요.",
             },
             {
               target: "./src/app",
@@ -207,8 +214,7 @@ const eslintConfig = [
             {
               target: "./src/ui/components",
               from: "./src",
-              // server는 위의 src/ui 전체 규칙으로 차단한다.
-              except: ["ui/components", "domain", "lib", "server"],
+              except: ["ui/components", "domain", "lib"],
               message:
                 "공용 UI에는 값과 콜백을 전달하고 앱과 브라우저 로직은 호출부에서 조립하세요.",
             },
@@ -300,7 +306,7 @@ const eslintConfig = [
     ignores: [
       "src/**/*.{test,spec,config}.*",
       "src/server/{data,integrations,db}/**/*",
-      "src/adapters/browser/**/*",
+      "src/client/integrations/**/*",
     ],
     rules: {
       "no-restricted-properties": [
@@ -330,11 +336,20 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/adapters/browser/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    files: ["src/client/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    ignores: ["src/**/*.{test,spec,config}.*"],
+    rules: {
+      "no-restricted-syntax": [...RESTRICTED_SYNTAX, CLIENT_ONLY],
+      "no-restricted-imports": ["error", "server-only"],
+    },
+  },
+  {
+    files: ["src/client/integrations/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     ignores: ["src/**/*.{test,spec,config}.*"],
     rules: {
       "no-restricted-syntax": [
         ...RESTRICTED_SYNTAX,
+        CLIENT_ONLY,
         {
           selector: `${ENV_ACCESS}:not(MemberExpression:matches(${PUBLIC_ENV}, [property.name='NODE_ENV'], [property.value='NODE_ENV']) > .object)`,
           message: "브라우저에서는 NEXT_PUBLIC_*와 NODE_ENV만 읽으세요.",
@@ -371,24 +386,6 @@ const eslintConfig = [
     },
   },
   {
-    // client 이관 전까지 기존 훅과 스토어의 Action 참조만 유지한다.
-    files: [
-      "src/ui/hooks/useMobileInvitationForm{,.test}.ts",
-      "src/ui/hooks/usePortOnePayment{,.test}.ts",
-      "src/ui/stores/slices/order.slice.ts",
-    ],
-    rules: {
-      "import/no-restricted-paths": [
-        "error",
-        {
-          zones: [
-            { target: "./src/ui", from: "./src/server", except: ["actions"] },
-          ],
-        },
-      ],
-    },
-  },
-  {
     files: ["src/domain/**/*.{ts,tsx}"],
     ignores: ["src/domain/**/*.test.ts", "src/domain/**/*.test.tsx"],
     rules: {
@@ -420,11 +417,11 @@ const eslintConfig = [
     files: [
       "src/server/{actions,data,http,integrations}/**/*.{ts,tsx}",
       "src/lib/**/*.{ts,tsx}",
-      "src/adapters/browser/{clipboard,deeplink,geolocation,portone}/**/*.{ts,tsx}",
-      "src/ui/stores/app.store.ts",
-      "src/ui/stores/slices/**/*.{ts,tsx}",
-      "src/ui/context/createStateContext.tsx",
-      "src/ui/context/**/reducer.ts",
+      "src/client/integrations/{clipboard,deeplink,geolocation,next,portone}/**/*.{ts,tsx}",
+      "src/client/fetcher.ts",
+      "src/client/stores/create-app-store.ts",
+      "src/client/stores/slices/**/*.{ts,tsx}",
+      "src/client/context/**/reducer.ts",
       "src/app/**/_utils/**/*.{ts,tsx}",
     ],
     ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
@@ -438,10 +435,9 @@ const eslintConfig = [
   },
   {
     files: [
-      "src/ui/hooks/**/*.{ts,tsx}",
+      "src/client/hooks/**/*.{ts,tsx}",
+      "src/client/{stores,context,integrations}/**/use*.{ts,tsx}",
       "src/app/**/_hooks/**/*.{ts,tsx}",
-      "src/ui/stores/use-app-store.ts",
-      "src/adapters/browser/**/use*.{ts,tsx}",
     ],
     ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     rules: {
@@ -457,7 +453,7 @@ const eslintConfig = [
     files: [
       "src/ui/components/{molecules,organisms,templates}/**/*.{ts,tsx}",
       "src/app/**/_components/**/*.{ts,tsx}",
-      "src/adapters/browser/cloudinary/widget.tsx",
+      "src/client/integrations/cloudinary/CloudinaryWidget.tsx",
     ],
     ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     rules: {
@@ -474,7 +470,10 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/ui/stores/provider.tsx"],
+    files: [
+      "src/client/stores/StoreProvider.tsx",
+      "src/client/context/**/*Provider.tsx",
+    ],
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
@@ -488,28 +487,13 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/ui/context/createStateContext.tsx"],
+    files: ["src/client/context/create-state-context.tsx"],
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
         ...NAMING_CONVENTIONS,
         {
           selector: ["variable", "function"],
-          types: ["function"],
-          format: ["camelCase", "PascalCase"],
-        },
-      ],
-    },
-  },
-  {
-    files: ["src/ui/context/**/provider.tsx"],
-    rules: {
-      "@typescript-eslint/naming-convention": [
-        "error",
-        ...NAMING_CONVENTIONS,
-        {
-          selector: ["variable", "function"],
-          modifiers: ["exported"],
           types: ["function"],
           format: ["camelCase", "PascalCase"],
         },

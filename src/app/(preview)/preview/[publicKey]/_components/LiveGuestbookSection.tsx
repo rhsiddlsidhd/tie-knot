@@ -1,14 +1,14 @@
 "use client";
 
 import useSWRInfinite from "swr/infinite";
-import { fetcher } from "@/ui/fetcher";
+import { fetcher } from "@/client/fetcher";
 import { Button } from "@/ui/components/ui/button";
 import { EyebrowSection } from "./EyebrowSection";
 import { GuestbookList } from "./GuestbookList";
 import { PenLine } from "lucide-react";
 import React, { useEffect, useRef } from "react";
 import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
-import { useGuestbookModalStore } from "@/ui/stores/use-app-store";
+import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
 import { mapDataToGuestbookProps } from "../_utils/guestbookSection.mapper";
 
 const buildKey = (publicKey: string, cursor?: string) => {

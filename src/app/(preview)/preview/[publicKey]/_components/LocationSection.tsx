@@ -2,9 +2,9 @@
 
 import { Badge } from "@/ui/components/ui/badge";
 import { ClipboardButton } from "@/ui/components/atoms/ClipboardButton";
-import { useCopy } from "@/ui/hooks/useCopy";
-import { useNavigationGeo } from "@/ui/hooks/useNavigationGeo";
-import { useSubwayLineInfo } from "@/ui/hooks/useSubwayLineInfo";
+import { useCopy } from "@/client/hooks/useCopy";
+import { useNavigationGeo } from "@/client/hooks/useNavigationGeo";
+import { useSubwayLineInfo } from "@/client/hooks/useSubwayLineInfo";
 import { EyebrowSection } from "./EyebrowSection";
 import { KakaoMap } from "./KakaoMap";
 

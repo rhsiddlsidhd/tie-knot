@@ -26,8 +26,11 @@ import type { Product } from "@/domain/product";
 import { ProductTableRowAction } from "./ProductTableRowAction";
 import type { ProductTableRowProps } from "./ProductTableRow";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
-import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
-import { StoreProvider } from "@/ui/stores/provider";
+import {
+  createAppStore,
+  type AppStoreApi,
+} from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 
 const buildProduct = (overrides?: Partial<Product>): Product => ({
   _id: "507f1f77bcf86cd799439011",

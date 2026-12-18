@@ -1,6 +1,6 @@
 "use client";
 
-import { useMobileInvitationForm } from "@/ui/hooks/useMobileInvitationForm";
+import { useMobileInvitationForm } from "../_hooks/useMobileInvitationForm";
 import { MobileInvitationFormView } from "./MobileInvitationFormView";
 
 const MobileInvitationForm = () => {
