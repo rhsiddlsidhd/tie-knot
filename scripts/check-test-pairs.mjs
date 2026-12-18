@@ -130,7 +130,9 @@ function findViolations() {
       sources.has(file),
     );
     if (candidates.length > 1) {
-      throw new Error(`${test}의 대상이 중복됩니다. ${candidates.join(", ")}`);
+      throw new Error(
+        `${test}의 대상이 중복됩니다. 소스 이름을 구분하세요. ${candidates.join(", ")}`,
+      );
     }
     if (candidates.length === 0) violations.push(test);
     else paired.add(candidates[0]);
@@ -144,7 +146,7 @@ function findViolations() {
 function describe(file) {
   if (testSuffix.test(file)) {
     const base = path.basename(file.replace(testSuffix, ""));
-    return `고아 테스트 ${file} → ${base}.ts 또는 ${base}.tsx 필요`;
+    return `고아 테스트 ${file} → 소스 이동·이름 변경을 확인하세요. 같은 폴더에 ${base}.ts 또는 ${base}.tsx 필요`;
   }
   const base = path.parse(file).name;
   return `짝 없는 소스 ${file} → ${base}.test.ts(x) 또는 ${base}.integration.test.ts(x) 필요`;
@@ -182,7 +184,7 @@ function checkBaseline(baseline, base, baseFile) {
   const additions = baseline.filter((file) => !allowed.delete(file));
   if (additions.length)
     throw new Error(
-      `baseline에 추가되거나 중복된 항목이 있습니다. ${additions.join(", ")}`,
+      `baseline에 추가되거나 중복된 항목이 있습니다. ${additions.join(", ")}. 추가·중복 경로를 목록에서 빼고 실제 짝을 복구하세요.`,
     );
 }
 
@@ -214,7 +216,7 @@ function check() {
     for (const file of resolved) console.error("해소", file);
     if (resolved.length)
       console.error(
-        "신규 위반을 해결한 뒤 npm run check:test-pairs -- --update-baseline 으로 해소 항목을 삭제하세요.",
+        "신규 위반을 해결한 뒤 npm run check:test-pairs -- --update-baseline 으로 해소 항목을 삭제하고 npm run check:test-pairs 로 다시 확인하세요.",
       );
     if (added.length || resolved.length) process.exitCode = 1;
     return;

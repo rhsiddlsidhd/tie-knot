@@ -57,7 +57,7 @@ const eslintConfig = [
         {
           selector: "ExportNamedDeclaration[declaration!=null]",
           message:
-            "선언과 export를 분리하라 — 파일 끝에 export { X } 형태로 모아라. docs/decisions/0009-project-wide-list-style-named-exports.md",
+            "선언과 export를 분리하라 — 파일 끝에 export { X } 형태로 모아라.",
         },
       ],
     },
@@ -559,7 +559,7 @@ const eslintConfig = [
     },
   },
   {
-    // Next.js 파일 컨벤션이 요구하는 export default만 허용한다 — src/app/AGENTS.md, docs/decisions/0006-named-exports-over-default.md
+    // Next.js 파일 컨벤션이 요구하는 export default만 허용한다 — src/app/AGENTS.md
     files: [
       "src/app/**/page.tsx",
       "src/app/**/layout.tsx",
@@ -603,7 +603,7 @@ const eslintConfig = [
           selector:
             "ExportNamedDeclaration[declaration!=null]:not(:has(VariableDeclarator[id.name=/^(dynamic|dynamicParams|fetchCache|maxDuration|preferredRegion|revalidate|runtime|unstable_instant)$/]))",
           message:
-            "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 route segment config만 inline export가 허용된다. docs/decisions/0009-project-wide-list-style-named-exports.md",
+            "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 route segment config만 inline export가 허용된다.",
         },
       ],
     },
@@ -619,7 +619,7 @@ const eslintConfig = [
           selector:
             "ExportNamedDeclaration[declaration!=null]:not(:has(VariableDeclarator[id.name='config']))",
           message:
-            "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 proxy config만 inline export가 허용된다. docs/decisions/0009-project-wide-list-style-named-exports.md",
+            "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 proxy config만 inline export가 허용된다.",
         },
       ],
     },

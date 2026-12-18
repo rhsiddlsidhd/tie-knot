@@ -1,4 +1,4 @@
-// ADR-0004: src/ 안에 배럴(index.ts/index.tsx)을 두지 않는다.
+// src/ 안에 배럴(index.ts/index.tsx)을 두지 않는다.
 // 배럴 제거 PR까지의 전환기 예외 — src/ui/components/{molecules,organisms,templates}/{Component}/index.ts는
 // 같은 이름의 컴포넌트 파일 하나만 재수출하면 예외로 허용한다.
 //
@@ -52,7 +52,7 @@ const found = walk(SRC)
 if (found.length > 0) {
   console.error(
     `배럴 파일 ${found.length}개를 찾았다. src/ 안에는 index.ts/index.tsx를 두지 않는다.\n` +
-      `심볼이 정의된 파일을 직접 지정해 import한다 — docs/decisions/0004-explicit-module-paths-over-barrels.md\n` +
+      `심볼이 정의된 파일을 직접 지정해 import한다.\n` +
       `배럴 제거 PR까지의 전환기 예외로 컴포넌트 폴더의 동일 이름 파일 하나만 재수출할 수 있다.\n`,
   );
   found.forEach((f) => console.error(`  ${path.relative(process.cwd(), f)}`));

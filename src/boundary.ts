@@ -41,6 +41,7 @@ const routeSuccess = <T>(
 
 // route.ts(채널 B)/Server Action(채널 A) 공용 — AppError 캐치·로깅·민감분류 message 일반화만 담당한다.
 // 최종 응답 shape(Response vs 함수 리턴값)으로의 wrapping은 아래 routeError/actionError가 한다.
+// 브라우저에서 메시지를 가리면 응답에 이미 원문이 실리므로 서버에서 변환한다.
 const toErrorPayload = (e: unknown, logPrefix: string): ErrorPayload => {
   if (e instanceof AppError) {
     console.error(`[${logPrefix}] ${e.category}: ${e.message}`);

@@ -20,7 +20,7 @@ color: purple
 
 - 메인 세션(오케스트레이터)이 작업 지시와 함께 전달한 프로젝트 컨벤션을 따른다.
 - 공용 UI는 배치와 슬롯만 정하면 Template, 여러 구성 요소를 조율하는 독립 화면 구역이면 Organism, 여러 요소가 값이나 동작 하나를 담당하면 Molecule, 단일 요소면 Atom으로 판정한다. 로컬 상태 유무로 계층을 정하지 않는다.
-- 컴포넌트 이름은 용어집과 명명 규칙에 따라 화면에서 맡는 역할로 정한다. 인증·인가나 페이지 접근 제어를 설계할 때는 `docs/security/page-access-control.md`도 읽는다.
+- 컴포넌트 이름은 용어집과 명명 규칙에 따라 화면에서 맡는 역할로 정한다. 인증·인가나 페이지 접근 제어를 설계할 때는 `docs/architecture/README.md`도 읽는다.
 - boundary-verifier가 링크와 대조할 수 있도록 페이지별로 실제 도달 URL을 명시한다
 - api-designer의 응답 shape이 확정되기 전엔 임시 응답 예시로 진행하되, "이 부분은 api-designer 확인 필요"로 표시
 - 상태 전이는 표로 명시 (상태명 → 다음 상태 → 트리거) — Phase2/3에서 backend-impl/boundary-verifier가 실제 상태 업데이트 코드와 대조하는 기준이 된다

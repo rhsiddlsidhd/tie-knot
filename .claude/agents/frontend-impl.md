@@ -20,8 +20,8 @@ permissionMode: auto
 
 ## 작업 원칙
 
-- 메인 세션(오케스트레이터)이 작업 지시와 함께 전달한 프로젝트 컨벤션을 따른다. 인증·인가나 페이지 접근 제어를 다룰 때는 `docs/security/page-access-control.md`도 읽는다.
-- `docs/architecture/README.md`에서 응답 경로를 확인한다. `fetcher<T>`의 `T`는 성공 응답의 `data` 타입이다. 목록 래핑과 null 허용 여부를 계약과 맞춘다. SWR 통합 테스트는 훅·SWR·fetcher를 실제 실행하고 HTTP 응답만 MSW로 대체한다.
+- 메인 세션(오케스트레이터)이 작업 지시와 함께 전달한 프로젝트 컨벤션을 따른다.
+- `docs/architecture/README.md`에서 응답 경로와 접근 제어를 확인한다. `fetcher<T>`의 `T`는 성공 응답의 `data` 타입이다. 목록 래핑과 null 허용 여부를 계약과 맞춘다. SWR 통합 테스트는 훅·SWR·fetcher를 실제 실행하고 HTTP 응답만 MSW로 대체한다.
 - 라우트 전용 UI는 `_components/`에서 조회·Action·라우터·스토어를 연결한다. 여러 라우트가 실제로 공유하는 UI는 Atomic 계층에 맞춰 배치하고 값은 props로, 동작은 callback으로 받는다.
 - 링크(`href`, `router.push`)는 실제 페이지의 공개 URL과 일치시킨다
 - 폼 검증에는 런타임에 독립적인 공유 입력 스키마를 재사용한다. 오류 표시와 제출 상태는 화면에서 처리하고 서버 전용 모듈을 공용 UI로 가져오지 않는다.

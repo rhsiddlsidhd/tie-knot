@@ -558,8 +558,7 @@ const getAdminOrdersPageService = async ({
 };
 
 /**
- * 주문 상세 — 소유자 본인만 조회할 수 있다(page 게이트와 별개의 데이터 게이트,
- * docs/security/page-access-control.md).
+ * 주문 상세는 페이지 접근 권한과 별도로 주문 소유권을 확인한다.
  */
 const getOwnedOrderDetail = async (
   orderId: string,
