@@ -6,12 +6,12 @@
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import { NextRequest } from "next/server";
 import mongoose from "mongoose";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import { AppError } from "@/domain/error";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { ProductModel } from "@/models/product.model";
+import { ProductModel } from "@/server/db/product";
 import type * as AuthServiceModule from "@/services/auth";
 import { createOrderService } from "@/services/order";
 import { createProductService } from "@/services/product";

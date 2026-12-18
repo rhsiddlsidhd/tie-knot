@@ -1,6 +1,6 @@
 import "server-only";
-import { signUploadRequest } from "@/adapters/server/cloudinary/sign";
-import type { UploadSignature } from "@/adapters/server/cloudinary/sign";
+import { signUploadRequest } from "@/server/integrations/cloudinary/sign-upload-request";
+import type { UploadSignature } from "@/server/integrations/cloudinary/sign-upload-request";
 import { AppError } from "@/domain/error";
 import { requireAuth } from "./auth";
 

@@ -2,11 +2,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
-vi.mock("@/adapters/server/seoul-open-api/request", () => ({
+vi.mock("@/server/integrations/seoul-open-api/fetch-seoul-open-api", () => ({
   fetchSeoulOpenApi: vi.fn(),
 }));
 
-import { fetchSeoulOpenApi } from "@/adapters/server/seoul-open-api/request";
+import { fetchSeoulOpenApi } from "@/server/integrations/seoul-open-api/fetch-seoul-open-api";
 import { GET } from "./route";
 
 const buildRequest = (station: string) =>

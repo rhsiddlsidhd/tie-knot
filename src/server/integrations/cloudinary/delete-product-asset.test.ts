@@ -1,3 +1,4 @@
+import "server-only";
 import { describe, expect, it, vi } from "vitest";
 
 const { destroy, config } = vi.hoisted(() => ({
@@ -6,7 +7,7 @@ const { destroy, config } = vi.hoisted(() => ({
 }));
 vi.mock("cloudinary", () => ({ v2: { config, uploader: { destroy } } }));
 
-import { deleteProductAsset } from "./cleanup";
+import { deleteProductAsset } from "./delete-product-asset";
 
 describe("deleteProductAsset", () => {
   it("업로드 asset을 invalidate 옵션으로 삭제한다", async () => {

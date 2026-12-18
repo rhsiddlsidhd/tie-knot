@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import mongoose from "mongoose";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import {
   buildPremiumFeatureDocumentInput,
   buildPremiumFeatureInput,
@@ -8,9 +8,9 @@ import {
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { FeatureModel } from "@/models/feature.model";
-import { OrderModel } from "@/models/order.model";
-import { ProductModel } from "@/models/product.model";
+import { FeatureModel } from "@/server/db/feature";
+import { OrderModel } from "@/server/db/order";
+import { ProductModel } from "@/server/db/product";
 import {
   createPremiumFeatureService,
   deletePremiumFeatureService,

@@ -5,6 +5,11 @@
 서버 렌더링에 필요한 데이터는 Server Component에서 서비스를 직접 호출해 얻는다. 페이지 이동·검색·정렬·필터에 따라 바뀌는 관리자 목록은 첫 조회부터 브라우저에서 불러온다.
 [useOffsetList](../../src/ui/hooks/useOffsetList.ts)가 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/ui/fetcher.ts)가 목록 API를 호출한다.
 
+## DB와 외부 연동
+
+[DB 연결](../../src/server/db/connect.ts)과 [주문 모델](../../src/server/db/order.ts) 등 저장 모델은 `src/server/db/`에 둔다.
+외부 서비스 호출은 `src/server/integrations/`에서 서비스별로 관리한다. 예를 들어 [업로드 서비스](../../src/services/upload.ts)가 로그인과 입력을 확인한 뒤 [Cloudinary 서명](../../src/server/integrations/cloudinary/sign-upload-request.ts)을 요청한다.
+
 ## 변경 후 캐시 갱신
 
 서버 렌더링 결과와 브라우저 목록이 모두 바뀌면 Server Action은 관련 경로를 재검증하고 목록은 성공 후 현재 SWR 키의 `mutate()`를 호출한다. 서버 재검증만으로는 SWR 캐시가 갱신되지 않는다.

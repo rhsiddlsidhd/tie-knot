@@ -1,5 +1,6 @@
+import "server-only";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { geocodeAddress } from "./geocode";
+import { geocodeAddress } from "./geocode-address";
 import { AppError } from "@/domain/error";
 
 const mockResponse = (status: number, ok: boolean, body: string): Response => {

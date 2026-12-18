@@ -1,4 +1,4 @@
-import type { BaseUser, UserDocument } from "@/models/user.model";
+import type { BaseUser, UserDocument } from "@/server/db/user";
 import { nextUserSequence } from "../setup/input-sequence";
 
 type UserDocumentInput = BaseUser & Pick<UserDocument, "role" | "deletedAt">;

@@ -9,14 +9,14 @@ import {
   afterEach,
 } from "vitest";
 import mongoose from "mongoose";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import {
   buildUserInput,
   buildUserDocumentInput,
 } from "@test/support/factories/user";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/domain/error";
-import { UserModel } from "@/models/user.model";
+import { UserModel } from "@/server/db/user";
 import {
   createUser,
   checkEmailDuplicate,
@@ -29,7 +29,7 @@ import {
 } from "@/services/user";
 
 const sendEmailMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-vi.mock("@/adapters/server/nodemailer/send", () => ({
+vi.mock("@/server/integrations/nodemailer/send-email", () => ({
   sendEmail: sendEmailMock,
 }));
 

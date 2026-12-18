@@ -88,7 +88,7 @@ interface MobileInvitationProductDocument extends ProductDocument {
   theme?: MobileInvitationTheme;
 }
 
-const productSchema = new Schema<ProductDocument>(
+const productDocumentSchema = new Schema<ProductDocument>(
   {
     authorId: { type: String, required: true },
     title: { type: String, required: true },
@@ -177,9 +177,9 @@ const productSchema = new Schema<ProductDocument>(
 // (deletedAt/status/category)를 앞에, 정렬 필드(isFeatured/priority/createdAt/_id)를
 // 뒤에 두는 순서를 따른다(mongoose 공식 문서 compound index 가이드). subCategory는
 // 쿼리에 있을 때만 equality로 쓰여 아래 index만으로는 커버되지 않아, subCategory
-// 포함/미포함 두 쿼리 모양을 각각 커버하는 index 두 개를 둔다(order.model.ts가 이미
+// 포함/미포함 두 쿼리 모양을 각각 커버하는 index 두 개를 둔다(order.ts가 이미
 // 같은 방식으로 쿼리 모양별 index를 여러 개 두고 있다).
-productSchema.index({
+productDocumentSchema.index({
   deletedAt: 1,
   status: 1,
   category: 1,
@@ -188,7 +188,7 @@ productSchema.index({
   createdAt: -1,
   _id: -1,
 });
-productSchema.index({
+productDocumentSchema.index({
   deletedAt: 1,
   status: 1,
   category: 1,
@@ -201,22 +201,37 @@ productSchema.index({
 
 // 관리자 상품 목록 cursor 페이징(getAdminProductsPageService) 전용 — active(deletedAt:null)
 // /trash(deletedAt:{$ne:null}) 두 view 모두 deletedAt이 leading field라 index 하나로
-// 커버된다(order.model.ts/user.model.ts와 동일하게 admin cursor 정렬을 인덱스로 전부
+// 커버된다(order.ts/user.ts와 동일하게 admin cursor 정렬을 인덱스로 전부
 // 커버하는 패턴).
-productSchema.index({ deletedAt: 1, createdAt: -1, _id: -1 });
+productDocumentSchema.index({ deletedAt: 1, createdAt: -1, _id: -1 });
 
 // 관리자 상품 목록의 status/type(isPremium|isFeatured) 필터 전용 — 위 admin cursor
 // index와 동일하게 equality 필드(deletedAt + 필터 1개)를 앞에, 기본 정렬(createdAt/_id)을
 // 뒤에 둔다. 세 인덱스는 필터 1개짜리 조회만 커버한다 — status+type을 동시에 거는
 // 조합은 이번 스코프 밖(#389에 그런 UI 없음)이라 만들지 않는다.
-productSchema.index({ deletedAt: 1, status: 1, createdAt: -1, _id: -1 });
-productSchema.index({ deletedAt: 1, isPremium: 1, createdAt: -1, _id: -1 });
-productSchema.index({ deletedAt: 1, isFeatured: 1, createdAt: -1, _id: -1 });
+productDocumentSchema.index({
+  deletedAt: 1,
+  status: 1,
+  createdAt: -1,
+  _id: -1,
+});
+productDocumentSchema.index({
+  deletedAt: 1,
+  isPremium: 1,
+  createdAt: -1,
+  _id: -1,
+});
+productDocumentSchema.index({
+  deletedAt: 1,
+  isFeatured: 1,
+  createdAt: -1,
+  _id: -1,
+});
 
 // 기능-상품 연결 목록(getFeatureProductBindingsPageService)의 attached 필터 전용.
 // featureIds가 multikey라 같은 index에 array 필드는 이것 하나까지만 둘 수 있다
 // (MongoDB 제약) — isPremium/deletedAt은 scalar라 함께 둬도 문제없다.
-productSchema.index({
+productDocumentSchema.index({
   isPremium: 1,
   deletedAt: 1,
   featureIds: 1,
@@ -227,7 +242,7 @@ productSchema.index({
 // Home 인기 상품 섹션(getPopularProductsService) 전용 — deletedAt/status는 equality,
 // likesCount는 $gt 필터와 정렬을 겸하고, 나머지는 정렬 전용 필드다(위 공개 목록
 // index들과 동일하게 equality → range/sort → 나머지 sort 순서를 따른다).
-productSchema.index({
+productDocumentSchema.index({
   deletedAt: 1,
   status: 1,
   likesCount: -1,
@@ -240,9 +255,9 @@ productSchema.index({
 // HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const ProductModel =
   (mongoose.models.Product as Model<ProductDocument>) ||
-  model<ProductDocument>("Product", productSchema);
+  model<ProductDocument>("Product", productDocumentSchema);
 
-const mobileInvitationProductSchema =
+const mobileInvitationProductDocumentSchema =
   new Schema<MobileInvitationProductDocument>({
     previewUrl: { type: String },
     theme: { type: String, enum: MOBILE_INVITATION_THEMES, default: "default" },
@@ -255,7 +270,7 @@ const MobileInvitationProductModel =
   ] as Model<MobileInvitationProductDocument>) ||
   ProductModel.discriminator<MobileInvitationProductDocument>(
     "mobile-invitation",
-    mobileInvitationProductSchema,
+    mobileInvitationProductDocumentSchema,
   );
 
 export {

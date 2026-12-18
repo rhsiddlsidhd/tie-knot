@@ -15,7 +15,7 @@ interface FeatureDocument {
   updatedAt: Date;
 }
 
-const featureSchema = new Schema<FeatureDocument>(
+const featureDocumentSchema = new Schema<FeatureDocument>(
   {
     code: { type: String, required: true, unique: true },
     label: { type: String, required: true },
@@ -30,11 +30,11 @@ const featureSchema = new Schema<FeatureDocument>(
 
 // 관리자 프리미엄 기능 목록의 활성 여부(status) 필터 전용 — 컬렉션이 작아 필수는
 // 아니지만, 이 저장소 admin 목록 index 컨벤션(equality → 정렬) 일관성을 위해 둔다.
-featureSchema.index({ isActive: 1, createdAt: -1, _id: -1 });
+featureDocumentSchema.index({ isActive: 1, createdAt: -1, _id: -1 });
 
 // HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const FeatureModel =
   (mongoose.models.Feature as Model<FeatureDocument>) ||
-  mongoose.model<FeatureDocument>("Feature", featureSchema);
+  mongoose.model<FeatureDocument>("Feature", featureDocumentSchema);
 
 export { FeatureModel, type FeatureDocument };

@@ -6,11 +6,11 @@ import type {
   PayMethod,
   PaymentMethodDetail,
   PaymentDocument,
-} from "@/models/payment.model";
-import type { OrderDocument } from "@/models/order.model";
-import { PaymentModel } from "@/models/payment.model";
-import { OrderModel } from "@/models/order.model";
-import { ProductModel } from "@/models/product.model";
+} from "@/server/db/payment";
+import type { OrderDocument } from "@/server/db/order";
+import { PaymentModel } from "@/server/db/payment";
+import { OrderModel } from "@/server/db/order";
+import { ProductModel } from "@/server/db/product";
 
 import { getProductService } from "./product";
 import {
@@ -26,7 +26,7 @@ import type {
   ExpiredPendingOrderBatchResult,
   ExpiredAwaitingMobileInvitationBatchResult,
 } from "@/domain/order";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import { requireAuth } from "./auth";
 
 // 환경 변수 확인

@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { fetchSeoulOpenApi } from "@/adapters/server/seoul-open-api/request";
+import { fetchSeoulOpenApi } from "@/server/integrations/seoul-open-api/fetch-seoul-open-api";
 import { AppError } from "@/domain/error";
 import { SUBWAY_LINE_COLORS, DEFAULT_SUBWAY_LINE_COLOR } from "@/domain/subway";
 import {

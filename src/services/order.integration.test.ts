@@ -8,20 +8,20 @@ import {
   vi,
 } from "vitest";
 import mongoose from "mongoose";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import { buildPremiumFeatureDocumentInput } from "@test/support/factories/premium-feature";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { EXPIRED_ORDER_BATCH_LIMIT } from "@/domain/order";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
-import type { FeatureDocument } from "@/models/feature.model";
-import { FeatureModel } from "@/models/feature.model";
-import { MobileInvitationModel } from "@/models/mobile-invitation.model";
-import { OrderModel } from "@/models/order.model";
-import { PaymentModel } from "@/models/payment.model";
-import { ProductModel } from "@/models/product.model";
-import { ReviewModel } from "@/models/review.model";
+import type { FeatureDocument } from "@/server/db/feature";
+import { FeatureModel } from "@/server/db/feature";
+import { MobileInvitationModel } from "@/server/db/mobile-invitation";
+import { OrderModel } from "@/server/db/order";
+import { PaymentModel } from "@/server/db/payment";
+import { ProductModel } from "@/server/db/product";
+import { ReviewModel } from "@/server/db/review";
 import type * as AuthModule from "@/services/auth";
 import {
   createOrderService,

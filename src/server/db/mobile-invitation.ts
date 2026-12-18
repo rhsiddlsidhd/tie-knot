@@ -65,7 +65,7 @@ const sideSchema = new Schema<MobileInvitationSide>(
   { _id: false },
 );
 
-const mobileInvitationSchema = new Schema<MobileInvitationDocument>(
+const mobileInvitationDocumentSchema = new Schema<MobileInvitationDocument>(
   {
     publicKey: { type: String, required: true, unique: true, immutable: true },
     userId: {
@@ -112,7 +112,7 @@ const MobileInvitationModel =
   (mongoose.models.MobileInvitation as Model<MobileInvitationDocument>) ||
   mongoose.model<MobileInvitationDocument>(
     "MobileInvitation",
-    mobileInvitationSchema,
+    mobileInvitationDocumentSchema,
   );
 
 export {

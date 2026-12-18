@@ -1,6 +1,7 @@
+import "server-only";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import * as z from "zod";
-import { fetchSeoulOpenApi } from "./request";
+import { fetchSeoulOpenApi } from "./fetch-seoul-open-api";
 
 const SERVICE_NAME = "SearchSTNBySubwayLineInfo";
 
