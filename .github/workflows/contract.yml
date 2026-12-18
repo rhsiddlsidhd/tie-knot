@@ -44,6 +44,7 @@ jobs:
           SEOUL_PUBLIC_API_KEY: ${{ secrets.SEOUL_PUBLIC_API_KEY }}
           SUBWAY_SEOUL_BASE_URL: ${{ secrets.SUBWAY_SEOUL_BASE_URL }}
 
+  # 포크 PR에는 secrets와 쓰기 권한이 없어 notify를 실행하지 않는다.
   notify:
     needs: contract
     if: failure() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)

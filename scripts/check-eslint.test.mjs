@@ -110,3 +110,28 @@ test("전역과 Next.js 예외 블록 모두 enum을 차단하고 설정 export 
   await check("src/app/layout.tsx", 'export const runtime = "nodejs";');
   await check("src/proxy.ts", "export const config = {};");
 });
+
+test("E2E 초기화를 우회하는 Playwright test 값 import는 fixtures.ts에서만 허용한다", async () => {
+  const file = "test/e2e/core.spec.ts";
+  const base =
+    'import { test as base } from "@playwright/test"; export { base };';
+  await check(
+    file,
+    'import { test } from "@playwright/test"; export { test };',
+    ["no-restricted-imports"],
+  );
+  await check(file, 'import test from "@playwright/test"; export { test };', [
+    "no-restricted-imports",
+  ]);
+  await check(file, base, ["no-restricted-imports"]);
+  await check("test/e2e/fixtures.ts", base);
+  await check(file, 'import { test } from "./fixtures"; export { test };');
+  await check(
+    file,
+    'import { expect, type Page } from "@playwright/test"; export { expect, type Page };',
+  );
+  await check(
+    file,
+    'import type { test } from "@playwright/test"; export type { test };',
+  );
+});

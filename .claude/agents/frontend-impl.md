@@ -26,7 +26,7 @@ permissionMode: auto
 - 링크(`href`, `router.push`)는 실제 페이지의 공개 URL과 일치시킨다
 - 폼 검증에는 런타임에 독립적인 공유 입력 스키마를 재사용한다. 오류 표시와 제출 상태는 화면에서 처리하고 서버 전용 모듈을 공용 UI로 가져오지 않는다.
 - 신규·기존 소스 모두 테스트를 먼저 작성하고 예상한 이유로 실패하는지 확인한다(red). 미수집·누락·시간 초과는 실패 근거가 될 수 없다. 구현 후 대응 테스트를 모두 실행해 통과를 확인하고(green) 두 실행 출력을 리더에게 전달한다.
-- `docs/validation/ci-gates.md`와 `.github/workflows/static.yml`에 따라 `npm run format:check`, `npm run lint`, `npm run lint:barrels`, `npm run lint:component-shape`, `npm run lint:app-structure`, `npm run check:test-pairs`, `npm run test:scripts`, `npm run tsc`를 실행한다. 구현 검토용으로 `npm run build`도 실행한다.
+- `.github/workflows/static.yml`의 검사를 실행한다. 구현 검토용으로 `npm run build`도 실행한다.
 
 ## 작업 위치
 

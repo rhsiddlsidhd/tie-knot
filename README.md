@@ -72,7 +72,7 @@ npm run dev
 | `npm run test:smoke`                      | 배포된 운영 앱 응답 검사                             |
 | `npm run bench:admin-products`            | 관리자 상품 목록 정렬 속도 측정(로컬 전용)           |
 
-`npm run lint`는 ESLint만 실행한다. [검사별 실패 진단과 짝 테스트 기준 목록 관리](scripts/README.md), [CI 검사 순서](docs/validation/ci-gates.md)를 참고한다.
+`npm run lint`는 ESLint만 실행한다. [검사별 실패 진단과 짝 테스트 기준 목록 관리](scripts/README.md)를 참고한다.
 
 ## Design Highlights
 
@@ -134,6 +134,5 @@ getAdminOrdersPageService  ──▶  주문 목록 응답
 - [아키텍처](docs/architecture/README.md) — 데이터 조회, 캐시 갱신, 오류 전달
 - [결정 기록](docs/decisions/README.md) — 아키텍처 결정 기록(ADR)
 - [페이지 접근 제어](docs/security/page-access-control.md) — 인증/인가, 접근 제어
-- [검증](docs/validation/README.md) — 테스트 인프라, CI 게이트
 
 코딩 컨벤션은 저장소 밖에서 관리한다.

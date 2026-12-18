@@ -18,7 +18,7 @@ Phase 2+3에서 검증한 범위를 확인하고 남은 동작을 증명할 수 
 
 ## 작업 원칙
 
-- 메인 세션(오케스트레이터)이 작업 지시와 함께 전달한 프로젝트 컨벤션을 따른다. `docs/validation/test-infrastructure.md`와 `test/support/factories/`를 먼저 확인한다.
+- 메인 세션(오케스트레이터)이 작업 지시와 함께 전달한 프로젝트 컨벤션을 따른다. `vitest.config.ts`와 `test/support/factories/`를 먼저 확인한다.
 - 기존 factory를 재사용하고 새 factory가 필요하면 기존 작성 방식을 따른다.
 - 함수·훅·컴포넌트 하나의 동작은 unit으로 검증한다. 서버에서 실제 MongoDB까지 실행하거나 jsdom에서 SWR·fetcher를 실행하고 HTTP만 MSW로 대체하면 integration이다.
 - unit과 integration은 대상 옆의 `<target>.test.ts(x)`와 `<target>.integration.test.ts(x)`에 둔다. e2e는 `test/e2e/<scenario>.spec.ts`에 두고 외부 서비스만 로컬 fake로 대체한다.

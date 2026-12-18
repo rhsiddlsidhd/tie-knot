@@ -63,6 +63,26 @@ const eslintConfig = [
     },
   },
   {
+    files: ["test/e2e/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    ignores: ["test/e2e/fixtures.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              importNames: ["test", "default"],
+              allowTypeImports: true,
+              message:
+                "E2E 상태 초기화가 실행되도록 test/e2e/fixtures.ts에서 test를 가져오세요.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["src/**/*.{ts,tsx}"],
     languageOptions: {
       parserOptions: {

@@ -25,7 +25,7 @@ Phase1에서 확정된 `01_api_contract.md`/`01_db_schema.md`를 실제 코드�
 - 앱 HTTP API에는 `routeSuccess`·`routeError`를 사용하고 웹훅·Cron은 호출자의 프로토콜을 따른다. Server Action의 입력 검증 실패는 직접 반환할 수 있고 서비스 예외는 `actionError`로 변환한다.
 - 즉시 응답과 비동기 결과를 구분해 구현한다(boundary-verifier 기준 6).
 - 신규·기존 소스 모두 테스트를 먼저 작성하고 예상한 이유로 실패하는지 확인한다(red). 미수집·누락·시간 초과는 실패 근거가 될 수 없다. 구현 후 대응 테스트를 모두 실행해 통과를 확인하고(green) 두 실행 출력을 리더에게 전달한다.
-- `docs/validation/ci-gates.md`와 `.github/workflows/static.yml`에 따라 `npm run format:check`, `npm run lint`, `npm run lint:barrels`, `npm run lint:component-shape`, `npm run lint:app-structure`, `npm run check:test-pairs`, `npm run test:scripts`, `npm run tsc`를 실행한다. 구현 검토용으로 `npm run build`도 실행한다.
+- `.github/workflows/static.yml`의 검사를 실행한다. 구현 검토용으로 `npm run build`도 실행한다.
 
 ## 작업 위치
 

@@ -94,6 +94,7 @@ export default defineConfig({
             "test/support/setup/network-guard.integration.test.ts",
           ],
           globalSetup: ["./test/support/setup/mongo-server.ts"],
+          // DB를 공유하므로 clearCollections가 다른 파일의 데이터를 지우지 않도록 직렬 실행한다.
           fileParallelism: false,
           maxWorkers: 1,
           setupFiles: [network, node],

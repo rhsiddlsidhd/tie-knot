@@ -1,3 +1,4 @@
+# job 이름을 바꾸거나 job을 추가·삭제하면 dev·main 브랜치 보호의 required status checks도 같은 변경에서 맞춘다.
 name: Test
 
 on:

@@ -20,7 +20,6 @@ export default defineConfig({
       DEPLOYMENT_BASE_URL: baseURL,
       NEXT_PUBLIC_KAKAO_MAP_API_KEY: "kakao-map-e2e",
     },
-    // 로컬 디버깅에서만 E2E_REUSE_SERVER=1로 이미 띄운 E2E 서버를 재사용한다.
     reuseExistingServer:
       !process.env.CI && process.env.E2E_REUSE_SERVER === "1",
     timeout: 120_000,

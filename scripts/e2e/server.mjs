@@ -1,3 +1,5 @@
+// 로컬에서 playwright.config.ts의 webServer.env 값을 설정하고 node scripts/e2e/server.mjs를 먼저 실행한다.
+// 테스트 실행 시 E2E_REUSE_SERVER=1로 이 서버를 재사용할 수 있다. CI에서는 무시한다.
 import http from "node:http";
 import { spawn } from "node:child_process";
 import bcrypt from "bcryptjs";
