@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 
-import { FeatureProductBindingTable } from "@/app/(admin)/admin/premium-features/[id]/products/_containers/FeatureProductBindingTable";
+import { FeatureProductBindingTable } from "./_components/FeatureProductBindingTable";
 import { getPremiumFeatureService } from "@/services/premiumFeature";
 import { verifySession } from "@/services/auth";
 

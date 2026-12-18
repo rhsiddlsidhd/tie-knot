@@ -13,7 +13,6 @@ const current = {
     "src/ui/{hooks,stores,context,utils}/**/*",
     "src/ui/fetcher",
     "src/adapters/browser/**/*",
-    "src/app/**/_containers/**/*",
   ],
   // 기존 진입점 테스트도 보존한다. page의 DB 배선은 렌더링 없이 검사한다.
   screens: ["src/app/**/{page,layout,global-error}"],

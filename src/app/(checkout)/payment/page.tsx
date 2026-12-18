@@ -1,13 +1,13 @@
 export const dynamic = "force-dynamic";
 
-import { CheckoutForm } from "@/app/(checkout)/payment/_containers/CheckoutForm";
+import { CheckoutFormSection } from "./_components/CheckoutFormSection";
 import { verifySession } from "@/services/auth";
 import React from "react";
 
 const page = async () => {
   await verifySession();
 
-  return <CheckoutForm />;
+  return <CheckoutFormSection />;
 };
 
 export default page;

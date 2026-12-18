@@ -14,7 +14,7 @@ import {
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-import { PremiumFeatureRegistrationForm } from "@/app/(admin)/admin/premium-features/new/_containers/PremiumFeatureRegistrationForm";
+import { PremiumFeatureRegistrationFormSection } from "./PremiumFeatureRegistrationFormSection";
 
 const NewPremiumFeatureTemplate = () => (
   <div className="space-y-6">
@@ -42,7 +42,7 @@ const NewPremiumFeatureTemplate = () => (
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <PremiumFeatureRegistrationForm />
+        <PremiumFeatureRegistrationFormSection />
       </CardContent>
     </Card>
   </div>

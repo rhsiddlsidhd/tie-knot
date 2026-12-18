@@ -8,7 +8,7 @@ import { ROUTES } from "@/core/domain/routes";
 import type { PayStatus } from "@/core/domain/payment";
 
 // 결제 진행/실패/완료 중엔 order가 곧 클리어되므로(성공 시 clearOrder) "주문 없음"
-// 오탐 리다이렉트를 막아야 한다 — paymentStatus를 store에서 직접 읽어 CheckoutForm/
+// 오탐 리다이렉트를 막아야 한다 — paymentStatus를 store에서 직접 읽어 CheckoutFormSection/
 // OrderSummary(sibling, 서로 다른 컴포넌트) 양쪽이 같은 값으로 가드되게 한다.
 const SKIP_PAYMENT_STATUSES: readonly PayStatus[] = [
   "PENDING",

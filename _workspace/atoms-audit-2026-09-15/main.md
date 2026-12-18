@@ -1,6 +1,6 @@
 # Main/Preview 라우트 조사 결과
 
-담당 범위: `src/app/(main)/**`, `src/app/(preview)/**` (route-local `_components/`, `_containers/`, `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx` 전부. 테스트 파일 제외)
+담당 범위: `src/app/(main)/**`, `src/app/(preview)/**` (route-local `_components/`, `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx` 전부. 테스트 파일 제외)
 
 ## 요약
 
@@ -18,7 +18,7 @@
 | 파일경로 | 근거 | 권고 |
 |---|---|---|
 | `src/app/(preview)/_components/CreateGuestbookForm.tsx:63-79` | 네이티브 `<label>`+`<textarea>`를 직접 마크업, `atoms/input.tsx`의 Tailwind 클래스 문자열을 그대로 복붙해 textarea에 붙임. `FormField`(label+error+children 범용 organism)가 이미 존재하는데 미사용 | `FormField`+`Textarea` atom 조합으로 교체 |
-| `src/app/(main)/(my-order)/my-orders/_containers/ReviewFormDialog.tsx:132-155` | 위와 동일 패턴(네이티브 `<label htmlFor="content">`+`<Textarea>`+수동 에러 `<p>`), 같은 파일 130-137줄 평점 필드도 `<span>`+수동 에러로 동일 문제 반복(3곳) | `FormField`로 평점·리뷰내용 두 필드 모두 감싸기 |
+| `src/app/(account)/my-orders/_components/ReviewFormDialog.tsx:132-155` | 위와 동일 패턴(네이티브 `<label htmlFor="content">`+`<Textarea>`+수동 에러 `<p>`), 같은 파일 130-137줄 평점 필드도 `<span>`+수동 에러로 동일 문제 반복(3곳) | `FormField`로 평점·리뷰내용 두 필드 모두 감싸기 |
 | `src/app/(main)/support/_components/SupportTemplate.tsx:67-82` | `Field`+`FieldLabel`+`Input`/`Textarea` atom을 직접 조합(1:1 문의 폼). 같은 프로젝트의 `ShippingInfoCard.tsx`가 동일 상황에서 `FormField`+`Input`을 정확히 쓰고 있어 대조가 명확함 | `FormField`+`Input`/`Textarea`로 교체 |
 
 ## 2. INLINE_UNPROMOTED

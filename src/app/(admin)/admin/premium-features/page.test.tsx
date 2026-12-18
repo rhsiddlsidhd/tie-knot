@@ -5,12 +5,9 @@ const { verifySessionMock } = vi.hoisted(() => ({
   verifySessionMock: vi.fn(),
 }));
 vi.mock("@/services/auth", () => ({ verifySession: verifySessionMock }));
-vi.mock(
-  "@/app/(admin)/admin/premium-features/_containers/PremiumFeaturesTable",
-  () => ({
-    PremiumFeaturesTable: () => <div>프리미엄 기능 테이블</div>,
-  }),
-);
+vi.mock("./_components/PremiumFeaturesTable", () => ({
+  PremiumFeaturesTable: () => <div>프리미엄 기능 테이블</div>,
+}));
 
 import PremiumFeaturesPage from "./page";
 

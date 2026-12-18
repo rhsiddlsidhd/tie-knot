@@ -5,7 +5,7 @@ import {
 import type { OrderListPage, OrderStatus } from "@/core/domain/order";
 import type { ProductCategory } from "@/core/domain/product-category";
 import { OrderFilters } from "./OrderFilters";
-import { OrderList } from "../_containers/OrderList";
+import { OrderList } from "./OrderList";
 
 interface MyOrdersTemplateProps {
   firstPage: OrderListPage;

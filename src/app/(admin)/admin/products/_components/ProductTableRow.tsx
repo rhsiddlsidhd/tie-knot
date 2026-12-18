@@ -8,8 +8,8 @@ import {
 import type { Product } from "@/core/domain/product";
 import { PRODUCT_STATUS_LABELS } from "@/core/domain/product";
 import { formatKstDate } from "@/core/utils/date";
-import { ProductTableRowAction } from "../_containers/ProductTableRowAction";
-import { ProductTableRowSelect } from "../_containers/ProductTableRowSelect";
+import { ProductTableRowAction } from "./ProductTableRowAction";
+import { ProductTableRowSelect } from "./ProductTableRowSelect";
 import type {
   ProductCategory,
   SubCategory,

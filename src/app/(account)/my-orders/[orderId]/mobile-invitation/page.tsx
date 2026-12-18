@@ -2,8 +2,8 @@ export const dynamic = "force-dynamic";
 
 import { getOwnedMobileInvitationByOrder } from "@/services/mobile-invitation";
 import { verifySession } from "@/services/auth";
-import { MobileInvitationStatusControls } from "@/app/(account)/my-orders/[orderId]/mobile-invitation/_containers/MobileInvitationStatusControls";
-import { MobileInvitationForm } from "@/app/(account)/my-orders/[orderId]/mobile-invitation/_containers/MobileInvitationForm";
+import { MobileInvitationStatusControls } from "./_components/MobileInvitationStatusControls";
+import { MobileInvitationForm } from "./_components/MobileInvitationForm";
 
 export default async function Page({
   params,

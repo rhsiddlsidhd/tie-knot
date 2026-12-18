@@ -5,7 +5,7 @@ const { verifySessionMock } = vi.hoisted(() => ({
   verifySessionMock: vi.fn(),
 }));
 vi.mock("@/services/auth", () => ({ verifySession: verifySessionMock }));
-vi.mock("@/app/(admin)/admin/orders/_containers/AdminOrdersTable", () => ({
+vi.mock("./_components/AdminOrdersTable", () => ({
   AdminOrdersTable: () => <div>주문 테이블</div>,
 }));
 

@@ -28,7 +28,6 @@
   "src/app/(admin)/admin/products/new/_components/NewProductTemplate.tsx",
   "src/app/(admin)/admin/users/_constants/filterOptions.ts",
   "src/app/(checkout)/_components/PageTitle.tsx",
-  "src/app/(checkout)/_containers/OrderSummary.tsx",
   "src/app/(preview)/_components/GuestbookModal.tsx",
   "src/app/(preview)/preview/[publicKey]/_components/DigitalWatch.tsx",
   "src/app/(preview)/preview/[publicKey]/_components/EyebrowSection.tsx",

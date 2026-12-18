@@ -50,7 +50,7 @@ return document ? { lat: Number(document.y), lng: Number(document.x) } : ...
 
 보고서: "브라우저 트리거 주문 생성 mutation을 POST Route Handler로 배치" (축1/Medium), 조치 = `src/actions/createOrder.ts`로 이동.
 
-그 Action은 **이미 존재한다.** `src/app/(main)/(checkout)/payment/_containers/CheckoutForm.tsx:7`이 `@/actions/createOrder`를 import해 쓰고 있고, Route Handler `src/app/api/order/create/route.ts`를 호출하는 곳은 저장소 전체에 없다. 유일한 문자열 매치인 `.claude/skills/feature-team-orchestrator/SKILL.md:156`은 예시 서술이지 호출자가 아니며, `src/core/domain/routes.ts`에 API 경로 상수가 없어 동적 조립 경로도 없다.
+그 Action은 **이미 존재한다.** `src/app/(checkout)/payment/_components/CheckoutFormSection.tsx`이 `@/actions/createOrder`를 import해 쓰고 있고, Route Handler `src/app/api/order/create/route.ts`를 호출하는 곳은 저장소 전체에 없다. 유일한 문자열 매치인 `.claude/skills/feature-team-orchestrator/SKILL.md:156`은 예시 서술이지 호출자가 아니며, `src/core/domain/routes.ts`에 API 경로 상수가 없어 동적 조립 경로도 없다.
 
 즉 이전은 과거에 이미 끝났고 Route Handler만 잔재로 남았다. 보고서는 두 경로가 공존하는 상태를 "잘못 배치됨"으로 읽었지만, 실제 상태는 "이전 완료 후 정리 누락"이다.
 
@@ -66,7 +66,7 @@ return document ? { lat: Number(document.y), lng: Number(document.x) } : ...
 | Q2 `ui/hooks` 승격 임계점 | 현행 유지 | — | 불필요 (기존 "2개 이상 라우트 공유 시 승격"이 이미 답) |
 | Q3 `adapters/browser` 경계 범위 | 대체·스텁이 필요한 capability만 | `src/adapters/AGENTS.md §경계` | 필요 |
 | Q4 `boundary.ts` 역할 분할 | 분할하지 않고 `src/` 루트 예외로 명문화 | `src/AGENTS.md` | 필요 |
-| Q5 `_components` view/side effect 혼재 | 파일 전체를 `_containers`로 이동 | — | 불필요 (기존 조건문이 이동을 요구, 분할 요구 아님) |
+| Q5 `_components` view/side effect 혼재 | 파일 전체를 데이터 연동 폴더로 이동 | — | 불필요 (기존 조건문이 이동을 요구, 분할 요구 아님) |
 | Q6 `kakaomap` 세그먼트 | `kakao-map`으로 리네임 | `docs/conventions/route-naming.md` | 필요 |
 
 ### Q3 결정 근거 (유일하게 되돌리기 비싼 결정)
@@ -99,7 +99,7 @@ Q3 대상 12건의 성격 분류:
 |---|---|---|
 | 1 — 규칙 문서 반영 | 완료 | #233 |
 | 2 — 계획서 | 완료 | #233 |
-| 3 — `_components` → `_containers` | 완료 | #235 |
+| 3 — `_components` → 데이터 연동 폴더 | 완료 | #235 |
 | 4 — order API 정리 | 대기 (Step 3 머지 선행) | — |
 | 5 — 잔여 항목 | 미착수 | — |
 | 6 — lint 규칙 | 미착수 | — |
@@ -122,16 +122,16 @@ Q3 대상 12건의 성격 분류:
 
 이 문서 커밋. 보고서는 원본 유지.
 
-### Step 3 — `_components` 13개 → `_containers` (최우선 착수)
+### Step 3 — `_components` 13개 → 데이터 연동 폴더 (최우선 착수)
 
 **목적**: 축1 Medium 부채의 최대 덩어리 해소. 로직 변경 0, 규칙 근거 최강, 리스크 최저.
 
-**근거**: `src/app/AGENTS.md §Structure` — "라우트 전용 client 컴포넌트가 다음 중 하나라도 포함하면 `_components/`가 아니라 동급의 `_containers/{Name}.tsx`에 둔다: `useSWR`/`useSWRInfinite` + `fetcher` / `useActionState` 또는 `startTransition(() => action(...))` / zustand 결과로 `toast`·`router.replace` 실행". 단정형 조건이며 13개 파일이 모두 해당한다.
+**당시 근거**는 SWR 조회, Server Action 호출, 스토어 상태에 따른 알림·이동을 담당하는 UI를 별도 폴더로 분리하는 규칙이었다. Phase C 이후에는 라우트 전용 UI를 모두 `_components/`에 둔다.
 
 **대상 13개** (부록 A)
 
 **작업**
-1. 각 라우트에 `_containers/` 생성 (`admin/products`, `admin/reviews`, `my-orders`, `payment-result`, `preview/[publicKey]`는 신설 / `my-orders/[orderId]/invitation`, `products/[category]/[id]`는 기존 활용)
+1. 각 라우트에 데이터 연동 폴더 생성 (`admin/products`, `admin/reviews`, `my-orders`, `payment-result`, `preview/[publicKey]`는 신설 / `my-orders/[orderId]/invitation`, `products/[category]/[id]`는 기존 활용)
 2. `git mv`로 본체 + 동거 테스트(`*.test.tsx`) 함께 이동
 3. 상대 경로 import 수정 — 이동 파일끼리 서로 import하는 3쌍이 있어 한 커밋에 묶어야 한다 (부록 A 참조)
 4. 외부 소비자 import 경로 수정 (`page.tsx`, `MyOrdersTemplate.tsx`, `ProductDetailTemplate.tsx` 등)
@@ -142,7 +142,7 @@ Q3 대상 12건의 성격 분류:
 
 **검증**: `npm run tsc` + `npm run lint` + `npm run lint:barrels` + `npm run test:unit`.
 
-**부수 리네임**: `AdminReviewsTemplate` → `AdminReviewsTable`. `Template` 접미사는 `src/ui/components/templates/AGENTS.md`가 "완성된 콘텐츠를 props로 받는 순수 페이지 몸통"에만 허용하는데 이 파일은 `deleteReviewByAdmin`·`toast`·`router.refresh`를 소유한다. `_containers`로 옮기면 이름이 주장하는 순수성과 위치가 정면으로 어긋나므로 같은 PR에서 처리한다. 형제 컨테이너 27개가 모두 무접미사라 `Container`도 붙이지 않는다.
+**부수 리네임**: `AdminReviewsTemplate` → `AdminReviewsTable`. `Template` 접미사는 `src/ui/components/templates/AGENTS.md`가 "완성된 콘텐츠를 props로 받는 순수 페이지 몸통"에만 허용하는데 이 파일은 `deleteReviewByAdmin`·`toast`·`router.refresh`를 소유한다. 데이터 연동 폴더로 옮기면 이름이 주장하는 순수성과 위치가 정면으로 어긋나므로 같은 PR에서 처리한다. 형제 컨테이너 27개가 모두 무접미사라 `Container`도 붙이지 않는다.
 
 **산출물**: PR 1개.
 
@@ -153,11 +153,11 @@ Q3 대상 12건의 성격 분류:
 **작업**
 1. `src/app/api/order/create/route.ts` 삭제 (이견 4 — 호출자 0인 dead code, Action은 이미 존재)
 2. `src/app/api/order/route.ts` → `src/app/api/orders/route.ts` 리네임 (`route-naming.md` — 컬렉션 복수형, 행위 세그먼트 금지)
-3. 소비자 1곳 수정 — `my-orders/_containers/OrderList.tsx:37`의 `/api/order?${query}`
+3. 소비자 1곳 수정 — `my-orders/_components/OrderList.tsx:37`의 `/api/order?${query}`
 
 **리스크**: 낮음. 초안에서는 "높음 — 결제 흐름 회귀 테스트 필수"로 평가했으나 이견 4로 뒤집혔다. 남는 건 소비자 1개짜리 GET 엔드포인트 리네임과 미사용 파일 삭제이고, 결제 생성 경로는 이미 Server Action이 담당하므로 `merchantUid` 발급 타이밍 확인도 불필요하다.
 
-**선행 조건**: Step 3 머지. `OrderList.tsx`가 Step 3에서 `_containers`로 이동한 파일이라, dev에서 새로 분기하면 같은 파일에서 충돌한다.
+**선행 조건**: Step 3 머지. `OrderList.tsx`가 Step 3에서 데이터 연동 폴더로 이동한 파일이라, dev에서 새로 분기하면 같은 파일에서 충돌한다.
 
 **검증**: `npm run tsc` / `lint` / `test:unit`. 주문 목록 조회 경로만 바뀌므로 결제 통합 시나리오는 대상이 아니다.
 **산출물**: Issue 1개 + PR 1개.
@@ -201,7 +201,7 @@ Step 3 완료 후 `_components/*.tsx`에서 `@/actions/*` import를 금지하는
 
 ## 부록 A — Step 3 대상 13개
 
-| # | 현재 경로 | 이동 대상 `_containers` | 상대 import |
+| # | 현재 경로 | 당시 이동 대상 폴더 | 상대 import |
 |---|---|---|---|
 | 1 | `(admin)/admin/products/_components/ProductEditDialog.tsx` | 신설 | → `./NumberField` (미이동, 경로 조정 필요) |
 | 2 | `(admin)/admin/products/_components/ProductTableRowAction.tsx` | 신설 | → `./ProductTableRow` 타입 (미이동) |

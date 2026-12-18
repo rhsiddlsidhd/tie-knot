@@ -4,12 +4,12 @@ import type { Product } from "@/core/domain/product";
 import type { PremiumFeature } from "@/core/domain/premium-feature";
 import type { ReviewListPage } from "@/core/domain/review";
 
-vi.mock("../_containers/ProductViewTracker", () => ({
+vi.mock("./ProductViewTracker", () => ({
   ProductViewTracker: (): null => null,
 }));
 
-vi.mock("../_containers/ProductSummary", () => ({
-  ProductSummary: ({ product }: { product: { title: string } }) => (
+vi.mock("./ProductSummarySection", () => ({
+  ProductSummarySection: ({ product }: { product: { title: string } }) => (
     <div>{product.title}</div>
   ),
 }));

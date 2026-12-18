@@ -8,7 +8,7 @@ import {
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-import { ProductRegistrationForm } from "@/app/(admin)/admin/products/new/_containers/ProductRegistrationForm";
+import { ProductRegistrationFormSection } from "./ProductRegistrationFormSection";
 
 interface NewProductTemplateProps {
   premiumFeatures: PremiumFeature[];
@@ -30,7 +30,7 @@ const NewProductTemplate = ({ premiumFeatures }: NewProductTemplateProps) => (
       </div>
     </div>
 
-    <ProductRegistrationForm premiumFeatures={premiumFeatures} />
+    <ProductRegistrationFormSection premiumFeatures={premiumFeatures} />
   </div>
 );
 

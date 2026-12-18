@@ -18,7 +18,7 @@
 | `admin/premium-features/new/_components/PremiumFeatureRegistrationForm.tsx` | code/label에 `Field+FieldLabel+Input`, additionalPrice에 `InputGroup` 직접 조합. 형제 파일 `PremiumFeatureDialog.tsx`는 동일 필드에 이미 `TextField` organism을 씀 — 같은 도메인 안에서 두 가지 방식 공존 | code/label을 `TextField`로, additionalPrice를 아래 `NumberField` 승격안 적용 |
 | `admin/premium-features/_components/PremiumFeatureDialog.tsx` | description(Textarea)·additionalPrice(InputGroup)만 raw `Field` 조합, code/label은 이미 `TextField` 사용 — 파일 하나 안에서 절반만 organism 적용 | description을 감쌀 TextareaField 신설 검토, additionalPrice는 `NumberField` 재사용 |
 | `admin/settings/_components/AdminSettingsTemplate.tsx` | site-name/support-email에 `Field+FieldLabel+Input`, 신규가입/유지보수 토글에 `Field(horizontal)+FieldContent+FieldTitle+FieldDescription+Switch` — 두 패턴 모두 기존 organism과 100% 동형 | site-name/support-email → `TextField`, 토글 2개 → `SwitchField`(controlled 지원 필요, MISCLASSIFIED_TIER 항목 참고) |
-| `admin/products/_containers/ProductEditDialog.tsx` | title/description/minQuantity/maxQuantity-display에 raw `Field+Input`, isPremium/isFeatured 토글에 raw horizontal `Field+Switch` | title→`TextField`(controlled 미지원 시 확장 필요), 토글 2개→`SwitchField` |
+| `admin/products/_components/ProductEditDialog.tsx` | title/description/minQuantity/maxQuantity-display에 raw `Field+Input`, isPremium/isFeatured 토글에 raw horizontal `Field+Switch` | title→`TextField`(controlled 미지원 시 확장 필요), 토글 2개→`SwitchField` |
 | `admin/products/new/_components/ProductRegistrationForm.tsx` | title/description/price/discount/priority/minQuantity/maxQuantity 전부 raw `Field` 조합, isPremium/isFeatured 토글도 raw. 같은 라우트 그룹의 `NumberField`(`../_components/NumberField`)가 이미 있는데 import조차 안 함 | price/priority/minQuantity/maxQuantity → `NumberField` 재사용, title/description → `TextField`, 토글 2개 → `SwitchField` |
 | `admin/products/_components/ProductPermanentDeleteDialog.tsx` | `atoms/label`도 안 쓰고 네이티브 `<label htmlFor>` 태그를 직접 마크업(52행) — organism은커녕 atom도 미사용, 6개 중 가장 원시적인 형태 | 최소 `Label`(atoms) 교체, 이상적으론 `TextField` 또는 `FormField` 사용 |
 
@@ -39,7 +39,7 @@
 
 | 컴포넌트 | 현재 위치 | 문제 | 권고 |
 |---|---|---|---|
-| `PremiumFeatureDialog` | `_components/PremiumFeatureDialog.tsx`(순수 UI) vs `_containers/PremiumFeatureDialog.tsx`(컨테이너) | 동일 이름을 두 파일이 공유해 컨테이너 내부에서 `PremiumFeatureDialog as PurePremiumFeatureDialog`로 alias해야 함(`_containers/PremiumFeatureDialog.tsx:10`) — import 시점에 별칭이 필요하다는 것 자체가 이름만으로는 구분 안 된다는 신호. `PremiumFeatureRegistrationForm`도 같은 구조(순수/컨테이너 동명) | 확신도 낮음(경계case) — 프로젝트에 이미 존재하는 관용 패턴(디렉토리로만 구분)일 수 있어 규칙 위반 단정은 보류. 다만 재발 시 컨테이너 쪽에 `Container` 접미사(`PremiumFeatureDialogContainer`) 부여를 검토할 가치는 있음 |
+| `PremiumFeatureDialog` | `_components/PremiumFeatureDialog.tsx`와 `_components/PremiumFeatureDialogSection.tsx` | 감사 당시 표현과 동작을 맡은 두 파일의 이름이 같아 import 별칭이 필요했다. | Phase C에서 동작을 맡는 쪽에 `Section`을 붙였다. `PremiumFeatureRegistrationForm`에도 같은 규칙을 적용했다. |
 
 ## 부록: 확인했으나 문제 없다고 판정한 것
 

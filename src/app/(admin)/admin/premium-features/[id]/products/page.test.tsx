@@ -13,18 +13,15 @@ vi.mock("@/services/premiumFeature", () => ({
   getPremiumFeatureService: featureMock,
 }));
 vi.mock("next/navigation", () => ({ notFound: notFoundMock }));
-vi.mock(
-  "@/app/(admin)/admin/premium-features/[id]/products/_containers/FeatureProductBindingTable",
-  () => ({
-    FeatureProductBindingTable: ({
-      featureId,
-      featureLabel,
-    }: {
-      featureId: string;
-      featureLabel: string;
-    }) => <div>{`테이블:${featureId}:${featureLabel}`}</div>,
-  }),
-);
+vi.mock("./_components/FeatureProductBindingTable", () => ({
+  FeatureProductBindingTable: ({
+    featureId,
+    featureLabel,
+  }: {
+    featureId: string;
+    featureLabel: string;
+  }) => <div>{`테이블:${featureId}:${featureLabel}`}</div>,
+}));
 
 import FeatureProductsPage from "./page";
 

@@ -6,7 +6,7 @@ const { verifySessionMock, adminProductsTableMock } = vi.hoisted(() => ({
   adminProductsTableMock: vi.fn(),
 }));
 vi.mock("@/services/auth", () => ({ verifySession: verifySessionMock }));
-vi.mock("@/app/(admin)/admin/products/_containers/AdminProductsTable", () => ({
+vi.mock("./_components/AdminProductsTable", () => ({
   AdminProductsTable: (props: { isDelete: boolean }) => {
     adminProductsTableMock(props);
     return <div>상품 테이블</div>;

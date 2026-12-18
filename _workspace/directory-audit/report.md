@@ -27,13 +27,13 @@
 
 - `src/app/(admin)/admin/products/_components/ProductEditDialog.tsx:4`, `src/app/(admin)/admin/products/_components/ProductTableRowAction.tsx:2`, `src/app/(admin)/admin/products/_components/ProductTableRowSelect.tsx:5`, `src/app/(admin)/admin/reviews/_components/AdminReviewsTemplate.tsx:3`, `src/app/(main)/(my-order)/my-orders/[orderId]/invitation/_components/InvitationStatusControls.tsx:3`, `src/app/(main)/(my-order)/my-orders/_components/OrderCard.tsx:3`, `src/app/(main)/(my-order)/my-orders/_components/OrderList.tsx:4`, `src/app/(main)/(my-order)/my-orders/_components/PaymentButton.tsx:12`, `src/app/(main)/(my-order)/my-orders/_components/ReviewFormDialog.tsx:3`, `src/app/(main)/(products)/products/[category]/[id]/_components/ProductLikeBadge.tsx:3`, `src/app/(main)/(products)/products/[category]/[id]/_components/ProductViewTracker.tsx:3`, `src/app/(main)/payment-result/_components/PaymentResult.tsx:3`, `src/app/(preview)/preview/[publicKey]/_components/LiveGuestbookSection.tsx:3` — [축1/Medium] `_components` 13개가 SWR 또는 Server Action 결합과 도메인 side effect를 소유
   근거: src/app/AGENTS.md §Structure
-  조치: 이동 → 각 라우트의 동급 `_containers/{동일파일명}`
+  조치: 이동 → 당시 라우트별 데이터 연동 폴더(Phase C에서 `_components`로 통합)
 
 - `src/adapters/browser/cloudinary/widget.tsx:1`, `src/adapters/server/cloudinary/publicId.ts:1` — [축1/Low] 런타임 세그먼트의 제품 모듈 2개에 각각 `client-only`·`server-only` marker가 없음
   근거: ADR-0002 §결정
   조치: 유지
 
-- `src/services/product.ts:24`, `src/services/premiumFeature.ts:7`, `src/app/(main)/(products)/products/[category]/[id]/_components/ProductDetailTemplate.tsx:1`, `src/app/(admin)/admin/premium-features/_components/PremiumFeatureCardAction.tsx:6`, `src/app/(admin)/admin/products/new/_containers/ProductRegistrationForm.tsx:9`, `src/app/(main)/(products)/products/[category]/[id]/_containers/ProductSummary.tsx:7`, `src/app/(admin)/admin/premium-features/_containers/PremiumFeatureDialog.tsx:6`, `src/app/(admin)/admin/products/_components/ProductTableRowSelect.tsx:8`, `src/app/(main)/(products)/products/[category]/_containers/ProductCatalog.tsx:6`, `src/app/(admin)/admin/products/_components/ProductEditDialog.tsx:6`, `src/app/(main)/page.tsx:4`, `src/app/(admin)/admin/products/_components/ProductTableRow.tsx:5`, `src/app/(main)/_components/HomeTemplate.tsx:1`, `src/app/(main)/_components/PopularProductsSection.tsx:7` — [축1/Low] core 도메인 타입을 services 2개가 소유·재노출하고 route-local UI 등 12개가 그 경로를 소비
+- `src/services/product.ts:24`, `src/services/premiumFeature.ts:7`, `src/app/(main)/(products)/products/[category]/[id]/_components/ProductDetailTemplate.tsx:1`, `src/app/(admin)/admin/premium-features/_components/PremiumFeatureCardAction.tsx:6`, `src/app/(admin)/admin/products/new/_components/ProductRegistrationFormSection.tsx`, `src/app/(public)/products/[category]/[id]/_components/ProductSummarySection.tsx`, `src/app/(admin)/admin/premium-features/_components/PremiumFeatureDialogSection.tsx`, `src/app/(admin)/admin/products/_components/ProductTableRowSelect.tsx:8`, `src/app/(public)/products/[category]/_components/ProductCatalogSection.tsx`, `src/app/(admin)/admin/products/_components/ProductEditDialog.tsx:6`, `src/app/(main)/page.tsx:4`, `src/app/(admin)/admin/products/_components/ProductTableRow.tsx:5`, `src/app/(main)/_components/HomeTemplate.tsx:1`, `src/app/(main)/_components/PopularProductsSection.tsx:7` — [축1/Low] core 도메인 타입을 services 2개가 소유·재노출하고 route-local UI 등 12개가 그 경로를 소비
   근거: ADR-0001 §결정
   조치: 이동 → `src/core/domain/product.ts`, `src/core/domain/premium-feature.ts`
 
@@ -43,7 +43,7 @@
   근거: route-naming.md §규칙 4가지
   조치: 리네임 → `src/app/api/orders/route.ts`
 
-- `src/services/payment.ts:4`, `src/services/product.ts:2`, `src/app/(main)/(products)/products/[category]/[id]/_components/ProductDetailTemplate.tsx:2`, `src/app/(admin)/admin/premium-features/_components/PremiumFeatureCardAction.tsx:6`, `src/app/(admin)/admin/products/new/_containers/ProductRegistrationForm.tsx:9`, `src/app/(main)/(products)/products/[category]/[id]/_containers/ProductSummary.tsx:8`, `src/app/(admin)/admin/premium-features/_containers/PremiumFeatureDialog.tsx:6`, `src/app/(preview)/_components/GuestbookModal.tsx:3`, `src/app/(admin)/admin/_components/AdminModal.tsx:4` — [축2/Low] 9개 파일이 심볼 정의 파일 대신 models·services·store facade의 재수출 경로를 import
+- `src/services/payment.ts:4`, `src/services/product.ts:2`, `src/app/(main)/(products)/products/[category]/[id]/_components/ProductDetailTemplate.tsx:2`, `src/app/(admin)/admin/premium-features/_components/PremiumFeatureCardAction.tsx:6`, `src/app/(admin)/admin/products/new/_components/ProductRegistrationFormSection.tsx`, `src/app/(public)/products/[category]/[id]/_components/ProductSummarySection.tsx`, `src/app/(admin)/admin/premium-features/_components/PremiumFeatureDialogSection.tsx`, `src/app/(preview)/_components/GuestbookModal.tsx:3`, `src/app/(admin)/admin/_components/AdminModal.tsx:4` — [축2/Low] 9개 파일이 심볼 정의 파일 대신 models·services·store facade의 재수출 경로를 import
   근거: ADR-0004 §결정
   조치: 유지
 
@@ -84,7 +84,7 @@ Q4. Route Handler와 Server Action이 함께 쓰는 오류 변환 경계는 어�
 
 Q5. `_components`의 view와 도메인 side effect가 한 파일에 섞였을 때 파일 전체를 옮길 것인가?
   현황: 위반 13개 모두 렌더링과 SWR·Server Action 흐름을 한 파일에서 함께 수행
-  선택지: A) 파일 전체를 `_containers`로 이동 B) 순수 view를 `_components`에 남기고 container를 신설
+  선택지: A) 파일 전체를 데이터 연동 폴더로 이동 B) 순수 view를 `_components`에 남기고 container를 신설
   영향: A) 13개 이동 B) 최대 13개 container 신설·기존 파일 분할
 
 Q6. `kakaomap`은 어휘화된 단일어인가, `kakao-map`으로 분리할 합성어인가?

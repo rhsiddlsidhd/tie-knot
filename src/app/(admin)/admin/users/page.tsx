@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { verifySession } from "@/services/auth";
-import { AdminUsersTable } from "@/app/(admin)/admin/users/_containers/AdminUsersTable";
+import { AdminUsersTable } from "./_components/AdminUsersTable";
 
 const UsersPage = async () => {
   await verifySession("ADMIN");

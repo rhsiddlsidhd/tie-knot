@@ -1,3 +1,5 @@
+"use client";
+
 import { AppImage } from "@/ui/components/atoms/app-image";
 import {
   Card,
@@ -13,15 +15,12 @@ import {
   TypographySmall,
 } from "@/ui/components/atoms/typography";
 import { DELIVERY_FEE } from "@/core/domain/price";
-import type { CheckoutItem } from "@/core/domain/checkout";
 import { formatPriceWithComma } from "@/core/utils/price";
+import { useCheckoutData } from "@/ui/hooks/useCheckoutData";
 
-interface OrderSummaryProps {
-  data: CheckoutItem | null;
-  loading: boolean;
-}
+const OrderSummary = () => {
+  const { data, loading } = useCheckoutData();
 
-const OrderSummary = ({ data, loading }: OrderSummaryProps) => {
   if (loading) {
     return (
       <main className="bg-background flex min-h-screen items-center justify-center">

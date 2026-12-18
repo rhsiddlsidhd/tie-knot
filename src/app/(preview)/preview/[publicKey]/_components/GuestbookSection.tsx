@@ -1,6 +1,6 @@
 import { ROUTES } from "@/core/domain/routes";
 import { DemoGuestbookSection } from "./DemoGuestbookSection";
-import { LiveGuestbookSection } from "../_containers/LiveGuestbookSection";
+import { LiveGuestbookSection } from "./LiveGuestbookSection";
 
 const GuestbookSection = ({ publicKey }: { publicKey: string }) => {
   if (publicKey === ROUTES.preview.samplePublicKey) {

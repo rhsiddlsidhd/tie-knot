@@ -15,28 +15,22 @@ vi.mock("@/services/mobile-invitation", () => ({
   getOwnedMobileInvitationByOrder: getOwnedMobileInvitationByOrderMock,
 }));
 
-vi.mock(
-  "@/app/(account)/my-orders/[orderId]/mobile-invitation/_containers/MobileInvitationStatusControls",
-  () => ({
-    MobileInvitationStatusControls: ({
-      orderId,
-      status,
-    }: {
-      orderId: string;
-      status?: string;
-    }) => (
-      <div>
-        StatusControls:orderId={orderId}:status={status ?? "none"}
-      </div>
-    ),
-  }),
-);
-vi.mock(
-  "@/app/(account)/my-orders/[orderId]/mobile-invitation/_containers/MobileInvitationForm",
-  () => ({
-    MobileInvitationForm: () => <div>MobileInvitationForm</div>,
-  }),
-);
+vi.mock("./_components/MobileInvitationStatusControls", () => ({
+  MobileInvitationStatusControls: ({
+    orderId,
+    status,
+  }: {
+    orderId: string;
+    status?: string;
+  }) => (
+    <div>
+      StatusControls:orderId={orderId}:status={status ?? "none"}
+    </div>
+  ),
+}));
+vi.mock("./_components/MobileInvitationForm", () => ({
+  MobileInvitationForm: () => <div>MobileInvitationForm</div>,
+}));
 
 import Page from "./page";
 

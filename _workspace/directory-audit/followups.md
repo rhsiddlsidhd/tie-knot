@@ -12,7 +12,7 @@
 | PR | 내용 | 머지 |
 |---|---|---|
 | #233 | 회색지대 4건을 규칙 문서에 반영 + 감사 산출물 기록 | `1ead3a6` |
-| #235 | `_components` 13개 → `_containers` (+ `AdminReviewsTemplate` → `AdminReviewsTable`) | `53a29e2` |
+| #235 | `_components` 13개 → 데이터 연동 폴더 (+ `AdminReviewsTemplate` → `AdminReviewsTable`) | `53a29e2` |
 | #236 | 주문 API 복수형 리네임 + dead route 삭제 | `a25a686` |
 | #237 | `_components`의 Server Action import 금지 lint 규칙 | `0486c4b` |
 | #240 | cloudinary runtime marker 복구 | `821fde5` |
@@ -126,12 +126,12 @@ nullable 좌표는 deeplink 외부 계약이 아니라 지도 탐색 흐름이 �
 
 | 파일 | 위치 | 동작 |
 |---|---|---|
-| `admin/products/_containers/ProductTableRowAction.tsx` | 21 | 상품 삭제 |
+| `admin/products/_components/ProductTableRowAction.tsx` | 21 | 상품 삭제 |
 | 〃 | 45 | 상품 복구 |
 | 〃 | 70 | **영구 삭제** |
-| `admin/reviews/_containers/AdminReviewsTable.tsx` | 28 | 리뷰 삭제 |
-| `my-orders/_containers/OrderCard.tsx` | 75 | 주문 취소 |
-| `my-orders/_containers/ReviewFormDialog.tsx` | 70 | 리뷰 삭제 |
+| `admin/reviews/_components/AdminReviewsTable.tsx` | 28 | 리뷰 삭제 |
+| `my-orders/_components/OrderCard.tsx` | 75 | 주문 취소 |
+| `my-orders/_components/ReviewFormDialog.tsx` | 70 | 리뷰 삭제 |
 
 `ProductTableRowAction.tsx`는 `window.` 접두사 없이 전역 `confirm(...)`을 부른다. 감사가 `\b(window|document|navigator|...)\.` 패턴으로 브라우저 전역 사용을 찾았기 때문에 이 3곳이 통째로 누락됐다 — 방법론의 사각지대다(§3 참고).
 

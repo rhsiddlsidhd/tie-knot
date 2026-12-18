@@ -2,11 +2,11 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { Product } from "@/core/domain/product";
 
-vi.mock("../_containers/ProductTableRowAction", () => ({
+vi.mock("./ProductTableRowAction", () => ({
   ProductTableRowAction: (): null => null,
 }));
 
-vi.mock("../_containers/ProductTableRowSelect", () => ({
+vi.mock("./ProductTableRowSelect", () => ({
   ProductTableRowSelect: (): null => null,
 }));
 

@@ -28,7 +28,7 @@ import {
 import { ROUTES } from "@/core/domain/routes";
 
 import type { CheckoutItem } from "@/core/domain/checkout";
-import { ProductLikeBadge } from "../_containers/ProductLikeBadge";
+import { ProductLikeBadge } from "./ProductLikeBadge";
 import { ProductOptions } from "./ProductOptions";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
 const ProductSummary = ({

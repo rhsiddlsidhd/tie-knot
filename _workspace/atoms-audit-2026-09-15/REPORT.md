@@ -22,9 +22,9 @@
 | 1 | `admin/products/_components/ProductPermanentDeleteDialog.tsx:52` | RAW_MARKUP | atoms `Label`조차 안 쓰고 네이티브 `<label>` 직마크업 | `Label`/`TextField`로 교체 |
 | 2 | `admin/products/new/_components/ProductRegistrationForm.tsx` | RAW_MARKUP | 같은 라우트그룹 `NumberField` organism 존재하는데 미사용, 전 필드 raw 조합 | `NumberField`+`TextField`+`SwitchField` 재사용 |
 | 3 | `admin/settings/_components/AdminSettingsTemplate.tsx` | RAW_MARKUP | site-name/email/토글 전부 기존 organism과 100% 동형 raw 조합 | `TextField`+`SwitchField` 교체 |
-| 4 | `admin/products/_containers/ProductEditDialog.tsx` | RAW_MARKUP | title/desc/수량 필드+토글 2개 raw 조합 | `TextField`+`SwitchField` 교체 |
+| 4 | `admin/products/_components/ProductEditDialog.tsx` | RAW_MARKUP | title/desc/수량 필드+토글 2개 raw 조합 | `TextField`+`SwitchField` 교체 |
 | 5 | `(preview)/_components/CreateGuestbookForm.tsx:63-79` | RAW_MARKUP | `FormField` 있는데 네이티브 label+textarea 직접 | `FormField`+`Textarea` 교체 |
-| 6 | `(my-order)/my-orders/_containers/ReviewFormDialog.tsx:130-155` | RAW_MARKUP | 평점·리뷰내용 3곳 동일 문제 | `FormField` 교체 |
+| 6 | `(account)/my-orders/_components/ReviewFormDialog.tsx:130-155` | RAW_MARKUP | 평점·리뷰내용 3곳 동일 문제 | `FormField` 교체 |
 | 7 | `(main)/support/_components/SupportTemplate.tsx:67-82` | RAW_MARKUP | 형제 파일 `ShippingInfoCard`는 이미 `FormField` 정상 사용 중, 대조 명확 | `FormField`+`Input`/`Textarea` 교체 |
 | 8 | `ProductEditDialog.tsx`+`ProductRegistrationForm.tsx` 체크박스 4곳 | INLINE_UNPROMOTED | `Checkbox`+`FieldLabel` 조합이 그룹형/단일형으로 반복 | `CheckboxField` organism 신설 |
 | 9 | `SignupForm.tsx`(2)+`LoginForm.tsx`(1)+`TermsAgreementCard.tsx`(1) | INLINE_UNPROMOTED | 약관동의 체크박스, 4개 라우트에서 반복(축B: 공용 승격 요건 충족) | 위 `CheckboxField`가 커버 |

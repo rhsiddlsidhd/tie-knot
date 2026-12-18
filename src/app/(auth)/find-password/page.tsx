@@ -1,9 +1,9 @@
-import { ForgotPasswordForm } from "@/app/(auth)/find-password/_containers/ForgotPasswordForm";
+import { ForgotPasswordFormSection } from "./_components/ForgotPasswordFormSection";
 
 import React from "react";
 
 const ForgotPasswordPage = () => {
-  return <ForgotPasswordForm />;
+  return <ForgotPasswordFormSection />;
 };
 
 export default ForgotPasswordPage;

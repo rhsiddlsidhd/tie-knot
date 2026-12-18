@@ -293,7 +293,6 @@ const eslintConfig = [
     files: [
       "src/ui/components/{molecules,organisms,templates}/**/*.{ts,tsx}",
       "src/app/**/_components/**/*.{ts,tsx}",
-      "src/app/**/_containers/**/*.{ts,tsx}",
       "src/adapters/browser/cloudinary/widget.tsx",
     ],
     ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
