@@ -7,8 +7,8 @@ import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyLarge } from "@/ui/components/atoms/TypographyLarge";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
-import { InputField } from "@/ui/components/organisms/InputField";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { getFieldError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";

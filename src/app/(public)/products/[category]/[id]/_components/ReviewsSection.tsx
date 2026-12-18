@@ -1,11 +1,15 @@
 import { format } from "date-fns";
 import { AppImage } from "@/ui/components/atoms/AppImage";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
 import type { ReviewListPage, ReviewSortType } from "@/domain/review";
-import { REVIEW_SORT_KEYS, REVIEW_SORT_OPTIONS } from "@/domain/review";
+import {
+  REVIEW_RATING_MAX,
+  REVIEW_SORT_KEYS,
+  REVIEW_SORT_OPTIONS,
+} from "@/domain/review";
 
 interface ReviewsSectionProps {
   reviews: ReviewListPage;
@@ -57,7 +61,11 @@ const ReviewsSection = ({ reviews, sort }: ReviewsSectionProps) => {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <RatingStars value={review.rating} size="sm" />
+                  <RatingStars
+                    max={REVIEW_RATING_MAX}
+                    value={review.rating}
+                    size="sm"
+                  />
                   <span className="text-sm font-medium">
                     {review.authorName}
                   </span>

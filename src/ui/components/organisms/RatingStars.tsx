@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { REVIEW_RATING_MAX } from "@/domain/review";
 
 interface RatingStarsProps {
+  max: number;
   value: number;
   onChange?: (value: number) => void;
   size?: "sm" | "md";
@@ -14,6 +14,7 @@ interface RatingStarsProps {
 
 // onChange가 있으면 입력 가능한 별점(hover 미리보기 포함), 없으면 읽기 전용 표시다.
 const RatingStars = ({
+  max,
   value,
   onChange,
   size = "md",
@@ -31,39 +32,37 @@ const RatingStars = ({
       role={interactive ? "radiogroup" : undefined}
       aria-label={interactive ? "평점 선택" : `평점 ${value}점`}
     >
-      {Array.from({ length: REVIEW_RATING_MAX }, (_, i) => i + 1).map(
-        (star) => {
-          const filled = star <= displayValue;
-          const StarIcon = (
-            <Star
-              className={cn(
-                starSize,
-                filled
-                  ? "fill-primary text-primary"
-                  : "text-muted-foreground fill-none",
-              )}
-            />
-          );
+      {Array.from({ length: max }, (_, i) => i + 1).map((star) => {
+        const filled = star <= displayValue;
+        const StarIcon = (
+          <Star
+            className={cn(
+              starSize,
+              filled
+                ? "fill-primary text-primary"
+                : "text-muted-foreground fill-none",
+            )}
+          />
+        );
 
-          if (!interactive) {
-            return <span key={star}>{StarIcon}</span>;
-          }
+        if (!interactive) {
+          return <span key={star}>{StarIcon}</span>;
+        }
 
-          return (
-            <button
-              key={star}
-              type="button"
-              aria-label={`${star}점`}
-              aria-pressed={star === value}
-              onMouseEnter={() => setHovered(star)}
-              onClick={() => onChange?.(star)}
-              className="cursor-pointer"
-            >
-              {StarIcon}
-            </button>
-          );
-        },
-      )}
+        return (
+          <button
+            key={star}
+            type="button"
+            aria-label={`${star}점`}
+            aria-pressed={star === value}
+            onMouseEnter={() => setHovered(star)}
+            onClick={() => onChange?.(star)}
+            className="cursor-pointer"
+          >
+            {StarIcon}
+          </button>
+        );
+      })}
     </div>
   );
 };

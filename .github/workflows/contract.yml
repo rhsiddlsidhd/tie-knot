@@ -21,7 +21,7 @@ on:
       - "src/server/data/payment.ts"
       - "src/ui/hooks/usePortOnePayment.ts"
       - "src/app/api/webhooks/portone/**"
-      - "src/ui/utils/image-loader.ts"
+      - "src/lib/cloudinary-image-loader.ts"
       - "src/app/**/_components/KakaoMap.tsx"
       - "test/contract/**"
 

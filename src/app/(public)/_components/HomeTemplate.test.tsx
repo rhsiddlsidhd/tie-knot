@@ -22,7 +22,12 @@ const AVAILABLE_SUB_CATEGORIES: AvailableSubCategory[] = [
 ];
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
-  ({ _id: "product-1", title: "봄맞이 청첩장", ...overrides }) as Product;
+  ({
+    _id: "product-1",
+    price: 10000,
+    title: "봄맞이 청첩장",
+    ...overrides,
+  }) as Product;
 
 const buildProducts = (count: number): Product[] =>
   Array.from({ length: count }, (_, i) =>

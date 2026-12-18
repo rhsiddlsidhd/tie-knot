@@ -14,12 +14,13 @@ import {
 import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
-import { BankField } from "@/ui/components/organisms/BankField";
-import { InputField } from "@/ui/components/organisms/InputField";
+import { BankField } from "@/ui/components/molecules/BankField";
+import { InputField } from "@/ui/components/molecules/InputField";
 
 import { ChevronDown } from "lucide-react";
 
 import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import { getBankOptions } from "@/domain/get-bank-options";
 import type { BanksResponse } from "@/domain/schemas/bank";
 
 import { useState } from "react";
@@ -37,6 +38,7 @@ type ParentsInfoSectionProps = {
 };
 
 const ParentsInfoSection = ({ data, banks }: ParentsInfoSectionProps) => {
+  const bankOptions = getBankOptions(banks);
   const [groomParentsOpen, setGroomParentsOpen] = useState(false);
   const [brideParentsOpen, setBrideParentsOpen] = useState(false);
 
@@ -89,7 +91,7 @@ const ParentsInfoSection = ({ data, banks }: ParentsInfoSectionProps) => {
                         defaultAccountNumber={
                           data?.groom?.[parent.id]?.accountNumber
                         }
-                        banks={banks}
+                        options={bankOptions}
                       />
                     </div>
                   </div>
@@ -142,7 +144,7 @@ const ParentsInfoSection = ({ data, banks }: ParentsInfoSectionProps) => {
                         defaultAccountNumber={
                           data?.bride?.[parent.id]?.accountNumber
                         }
-                        banks={banks}
+                        options={bankOptions}
                       />
                     </div>
                   </div>

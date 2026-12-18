@@ -13,7 +13,7 @@ import {
 } from "@/ui/components/ui/popover";
 import { Input } from "@/ui/components/ui/input";
 
-import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
+import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
 import type { ReactNode } from "react";
 import type { FieldBase } from "@/domain/field";
 import { cn } from "@/lib/cn";

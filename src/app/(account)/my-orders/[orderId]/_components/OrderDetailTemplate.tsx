@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { Badge } from "@/ui/components/ui/badge";
 import { Button } from "@/ui/components/ui/button";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import {
   Card,
   CardContent,

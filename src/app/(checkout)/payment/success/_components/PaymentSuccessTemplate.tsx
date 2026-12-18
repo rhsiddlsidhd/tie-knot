@@ -9,7 +9,7 @@ import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import Link from "next/link";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { ROUTES } from "@/domain/route";
 
 interface PaymentSuccessTemplateProps {

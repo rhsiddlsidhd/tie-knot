@@ -13,7 +13,7 @@ import {
   EmptyDescription,
 } from "@/ui/components/ui/empty";
 import { TableRow, TableCell } from "@/ui/components/ui/table";
-import { TableShell } from "@/ui/components/molecules/TableShell";
+import { TableShell } from "@/ui/components/atoms/TableShell";
 import type { DashboardRecentOrder } from "@/domain/dashboard";
 import {
   ORDER_STATUS_BADGE_VARIANTS,

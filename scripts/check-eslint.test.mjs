@@ -543,3 +543,104 @@ test("서버는 비공개 설정을 읽고 브라우저 어댑터는 공개 설�
     "no-restricted-syntax",
   ]);
 });
+
+test("공용 UI와 primitive는 별칭과 상대 경로로도 브라우저 상태나 어댑터를 참조하지 않는다", async () => {
+  for (const file of [
+    `${atoms}/LintProbe.tsx`,
+    "src/ui/components/ui/sidebar.tsx",
+  ]) {
+    for (const path of [
+      "ui/hooks/useMobile",
+      "ui/stores/use-app-store",
+      "ui/context/productFilter/reducer",
+      "ui/fetcher",
+      "adapters/browser/cloudinary/widget",
+      "app/layout",
+    ]) {
+      for (const prefix of ["@/", "../../../"]) {
+        await check(file, `import "${prefix}${path}";`, restrictedPath);
+      }
+    }
+    await check(
+      file,
+      'import type { ProductFilterState } from "../../context/productFilter/type"; export type { ProductFilterState };',
+      restrictedPath,
+    );
+    await check(file, 'import "@/lib/cn"; import "../ui/button";');
+  }
+});
+
+test("공용 UI는 조회와 라우팅 및 도메인 계산을 호출부에 맡긴다", async () => {
+  const file = "src/ui/components/molecules/ProductCard.tsx";
+  for (const code of [
+    'import "swr";',
+    'import "swr/infinite";',
+    'import "@/services/product";',
+    'import "../../../services/product";',
+    'import "@/client/hooks/useProducts";',
+    'import { usePathname } from "next/navigation"; export { usePathname };',
+    'import { calculatePrice } from "@/domain/price"; calculatePrice();',
+    'import { calculatePrice } from "../../../domain/price"; calculatePrice();',
+  ]) {
+    await check(file, code, ["@typescript-eslint/no-restricted-imports"]);
+  }
+  await check(file, 'fetch("/api/products");', ["no-restricted-syntax"]);
+  await check(
+    file,
+    'import { ROUTES } from "@/domain/route"; export { ROUTES };',
+  );
+  await check(
+    file,
+    'import type { Product } from "@/domain/product"; export type { Product };',
+  );
+});
+
+test("primitive는 다른 primitive와 cn만 프로젝트에서 가져온다", async () => {
+  const file = "src/ui/components/ui/sidebar.tsx";
+  await check(file, 'import "@/domain/route";', restrictedPath);
+  await check(file, 'import "../../../lib/hangul";', restrictedPath);
+  await check(file, 'import "./button"; import "@/lib/cn";');
+});
+
+test("공용 UI는 전역 스토어와 런타임 표식을 직접 가져오지 않는다", async () => {
+  const file = "src/ui/components/molecules/ProductCard.tsx";
+  for (const path of [
+    "zustand",
+    "zustand/react",
+    "client-only",
+    "server-only",
+    "@/ui/services/product",
+    "../../services/product",
+  ]) {
+    await check(file, `import "${path}";`, [
+      "@typescript-eslint/no-restricted-imports",
+    ]);
+  }
+});
+
+test("공용 UI는 Pages Router와 호환 라우터 훅도 호출부에 맡긴다", async () => {
+  for (const path of ["next/router", "next/compat/router"]) {
+    await check(
+      `${atoms}/LintProbe.tsx`,
+      `import { useRouter } from "${path}"; export { useRouter };`,
+      ["@typescript-eslint/no-restricted-imports"],
+    );
+  }
+});
+
+test("동적 import에도 공용 UI의 조회·라우터·스토어 경계를 적용한다", async () => {
+  const file = "src/ui/components/molecules/ProductCard.tsx";
+  for (const path of [
+    "swr",
+    "swr/infinite",
+    "zustand",
+    "zustand/react",
+    "next/navigation",
+    "next/router",
+    "next/compat/router",
+  ]) {
+    await check(file, `import("${path}");`, ["no-restricted-syntax"]);
+  }
+  await check(file, 'import("@/ui/hooks/useMobile");', restrictedPath);
+  await check(file, 'import("next/image");');
+});

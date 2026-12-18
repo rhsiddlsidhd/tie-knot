@@ -13,6 +13,8 @@
 | 역할                  | 경로                                                                       | 확인할 값                                          |
 | --------------------- | -------------------------------------------------------------------------- | -------------------------------------------------- |
 | 상품 목록 카드        | `src/ui/components/molecules/ProductCard.tsx`                              | `1:1.618`, 상단 배지, 하단 정보·그라데이션, 확대   |
+| 상품 카드 표시 값     | `src/domain/get-product-card-data.ts`                                      | 할인 배지와 가격 문구, 하위 분류와 좋아요 수       |
+| 이미지 변환           | `src/lib/cloudinary-image-loader.ts`                                       | Cloudinary 자동 포맷, 너비와 품질 설정             |
 | 이미지 표시           | `src/ui/components/atoms/AppImage.tsx`                                     | `object-cover`, `fill`, `group-hover:scale-[1.06]` |
 | 상품 상세 대표 이미지 | `src/app/(public)/products/[category]/[id]/_components/ProductSummary.tsx` | 정사각형 표시, 상단 배지, 확대                     |
 | 주문 내역             | `src/app/(account)/my-orders/_components/OrderCard.tsx`                    | `96 × 96px` 정사각형 축소 표시                     |

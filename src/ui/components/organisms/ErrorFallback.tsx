@@ -4,7 +4,7 @@ import { Button } from "@/ui/components/ui/button";
 import { Card } from "@/ui/components/ui/card";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 
 import { AlertCircle, ArrowLeft, RotateCcw } from "lucide-react";
 import React from "react";

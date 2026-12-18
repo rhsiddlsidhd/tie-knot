@@ -4,7 +4,7 @@ import { EyebrowSection } from "./EyebrowSection";
 import React, { useMemo, useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/components/ui/tabs";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import { PersonValueCard } from "@/ui/components/organisms/PersonValueCard";
+import { PersonValueCard } from "@/ui/components/molecules/PersonValueCard";
 import { useCopy } from "@/ui/hooks/useCopy";
 
 import { cn } from "@/lib/cn";

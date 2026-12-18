@@ -1,6 +1,6 @@
 "use client";
 
-import { CarouselList } from "@/ui/components/molecules/CarouselList";
+import { CarouselList } from "./CarouselList";
 import { cn } from "@/lib/cn";
 import type { ComponentProps } from "react";
 import { useAutoplayCarousel } from "../_hooks/useAutoplayCarousel";

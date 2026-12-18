@@ -15,8 +15,8 @@ import {
 } from "lucide-react";
 import React from "react";
 import { FieldError } from "@/ui/components/ui/field";
-import type { RadioFieldOption } from "@/ui/components/organisms/RadioField";
-import { RadioField } from "@/ui/components/organisms/RadioField";
+import type { RadioFieldOption } from "@/ui/components/molecules/RadioField";
+import { RadioField } from "@/ui/components/molecules/RadioField";
 
 const PAYMENT_METHODS: RadioFieldOption<PayMethod>[] = [
   {

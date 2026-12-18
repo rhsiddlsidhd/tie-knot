@@ -6,14 +6,15 @@ import { updateProductAction } from "@/server/actions/update-product-action";
 import type { Product } from "@/domain/product";
 import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/domain/product";
 import { Spinner } from "@/ui/components/ui/spinner";
-import { DiscountField } from "@/ui/components/organisms/DiscountField";
-import { ImageField } from "@/ui/components/organisms/ImageField";
-import { InputField } from "@/ui/components/organisms/InputField";
-import { SelectField } from "@/ui/components/organisms/SelectField";
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
-import { TextareaField } from "@/ui/components/organisms/TextareaField";
-import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
-import { FormSectionCard } from "@/ui/components/molecules/FormSectionCard";
+import { DiscountField } from "@/ui/components/molecules/DiscountField";
+import { CloudinaryWidget } from "@/adapters/browser/cloudinary/widget";
+import { ImageField } from "@/ui/components/molecules/ImageField";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { SelectField } from "@/ui/components/molecules/SelectField";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
+import { TextareaField } from "@/ui/components/molecules/TextareaField";
+import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
+import { FormSectionCard } from "./FormSectionCard";
 import { Input } from "@/ui/components/ui/input";
 import { Button } from "@/ui/components/ui/button";
 import { Checkbox } from "@/ui/components/ui/checkbox";
@@ -107,6 +108,7 @@ const ProductEditDialog = ({
 
       <FormSectionCard title="썸네일 이미지" required>
         <ImageField
+          UploadWidget={CloudinaryWidget}
           id="edit-thumbnail-input"
           folder="products/thumbnails"
           items={thumbnail.items}
@@ -332,6 +334,7 @@ const ProductEditDialog = ({
         required={form.category !== MOBILE_INVITATION_CATEGORY}
       >
         <ImageField
+          UploadWidget={CloudinaryWidget}
           id="edit-images-upload"
           folder="products/images"
           items={images.items}

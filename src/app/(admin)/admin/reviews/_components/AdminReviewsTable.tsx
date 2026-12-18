@@ -1,12 +1,12 @@
 "use client";
 
 import { TableCell, TableRow } from "@/ui/components/ui/table";
-import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
+import { FilterSelect } from "@/ui/components/atoms/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
 import type { AdminReviewListItem, AdminReviewSortKey } from "@/domain/review";
-import { ADMIN_REVIEW_SORT_KEYS } from "@/domain/review";
+import { ADMIN_REVIEW_SORT_KEYS, REVIEW_RATING_MAX } from "@/domain/review";
 import { formatKstDate } from "@/lib/date";
 import {
   RATING_FILTER_OPTIONS,
@@ -51,7 +51,11 @@ const AdminReviewsTable = () => {
           <TableCell>{review.productTitle}</TableCell>
           <TableCell>{review.authorName}</TableCell>
           <TableCell>
-            <RatingStars value={review.rating} size="sm" />
+            <RatingStars
+              max={REVIEW_RATING_MAX}
+              value={review.rating}
+              size="sm"
+            />
           </TableCell>
           <TableCell className="max-w-xs">
             <p className="line-clamp-2">{review.content}</p>

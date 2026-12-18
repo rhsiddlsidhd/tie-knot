@@ -7,9 +7,9 @@ import { getFieldError } from "@/domain/error";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/ui/components/ui/field";
 import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
-import { DiscountField } from "@/ui/components/organisms/DiscountField";
-import { InputField } from "@/ui/components/organisms/InputField";
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
+import { DiscountField } from "@/ui/components/molecules/DiscountField";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
 import type { ProductFormAction } from "../_types/productForm";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 

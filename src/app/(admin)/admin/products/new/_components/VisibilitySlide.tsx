@@ -4,8 +4,8 @@ import { memo, type Dispatch } from "react";
 import type { ApiResponse } from "@/domain/error";
 import { getFieldError } from "@/domain/error";
 import { FieldDescription } from "@/ui/components/ui/field";
-import { InputField } from "@/ui/components/organisms/InputField";
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
 import type { ProductFormAction } from "../_types/productForm";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 

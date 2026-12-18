@@ -204,6 +204,25 @@ const eslintConfig = [
               from: ["./src/server/db", "./src/server/integrations"],
               message: "app은 server/data를 통해 DB와 외부 서비스를 사용한다",
             },
+            {
+              target: "./src/ui/components",
+              from: "./src",
+              // server는 위의 src/ui 전체 규칙으로 차단한다.
+              except: ["ui/components", "domain", "lib", "server"],
+              message:
+                "공용 UI에는 값과 콜백을 전달하고 앱과 브라우저 로직은 호출부에서 조립하세요.",
+            },
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/domain",
+              message: "primitive는 도메인을 참조하지 않는다",
+            },
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/lib",
+              except: ["cn.ts"],
+              message: "primitive는 lib에서 cn만 사용한다",
+            },
             // Atomic 계층은 아래 방향으로만 의존한다. ui는 shadcn 원본이라 어떤 계층도 모른다.
             {
               target: "./src/ui/components/ui",
@@ -560,14 +579,26 @@ const eslintConfig = [
   {
     // 공용 컴포넌트는 데이터 조회·Server Action·라우터 훅·전역 스토어에 묶이지 않는다.
     // 값은 props, 동작은 callback으로 받고, 이런 결합은 라우트(page.tsx·_components)나 layout이 맡는다.
-    files: [
-      "src/ui/components/{atoms,molecules,organisms,templates}/**/*.{ts,tsx}",
-    ],
+    files: ["src/ui/components/**/*.{ts,tsx}"],
     ignores: [
       "src/ui/components/**/*.test.ts",
       "src/ui/components/**/*.test.tsx",
     ],
     rules: {
+      "no-restricted-syntax": [
+        ...RESTRICTED_SYNTAX,
+        {
+          selector:
+            "CallExpression:matches([callee.name='fetch'], [callee.property.name='fetch'])",
+          message: "공용 UI의 데이터 조회는 호출부에서 처리하세요.",
+        },
+        {
+          // no-restricted-imports는 동적 import를 검사하지 않는다. esquery에서 /는 정규식의 끝이다.
+          selector:
+            "ImportExpression:matches([source.value=/^(swr|zustand)(\\u002F|$)/], [source.value='next/navigation'], [source.value='next/router'], [source.value='next/compat/router'])",
+          message: "조회·라우터·전역 스토어는 호출부에서 연결하세요.",
+        },
+      ],
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {
@@ -593,10 +624,33 @@ const eslintConfig = [
           ],
           patterns: [
             {
-              group: ["swr/*", "@/ui/stores", "@/ui/stores/*"],
+              group: ["next/router", "next/compat/router"],
               allowTypeImports: true,
+              message: "라우팅은 호출부에서 처리하세요.",
+            },
+            {
+              group: [
+                "swr/**",
+                "zustand",
+                "zustand/**",
+                "client-only",
+                "server-only",
+              ],
+              message:
+                "공용 UI는 데이터 조회, 전역 스토어와 런타임 표식을 가져오지 않는다.",
+            },
+            {
+              regex: "^(@/|(\\.\\./)+)(ui/)?(services|client)(/|$)",
               message:
                 "공용 컴포넌트는 데이터 조회·Server Action·서비스·전역 스토어에 묶이지 않는다",
+            },
+            {
+              regex: "^(@/|(\\.\\./)+)domain/",
+              caseSensitive: true,
+              allowTypeImports: true,
+              allowImportNamePattern: "^[A-Z][A-Z0-9_]*$",
+              message:
+                "도메인 타입과 상수만 가져오고 표시 값은 호출부에서 계산하세요.",
             },
           ],
         },

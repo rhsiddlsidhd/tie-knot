@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMobile } from "@/ui/hooks/useMobile";
 import { SidebarProvider } from "@/ui/components/ui/sidebar";
 import { SidebarToggle } from "@/ui/components/organisms/SidebarToggle";
 import type React from "react";
@@ -12,9 +13,10 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const isMobile = useIsMobile();
 
   return (
-    <SidebarProvider>
+    <SidebarProvider isMobile={isMobile}>
       <div className="bg-background flex min-h-screen w-full min-w-0 pt-16">
         <AppSidebar navigationType="ADMIN" pathname={pathname} />
         <main className="min-w-0 flex-1">

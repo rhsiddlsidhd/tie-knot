@@ -7,9 +7,10 @@ import {
 import { format } from "date-fns";
 import { ComboboxField } from "./ComboboxField";
 import { DateField } from "./DateField";
-import { AddressField } from "@/ui/components/organisms/AddressField";
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
-import { InputField } from "@/ui/components/organisms/InputField";
+import { useDaumPopup } from "@/adapters/browser/daum/useDaumPopup";
+import { AddressField } from "@/ui/components/molecules/AddressField";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
+import { InputField } from "@/ui/components/molecules/InputField";
 
 import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 import type { SubwayStationsResponse } from "@/domain/schemas/subway";
@@ -28,6 +29,8 @@ type BasicInfoSectionProps = {
 };
 
 const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
+  const { address, handleDaumAddressPopup } = useDaumPopup();
+
   return (
     <Card>
       <CardHeader>
@@ -75,6 +78,8 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
 
         {/* Address (+ 상세 주소는 AddressField 내부에서 함께 렌더) */}
         <AddressField
+          address={address}
+          onSearch={handleDaumAddressPopup}
           required
           name="venue"
           defaultValue={data?.address}

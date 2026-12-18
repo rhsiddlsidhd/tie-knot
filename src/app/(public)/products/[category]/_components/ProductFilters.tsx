@@ -2,7 +2,7 @@
 
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { AutoCompleteList } from "@/ui/components/molecules/AutoCompleteList";
+import { AutoCompleteList } from "@/ui/components/atoms/AutoCompleteList";
 import { Command, CommandInput } from "@/ui/components/ui/command";
 import { Button } from "@/ui/components/ui/button";
 import {

@@ -1,5 +1,5 @@
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 
 import { Eye } from "lucide-react";
 import { ROUTES } from "@/domain/route";

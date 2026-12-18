@@ -1,10 +1,7 @@
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
-import type { Product } from "@/domain/product";
-import type { SubCategory } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
-import { SUB_CATEGORY_LABELS } from "@/domain/product-category";
-import { calculatePrice, formatDiscountLabel } from "@/domain/price";
+import type { ProductCardData } from "@/domain/get-product-card-data";
 import { Badge } from "@/ui/components/ui/badge";
 import { CardAction, CardFooter, CardHeader } from "@/ui/components/ui/card";
 import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
@@ -15,18 +12,10 @@ const ProductCard = ({
   product,
   rank,
 }: {
-  product: Product;
+  product: ProductCardData;
   rank?: number;
 }) => {
-  const finalPrice =
-    product.discount?.value > 0
-      ? calculatePrice(product.price, product.discount)
-      : product.price;
-
-  const hasDiscount = product.discount?.value > 0;
-  const discountLabel = hasDiscount
-    ? formatDiscountLabel(product.discount, { rateSuffix: " OFF" })
-    : null;
+  const { discountLabel, originalPriceLabel } = product;
 
   return (
     <Link href={ROUTES.products.detail(product.category, product._id)}>
@@ -83,27 +72,24 @@ const ProductCard = ({
           {/* Bottom info — always visible. 카드가 작아지는 브레이크포인트에 맞춰 텍스트/여백도 같이 줄어든다 */}
           <CardFooter className="absolute inset-x-0 bottom-0 flex-col items-stretch px-2.5 py-2.5 transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] sm:px-4 sm:py-4">
             <p className="mb-0.5 text-[8px] font-semibold tracking-[0.2em] text-white/50 uppercase sm:mb-1 sm:text-[9px] sm:tracking-[0.25em]">
-              {SUB_CATEGORY_LABELS[product.subCategory as SubCategory] ??
-                product.subCategory}
+              {product.subCategoryLabel}
             </p>
             <TypographyH3 className="line-clamp-2 text-xs leading-snug font-semibold text-white sm:text-sm">
               {product.title}
             </TypographyH3>
             <div className="mt-1 flex w-full items-center justify-between sm:mt-2">
               <div className="flex items-baseline gap-1 sm:gap-1.5">
-                {hasDiscount && (
+                {originalPriceLabel && (
                   <span className="text-[10px] text-white/35 line-through sm:text-[11px]">
-                    {product.price.toLocaleString()}원
+                    {originalPriceLabel}
                   </span>
                 )}
                 <span className="text-sm font-bold text-white sm:text-base">
-                  {finalPrice === 0
-                    ? "무료"
-                    : `${finalPrice.toLocaleString()}원`}
+                  {product.priceLabel}
                 </span>
               </div>
               <span className="text-[10px] text-white/40 sm:text-[11px]">
-                좋아요 {product.likes?.length || 0}
+                좋아요 {product.likeCount}
               </span>
             </div>
           </CardFooter>

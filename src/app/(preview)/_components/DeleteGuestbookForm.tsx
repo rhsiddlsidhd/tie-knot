@@ -1,4 +1,4 @@
-import { InputField } from "@/ui/components/organisms/InputField";
+import { InputField } from "@/ui/components/molecules/InputField";
 import { Button } from "@/ui/components/ui/button";
 import {
   DialogClose,

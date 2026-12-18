@@ -19,7 +19,7 @@ import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Alert, AlertTitle, AlertDescription } from "@/ui/components/ui/alert";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { useCopy } from "@/ui/hooks/useCopy";
 import { CreditCard, Edit, EllipsisVertical, Link2 } from "lucide-react";
 import type { OrderListItem, OrderStatus } from "@/domain/order";

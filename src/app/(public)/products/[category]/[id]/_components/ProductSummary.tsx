@@ -28,6 +28,7 @@ import { ROUTES } from "@/domain/route";
 import type { CheckoutItem } from "@/domain/checkout";
 import { ProductLikeBadge } from "./ProductLikeBadge";
 import { ProductOptions } from "./ProductOptions";
+import { REVIEW_RATING_MAX } from "@/domain/review";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
 const ProductSummary = ({
   product,
@@ -122,6 +123,7 @@ const ProductSummary = ({
             {product.ratingCount > 0 && (
               <div className="mb-3 flex items-center gap-2">
                 <RatingStars
+                  max={REVIEW_RATING_MAX}
                   value={Math.round(product.ratingAverage)}
                   size="sm"
                 />

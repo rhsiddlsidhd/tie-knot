@@ -1,5 +1,5 @@
 import { Edit } from "lucide-react";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { Alert, AlertDescription } from "@/ui/components/ui/alert";
 import { ROUTES } from "@/domain/route";
 

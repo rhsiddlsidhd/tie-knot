@@ -8,6 +8,14 @@ import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar";
 afterEach(() => vi.useRealTimers());
 
 describe("SearchInputBar", () => {
+  it("처음 받은 검색어의 양끝 공백은 바로 정리해 전달한다", () => {
+    const onSearch = vi.fn();
+    render(
+      <SearchInputBar value=" 카드 " label="상품 검색" onSearch={onSearch} />,
+    );
+    expect(onSearch).toHaveBeenCalledWith("카드");
+  });
+
   it("입력값을 trim해 300ms 뒤 한 번 검색한다", () => {
     vi.useFakeTimers();
     const onSearch = vi.fn();
