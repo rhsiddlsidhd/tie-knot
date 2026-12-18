@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { ProductRegistrationForm } from "./ProductRegistrationForm";
 import type { PremiumFeature } from "@/domain/premium-feature";
 
-vi.mock("@/adapters/browser/cloudinary/widget", () => ({
+vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
     children,
     folder,

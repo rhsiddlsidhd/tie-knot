@@ -19,7 +19,7 @@ vi.mock("@/server/actions/delete-review-action", () => ({
   deleteReviewAction: actions.deleteReviewAction,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
-vi.mock("@/adapters/browser/cloudinary/widget", () => ({
+vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
     children,
   }: {

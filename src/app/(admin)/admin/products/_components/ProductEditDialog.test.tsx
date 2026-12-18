@@ -12,10 +12,10 @@ const { usePremiumFeatureMock, closeModalMock } = vi.hoisted(() => ({
 vi.mock("@/server/actions/update-product-action", () => ({
   updateProductAction: vi.fn(),
 }));
-vi.mock("@/ui/hooks/usePremiumFeatures", () => ({
+vi.mock("@/client/hooks/usePremiumFeature", () => ({
   usePremiumFeature: usePremiumFeatureMock,
 }));
-vi.mock("@/ui/stores/use-app-store", () => ({
+vi.mock("@/client/stores/useAdminModalStore", () => ({
   useAdminModalStore: (
     selector: (state: { closeModal: () => void }) => unknown,
   ) => selector({ closeModal: closeModalMock }),
@@ -23,7 +23,7 @@ vi.mock("@/ui/stores/use-app-store", () => ({
 vi.mock("sonner", () => ({
   toast: { message: vi.fn(), error: vi.fn() },
 }));
-vi.mock("@/adapters/browser/cloudinary/widget", () => ({
+vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
     children,
     folder,

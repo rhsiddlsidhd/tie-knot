@@ -10,11 +10,11 @@ vi.mock("react-kakao-maps-sdk", () => ({
   MapMarker: () => <div data-testid="kakao-marker" />,
 }));
 
-vi.mock("@/ui/hooks/useKakaomapGeocode", () => ({
+vi.mock("@/client/hooks/useKakaomapGeocode", () => ({
   useKakaomapGeocode: vi.fn(),
 }));
 
-import { useKakaomapGeocode } from "@/ui/hooks/useKakaomapGeocode";
+import { useKakaomapGeocode } from "@/client/hooks/useKakaomapGeocode";
 import { KakaoMap } from "./KakaoMap";
 
 describe("KakaoMap", () => {

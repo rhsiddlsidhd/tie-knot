@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/ui/components/ui/button";
 import { NAVIGATION_BUTTONS } from "@/app/(preview)/preview/[publicKey]/_constants/navigation";
-import type { NavigationGeo } from "@/ui/hooks/useNavigationGeo";
+import type { NavigationGeo } from "@/client/hooks/useNavigationGeo";
 import Image from "next/image";
 import React from "react";
 

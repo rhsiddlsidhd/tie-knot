@@ -4,15 +4,13 @@ import { useActionState, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import {
-  createOrderAction,
-  type CreateOrderResult,
-} from "@/server/actions/create-order-action";
+import { createOrderAction } from "@/server/actions/create-order-action";
+import type { CreateOrderResult } from "@/domain/checkout";
 import type { ApiResponse } from "@/domain/error";
-import { useOrderStore } from "@/ui/stores/use-app-store";
-import { usePortOnePayment } from "@/ui/hooks/usePortOnePayment";
-import { useCheckoutData } from "@/ui/hooks/useCheckoutData";
-import { useCheckoutForm } from "@/ui/hooks/useCheckoutForm";
+import { useOrderStore } from "@/client/stores/useOrderStore";
+import { usePortOnePayment } from "../_hooks/usePortOnePayment";
+import { useCheckoutData } from "@/client/hooks/useCheckoutData";
+import { useCheckoutForm } from "../_hooks/useCheckoutForm";
 import { CheckoutForm } from "./CheckoutForm";
 import { ROUTES } from "@/domain/route";
 import { RetryPaymentCard } from "./RetryPaymentCard";
@@ -41,7 +39,7 @@ const CheckoutFormSection = () => {
     onError: setErrorMessage,
   });
 
-  // 결제 진행 중/실패/완료 상태는 useCheckoutData가 order.store의 paymentStatus를
+  // 결제 진행 중/실패/완료 상태는 useCheckoutData가 주문 스토어의 paymentStatus를
   // 직접 참조해 "주문 없음" 오탐 리다이렉트를 알아서 가드한다(OrderSummary도 동일).
   const { data: order, loading } = useCheckoutData();
 

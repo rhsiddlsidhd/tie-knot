@@ -13,7 +13,7 @@ import {
   EmptyDescription,
   EmptyContent,
 } from "@/ui/components/ui/empty";
-import { fetcher } from "@/ui/fetcher";
+import { fetcher } from "@/client/fetcher";
 import type { ErrorPayload } from "@/domain/error";
 import type { OrderListPage, OrderStatus } from "@/domain/order";
 import type { ProductCategory } from "@/domain/product-category";

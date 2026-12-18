@@ -12,20 +12,9 @@ import { categoryRequiresShipping } from "@/domain/product-category";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { createOrderSchema } from "@/domain/schemas/order";
 import type { PayMethod } from "@/domain/payment";
+import type { CreateOrderResult } from "@/domain/checkout";
 import type { ProductCategory } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
-type CreateOrderResult = {
-  merchantUid: string;
-  finalPrice: number;
-  payMethod: PayMethod;
-  buyerName: string;
-  buyerEmail: string;
-  buyerPhone: string;
-  title: string;
-  userId: string;
-  productId: string;
-  message: string;
-};
 
 const createOrderAction = async (
   _prev: unknown,
@@ -108,4 +97,4 @@ const createOrderAction = async (
   }
 };
 
-export { createOrderAction, type CreateOrderResult };
+export { createOrderAction };

@@ -13,7 +13,7 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographyP } from "@/ui/components/atoms/TypographyP";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { DELIVERY_FEE, formatPriceWithComma } from "@/domain/price";
-import { useCheckoutData } from "@/ui/hooks/useCheckoutData";
+import { useCheckoutData } from "@/client/hooks/useCheckoutData";
 
 const OrderSummary = () => {
   const { data, loading } = useCheckoutData();

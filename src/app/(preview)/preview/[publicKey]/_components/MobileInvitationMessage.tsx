@@ -7,7 +7,7 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Separator } from "@/ui/components/ui/separator";
 import { EyebrowSection } from "./EyebrowSection";
 
-import { useGuestbookModalStore } from "@/ui/stores/use-app-store";
+import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
 import type { MobileInvitationMessageMappedProps } from "../_utils/mobileInvitationMessage.mapper";
 
 const pinMessage = [

@@ -22,7 +22,7 @@ const { setIsOpenMock } = vi.hoisted(() => ({
   setIsOpenMock: vi.fn(),
 }));
 
-vi.mock("@/ui/stores/use-app-store", () => ({
+vi.mock("@/client/stores/useGuestbookModalStore", () => ({
   useGuestbookModalStore: (
     selector: (state: {
       setIsOpen: typeof setIsOpenMock;

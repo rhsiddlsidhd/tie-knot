@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 // 이미지 업로드는 CloudinaryWidget 어댑터를 사용한다 — 외부 Cloudinary SDK 경계만
 // Mock으로 대체하고, 이 테스트는 ImagesSection이 thumbnail/gallery props를
 // 각 ImageField에 올바르게 전달하는지만 검증한다.
-vi.mock("@/adapters/browser/cloudinary/widget", () => ({
+vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
     onUpload,
     children,

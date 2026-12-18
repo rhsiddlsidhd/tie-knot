@@ -3,7 +3,7 @@
 ## 조회 경로
 
 서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 페이지 이동·검색·정렬·필터에 따라 바뀌는 관리자 목록은 첫 조회부터 브라우저에서 불러온다.
-[useOffsetList](../../src/ui/hooks/useOffsetList.ts)가 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/ui/fetcher.ts)가 목록 API를 호출한다.
+[useOffsetList](../../src/client/hooks/useOffsetList.ts)가 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/client/fetcher.ts)가 목록 API를 호출한다.
 
 ## DB와 외부 연동
 

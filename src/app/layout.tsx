@@ -3,7 +3,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Gowun_Batang, Noto_Sans_KR } from "next/font/google";
 import { Toaster } from "sonner";
-import { StoreProvider } from "@/ui/stores/provider";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 
 const notoSansKR = Noto_Sans_KR({
   subsets: ["latin"],

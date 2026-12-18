@@ -2,7 +2,7 @@
 
 import { FilterSelect } from "@/ui/components/atoms/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
-import { useOffsetList } from "@/ui/hooks/useOffsetList";
+import { useOffsetList } from "@/client/hooks/useOffsetList";
 import type { AdminProductSortKey, Product } from "@/domain/product";
 import {
   ADMIN_PRODUCT_SOFT_DELETED_VALUES,

@@ -28,7 +28,7 @@ describe("POST /api/webhooks/portone", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv("PORTONE_WEBHOOK_SECRET", "webhook-secret");
-    vi.stubEnv("NEXT_PUBLIC_PORTONE_STORE_ID", "store-1");
+    vi.stubEnv("PORTONE_WEBHOOK_STORE_ID", "store-1");
     isUnrecognizedWebhook.mockReturnValue(false);
   });
 
@@ -86,7 +86,7 @@ describe("POST /api/webhooks/portone", () => {
     expect(syncPayment).not.toHaveBeenCalled();
   });
 
-  it.each(["PORTONE_WEBHOOK_SECRET", "NEXT_PUBLIC_PORTONE_STORE_ID"])(
+  it.each(["PORTONE_WEBHOOK_SECRET", "PORTONE_WEBHOOK_STORE_ID"])(
     "%s 설정이 없으면 503으로 차단한다",
     async (missingEnv) => {
       vi.stubEnv(missingEnv, "");

@@ -11,5 +11,11 @@ const getMetadataBaseUrl = () => {
 
 const getCronSecret = () => process.env.CRON_SECRET;
 const getPortOneWebhookSecret = () => process.env.PORTONE_WEBHOOK_SECRET;
+const getPortOneWebhookStoreId = () => process.env.PORTONE_WEBHOOK_STORE_ID;
 
-export { getMetadataBaseUrl, getCronSecret, getPortOneWebhookSecret };
+export {
+  getMetadataBaseUrl,
+  getCronSecret,
+  getPortOneWebhookSecret,
+  getPortOneWebhookStoreId,
+};

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/ui/components/ui/button";
 import { CreditCard } from "lucide-react";
-import { useOrderStore } from "@/ui/stores/use-app-store";
+import { useOrderStore } from "@/client/stores/useOrderStore";
 import type { OrderJson } from "@/domain/order";
 import type { CheckoutItem } from "@/domain/checkout";
 import { ROUTES } from "@/domain/route";
@@ -75,7 +75,7 @@ const PaymentButton = ({ order }: { order: OrderJson }) => {
       userId: order.userId,
       productId: order.product.productId.toString(),
       // CreateOrderResult가 요구하는 필드지만 triggerPayment는 읽지 않는다
-      // (src/ui/hooks/usePortOnePayment.ts) — 타입만 맞추는 고정 문자열.
+      // (src/app/(checkout)/payment/_hooks/usePortOnePayment.ts) — 타입만 맞추는 고정 문자열.
       message: "재결제를 진행합니다.",
     });
     router.push(ROUTES.payment.root);

@@ -11,13 +11,13 @@ vi.mock("@/server/actions/create-product-action", () => ({
   createProductAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
-vi.mock("@/ui/hooks/usePremiumFeatures", () => ({
+vi.mock("@/client/hooks/usePremiumFeature", () => ({
   usePremiumFeature: () => ({
     premiumFeatures: [] as unknown[],
     loading: false,
   }),
 }));
-vi.mock("@/ui/hooks/useImageList", () => ({
+vi.mock("@/client/hooks/useImageList", () => ({
   useImageList: () => ({
     items: [] as unknown[],
     add: vi.fn(),

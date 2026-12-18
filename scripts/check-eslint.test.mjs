@@ -19,6 +19,7 @@ const probeFiles = [
   "src/server/data/lint-probe.ts",
   "src/server/http/lint-probe.ts",
   "src/client/lint-probe.ts",
+  "src/client/integrations/lint-probe.ts",
   "src/ui/components/molecules/LintProbe.tsx",
 ];
 
@@ -106,7 +107,7 @@ for (const area of ["db", "integrations"]) {
     for (const path of [
       "@/server/data/auth",
       `${src}/app/layout`,
-      "@/ui/fetcher",
+      "@/client/fetcher",
       `@/server/${other}`,
       `${src}/server/${other}`,
     ]) {
@@ -142,12 +143,12 @@ for (const area of ["data", "http", "actions"]) {
     await checkPath("@/domain/product", true);
     await checkPath("../../lib/cn", true);
     await checkPath("../../app/layout", false);
-    await checkPath("@/ui/fetcher", false);
+    await checkPath("@/client/fetcher", false);
     await checkPath("../db/order", area === "data");
     await checkPath(bankIntegration, area === "data");
     await checkPath("@/server/data/auth", area !== "http");
     await checkPath("../http/response", area !== "data");
-    await checkPath("@/server/actions/create-order-action", area === "actions");
+    await checkPath("@/server/actions/create-order-action", false);
     await check(file, marker, ["no-restricted-syntax"]);
   });
 }
@@ -163,7 +164,7 @@ test("app은 DB와 연동 모듈의 타입도 DAL을 거쳐야 한다", async ()
   );
   await check(
     file,
-    'import "@/server/data/auth"; import "@/server/http/response"; import "@/server/actions/create-order-action";',
+    'import "@/server/data/auth"; import "@/server/http/response"; import "@/server/actions/create-order-action"; import "@/client/fetcher";',
   );
 });
 
@@ -177,13 +178,49 @@ test("app 단위 테스트는 외부 연동 대역을, DB 통합 테스트는 �
   );
 });
 
-test("client는 서버에서 공개 Action만 가져올 수 있다", async () => {
+test("client는 같은 영역과 domain, lib, 공개 Action만 가져온다", async () => {
   const file = "src/client/lint-probe.ts";
-  await check(file, `import "${bankIntegration}";`, restrictedPath);
-  await check(file, 'import "../server/db/order";', restrictedPath);
-  await check(file, 'import "@/server/data/auth";', restrictedPath);
-  await check(file, 'import "../server/http/response";', restrictedPath);
-  await check(file, 'import "@/server/actions/create-order-action";');
+  for (const path of [
+    bankIntegration,
+    "../server/db/order",
+    "@/server/data/auth",
+    "../server/http/response",
+    "@/app/layout",
+    "../ui/components/ui/button",
+    "@test/support/factories/build-order-input",
+  ]) {
+    await check(
+      file,
+      `import "client-only"; import "${path}";`,
+      restrictedPath,
+    );
+  }
+  await check(
+    file,
+    'import "client-only"; import "@/domain/product"; import "../lib/cn"; import "@/client/fetcher"; import "@/server/actions/create-order-action"; import "../server/actions/complete-payment-action";',
+  );
+});
+
+test("client와 브라우저 연동 모듈은 client-only 또는 use client를 명시한다", async () => {
+  for (const file of [
+    "src/client/lint-probe.ts",
+    "src/client/integrations/lint-probe.ts",
+  ]) {
+    await check(file, 'import "react";', ["no-restricted-syntax"]);
+    await check(file, 'import "client-only";');
+    await check(file, '"use client";');
+    await check(file, '"use client"; import "server-only";', [
+      "no-restricted-imports",
+    ]);
+  }
+});
+
+test("Proxy에서 공개 Action을 직접 가져올 수 없다", async () => {
+  await check(
+    "src/proxy.ts",
+    'import "./server/actions/create-order-action";',
+    restrictedPath,
+  );
 });
 
 test("공용 UI는 Action을 포함한 모든 서버 모듈을 가져올 수 없다", async () => {
@@ -197,11 +234,6 @@ test("공용 UI는 Action을 포함한 모든 서버 모듈을 가져올 수 없
   );
   await check(file, 'import "../../../server/data/product";', restrictedPath);
   await check(file, 'import "@/server/http/response";', restrictedPath);
-  await check(
-    "src/ui/fetcher.ts",
-    'import "@/server/actions/create-order-action";',
-    restrictedPath,
-  );
 });
 
 test("서버 Action의 use server 지시문만으로 server-only를 대신할 수 없다", async () => {
@@ -244,7 +276,7 @@ for (const area of ["domain", "lib"]) {
       "@/app/layout",
       "../proxy",
       "@/server/db/product",
-      "../ui/fetcher",
+      "../client/fetcher",
       "@test/support/factories/build-order-input",
     ]) {
       await check(file, `import "${path}";`, ["import/no-restricted-paths"]);
@@ -503,13 +535,14 @@ test("공개 Server Action에만 Action 접미사를 요구한다", async () => 
 test("허용 영역 밖에서는 NODE_ENV와 공개 값도 직접 읽을 수 없다", async () => {
   for (const file of [
     "src/app/layout.tsx",
-    "src/ui/fetcher.ts",
+    "src/client/fetcher.ts",
     "src/lib/lint-probe.ts",
     "src/proxy.ts",
   ]) {
     await check(
       file,
-      'console.log(process.env.NODE_ENV, process["env"].NEXT_PUBLIC_KEY);',
+      (file.startsWith("src/client/") ? 'import "client-only";' : "") +
+        'console.log(process.env.NODE_ENV, process["env"].NEXT_PUBLIC_KEY);',
       ["no-restricted-properties", "no-restricted-properties"],
     );
   }
@@ -523,12 +556,12 @@ test("허용 영역 밖에서는 NODE_ENV와 공개 값도 직접 읽을 수 없
     'import "server-only"; console.log(process.env.SECRET);',
     ["no-restricted-properties"],
   );
-  await check("src/ui/fetcher.test.ts", "console.log(process.env.SECRET);");
+  await check("src/client/fetcher.test.ts", "console.log(process.env.SECRET);");
 });
 
 test("서버는 비공개 설정을 읽고 브라우저 어댑터는 공개 설정과 빌드 모드만 읽는다", async () => {
   const server = "src/server/data/lint-probe.ts";
-  const browser = "src/adapters/browser/portone/request-payment.ts";
+  const browser = "src/client/integrations/portone/request-payment.ts";
   await check(server, 'import "server-only"; console.log(process.env.SECRET);');
   await check(
     server,
@@ -537,35 +570,42 @@ test("서버는 비공개 설정을 읽고 브라우저 어댑터는 공개 설�
   );
   await check(
     browser,
-    "console.log(process.env.NEXT_PUBLIC_KEY, process.env.NODE_ENV);",
+    'import "client-only"; console.log(process.env.NEXT_PUBLIC_KEY, process.env.NODE_ENV);',
   );
-  await check(browser, "console.log(process.env.SECRET);", [
-    "no-restricted-syntax",
-  ]);
+  await check(
+    browser,
+    'import "client-only"; console.log(process.env.SECRET);',
+    ["no-restricted-syntax"],
+  );
 });
 
 test("공용 UI와 primitive는 별칭과 상대 경로로도 브라우저 상태나 어댑터를 참조하지 않는다", async () => {
+  const restrictedClient = [
+    "@typescript-eslint/no-restricted-imports",
+    ...restrictedPath,
+  ];
   for (const file of [
     `${atoms}/LintProbe.tsx`,
     "src/ui/components/ui/sidebar.tsx",
   ]) {
     for (const path of [
-      "ui/hooks/useMobile",
-      "ui/stores/use-app-store",
-      "ui/context/productFilter/reducer",
-      "ui/fetcher",
-      "adapters/browser/cloudinary/widget",
-      "app/layout",
+      "client/hooks/useIsMobile",
+      "client/stores/useOrderStore",
+      "client/context/product-filter/reducer",
+      "client/fetcher",
+      "client/integrations/cloudinary/CloudinaryWidget",
     ]) {
       for (const prefix of ["@/", "../../../"]) {
-        await check(file, `import "${prefix}${path}";`, restrictedPath);
+        await check(file, `import "${prefix}${path}";`, restrictedClient);
       }
     }
     await check(
       file,
-      'import type { ProductFilterState } from "../../context/productFilter/type"; export type { ProductFilterState };',
-      restrictedPath,
+      'import type { ProductFilterState } from "../../../client/context/product-filter/type"; export type { ProductFilterState };',
+      restrictedClient,
     );
+    await check(file, 'import "@/app/layout";', restrictedPath);
+    await check(file, 'import "../../../app/layout";', restrictedPath);
     await check(file, 'import "@/lib/cn"; import "../ui/button";');
   }
 });
@@ -641,6 +681,6 @@ test("동적 import에도 공용 UI의 조회·라우터·스토어 경계를 �
   ]) {
     await check(file, `import("${path}");`, ["no-restricted-syntax"]);
   }
-  await check(file, 'import("@/ui/hooks/useMobile");', restrictedPath);
+  await check(file, 'import("@/client/hooks/useIsMobile");', restrictedPath);
   await check(file, 'import("next/image");');
 });

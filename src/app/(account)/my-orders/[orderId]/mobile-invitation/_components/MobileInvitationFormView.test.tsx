@@ -4,15 +4,15 @@ import userEvent from "@testing-library/user-event";
 import type { MobileInvitationEditor } from "@/domain/mobile-invitation";
 import type { BanksResponse } from "@/domain/schemas/bank";
 import type { SubwayStationsResponse } from "@/domain/schemas/subway";
-import type { ImageItem } from "@/ui/hooks/useImageList";
+import type { ImageItem } from "@/client/hooks/useImageList";
 
 // 하위 Section들이 쓰는 외부 SDK 경계(Daum 주소 팝업, Cloudinary 업로드 위젯)만
 // Mock으로 대체한다 — MobileInvitationFormView 자체는 실제 Section들을 그대로
 // 렌더해 조합(props 전달·조건부 렌더링)을 검증한다.
-vi.mock("@/adapters/browser/daum/useDaumPopup", () => ({
+vi.mock("@/client/integrations/daum/useDaumPopup", () => ({
   useDaumPopup: () => ({ address: "", handleDaumAddressPopup: vi.fn() }),
 }));
-vi.mock("@/adapters/browser/cloudinary/widget", () => ({
+vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
     children,
   }: {

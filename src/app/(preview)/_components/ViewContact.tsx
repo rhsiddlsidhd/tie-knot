@@ -9,7 +9,7 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import React from "react";
 
 import { PersonValueCard } from "@/ui/components/molecules/PersonValueCard";
-import { useCopy } from "@/ui/hooks/useCopy";
+import { useCopy } from "@/client/hooks/useCopy";
 
 // Contact 타입을 컴포넌트 내에서 직접 정의하여 의존성 제거
 interface Contact {

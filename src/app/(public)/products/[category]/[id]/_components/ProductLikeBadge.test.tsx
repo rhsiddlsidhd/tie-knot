@@ -12,7 +12,7 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn() },
 }));
 
-vi.mock("@/ui/hooks/useAuth", () => ({
+vi.mock("@/client/hooks/useAuth", () => ({
   useAuth: useAuthMock,
 }));
 

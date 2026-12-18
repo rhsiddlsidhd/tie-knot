@@ -12,13 +12,14 @@ vi.mock("sonner", () => ({
 import { deleteGuestbookAction } from "@/server/actions/delete-guestbook-action";
 import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
-import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
-import { StoreProvider } from "@/ui/stores/provider";
 import {
-  GuestbookDemoProvider,
-  useGuestbookDemo,
-} from "@/ui/context/guestbookDemo/provider";
-import { initialGuestbookDemoState } from "@/ui/context/guestbookDemo/reducer";
+  createAppStore,
+  type AppStoreApi,
+} from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
+import { GuestbookDemoProvider } from "@/client/context/guestbook-demo/GuestbookDemoProvider";
+import { useGuestbookDemo } from "@/client/context/guestbook-demo/useGuestbookDemo";
+import { initialGuestbookDemoState } from "@/client/context/guestbook-demo/reducer";
 import { DeleteGuestbookFormSection } from "./DeleteGuestbookFormSection";
 
 const TARGET_ID = initialGuestbookDemoState.entries[0].id;

@@ -8,10 +8,10 @@ import {
 } from "@/ui/components/ui/card";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
-import { CloudinaryWidget } from "@/adapters/browser/cloudinary/widget";
+import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
 import { ImageField } from "@/ui/components/molecules/ImageField";
 
-import type { useImageList } from "@/ui/hooks/useImageList";
+import type { useImageList } from "@/client/hooks/useImageList";
 
 interface ImagesSectionProps {
   thumbnail: ReturnType<typeof useImageList>;

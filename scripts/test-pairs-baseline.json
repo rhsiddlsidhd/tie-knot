@@ -1,5 +1,4 @@
 [
-  "src/adapters/browser/kakao/useKakaoLoader.ts",
   "src/app/(account)/my-orders/_components/MyOrdersTemplate.tsx",
   "src/app/(account)/my-orders/_components/OrderFilters.tsx",
   "src/app/(account)/my-profile/_components/MyProfileTemplate.tsx",
@@ -27,15 +26,5 @@
   "src/app/(public)/products/[category]/_components/ProductCatalogTemplate.tsx",
   "src/app/api/auth/me/route.ts",
   "src/app/api/premium-features/route.ts",
-  "src/app/api/subway/route.ts",
-  "src/ui/context/guestbookDemo/provider.tsx",
-  "src/ui/context/productFilter/provider.tsx",
-  "src/ui/hooks/useFetchMobileInvitation.ts",
-  "src/ui/hooks/useIntervalIndex.ts",
-  "src/ui/hooks/useSuggestProducts.ts",
-  "src/ui/stores/app.store.ts",
-  "src/ui/stores/provider.tsx",
-  "src/ui/stores/slices/guestbook-modal.slice.ts",
-  "src/ui/stores/slices/order.slice.ts",
-  "src/ui/stores/use-app-store.ts"
+  "src/app/api/subway/route.ts"
 ]

@@ -1,6 +1,6 @@
 "use client";
 
-import { isDevelopment } from "@/adapters/browser/is-development";
+import { isDevelopment } from "@/client/integrations/next/is-development";
 import { ErrorFallback } from "@/ui/components/organisms/ErrorFallback";
 interface ErrorProps {
   error: Error & { digest?: string };

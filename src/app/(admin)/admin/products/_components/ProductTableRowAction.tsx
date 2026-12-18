@@ -6,7 +6,7 @@ import type { ProductTableRowProps } from "./ProductTableRow";
 import { Button } from "@/ui/components/ui/button";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { ProductPermanentDeleteDialog } from "./ProductPermanentDeleteDialog";
-import { useAdminModalStore } from "@/ui/stores/use-app-store";
+import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
 import { Edit, RotateCcw, Trash2 } from "lucide-react";
 import React, { useState } from "react";
 import { toast } from "sonner";

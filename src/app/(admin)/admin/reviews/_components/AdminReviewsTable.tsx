@@ -4,7 +4,7 @@ import { TableCell, TableRow } from "@/ui/components/ui/table";
 import { FilterSelect } from "@/ui/components/atoms/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
-import { useOffsetList } from "@/ui/hooks/useOffsetList";
+import { useOffsetList } from "@/client/hooks/useOffsetList";
 import type { AdminReviewListItem, AdminReviewSortKey } from "@/domain/review";
 import { ADMIN_REVIEW_SORT_KEYS, REVIEW_RATING_MAX } from "@/domain/review";
 import { formatKstDate } from "@/lib/date";

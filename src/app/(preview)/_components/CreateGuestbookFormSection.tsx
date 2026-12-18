@@ -9,8 +9,8 @@ import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
 import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
 import { hasFieldErrors } from "@/domain/error";
-import { useGuestbookDemo } from "@/ui/context/guestbookDemo/provider";
-import { useGuestbookModalStore } from "@/ui/stores/use-app-store";
+import { useGuestbookDemo } from "@/client/context/guestbook-demo/useGuestbookDemo";
+import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
 import { CreateGuestbookForm } from "./CreateGuestbookForm";
 interface Payload {
   publicKey: string;

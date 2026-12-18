@@ -16,7 +16,7 @@ import { Badge } from "@/ui/components/ui/badge";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
-import { useSuggestProducts } from "@/ui/hooks/useSuggestProducts";
+import { useSuggestProducts } from "../_hooks/useSuggestProducts";
 
 import type { Dispatch } from "react";
 import { useState } from "react";
@@ -24,7 +24,7 @@ import { useState } from "react";
 import type {
   ProductFilterState,
   ProductFilterAction,
-} from "@/ui/context/productFilter/type";
+} from "@/client/context/product-filter/type";
 import type { Product, ProductSortType } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 

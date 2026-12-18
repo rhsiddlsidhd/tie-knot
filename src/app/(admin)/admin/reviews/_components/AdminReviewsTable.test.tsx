@@ -7,7 +7,7 @@ const { useOffsetListMock, deleteReviewByAdminMock } = vi.hoisted(() => ({
   deleteReviewByAdminMock: vi.fn(),
 }));
 
-vi.mock("@/ui/hooks/useOffsetList", () => ({
+vi.mock("@/client/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
 vi.mock("@/server/actions/delete-review-by-admin-action", () => ({

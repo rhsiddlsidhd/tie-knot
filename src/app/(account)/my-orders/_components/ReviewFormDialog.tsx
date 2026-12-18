@@ -17,11 +17,11 @@ import {
 } from "@/ui/components/ui/dialog";
 import { TextareaField } from "@/ui/components/molecules/TextareaField";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
-import { CloudinaryWidget } from "@/adapters/browser/cloudinary/widget";
+import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
 import { ImageField } from "@/ui/components/molecules/ImageField";
 import { REVIEW_RATING_MAX } from "@/domain/review";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
-import { useImageList } from "@/ui/hooks/useImageList";
+import { useImageList } from "@/client/hooks/useImageList";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import type { OrderReviewSummary } from "@/domain/order";

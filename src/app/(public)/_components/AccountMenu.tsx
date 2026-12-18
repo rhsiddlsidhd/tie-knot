@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { NavigationIcon } from "@/ui/components/atoms/NavigationIcon";
 import React from "react";
-import { useAuth } from "@/ui/hooks/useAuth";
+import { useAuth } from "@/client/hooks/useAuth";
 import { useLogout } from "../_hooks/useLogout";
 import { Button } from "@/ui/components/ui/button";
 import {

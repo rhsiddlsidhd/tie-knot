@@ -9,7 +9,7 @@ const onRefreshed = vi.hoisted(() => vi.fn());
 const toastErrorMock = vi.hoisted(() => vi.fn());
 const toastSuccessMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@/ui/stores/use-app-store", () => ({
+vi.mock("@/client/stores/useAdminModalStore", () => ({
   useAdminModalStore: (selector: (state: unknown) => unknown) =>
     selector({ openModal: openModalMock }),
 }));

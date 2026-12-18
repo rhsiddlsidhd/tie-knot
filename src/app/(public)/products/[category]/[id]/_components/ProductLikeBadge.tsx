@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Badge } from "@/ui/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { toggleProductLikeAction } from "@/server/actions/toggle-product-like-action";
-import { useAuth } from "@/ui/hooks/useAuth";
+import { useAuth } from "@/client/hooks/useAuth";
 interface ProductLikeBadgeProps {
   productId: string;
   productLikes: string[];

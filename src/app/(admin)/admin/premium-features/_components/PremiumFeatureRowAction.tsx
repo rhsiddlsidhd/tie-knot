@@ -10,7 +10,7 @@ import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
-import { useAdminModalStore } from "@/ui/stores/use-app-store";
+import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
 
 const PremiumFeatureRowAction = ({
   premiumFeature,
