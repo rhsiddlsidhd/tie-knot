@@ -1,6 +1,11 @@
 import "server-only";
 import mongoose from "mongoose";
 
+// connection.transaction 안에서 session을 생략한 쓰기도 함께 롤백한다.
+mongoose.set("transactionAsyncLocalStorage", true);
+// 개별 쿼리에서 옵션을 빠뜨려도 갱신한 필드의 스키마를 검증한다.
+mongoose.set("runValidators", true);
+
 // 1. 캐시 객체의 타입을 정의합니다.
 interface MongooseCache {
   conn: typeof mongoose | null;

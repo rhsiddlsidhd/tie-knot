@@ -145,8 +145,17 @@ const OrderSchema = new Schema<OrderDocument>(
     // 서비스 검증을 거치지 않은 주문도 상품 카테고리에 따라 배송지 누락을 막는다.
     shipping: {
       type: ShippingInfoSchema,
-      required: function (this: OrderDocument) {
-        return categoryRequiresShipping(this.product.category);
+      required: function (
+        this: OrderDocument | mongoose.Query<unknown, OrderDocument>,
+      ) {
+        // 쿼리에서 카테고리를 확인할 수 없으면 배송지를 필수로 유지한다.
+        const category =
+          this instanceof mongoose.Query
+            ? (this.get("product.category") ??
+              this.get("product")?.category ??
+              this.getFilter()["product.category"])
+            : this.product.category;
+        return categoryRequiresShipping(category);
       },
     },
     finalPrice: { type: Number, required: true },

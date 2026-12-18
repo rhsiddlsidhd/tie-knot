@@ -32,8 +32,17 @@ const DiscountSchema = new Schema(
       default: 0,
       min: 0,
       validate: {
-        validator(this: Partial<Discount>, value: number) {
-          return this.discountType !== DISCOUNT_TYPE.RATE || value <= 1;
+        validator(
+          this: Partial<Discount> | mongoose.Query<unknown, ProductDocument>,
+          value: number,
+        ) {
+          // 부분 갱신에서는 변경값이나 필터로 정액 할인임이 확인될 때만 1 초과를 허용한다.
+          const discountType =
+            this instanceof mongoose.Query
+              ? (this.get("discount.discountType") ??
+                this.getFilter()["discount.discountType"])
+              : this.discountType;
+          return discountType === DISCOUNT_TYPE.AMOUNT || value <= 1;
         },
         message: "할인율은 100% 이하여야 합니다.",
       },

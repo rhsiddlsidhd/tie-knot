@@ -1,0 +1,52 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { OrderModel } from "@/models/order.model";
+
+beforeEach(() => {
+  vi.spyOn(OrderModel.collection, "findOneAndUpdate").mockResolvedValue(null);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+it("상품을 함께 수정하지 않아도 유효한 배송지로 변경할 수 있다", async () => {
+  const shipping = {
+    receiver: "김철수",
+    phone: "010-1234-5678",
+    address: "서울시 강남구",
+    addressDetail: "101호",
+  };
+
+  await expect(
+    OrderModel.findOneAndUpdate(
+      {},
+      { $set: { shipping } },
+      { runValidators: true },
+    ),
+  ).resolves.toBeNull();
+});
+
+it("배송이 필요한 상품의 배송지를 제거하면 거부한다", async () => {
+  await expect(
+    OrderModel.findOneAndUpdate(
+      { "product.category": "favor" },
+      { $unset: { shipping: 1 } },
+      { runValidators: true },
+    ),
+  ).rejects.toMatchObject({
+    errors: {
+      shipping: { kind: "required", message: "Path `shipping` is required." },
+    },
+  });
+});
+
+it("모바일초대장으로 한정한 주문은 배송지를 제거할 수 있다", async () => {
+  await expect(
+    OrderModel.findOneAndUpdate(
+      { "product.category": MOBILE_INVITATION_CATEGORY },
+      { $unset: { shipping: 1 } },
+      { runValidators: true },
+    ),
+  ).resolves.toBeNull();
+});
