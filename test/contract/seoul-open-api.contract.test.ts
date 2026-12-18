@@ -4,7 +4,7 @@ import {
   SubwayStationLineRowSchema,
   SubwayStationRowSchema,
 } from "@/core/schemas/response/subway.schema";
-import { requireEnv } from "./require-env";
+import { requireEnv } from "@test/support/contract/require-env";
 
 const nonEmptyString = expect.stringMatching(/\S/);
 

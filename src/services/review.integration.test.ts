@@ -1,12 +1,10 @@
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
-import {
-  buildOrderInput,
-  buildProductInput,
-  buildUserInput,
-  clearCollections,
-} from "@test/support";
+import { buildOrderInput } from "@test/support/factories/build-order-input";
+import { buildProductInput } from "@test/support/factories/build-product-input";
+import { buildUserDocumentInput } from "@test/support/factories/user";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import type { AppError } from "@/core/domain/error";
 import { OrderModel } from "@/models/order.model";
 import { ProductModel } from "@/models/product.model";
@@ -250,7 +248,9 @@ describe("review", () => {
 
   describe("getProductReviewsPageService", () => {
     it("작성자 이름을 마스킹하고 조회자 기준 isOwner를 계산한다", async () => {
-      const author = await UserModel.create(buildUserInput({ name: "김민준" }));
+      const author = await UserModel.create(
+        buildUserDocumentInput({ name: "김민준" }),
+      );
       const { order } = await createOrder({ userId: author._id.toString() });
       await createReviewService({
         orderId: order._id.toString(),
@@ -322,12 +322,14 @@ describe("review", () => {
 
   describe("getAdminReviewsPageService", () => {
     const createReviewFixture = async (overrides?: {
-      userInput?: Parameters<typeof buildUserInput>[0];
+      userInput?: Parameters<typeof buildUserDocumentInput>[0];
       productInput?: Parameters<typeof buildProductInput>[0];
       rating?: number;
       content?: string;
     }) => {
-      const user = await UserModel.create(buildUserInput(overrides?.userInput));
+      const user = await UserModel.create(
+        buildUserDocumentInput(overrides?.userInput),
+      );
       await createProductService(buildProductInput(overrides?.productInput));
       const product = await ProductModel.findOne({
         title: overrides?.productInput?.title ?? "테스트 샘플 상품",

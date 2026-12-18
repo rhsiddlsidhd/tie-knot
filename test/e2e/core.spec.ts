@@ -1,19 +1,25 @@
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "./fixtures";
+import {
+  admin,
+  buyer,
+  checkoutProductId,
+  PORTONE_PORT,
+} from "@test/support/e2e/environment.mjs";
+import { expect, test } from "@test/support/playwright/fixtures";
 
 async function loginAsAdmin(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("이메일").fill("admin-e2e@example.com");
-  await page.getByLabel("비밀번호").fill("Admin-e2e1!");
+  await page.getByLabel("이메일").fill(admin.email);
+  await page.getByLabel("비밀번호").fill(admin.password);
   await page.getByRole("button", { name: "로그인" }).click();
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
 }
 
 async function loginAsUser(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("이메일").fill("user-e2e@example.com");
-  await page.getByLabel("비밀번호").fill("User-e2e1!");
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill(buyer.password);
   await page.getByRole("button", { name: "로그인" }).click();
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
 }
@@ -172,13 +178,13 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   });
 
   await loginAsUser(page);
-  await page.evaluate(() => {
+  await page.evaluate((productId) => {
     sessionStorage.setItem(
       "order-storage",
       JSON.stringify({
         state: {
           order: {
-            productId: "64b000000000000000000001",
+            productId,
             category: "mobile-invitation",
             title: "E2E 결제 상품",
             thumbnail:
@@ -195,7 +201,7 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
         version: 1,
       }),
     );
-  });
+  }, checkoutProductId);
   await page.goto("/payment");
 
   await page.getByLabel("이름").fill("테스트 구매자");
@@ -205,6 +211,18 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   await page.keyboard.press("End");
   const paymentButton = page.getByRole("button", { name: "결제하기" });
   await expect(paymentButton).toBeVisible();
+  // 브라우저 SDK 대역이 복귀 URL을 열 때 실제 주문 번호로 결제를 승인한다.
+  await page.route("**/payment-result?*", async (route) => {
+    const paymentId = new URL(route.request().url()).searchParams.get(
+      "paymentId",
+    );
+    if (!paymentId) throw new Error("결제 복귀 URL에 paymentId가 없습니다.");
+    const approval = await page.request.post(
+      `http://127.0.0.1:${PORTONE_PORT}/payments/${encodeURIComponent(paymentId)}`,
+    );
+    expect(approval.status()).toBe(204);
+    await route.continue();
+  });
   await paymentButton.click();
 
   await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {

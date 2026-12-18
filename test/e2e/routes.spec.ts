@@ -1,4 +1,5 @@
-import { expect, test } from "./fixtures";
+import { checkoutProductId } from "@test/support/e2e/environment.mjs";
+import { expect, test } from "@test/support/playwright/fixtures";
 
 const PUBLIC_ROUTES = [
   "/",
@@ -8,7 +9,7 @@ const PUBLIC_ROUTES = [
   "/search",
   "/products/mobile-invitation",
   "/products/favor",
-  "/products/mobile-invitation/64b000000000000000000001",
+  `/products/mobile-invitation/${checkoutProductId}`,
   "/login",
   "/signup",
   "/find-id",

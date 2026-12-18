@@ -21,12 +21,10 @@ import mongoose from "mongoose";
 import type * as AuthServiceModule from "@/services/auth";
 import type * as DashboardServiceModule from "@/services/dashboard";
 import { dbConnect } from "@/db/connect";
-import {
-  buildOrderInput,
-  buildProductInput,
-  buildUserInput,
-  clearCollections,
-} from "@test/support";
+import { buildOrderInput } from "@test/support/factories/build-order-input";
+import { buildProductInput } from "@test/support/factories/build-product-input";
+import { buildUserDocumentInput } from "@test/support/factories/user";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { OrderModel } from "@/models/order.model";
 import { ProductModel } from "@/models/product.model";
 
@@ -102,7 +100,7 @@ describe("(admin)/admin/dashboard/page — 통합(DB~page.tsx 데이터 배선)"
       { timestamps: false, overwriteImmutable: true },
     );
 
-    await UserModel.create(buildUserInput());
+    await UserModel.create(buildUserDocumentInput());
 
     const element = (await page()) as any;
 

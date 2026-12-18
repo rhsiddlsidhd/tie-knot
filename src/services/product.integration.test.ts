@@ -4,11 +4,11 @@ import { dbConnect } from "@/db/connect";
 import { FeatureModel } from "@/models/feature.model";
 import { createPremiumFeatureService } from "@/services/premiumFeature";
 import {
-  buildFeatureInput,
-  buildFeatureDocumentInput,
-  buildProductInput,
-  clearCollections,
-} from "@test/support";
+  buildPremiumFeatureInput,
+  buildPremiumFeatureDocumentInput,
+} from "@test/support/factories/premium-feature";
+import { buildProductInput } from "@test/support/factories/build-product-input";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/core/domain/error";
 import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
 import {
@@ -126,13 +126,13 @@ describe("product", () => {
 
   describe("getProductService", () => {
     it("존재하는 id면 상품을 리턴한다", async () => {
-      const input = buildProductInput();
+      const input = buildProductInput({ title: "조회 대상 상품" });
       await createProductService(input);
       const saved = await ProductModel.findOne({ title: input.title }).lean();
 
       const result = await getProductService(saved!._id.toString());
 
-      expect(result?.title).toBe(input.title);
+      expect(result?.title).toBe("조회 대상 상품");
     });
 
     it("존재하지 않는 id면 null을 리턴한다", async () => {
@@ -1733,7 +1733,9 @@ describe("featureProductBinding", () => {
   let featureId: string;
 
   beforeEach(async () => {
-    const feature = await createPremiumFeatureService(buildFeatureInput());
+    const feature = await createPremiumFeatureService(
+      buildPremiumFeatureInput(),
+    );
     featureId = String(feature._id);
   });
 
@@ -1768,7 +1770,7 @@ describe("featureProductBinding", () => {
         featureIds: [featureId],
       });
       const other = await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "OTHER" }),
+        buildPremiumFeatureDocumentInput({ code: "OTHER" }),
       );
       await createProduct("안 붙은 청첩장", {
         isPremium: true,
@@ -1951,7 +1953,7 @@ describe("featureProductBinding", () => {
   describe("attachPremiumFeatureToProductService", () => {
     it("기존 기능을 유지한 채 상품의 featureIds에 기능을 추가한다", async () => {
       const other = await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "OTHER" }),
+        buildPremiumFeatureDocumentInput({ code: "OTHER" }),
       );
       const productId = await createProduct("봄맞이 청첩장", {
         isPremium: true,
@@ -2018,7 +2020,7 @@ describe("featureProductBinding", () => {
   describe("detachPremiumFeatureFromProductService", () => {
     it("상품의 featureIds에서 기능을 뺀다", async () => {
       const other = await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "OTHER" }),
+        buildPremiumFeatureDocumentInput({ code: "OTHER" }),
       );
       const productId = await createProduct("봄맞이 청첩장", {
         isPremium: true,

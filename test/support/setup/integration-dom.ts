@@ -1,11 +1,11 @@
 import { afterAll, afterEach, beforeAll } from "vitest";
-import { server } from "../browser";
+import { mswServer } from "../fake-servers/msw-server";
 
 const nativeFetch = globalThis.fetch;
 const unhandled: string[] = [];
 
 beforeAll(() => {
-  server.listen({
+  mswServer.listen({
     onUnhandledRequest(request, print) {
       unhandled.push(request.method + " " + request.url);
       print.error();
@@ -22,7 +22,7 @@ beforeAll(() => {
 });
 
 afterEach(() => {
-  server.resetHandlers();
+  mswServer.resetHandlers();
   // SWR이 요청 오류를 처리해도 누락된 핸들러를 놓치지 않는다.
   if (unhandled.length) {
     throw new Error("MSW 미처리 요청 " + unhandled.splice(0).join(", "));
@@ -30,6 +30,6 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  server.close();
+  mswServer.close();
   globalThis.fetch = nativeFetch;
 });

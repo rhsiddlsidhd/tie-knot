@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import mongoose from "mongoose";
+import { seedDatabase } from "../test/support/e2e/database.mjs";
+import { createPortOneServer } from "../test/support/fake-servers/create-port-one-server.mjs";
+
+function captureInserts(t) {
+  const users = [];
+  const products = [];
+  for (const [name, documents] of [
+    ["users", users],
+    ["products", products],
+  ]) {
+    t.mock.method(
+      mongoose.connection.collection(name),
+      "insertOne",
+      async (document) => {
+        documents.push(document);
+        return { acknowledged: true, insertedId: document._id };
+      },
+    );
+  }
+  return { users, products };
+}
+
+test("초기 사용자는 탈퇴하지 않은 관리자와 구매자다", async (t) => {
+  const { users } = captureInserts(t);
+  await seedDatabase();
+  assert.deepEqual(users.map((user) => user.role).sort(), ["ADMIN", "USER"]);
+  for (const user of users) {
+    assert.equal(user.deletedAt, null);
+    assert.ok(!("isDelete" in user));
+  }
+});
+
+test("결제 상품은 청첩장으로 저장되고 상품 모델의 기본값을 갖는다", async (t) => {
+  const { products } = captureInserts(t);
+  await seedDatabase();
+  const checkout = products.find(
+    (product) => product.category === "mobile-invitation",
+  );
+  assert.equal(checkout.subCategory, "wedding");
+  assert.equal(checkout.theme, "default");
+  assert.equal(products.length, 2);
+  for (const product of products) assert.equal(product.likesCount, 0);
+});
+
+test("모델 검증이 실패하면 잘못된 상품을 저장하지 않는다", async (t) => {
+  const Product = mongoose.model("Product");
+  t.mock.method(Product.prototype, "validate", async () => {
+    throw new Error("검증 실패");
+  });
+  const { users, products } = captureInserts(t);
+  await assert.rejects(seedDatabase(), /검증 실패/);
+  assert.deepEqual(users, []);
+  assert.deepEqual(products, []);
+});
+
+test("결제한 주문만 PAID로 조회되고 초기화하면 다시 READY가 된다", async () => {
+  const order = {
+    finalPrice: 12000,
+    product: { title: "초대장", productId: "1" },
+  };
+  const { server, reset } = createPortOneServer(async (id) =>
+    id === "missing" ? null : order,
+  );
+  function request(method, id) {
+    return new Promise((resolve) => {
+      server.emit(
+        "request",
+        { method, url: `/payments/${id}` },
+        {
+          writeHead(status) {
+            this.status = status;
+            return this;
+          },
+          end(body) {
+            resolve({ status: this.status, payment: body && JSON.parse(body) });
+          },
+        },
+      );
+    });
+  }
+  assert.equal((await request("GET", "missing")).status, 404);
+  assert.equal((await request("GET", "a")).payment.status, "READY");
+  assert.equal((await request("POST", "a")).status, 204);
+  const { payment } = await request("GET", "a");
+  assert.equal(payment.status, "PAID");
+  assert.equal(payment.amount.paid, 12000);
+  assert.equal((await request("GET", "b")).payment.status, "READY");
+  reset();
+  assert.equal((await request("GET", "a")).payment.status, "READY");
+});

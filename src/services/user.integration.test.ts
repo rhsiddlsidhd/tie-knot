@@ -10,7 +10,11 @@ import {
 } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
-import { buildUserInput, clearCollections } from "@test/support";
+import {
+  buildUserInput,
+  buildUserDocumentInput,
+} from "@test/support/factories/user";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/core/domain/error";
 import { UserModel } from "@/models/user.model";
 import {
@@ -41,11 +45,11 @@ describe("user", () => {
 
   describe("createUser", () => {
     it("유저를 생성한다", async () => {
-      const input = buildUserInput();
+      const input = buildUserInput({ email: "new@example.com" });
 
       const created = await createUser(input);
 
-      expect(created.email).toBe(input.email);
+      expect(created.email).toBe("new@example.com");
       const saved = await UserModel.findOne({ email: input.email });
       expect(saved).not.toBeNull();
     });
@@ -81,7 +85,7 @@ describe("user", () => {
     it("등록된 이메일이면 배포 환경 origin으로 시작하는 절대 링크를 메일로 보낸다", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("DEPLOYMENT_BASE_URL", "https://tie-knot-pi.vercel.app");
-      const input = buildUserInput();
+      const input = buildUserDocumentInput();
       await UserModel.create(input);
 
       await requestPasswordResetService(input.email);
@@ -103,7 +107,7 @@ describe("user", () => {
     it("개발 환경이면 BASE_URL origin으로 시작하는 링크를 메일로 보낸다", async () => {
       vi.stubEnv("NODE_ENV", "development");
       vi.stubEnv("BASE_URL", "http://localhost:3000");
-      const input = buildUserInput();
+      const input = buildUserDocumentInput();
       await UserModel.create(input);
 
       await requestPasswordResetService(input.email);
@@ -128,7 +132,7 @@ describe("user", () => {
       });
 
       const createUserRequestedAt = async (requestedAt: string) => {
-        const input = buildUserInput();
+        const input = buildUserDocumentInput();
         const user = await UserModel.create(input);
         await UserModel.updateOne(
           { _id: user._id },
@@ -171,7 +175,7 @@ describe("user", () => {
     it("선택된 base url 환경변수가 없으면 INTERNAL을 던진다", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("DEPLOYMENT_BASE_URL", "");
-      const input = buildUserInput();
+      const input = buildUserDocumentInput();
       await UserModel.create(input);
 
       await expect(
@@ -184,7 +188,7 @@ describe("user", () => {
 
   describe("checkEmailDuplicate", () => {
     it("이미 존재하는 이메일이면 true를 리턴한다", async () => {
-      const input = buildUserInput();
+      const input = buildUserDocumentInput();
       await UserModel.create(input);
 
       const result = await checkEmailDuplicate(input.email);
@@ -201,7 +205,7 @@ describe("user", () => {
 
   describe("getUserEmail", () => {
     it("name/phone이 일치하는 유저의 이메일을 리턴한다", async () => {
-      const input = buildUserInput();
+      const input = buildUserDocumentInput({ email: "lookup@example.com" });
       await UserModel.create(input);
 
       const email = await getUserEmail({
@@ -209,7 +213,7 @@ describe("user", () => {
         phone: input.phone,
       });
 
-      expect(email).toBe(input.email);
+      expect(email).toBe("lookup@example.com");
     });
 
     it.each([
@@ -217,7 +221,7 @@ describe("user", () => {
       { field: "전화번호", input: { name: "김철수", phone: "010-1234-5678" } },
     ])("$field만 일치하면 AppError(NOT_FOUND)를 던진다", async ({ input }) => {
       await UserModel.create(
-        buildUserInput({ name: "홍길동", phone: "010-1234-5678" }),
+        buildUserDocumentInput({ name: "홍길동", phone: "010-1234-5678" }),
       );
 
       await expect(getUserEmail(input)).rejects.toMatchObject({
@@ -237,12 +241,12 @@ describe("user", () => {
 
   describe("getUserById", () => {
     it("id로 유저를 조회한다", async () => {
-      const input = buildUserInput();
+      const input = buildUserDocumentInput({ email: "found@example.com" });
       const saved = await UserModel.create(input);
 
       const result = await getUserById(saved._id.toString());
 
-      expect(result.email).toBe(input.email);
+      expect(result.email).toBe("found@example.com");
     });
 
     it("존재하지 않는 id면 AppError(NOT_FOUND)를 던진다", async () => {
@@ -257,7 +261,7 @@ describe("user", () => {
 
   describe("changePassword", () => {
     it("비밀번호를 해싱해 갱신하고 true를 리턴한다", async () => {
-      const input = buildUserInput({ password: "old-hashed" });
+      const input = buildUserDocumentInput({ password: "old-hashed" });
       await UserModel.create(input);
 
       const result = await changePassword(input.email, "new-plain-password");
@@ -278,7 +282,7 @@ describe("user", () => {
     });
 
     it("탈퇴(deletedAt: 비-null)한 유저는 갱신되지 않는다", async () => {
-      const input = buildUserInput({
+      const input = buildUserDocumentInput({
         deletedAt: new Date(),
         password: "old-hashed",
       });
@@ -308,9 +312,12 @@ describe("user", () => {
 
     describe("검색(q)", () => {
       it("이름 부분일치로 찾는다", async () => {
-        await UserModel.create(buildUserInput({ name: "김철수" }));
+        await UserModel.create(buildUserDocumentInput({ name: "김철수" }));
         await UserModel.create(
-          buildUserInput({ name: "박영희", email: "young@example.com" }),
+          buildUserDocumentInput({
+            name: "박영희",
+            email: "young@example.com",
+          }),
         );
 
         const result = await getAdminUsersPageService({ q: "철수" });
@@ -320,10 +327,13 @@ describe("user", () => {
 
       it("이메일 부분일치로 찾는다", async () => {
         await UserModel.create(
-          buildUserInput({ email: "chulsoo@example.com" }),
+          buildUserDocumentInput({ email: "chulsoo@example.com" }),
         );
         await UserModel.create(
-          buildUserInput({ name: "박영희", email: "young@example.com" }),
+          buildUserDocumentInput({
+            name: "박영희",
+            email: "young@example.com",
+          }),
         );
 
         const result = await getAdminUsersPageService({ q: "chulsoo" });
@@ -333,7 +343,7 @@ describe("user", () => {
 
       it("대소문자를 무시한다", async () => {
         await UserModel.create(
-          buildUserInput({ email: "ChulSoo@example.com" }),
+          buildUserDocumentInput({ email: "ChulSoo@example.com" }),
         );
 
         const result = await getAdminUsersPageService({ q: "chulsoo" });
@@ -342,9 +352,12 @@ describe("user", () => {
       });
 
       it("정규식 특수문자를 글자 그대로 찾는다", async () => {
-        await UserModel.create(buildUserInput({ name: "김(철수)" }));
+        await UserModel.create(buildUserDocumentInput({ name: "김(철수)" }));
         await UserModel.create(
-          buildUserInput({ name: "김철수", email: "young@example.com" }),
+          buildUserDocumentInput({
+            name: "김철수",
+            email: "young@example.com",
+          }),
         );
 
         const result = await getAdminUsersPageService({ q: "(철수)" });
@@ -353,7 +366,7 @@ describe("user", () => {
       });
 
       it("조건에 맞는 사용자가 없으면 빈 배열을 리턴한다", async () => {
-        await UserModel.create(buildUserInput());
+        await UserModel.create(buildUserDocumentInput());
 
         const result = await getAdminUsersPageService({ q: "없는사용자" });
 
@@ -364,10 +377,10 @@ describe("user", () => {
       // 전부 적용되는지가 이 계약의 핵심이다.
       it("검색어와 role 필터를 함께 적용한다", async () => {
         const target = await UserModel.create(
-          buildUserInput({ name: "김철수", role: "ADMIN" }),
+          buildUserDocumentInput({ name: "김철수", role: "ADMIN" }),
         );
         await UserModel.create(
-          buildUserInput({ name: "김철수", role: "USER" }),
+          buildUserDocumentInput({ name: "김철수", role: "USER" }),
         );
 
         const result = await getAdminUsersPageService({
@@ -380,10 +393,13 @@ describe("user", () => {
 
       it("검색어와 offset 페이지를 함께 적용한다", async () => {
         for (let i = 0; i < 3; i += 1) {
-          await UserModel.create(buildUserInput({ name: "김철수" }));
+          await UserModel.create(buildUserDocumentInput({ name: "김철수" }));
         }
         await UserModel.create(
-          buildUserInput({ name: "박영희", email: "young@example.com" }),
+          buildUserDocumentInput({
+            name: "박영희",
+            email: "young@example.com",
+          }),
         );
 
         const first = await getAdminUsersPageService({
@@ -409,8 +425,8 @@ describe("user", () => {
     });
 
     it("createdAt 내림차순으로 정렬한다", async () => {
-      const older = await UserModel.create(buildUserInput());
-      const newer = await UserModel.create(buildUserInput());
+      const older = await UserModel.create(buildUserDocumentInput());
+      const newer = await UserModel.create(buildUserDocumentInput());
       await setCreatedAt(older._id, new Date("2026-01-01T00:00:00.000Z"));
       await setCreatedAt(newer._id, new Date("2026-02-01T00:00:00.000Z"));
 
@@ -426,7 +442,7 @@ describe("user", () => {
       const sameCreatedAt = new Date("2026-08-01T00:00:00.000Z");
       const created = [];
       for (let i = 0; i < 3; i += 1) {
-        const user = await UserModel.create(buildUserInput());
+        const user = await UserModel.create(buildUserDocumentInput());
         await setCreatedAt(user._id, sameCreatedAt);
         created.push(user._id.toString());
       }
@@ -441,7 +457,7 @@ describe("user", () => {
     it("offset 페이지가 total과 totalPages를 반환하고 행이 중복/누락되지 않는다", async () => {
       const created = [];
       for (let i = 0; i < 3; i += 1) {
-        const user = await UserModel.create(buildUserInput());
+        const user = await UserModel.create(buildUserDocumentInput());
         await setCreatedAt(user._id, new Date(2026, 0, i + 1));
         created.push(user._id.toString());
       }
@@ -468,8 +484,10 @@ describe("user", () => {
     });
 
     it("role 필터를 DB 쿼리 단계에서 적용한다", async () => {
-      const user = await UserModel.create(buildUserInput({ role: "USER" }));
-      await UserModel.create(buildUserInput({ role: "ADMIN" }));
+      const user = await UserModel.create(
+        buildUserDocumentInput({ role: "USER" }),
+      );
+      await UserModel.create(buildUserDocumentInput({ role: "ADMIN" }));
 
       const result = await getAdminUsersPageService({ role: "USER" });
 
@@ -479,11 +497,13 @@ describe("user", () => {
     it("role 필터와 offset 페이지를 동시에 적용한다", async () => {
       const users = [];
       for (let i = 0; i < 3; i += 1) {
-        const user = await UserModel.create(buildUserInput({ role: "USER" }));
+        const user = await UserModel.create(
+          buildUserDocumentInput({ role: "USER" }),
+        );
         await setCreatedAt(user._id, new Date(2026, 0, i + 1));
         users.push(user);
       }
-      await UserModel.create(buildUserInput({ role: "ADMIN" }));
+      await UserModel.create(buildUserDocumentInput({ role: "ADMIN" }));
 
       const secondPage = await getAdminUsersPageService({
         role: "USER",
@@ -497,10 +517,10 @@ describe("user", () => {
 
     it("활동 사용자와 탈퇴 사용자를 모두 포함한다(deletedAt으로 제외하지 않는다)", async () => {
       const active = await UserModel.create(
-        buildUserInput({ deletedAt: null }),
+        buildUserDocumentInput({ deletedAt: null }),
       );
       const deleted = await UserModel.create(
-        buildUserInput({ deletedAt: new Date() }),
+        buildUserDocumentInput({ deletedAt: new Date() }),
       );
 
       const result = await getAdminUsersPageService({});
@@ -512,10 +532,10 @@ describe("user", () => {
 
     it("status=active면 활동 사용자만, status=withdrawn이면 탈퇴 사용자만 좁힌다", async () => {
       const active = await UserModel.create(
-        buildUserInput({ deletedAt: null }),
+        buildUserDocumentInput({ deletedAt: null }),
       );
       const withdrawn = await UserModel.create(
-        buildUserInput({ deletedAt: new Date() }),
+        buildUserDocumentInput({ deletedAt: new Date() }),
       );
 
       const activeResult = await getAdminUsersPageService({
@@ -535,12 +555,14 @@ describe("user", () => {
 
     it("role과 status를 동시에 적용한다", async () => {
       const target = await UserModel.create(
-        buildUserInput({ role: "ADMIN", deletedAt: null }),
+        buildUserDocumentInput({ role: "ADMIN", deletedAt: null }),
       );
       await UserModel.create(
-        buildUserInput({ role: "ADMIN", deletedAt: new Date() }),
+        buildUserDocumentInput({ role: "ADMIN", deletedAt: new Date() }),
       );
-      await UserModel.create(buildUserInput({ role: "USER", deletedAt: null }));
+      await UserModel.create(
+        buildUserDocumentInput({ role: "USER", deletedAt: null }),
+      );
 
       const result = await getAdminUsersPageService({
         role: "ADMIN",
@@ -569,7 +591,7 @@ describe("user", () => {
     });
 
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
-      await UserModel.create(buildUserInput());
+      await UserModel.create(buildUserDocumentInput());
       const result = await getAdminUsersPageService({ page: 2 });
       expect(result.items).toEqual([]);
       expect(result).toMatchObject({ total: 1, page: 2, totalPages: 1 });
@@ -585,10 +607,10 @@ describe("user", () => {
       "%s를 양방향 정렬한다",
       async (sort) => {
         const first = await UserModel.create(
-          buildUserInput({ name: "가 사용자" }),
+          buildUserDocumentInput({ name: "가 사용자" }),
         );
         const second = await UserModel.create(
-          buildUserInput({ name: "나 사용자" }),
+          buildUserDocumentInput({ name: "나 사용자" }),
         );
         if (sort === "createdAt") {
           await setCreatedAt(first._id, new Date("2026-01-01"));
@@ -611,7 +633,7 @@ describe("user", () => {
     );
 
     it("DTO에 password/phone 등 인증 관련 필드가 없다", async () => {
-      await UserModel.create(buildUserInput());
+      await UserModel.create(buildUserDocumentInput());
 
       const result = await getAdminUsersPageService({});
 

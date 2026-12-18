@@ -1,7 +1,8 @@
 import { expect, test as base } from "@playwright/test";
 
-// scripts/e2e/server.mjs의 control server
-const RESET_URL = "http://127.0.0.1:3197/reset";
+import { CONTROL_PORT } from "../e2e/environment.mjs";
+
+const RESET_URL = `http://127.0.0.1:${CONTROL_PORT}/reset`;
 
 const test = base.extend<{ resetState: void }>({
   resetState: [

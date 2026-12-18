@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:3100";
+import { APP_PORT } from "./test/support/e2e/environment.mjs";
+
+const baseURL = `http://127.0.0.1:${APP_PORT}`;
 
 export default defineConfig({
   testDir: "./test/e2e",

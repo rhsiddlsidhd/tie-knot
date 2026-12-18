@@ -4,7 +4,8 @@
 // (3) 작성/삭제 모달이 닫힐 때 전체 페이지 재검증이 실제로 일어나는지 검증한다.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { server, TestSWR } from "@test/support/browser";
+import { mswServer } from "@test/support/fake-servers/msw-server";
+import { TestSWR } from "@test/support/setup/test-swr";
 import { http, HttpResponse } from "msw";
 import type { GuestbookListResponse } from "@/core/schemas/response/guestbook.schema";
 import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
@@ -75,7 +76,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  server.use(
+  mswServer.use(
     http.get("http://localhost/api/guestbook", ({ request }) => {
       const cursor = new URL(request.url).searchParams.get("cursor");
       requestedCursors.push(cursor);
