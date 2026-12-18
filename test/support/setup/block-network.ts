@@ -1,9 +1,6 @@
 import { afterEach } from "vitest";
 
-import {
-  blockExternalNetwork,
-  takeBlockedHosts,
-} from "../../infra/network-guard";
+import { blockExternalNetwork, takeBlockedHosts } from "./network-guard";
 
 blockExternalNetwork();
 

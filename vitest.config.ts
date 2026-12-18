@@ -89,12 +89,10 @@ export default defineConfig({
         test: {
           name: "integration-db",
           environment: "node",
-          include: integration([
-            ...server,
-            ...current.server,
-            ...current.db,
-            "test/infra/**/*",
-          ]),
+          include: [
+            ...integration([...server, ...current.server, ...current.db]),
+            "test/support/setup/network-guard.integration.test.ts",
+          ],
           globalSetup: ["./test/support/setup/mongo-server.ts"],
           fileParallelism: false,
           maxWorkers: 1,
