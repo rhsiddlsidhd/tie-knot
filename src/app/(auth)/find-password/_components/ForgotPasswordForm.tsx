@@ -10,9 +10,9 @@ import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
 import { InputField } from "@/ui/components/organisms/InputField";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import { getFieldError } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
-import { ROUTES } from "@/core/domain/routes";
+import { getFieldError } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
+import { ROUTES } from "@/domain/route";
 
 interface ForgotPasswordFormProps {
   action: (formData: FormData) => void;

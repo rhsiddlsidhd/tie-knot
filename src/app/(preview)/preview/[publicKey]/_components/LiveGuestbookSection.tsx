@@ -7,7 +7,7 @@ import { EyebrowSection } from "./EyebrowSection";
 import { GuestbookList } from "./GuestbookList";
 import { PenLine } from "lucide-react";
 import React, { useEffect, useRef } from "react";
-import type { GuestbookListResponse } from "@/core/schemas/response/guestbook.schema";
+import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
 import { useGuestbookModalStore } from "@/ui/stores/use-app-store";
 import { mapDataToGuestbookProps } from "../_utils/guestbookSection.mapper";
 

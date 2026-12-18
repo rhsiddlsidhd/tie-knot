@@ -4,7 +4,7 @@ import { mutate } from "swr";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { logoutUser } from "@/actions/logoutUser";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 const useLogout = () => {
   const router = useRouter();

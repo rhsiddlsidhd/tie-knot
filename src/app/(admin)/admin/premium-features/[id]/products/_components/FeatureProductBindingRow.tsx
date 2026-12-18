@@ -7,8 +7,8 @@ import { setProductPremiumFeature } from "@/actions/setProductPremiumFeature";
 import { Badge } from "@/ui/components/ui/badge";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { TableCell, TableRow } from "@/ui/components/ui/table";
-import type { FeatureProductBinding } from "@/core/domain/premium-feature";
-import { PRODUCT_STATUS_LABELS } from "@/core/domain/product";
+import type { FeatureProductBinding } from "@/domain/premium-feature";
+import { PRODUCT_STATUS_LABELS } from "@/domain/product";
 
 /**
  * 체크가 곧 저장이다 — 목록이 URL로 페이징돼 선택 상태를 클라이언트에 모아둘 수

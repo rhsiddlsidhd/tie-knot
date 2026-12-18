@@ -13,9 +13,9 @@
   "iconLibrary": "lucide",
   "aliases": {
     "components": "@/ui/components",
-    "utils": "@/core/utils/cn",
+    "utils": "@/lib/cn",
     "ui": "@/ui/components/ui",
-    "lib": "@/core/utils",
+    "lib": "@/lib",
     "hooks": "@/ui/hooks"
   },
   "registries": {}

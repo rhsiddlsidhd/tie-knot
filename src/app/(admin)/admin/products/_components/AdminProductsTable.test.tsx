@@ -21,14 +21,14 @@ vi.mock("@/actions/updateProductStatus", () => ({
   updateProductStatus: vi.fn(),
 }));
 
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 import {
   ADMIN_PRODUCT_SOFT_DELETED_VALUES,
   ADMIN_PRODUCT_SORT_KEYS,
   ADMIN_PRODUCT_TYPE_FILTERS,
   EDITABLE_PRODUCT_STATUSES,
-} from "@/core/domain/product";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+} from "@/domain/product";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { createAppStore } from "@/ui/stores/app.store";
 import type { AppStoreApi } from "@/ui/stores/app.store";
 import { StoreProvider } from "@/ui/stores/provider";

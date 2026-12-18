@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { RefObject } from "react";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import type { SubCategory } from "@/core/domain/product-category";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import type { SubCategory } from "@/domain/product-category";
 import { ProductCatalog } from "./ProductCatalog";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 // ProductCatalog는 내부적으로 ProductFilters를 렌더링하고, ProductFilters는
 // subCategory 탭 클릭 시 router.push를 쓴다(useRouter) — app router 없이 렌더링하는

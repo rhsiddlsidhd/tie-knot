@@ -12,7 +12,7 @@ import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { createProductService } from "@/services/product";
 import { GET } from "@/app/api/products/route";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildRequest = (query: string) =>
   new NextRequest(`http://localhost/api/products${query}`);

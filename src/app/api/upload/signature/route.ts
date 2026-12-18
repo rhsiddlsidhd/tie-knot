@@ -3,7 +3,7 @@ import type { ApiRouteResponse } from "@/boundary";
 import { routeSuccess, routeError } from "@/boundary";
 import { createUploadSignatureForCurrentUser } from "@/services/upload";
 import type { UploadSignature } from "@/adapters/server/cloudinary/sign";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
 
 type UploadSignatureRequestBody = {
   folder?: string;

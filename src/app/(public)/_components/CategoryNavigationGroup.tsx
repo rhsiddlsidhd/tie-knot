@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { cn } from "@/core/utils/cn";
-import type { NavigationGroup } from "@/core/domain/navigation";
+import { cn } from "@/lib/cn";
+import type { NavigationGroup } from "@/domain/navigation";
 import {
   NavigationMenuContent,
   NavigationMenuItem,

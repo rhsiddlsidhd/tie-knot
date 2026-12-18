@@ -8,7 +8,7 @@ const client = ["src/client/**/*", "src/app/**/{_components,_hooks}/**/*"];
 // 현재 폴더 — 소스 이관 후 이 블록과 아래의 current 참조를 함께 제거한다.
 const current = {
   server: ["src/{actions,services,models,db}/**/*", "src/adapters/server/**/*"],
-  pure: ["src/core/**/*", "src/boundary"],
+  pure: ["src/boundary"],
   client: [
     "src/ui/{hooks,stores,context,utils}/**/*",
     "src/ui/fetcher",

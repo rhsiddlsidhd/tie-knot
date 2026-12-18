@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { AppError } from "@/core/domain/error";
-import { ROUTES } from "@/core/domain/routes";
+import { AppError } from "@/domain/error";
+import { ROUTES } from "@/domain/route";
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),

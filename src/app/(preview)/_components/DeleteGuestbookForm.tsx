@@ -8,8 +8,8 @@ import {
   DialogTitle,
 } from "@/ui/components/ui/dialog";
 
-import type { ApiResponse } from "@/core/domain/error";
-import { getFieldError } from "@/core/utils/error";
+import type { ApiResponse } from "@/domain/error";
+import { getFieldError } from "@/domain/error";
 
 interface DeleteGuestbookFormProps {
   guestbookId: string;

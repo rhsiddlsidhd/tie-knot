@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 
 const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
 
@@ -17,7 +17,7 @@ vi.mock("@/ui/hooks/useAuth", () => ({
 }));
 
 import { ProductSummary } from "./ProductSummary";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({

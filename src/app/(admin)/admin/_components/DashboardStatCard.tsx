@@ -7,7 +7,7 @@ import {
 } from "@/ui/components/ui/card";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 
 type TrendDirection = "up" | "down" | "flat";
 

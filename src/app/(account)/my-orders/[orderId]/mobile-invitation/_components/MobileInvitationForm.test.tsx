@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { BanksResponse } from "@/core/schemas/response/banks.schema";
-import type { SubwayStationsResponse } from "@/core/schemas/response/subway.schema";
+import type { BanksResponse } from "@/domain/schemas/bank";
+import type { SubwayStationsResponse } from "@/domain/schemas/subway";
 
 // useMobileInvitationForm 훅은 실제 구현을 그대로 쓴다 — 이 테스트의 대상은
 // "훅 오케스트레이션 + View 조합"이라는 컨테이너 책임이다. 데이터 페칭 훅(SWR)과

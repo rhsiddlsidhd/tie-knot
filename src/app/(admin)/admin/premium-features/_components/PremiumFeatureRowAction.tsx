@@ -8,8 +8,8 @@ import { deletePremiumFeature } from "@/actions/deletePremiumFeature";
 import { Button } from "@/ui/components/ui/button";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import { ROUTES } from "@/core/domain/routes";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import { ROUTES } from "@/domain/route";
 import { useAdminModalStore } from "@/ui/stores/use-app-store";
 
 const PremiumFeatureRowAction = ({

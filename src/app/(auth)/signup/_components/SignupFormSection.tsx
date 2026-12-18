@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { signupUser } from "@/actions/signupUser";
-import { hasFieldErrors } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
+import { hasFieldErrors } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { SignupForm } from "./SignupForm";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 const SignupFormSection = () => {
   const router = useRouter();
   const [state, action, pending] = useActionState<

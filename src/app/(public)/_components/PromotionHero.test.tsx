@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import promotionsData from "@/core/content/promotions.json";
-import type { Promotion } from "@/core/domain/promotion";
+import promotionsData from "../_constants/promotions.json";
+import type { Promotion } from "@/domain/promotion";
 import { PromotionHero } from "./PromotionHero";
 
 describe("PromotionHero", () => {

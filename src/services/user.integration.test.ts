@@ -15,7 +15,7 @@ import {
   buildUserDocumentInput,
 } from "@test/support/factories/user";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
 import { UserModel } from "@/models/user.model";
 import {
   createUser,

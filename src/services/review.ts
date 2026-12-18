@@ -11,19 +11,19 @@ import {
   decodeCursor,
   encodeCursor,
   isValidPageLimit,
-} from "@/core/utils/cursor";
-import { escapeRegExp } from "@/core/utils/escape-regexp";
-import { maskName } from "@/core/utils/mask";
-import { AppError } from "@/core/domain/error";
+  DEFAULT_PAGE_SIZE,
+} from "@/domain/cursor";
+import { escapeRegExp } from "@/lib/escape-reg-exp";
+import { maskName } from "@/lib/mask-name";
+import { AppError } from "@/domain/error";
 import type {
   AdminReviewListPage,
   AdminReviewSortKey,
   ReviewJson,
   ReviewListPage,
   ReviewSortType,
-} from "@/core/domain/review";
-import { ADMIN_REVIEW_SORT_KEYS, REVIEW_PAGE_SIZE } from "@/core/domain/review";
-import { DEFAULT_PAGE_SIZE } from "@/core/domain/cursor";
+} from "@/domain/review";
+import { ADMIN_REVIEW_SORT_KEYS, REVIEW_PAGE_SIZE } from "@/domain/review";
 import { getUser, requireAdmin, requireAuth } from "./auth";
 
 const REVIEW_SORT_SPEC: Record<ReviewSortType, Record<string, 1 | -1>> = {

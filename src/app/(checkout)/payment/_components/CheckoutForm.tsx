@@ -1,10 +1,7 @@
 import { AlertCircle } from "lucide-react";
 
-import type { PayStatus } from "@/core/domain/payment";
-import type {
-  BuyerInfo,
-  ShippingInfo,
-} from "@/core/schemas/request/order.schema";
+import type { PayStatus } from "@/domain/payment";
+import type { BuyerInfo, ShippingInfo } from "@/domain/schemas/order";
 
 import { Spinner } from "@/ui/components/ui/spinner";
 import { PaymentPendingOverlay } from "./PaymentPendingOverlay";

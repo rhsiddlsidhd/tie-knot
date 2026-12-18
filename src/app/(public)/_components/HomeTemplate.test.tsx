@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 
 vi.mock("./PromotionHero", () => ({
   PromotionHero: () => <div>hero</div>,
@@ -15,7 +15,7 @@ vi.mock("@/ui/components/molecules/ProductCard", () => ({
 }));
 
 import { HomeTemplate } from "./HomeTemplate";
-import type { AvailableSubCategory } from "@/core/domain/product-category";
+import type { AvailableSubCategory } from "@/domain/product-category";
 
 const AVAILABLE_SUB_CATEGORIES: AvailableSubCategory[] = [
   { category: "mobile-invitation", subCategory: "wedding" },

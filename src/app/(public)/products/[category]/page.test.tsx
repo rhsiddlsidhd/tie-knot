@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { PublicProductListPage } from "@/core/domain/product";
+import type { PublicProductListPage } from "@/domain/product";
 import type {
   AvailableSubCategory,
   ProductCategory,
   SubCategory,
-} from "@/core/domain/product-category";
+} from "@/domain/product-category";
 
 const {
   getPublicProductsPageServiceMock,

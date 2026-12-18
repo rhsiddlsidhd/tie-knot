@@ -4,7 +4,7 @@ import { type ComponentProps } from "react";
 import { Copy, CheckCircle } from "lucide-react";
 import type { buttonVariants } from "@/ui/components/ui/button";
 import { Button } from "@/ui/components/ui/button";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 import { type VariantProps } from "class-variance-authority";
 
 /**

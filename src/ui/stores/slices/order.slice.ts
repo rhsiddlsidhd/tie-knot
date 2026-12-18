@@ -1,6 +1,6 @@
 import type { StateCreator } from "zustand";
-import type { CheckoutItem } from "@/core/domain/checkout";
-import type { PayStatus } from "@/core/domain/payment";
+import type { CheckoutItem } from "@/domain/checkout";
+import type { PayStatus } from "@/domain/payment";
 import type { CreateOrderResult } from "@/actions/createOrder";
 import type { AppStore } from "../app.store";
 

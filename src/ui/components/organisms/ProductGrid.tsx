@@ -8,7 +8,7 @@ import type {
   ProductFilterAction,
   ProductFilterState,
 } from "@/ui/context/productFilter/type";
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographyP } from "@/ui/components/atoms/TypographyP";
 import { PackageOpen, SearchX } from "lucide-react";

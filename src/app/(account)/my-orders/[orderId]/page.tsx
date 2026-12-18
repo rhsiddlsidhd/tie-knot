@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import { getOwnedOrderDetail } from "@/services/order";
 import { verifySession } from "@/services/auth";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
 import { OrderDetailTemplate } from "@/app/(account)/my-orders/[orderId]/_components/OrderDetailTemplate";
 
 const Page = async ({ params }: { params: Promise<{ orderId: string }> }) => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { SubCategoryNavigationItem } from "./SubCategoryNavigationItem";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 describe("SubCategoryNavigationItem", () => {
   it("청첩장(wedding) 링크를 올바른 href로 렌더한다", () => {

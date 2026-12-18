@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Progress as ProgressPrimitive } from "radix-ui";
 
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 
 function Progress({
   className,

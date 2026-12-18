@@ -1,6 +1,6 @@
 import type { ApiRouteResponse } from "@/boundary";
 import { routeError, routeSuccess } from "@/boundary";
-import type { MobileInvitationEditor } from "@/core/domain/mobile-invitation";
+import type { MobileInvitationEditor } from "@/domain/mobile-invitation";
 import { getOwnedMobileInvitationByOrder } from "@/services/mobile-invitation";
 import { requireAuth } from "@/services/auth";
 

@@ -9,12 +9,12 @@ import { useOffsetList } from "@/ui/hooks/useOffsetList";
 import type {
   AdminPremiumFeatureSortKey,
   PremiumFeature,
-} from "@/core/domain/premium-feature";
+} from "@/domain/premium-feature";
 import {
   ADMIN_PREMIUM_FEATURE_SORT_KEYS,
   ADMIN_PREMIUM_FEATURE_STATUS_FILTERS,
-} from "@/core/domain/premium-feature";
-import { formatKstDate } from "@/core/utils/date";
+} from "@/domain/premium-feature";
+import { formatKstDate } from "@/lib/date";
 import { STATUS_FILTER_OPTIONS } from "../_constants/filterOptions";
 import { PREMIUM_FEATURE_TABLE_COLUMNS } from "../_constants/tableColumns";
 import { PremiumFeatureRowAction } from "./PremiumFeatureRowAction";

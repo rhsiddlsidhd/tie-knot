@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { Product } from "@/core/domain/product";
-import type { PublicProductListPage } from "@/core/domain/product";
+import type { Product, PublicProductListPage } from "@/domain/product";
 
 const { useSWRInfiniteMock, usePremiumFeatureMock } = vi.hoisted(() => ({
   useSWRInfiniteMock: vi.fn(),
@@ -49,7 +48,7 @@ vi.mock("./ProductCatalog", () => ({
 }));
 
 import { ProductCatalogSection } from "./ProductCatalogSection";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({ title: "봄맞이 청첩장", ...overrides }) as Product;

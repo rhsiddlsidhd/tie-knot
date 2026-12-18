@@ -1,4 +1,4 @@
-import type { UserRole } from "@/core/domain/user";
+import type { UserRole } from "@/domain/user";
 
 const USER_ROLE_LABELS: Record<UserRole, string> = {
   USER: "일반회원",

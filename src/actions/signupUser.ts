@@ -1,9 +1,9 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { RegisterSchema } from "@/core/schemas/request/register.schema";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { registerSchema } from "@/domain/schemas/register";
 import { signupUserService } from "@/services/user";
 import { actionError } from "@/boundary";
 const signupUser = async (
@@ -18,7 +18,7 @@ const signupUser = async (
     confirmPassword: formData.get("confirmPassword") as string,
   };
 
-  const parsed = validateAndFlatten(RegisterSchema, data);
+  const parsed = validateAndFlatten(registerSchema, data);
 
   if (!parsed.success) {
     return {

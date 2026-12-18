@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 import {
   createProductEditFormState,
   productEditFormReducer,

@@ -1,8 +1,8 @@
 "use server";
 
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { EmailSchema } from "@/core/schemas/request/email.schema";
-import type { ApiResponse } from "@/core/domain/error";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { emailSchema } from "@/domain/schemas/email";
+import type { ApiResponse } from "@/domain/error";
 import { requestPasswordResetService } from "@/services/user";
 import { actionError } from "@/boundary";
 
@@ -17,7 +17,7 @@ const requestPasswordReset = async (
     email: formData.get("email") as string,
   };
 
-  const parsed = validateAndFlatten(EmailSchema, data);
+  const parsed = validateAndFlatten(emailSchema, data);
 
   if (!parsed.success) {
     return {

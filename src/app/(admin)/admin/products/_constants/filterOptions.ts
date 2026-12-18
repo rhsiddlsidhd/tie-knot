@@ -1,8 +1,8 @@
 import type {
   AdminProductTypeFilter,
   EditableProductStatus,
-} from "@/core/domain/product";
-import { PRODUCT_STATUS_LABELS } from "@/core/domain/product";
+} from "@/domain/product";
+import { PRODUCT_STATUS_LABELS } from "@/domain/product";
 import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect";
 
 const STATUS_FILTER_OPTIONS: ReadonlyArray<

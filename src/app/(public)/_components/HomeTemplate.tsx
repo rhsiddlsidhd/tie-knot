@@ -1,5 +1,5 @@
-import type { Product } from "@/core/domain/product";
-import type { AvailableSubCategory } from "@/core/domain/product-category";
+import type { Product } from "@/domain/product";
+import type { AvailableSubCategory } from "@/domain/product-category";
 import { PromotionHero } from "./PromotionHero";
 import { LiveDemoSection } from "./LiveDemoSection";
 import { SubCategoryNavigationSection } from "./SubCategoryNavigationSection";

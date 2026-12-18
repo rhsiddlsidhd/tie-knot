@@ -2,8 +2,8 @@
 
 import { useCallback } from "react";
 import { requestPayment } from "@/adapters/browser/portone/request-payment";
-import { ROUTES } from "@/core/domain/routes";
-import { type PayStatus } from "@/core/domain/payment";
+import { ROUTES } from "@/domain/route";
+import { type PayStatus } from "@/domain/payment";
 import type { CreateOrderResult } from "@/actions/createOrder";
 import { completePayment } from "@/actions/completePayment";
 import { useOrderStore } from "@/ui/stores/use-app-store";

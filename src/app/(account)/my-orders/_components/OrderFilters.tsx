@@ -9,14 +9,14 @@ import {
   SelectValue,
 } from "@/ui/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/components/ui/tabs";
-import type { OrderStatus } from "@/core/domain/order";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { ORDER_STATUSES } from "@/core/domain/order";
+import type { OrderStatus } from "@/domain/order";
+import type { ProductCategory } from "@/domain/product-category";
+import { ORDER_STATUSES } from "@/domain/order";
 import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
-} from "@/core/domain/product-category";
-import { ROUTES } from "@/core/domain/routes";
+} from "@/domain/product-category";
+import { ROUTES } from "@/domain/route";
 import { ORDER_STATUS_TAB_LABELS } from "@/app/(account)/my-orders/_constants/labels";
 import { resolveOrderStatusLabel } from "@/app/(account)/my-orders/_utils/orderStatusLabel";
 

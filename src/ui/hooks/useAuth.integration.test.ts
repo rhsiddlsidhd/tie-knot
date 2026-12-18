@@ -3,7 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse, delay } from "msw";
 import { mswServer } from "@test/support/fake-servers/msw-server";
 import { TestSWR } from "@test/support/setup/test-swr";
-import type { AuthSession } from "@/core/schemas/response/auth.schema";
+import type { AuthSession } from "@/domain/schemas/auth";
 import { useAuth } from "./useAuth";
 
 const session: AuthSession = {

@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: searchParamsMock,
 }));
 
-import { NAVIGATION_BY_TYPE } from "@/core/domain/navigation";
+import { NAVIGATION_BY_TYPE } from "@/domain/navigation";
 import { Sheet, SheetContent } from "@/ui/components/ui/sheet";
 import { SheetNavigationList } from "./SheetNavigationList";
 

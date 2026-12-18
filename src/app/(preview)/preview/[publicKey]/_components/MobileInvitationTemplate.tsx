@@ -1,4 +1,4 @@
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 import { AppImage } from "@/ui/components/atoms/AppImage";
 import { InteractionOverlay } from "@/app/(preview)/preview/[publicKey]/_components/interactions/InteractionOverlay";
 import { ThemeAmbience } from "./ThemeAmbience";

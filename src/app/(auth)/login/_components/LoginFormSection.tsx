@@ -6,11 +6,11 @@ import { mutate } from "swr";
 import { toast } from "sonner";
 
 import { loginUser } from "@/actions/loginUser";
-import type { ApiResponse } from "@/core/domain/error";
-import type { UserRole } from "@/core/domain/user";
-import { getFieldError, hasFieldErrors } from "@/core/utils/error";
+import type { ApiResponse } from "@/domain/error";
+import type { UserRole } from "@/domain/user";
+import { getFieldError, hasFieldErrors } from "@/domain/error";
 import { LoginForm } from "./LoginForm";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 const LoginFormSection = () => {
   const router = useRouter();
   const [state, action, pending] = useActionState<

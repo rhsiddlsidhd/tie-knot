@@ -5,11 +5,11 @@ const { validateAndFlattenMock } = vi.hoisted(() => ({
   validateAndFlattenMock: vi.fn(),
 }));
 
-vi.mock("@/core/utils/validate-and-flatten", () => ({
+vi.mock("@/lib/validate-and-flatten", () => ({
   validateAndFlatten: validateAndFlattenMock,
 }));
-vi.mock("@/core/schemas/request/mobileInvitationContent.schema", () => ({
-  MobileInvitationContentSchema: {},
+vi.mock("@/domain/schemas/mobile-invitation-content", () => ({
+  mobileInvitationContentSchema: {},
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 

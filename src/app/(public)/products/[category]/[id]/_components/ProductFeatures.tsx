@@ -7,7 +7,7 @@ import { Card } from "@/ui/components/ui/card";
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { PremiumFeature } from "@/domain/premium-feature";
 import clsx from "clsx";
 import {
   Check,

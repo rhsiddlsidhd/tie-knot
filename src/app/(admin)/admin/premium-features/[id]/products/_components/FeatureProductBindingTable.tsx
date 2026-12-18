@@ -6,11 +6,11 @@ import { useOffsetList } from "@/ui/hooks/useOffsetList";
 import type {
   FeatureProductBinding,
   FeatureProductBindingSortKey,
-} from "@/core/domain/premium-feature";
+} from "@/domain/premium-feature";
 import {
   FEATURE_PRODUCT_BINDING_SORT_KEYS,
   FEATURE_PRODUCT_BINDING_STATUS_FILTERS,
-} from "@/core/domain/premium-feature";
+} from "@/domain/premium-feature";
 import { ATTACHED_FILTER_OPTIONS } from "../_constants/filterOptions";
 import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "../_constants/tableColumns";
 import { FeatureProductBindingRow } from "./FeatureProductBindingRow";

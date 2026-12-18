@@ -3,8 +3,8 @@ import React, { useState } from "react";
 import { updateProductStatus } from "@/actions/updateProductStatus";
 import { toast } from "sonner";
 import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
-import type { Product } from "@/core/domain/product";
-import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
+import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/domain/product";
 const ProductTableRowSelect = ({
   product,
   onRefreshed,

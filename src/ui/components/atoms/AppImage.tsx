@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 import type { StaticImageData } from "next/image";
 import Image from "next/image";
 import { useState } from "react";

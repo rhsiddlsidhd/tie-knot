@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import type { ReviewListPage } from "@/core/domain/review";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import type { ReviewListPage } from "@/domain/review";
 
 const {
   getAuthMock,

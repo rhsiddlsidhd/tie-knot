@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { getPageRange } from "@/core/utils/page-range";
+import { getPageRange } from "@/lib/get-page-range";
 import { Button } from "@/ui/components/ui/button";
 import {
   Pagination,

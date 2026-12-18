@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/boundary";
-import type { AdminPremiumFeatureListPage } from "@/core/domain/premium-feature";
+import type { AdminPremiumFeatureListPage } from "@/domain/premium-feature";
 import { routeError, routeSuccess } from "@/boundary";
-import { AppError } from "@/core/domain/error";
-import { AdminPremiumFeatureListRequestSchema } from "@/core/schemas/request/adminPremiumFeatureList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
+import { AppError } from "@/domain/error";
+import { adminPremiumFeatureListRequestSchema } from "@/domain/schemas/admin-premium-feature-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { requireAdmin } from "@/services/auth";
 import { getAdminPremiumFeaturesPageService } from "@/services/premiumFeature";
 
@@ -14,7 +14,7 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(AdminPremiumFeatureListRequestSchema, {
+    const parsed = validateAndFlatten(adminPremiumFeatureListRequestSchema, {
       page: searchParams.get("page"),
       limit: searchParams.get("limit"),
       q: searchParams.get("q"),

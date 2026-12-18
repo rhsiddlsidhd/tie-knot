@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import { ViewContact } from "./ViewContact";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 import clsx from "clsx";
 import { CreateGuestbookFormSection } from "./CreateGuestbookFormSection";
 import { DeleteGuestbookFormSection } from "./DeleteGuestbookFormSection";

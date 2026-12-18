@@ -11,8 +11,8 @@ import { AddressField } from "@/ui/components/organisms/AddressField";
 import { SwitchField } from "@/ui/components/organisms/SwitchField";
 import { InputField } from "@/ui/components/organisms/InputField";
 
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
-import type { SubwayStationsResponse } from "@/core/schemas/response/subway.schema";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import type { SubwayStationsResponse } from "@/domain/schemas/subway";
 
 type BasicInfoSectionProps = {
   data?: Pick<

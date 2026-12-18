@@ -4,12 +4,12 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 
 import { useOrderStore } from "@/ui/stores/use-app-store";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
 
-import type { CheckoutItem } from "@/core/domain/checkout";
+import type { CheckoutItem } from "@/domain/checkout";
 import { ProductSummary } from "./ProductSummary";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 const ProductSummarySection = ({
   product,
   options,

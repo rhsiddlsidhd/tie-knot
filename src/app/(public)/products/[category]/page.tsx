@@ -6,10 +6,12 @@ import {
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
 } from "@/services/product";
-import { isProductCategory } from "@/core/utils/category";
-import { PRODUCT_CATEGORY_LABELS } from "@/core/domain/product-category";
+import {
+  isProductCategory,
+  PRODUCT_CATEGORY_LABELS,
+} from "@/domain/product-category";
 import { notFound, redirect } from "next/navigation";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { resolveInitialSubCategory } from "@/app/(public)/products/[category]/_utils/resolveInitialSubCategory";
 
 const generateMetadata = async ({

@@ -1,6 +1,6 @@
 "use client";
 import { Input } from "@/ui/components/ui/input";
-import type { BanksResponse } from "@/core/schemas/response/banks.schema";
+import type { BanksResponse } from "@/domain/schemas/bank";
 import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
 import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
 import { useState } from "react";

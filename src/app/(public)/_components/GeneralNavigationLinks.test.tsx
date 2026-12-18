@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import type { NavigationLinkItem } from "@/core/domain/navigation";
+import type { NavigationItem } from "@/domain/navigation";
 import { GeneralNavigationLinks } from "./GeneralNavigationLinks";
 import {
   NavigationMenu,
   NavigationMenuList,
 } from "@/ui/components/ui/navigation-menu";
 
-const items: NavigationLinkItem[] = [
-  { id: "support", label: "고객 센터", href: "/support", icon: null },
+const items: NavigationItem[] = [
+  { id: "support", label: "고객 센터", href: "/support" },
 ];
 
 const renderGeneralNavigationLinks = (pathname = "/") =>

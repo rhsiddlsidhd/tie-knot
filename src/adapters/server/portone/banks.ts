@@ -1,7 +1,7 @@
 import "server-only";
-import { AppError } from "@/core/domain/error";
-import { BanksResponseSchema } from "@/core/schemas/response/banks.schema";
-import type { BanksResponse } from "@/core/schemas/response/banks.schema";
+import { AppError } from "@/domain/error";
+import { banksResponseSchema } from "@/domain/schemas/bank";
+import type { BanksResponse } from "@/domain/schemas/bank";
 
 const BANKS_URL = "https://api.portone.io/banks";
 
@@ -42,7 +42,7 @@ const fetchBanks = async (): Promise<BanksResponse> => {
     );
   }
 
-  const parsed = BanksResponseSchema.safeParse(
+  const parsed = banksResponseSchema.safeParse(
     (json as { items?: unknown })?.items,
   );
 

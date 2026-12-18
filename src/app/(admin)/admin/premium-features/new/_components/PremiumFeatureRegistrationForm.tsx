@@ -13,9 +13,9 @@ import {
   InputGroupAddon,
 } from "@/ui/components/ui/input-group";
 
-import { getFieldError } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
-import { IMPLEMENTED_PREMIUM_FEATURE_CODES } from "@/core/domain/premium-feature";
+import { getFieldError } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
+import { IMPLEMENTED_PREMIUM_FEATURE_CODES } from "@/domain/premium-feature";
 import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
 import { SwitchField } from "@/ui/components/organisms/SwitchField";
 import { TextareaField } from "@/ui/components/organisms/TextareaField";

@@ -3,19 +3,13 @@
 import { useState, startTransition } from "react";
 import type React from "react";
 import { toast } from "sonner";
-import { categoryRequiresShipping } from "@/core/utils/category";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import type {
-  BuyerInfo,
-  ShippingInfo,
-} from "@/core/schemas/request/order.schema";
-import {
-  BuyerInfoSchema,
-  ShippingInfoSchema,
-} from "@/core/schemas/request/order.schema";
-import type { CheckoutItem } from "@/core/domain/checkout";
+import { categoryRequiresShipping } from "@/domain/product-category";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import type { BuyerInfo, ShippingInfo } from "@/domain/schemas/order";
+import { buyerInfoSchema, shippingInfoSchema } from "@/domain/schemas/order";
+import type { CheckoutItem } from "@/domain/checkout";
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 interface UseCheckoutFormOptions {
   order: CheckoutItem | null;
@@ -46,7 +40,7 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
 
     const formData = new FormData(e.currentTarget as HTMLFormElement);
 
-    const parsed = validateAndFlatten<BuyerInfo>(BuyerInfoSchema, {
+    const parsed = validateAndFlatten<BuyerInfo>(buyerInfoSchema, {
       buyerName: formData.get("buyerName") as string,
       buyerEmail: formData.get("buyerEmail") as string,
       buyerPhone: formData.get("buyerPhone") as string,
@@ -60,7 +54,7 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
 
     if (requiresShipping) {
       const shippingParsed = validateAndFlatten<ShippingInfo>(
-        ShippingInfoSchema,
+        shippingInfoSchema,
         {
           receiver: formData.get("shippingReceiver") as string,
           phone: formData.get("shippingPhone") as string,

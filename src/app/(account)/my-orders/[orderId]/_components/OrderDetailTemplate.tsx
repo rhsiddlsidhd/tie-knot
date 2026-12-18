@@ -11,9 +11,9 @@ import {
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ChevronLeft } from "lucide-react";
-import type { OrderDetail } from "@/core/domain/order";
-import type { PayStatus } from "@/core/domain/payment";
-import { ROUTES } from "@/core/domain/routes";
+import type { OrderDetail } from "@/domain/order";
+import type { PayStatus } from "@/domain/payment";
+import { ROUTES } from "@/domain/route";
 import { PAY_METHOD_LABEL } from "@/app/(account)/my-orders/_constants/labels";
 import { resolveOrderStatusLabel } from "@/app/(account)/my-orders/_utils/orderStatusLabel";
 

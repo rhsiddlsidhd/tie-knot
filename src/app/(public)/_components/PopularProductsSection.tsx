@@ -3,8 +3,8 @@
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { CarouselList } from "@/ui/components/molecules/CarouselList";
 import { ProductCard } from "@/ui/components/molecules/ProductCard";
-import type { Product } from "@/core/domain/product";
-import { POPULAR_PRODUCTS_MIN_ITEMS } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
+import { POPULAR_PRODUCTS_MIN_ITEMS } from "@/domain/product";
 
 interface PopularProductsSectionProps {
   products: Product[];

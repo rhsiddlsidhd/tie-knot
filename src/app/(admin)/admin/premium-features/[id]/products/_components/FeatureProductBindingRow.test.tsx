@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { FeatureProductBinding } from "@/core/domain/premium-feature";
+import type { FeatureProductBinding } from "@/domain/premium-feature";
 
 const refreshMock = vi.hoisted(() => vi.fn());
 const onRefreshed = vi.hoisted(() => vi.fn());

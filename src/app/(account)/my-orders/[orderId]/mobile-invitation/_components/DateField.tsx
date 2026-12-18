@@ -14,10 +14,12 @@ import {
 import { Input } from "@/ui/components/ui/input";
 
 import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
-import type { FieldBase } from "@/core/domain/field";
-import { cn } from "@/core/utils/cn";
+import type { ReactNode } from "react";
+import type { FieldBase } from "@/domain/field";
+import { cn } from "@/lib/cn";
 
 interface DateFieldProps extends Omit<FieldBase, "defaultValue"> {
+  children: ReactNode;
   defaultValue?: Date;
   placeholder?: string;
   required?: boolean;

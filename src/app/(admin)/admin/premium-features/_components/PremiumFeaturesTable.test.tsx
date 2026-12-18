@@ -17,7 +17,7 @@ vi.mock("@/actions/deletePremiumFeature", () => ({
 import {
   ADMIN_PREMIUM_FEATURE_SORT_KEYS,
   ADMIN_PREMIUM_FEATURE_STATUS_FILTERS,
-} from "@/core/domain/premium-feature";
+} from "@/domain/premium-feature";
 import { createAppStore } from "@/ui/stores/app.store";
 import type { AppStoreApi } from "@/ui/stores/app.store";
 import { StoreProvider } from "@/ui/stores/provider";

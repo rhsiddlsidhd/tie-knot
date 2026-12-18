@@ -1,5 +1,5 @@
 import { openApp } from "@/adapters/browser/deeplink/open-app";
-import type { NullableCoordinates } from "@/core/domain/geo";
+import type { NullableCoordinates } from "@/domain/geo";
 
 const NAVIGATION_BUTTONS = [
   {

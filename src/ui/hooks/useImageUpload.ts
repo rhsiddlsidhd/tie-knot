@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { MobileInvitationContentSchema } from "@/core/schemas/request/mobileInvitationContent.schema";
-import type { ImagePayload } from "@/core/domain/image";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { mobileInvitationContentSchema } from "@/domain/schemas/mobile-invitation-content";
+import type { ImagePayload } from "@/domain/image";
 
 const useImageUpload = () => {
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -22,7 +22,7 @@ const useImageUpload = () => {
 
     try {
       // 1. 클라이언트 검증 (텍스트 필드 + 이미지 상태 합산)
-      const validated = validateAndFlatten(MobileInvitationContentSchema, {
+      const validated = validateAndFlatten(mobileInvitationContentSchema, {
         ...buildTextData(formData),
         thumbnailImages: imagePayload.thumbnailImages,
         galleryImages: imagePayload.galleryImages,

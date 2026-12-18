@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { AppError } from "@/core/domain/error";
-import type { AdminUserListPage } from "@/core/domain/user";
+import { AppError } from "@/domain/error";
+import type { AdminUserListPage } from "@/domain/user";
 
 vi.mock("@/services/auth", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/services/user", () => ({ getAdminUsersPageService: vi.fn() }));

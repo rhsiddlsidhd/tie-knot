@@ -4,7 +4,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import type { PayMethod } from "@/core/domain/payment";
+import type { PayMethod } from "@/domain/payment";
 import {
   ArrowRightLeft,
   CreditCard,

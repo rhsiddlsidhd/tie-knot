@@ -30,7 +30,7 @@ vi.mock("@/adapters/browser/cloudinary/widget", () => ({
   }) => children({ isLoading: false, open: vi.fn() }),
 }));
 
-import type { OrderReviewSummary } from "@/core/domain/order";
+import type { OrderReviewSummary } from "@/domain/order";
 import { ReviewFormDialog } from "./ReviewFormDialog";
 
 const successResponse = {

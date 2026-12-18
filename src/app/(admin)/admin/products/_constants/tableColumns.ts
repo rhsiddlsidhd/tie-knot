@@ -1,4 +1,4 @@
-import type { AdminProductSortKey } from "@/core/domain/product";
+import type { AdminProductSortKey } from "@/domain/product";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
 type Column = DataTableColumn<AdminProductSortKey>;

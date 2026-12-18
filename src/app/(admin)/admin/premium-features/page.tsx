@@ -3,8 +3,8 @@ export const dynamic = "force-dynamic";
 import { Plus } from "lucide-react";
 
 import { verifySession } from "@/services/auth";
-import { NAVIGATION_LABEL_BY_HREF } from "@/core/domain/navigation";
-import { ROUTES } from "@/core/domain/routes";
+import { NAVIGATION_LABEL_BY_HREF } from "@/domain/navigation";
+import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { PremiumFeaturesTable } from "./_components/PremiumFeaturesTable";

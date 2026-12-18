@@ -5,11 +5,11 @@ import { verifySession } from "@/services/auth";
 import { getDashboardStatsService } from "@/services/dashboard";
 import { DashboardStatCard } from "./_components/DashboardStatCard";
 import { RecentOrdersCard } from "./_components/RecentOrdersCard";
-import { NAVIGATION_LABEL_BY_HREF } from "@/core/domain/navigation";
-import { ROUTES } from "@/core/domain/routes";
+import { NAVIGATION_LABEL_BY_HREF } from "@/domain/navigation";
+import { ROUTES } from "@/domain/route";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { formatSignedPercent } from "./_utils/percent";
-import { formatPriceWithComma } from "@/core/utils/price";
+import { formatPriceWithComma } from "@/domain/price";
 
 export default async function AdminDashboard() {
   await verifySession("ADMIN");

@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { createOrder, type CreateOrderResult } from "@/actions/createOrder";
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { useOrderStore } from "@/ui/stores/use-app-store";
 import { usePortOnePayment } from "@/ui/hooks/usePortOnePayment";
 import { useCheckoutData } from "@/ui/hooks/useCheckoutData";
 import { useCheckoutForm } from "@/ui/hooks/useCheckoutForm";
 import { CheckoutForm } from "./CheckoutForm";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { RetryPaymentCard } from "./RetryPaymentCard";
 const CheckoutFormSection = () => {
   const router = useRouter();

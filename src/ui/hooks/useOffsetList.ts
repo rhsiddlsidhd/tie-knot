@@ -4,17 +4,17 @@ import { useCallback, useEffect, useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 
-import type { ErrorPayload } from "@/core/domain/error";
-import type { OffsetPage, OffsetPageInfo } from "@/core/domain/offset";
+import type { ErrorPayload } from "@/domain/error";
+import type { OffsetPage, OffsetPageInfo } from "@/domain/offset";
 import type {
   OffsetListParams,
   OffsetListParamSpec,
-} from "@/core/utils/offset-list-query";
+} from "@/lib/offset-list-query";
 import {
   buildOffsetListKey,
   parseOffsetListQuery,
-} from "@/core/utils/offset-list-query";
-import { getNextSortState } from "@/core/utils/sort-cycle";
+} from "@/lib/offset-list-query";
+import { getNextSortState } from "@/lib/sort-cycle";
 import { fetcher } from "@/ui/fetcher";
 
 interface UseOffsetListOptions<

@@ -6,15 +6,16 @@ import { OrderModel } from "@/models/order.model";
 import { PaymentModel } from "@/models/payment.model";
 import { ProductModel } from "@/models/product.model";
 import { ReviewModel } from "@/models/review.model";
-import type { CreateOrderDto } from "@/core/schemas/request/order.schema";
-import { categoryRequiresShipping } from "@/core/utils/category";
+import type { CreateOrderInput } from "@/domain/schemas/order";
+import { categoryRequiresShipping } from "@/domain/product-category";
 import {
   encodeCursor,
   decodeCursor,
   isValidPageLimit,
-} from "@/core/utils/cursor";
-import { escapeRegExp } from "@/core/utils/escape-regexp";
-import { generateUid } from "@/core/utils/id";
+  DEFAULT_PAGE_SIZE,
+} from "@/domain/cursor";
+import { escapeRegExp } from "@/lib/escape-reg-exp";
+import { generateUid } from "@/domain/id";
 import { dbConnect } from "@/db/connect";
 import type {
   AdminOrderListPage,
@@ -23,10 +24,9 @@ import type {
   OrderListItem,
   OrderListPage,
   OrderStatus,
-} from "@/core/domain/order";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { AppError } from "@/core/domain/error";
-import { DEFAULT_PAGE_SIZE } from "@/core/domain/cursor";
+} from "@/domain/order";
+import type { ProductCategory } from "@/domain/product-category";
+import { AppError } from "@/domain/error";
 import {
   EXPIRED_ORDER_BATCH_LIMIT,
   MOBILE_INVITATION_INPUT_DEADLINE_DAYS,
@@ -34,7 +34,7 @@ import {
   ADMIN_ORDER_SORT_KEYS,
   ORDER_STATUSES,
   PENDING_ORDER_EXPIRE_HOURS,
-} from "@/core/domain/order";
+} from "@/domain/order";
 import { getPremiumFeatureService } from "./premiumFeature";
 import { getProductOrderTermsService } from "./product";
 import { requireAuth } from "./auth";
@@ -50,9 +50,9 @@ const assertObjectIdLike = (id: string, label: string): void => {
  * 화면에서 본 것과 가격이 달라진 옵션은 거부한다.
  */
 const resolveSelectedFeatures = async (
-  requested: CreateOrderDto["product"]["selectedFeatures"],
+  requested: CreateOrderInput["product"]["selectedFeatures"],
   allowedFeatureIds: string[],
-): Promise<CreateOrderDto["product"]["selectedFeatures"]> => {
+): Promise<CreateOrderInput["product"]["selectedFeatures"]> => {
   const features = await getPremiumFeatureService(
     requested.map((f) => f.featureId),
   );
@@ -82,7 +82,7 @@ const resolveSelectedFeatures = async (
 };
 
 const createOrderService = async (
-  data: CreateOrderDto & { userId: string },
+  data: CreateOrderInput & { userId: string },
 ): Promise<OrderDocument> => {
   await dbConnect();
 
@@ -185,7 +185,7 @@ const createOrderService = async (
 };
 
 const createOrderForCurrentUserService = async (
-  data: CreateOrderDto,
+  data: CreateOrderInput,
 ): Promise<OrderDocument> => {
   const { userId } = await requireAuth();
   return createOrderService({ ...data, userId });

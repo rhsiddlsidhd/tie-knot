@@ -1,8 +1,5 @@
-import type { PublicProductListPage } from "@/core/domain/product";
-import type {
-  ProductCategory,
-  SubCategory,
-} from "@/core/domain/product-category";
+import type { PublicProductListPage } from "@/domain/product";
+import type { ProductCategory, SubCategory } from "@/domain/product-category";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 

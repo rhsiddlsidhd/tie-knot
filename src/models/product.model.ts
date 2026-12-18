@@ -1,26 +1,23 @@
 import "server-only";
 import type { Model } from "mongoose";
 import mongoose, { model, Schema } from "mongoose";
-import type {
-  ProductCategory,
-  SubCategory,
-} from "@/core/domain/product-category";
-import type { MobileInvitationTheme } from "@/core/domain/theme";
-import type { Discount, ProductStatus } from "@/core/domain/product";
+import type { ProductCategory, SubCategory } from "@/domain/product-category";
+import type { MobileInvitationTheme } from "@/domain/theme";
+import type { Discount, ProductStatus } from "@/domain/product";
 import {
   DISCOUNT_TYPE,
   DISCOUNT_TYPES,
   PRODUCT_STATUSES,
-} from "@/core/domain/product";
+} from "@/domain/product";
 import {
   SUB_CATEGORY_MAP,
   PRODUCT_CATEGORIES,
-} from "@/core/domain/product-category";
-import { MOBILE_INVITATION_THEMES } from "@/core/domain/theme";
+} from "@/domain/product-category";
+import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
 
 type Status = ProductStatus;
 
-const DiscountSchema = new Schema(
+const discountSchema = new Schema(
   {
     discountType: {
       type: String,
@@ -91,7 +88,7 @@ interface MobileInvitationProductDocument extends ProductDocument {
   theme?: MobileInvitationTheme;
 }
 
-const ProductSchema = new Schema<ProductDocument>(
+const productSchema = new Schema<ProductDocument>(
   {
     authorId: { type: String, required: true },
     title: { type: String, required: true },
@@ -149,7 +146,7 @@ const ProductSchema = new Schema<ProductDocument>(
     views: { type: Number, default: 0 },
     salesCount: { type: Number, default: 0 },
     discount: {
-      type: DiscountSchema,
+      type: discountSchema,
       default: () => ({ discountType: DISCOUNT_TYPE.RATE, value: 0 }),
     },
     isPremium: { type: Boolean, required: true },
@@ -182,7 +179,7 @@ const ProductSchema = new Schema<ProductDocument>(
 // 쿼리에 있을 때만 equality로 쓰여 아래 index만으로는 커버되지 않아, subCategory
 // 포함/미포함 두 쿼리 모양을 각각 커버하는 index 두 개를 둔다(order.model.ts가 이미
 // 같은 방식으로 쿼리 모양별 index를 여러 개 두고 있다).
-ProductSchema.index({
+productSchema.index({
   deletedAt: 1,
   status: 1,
   category: 1,
@@ -191,7 +188,7 @@ ProductSchema.index({
   createdAt: -1,
   _id: -1,
 });
-ProductSchema.index({
+productSchema.index({
   deletedAt: 1,
   status: 1,
   category: 1,
@@ -206,20 +203,20 @@ ProductSchema.index({
 // /trash(deletedAt:{$ne:null}) 두 view 모두 deletedAt이 leading field라 index 하나로
 // 커버된다(order.model.ts/user.model.ts와 동일하게 admin cursor 정렬을 인덱스로 전부
 // 커버하는 패턴).
-ProductSchema.index({ deletedAt: 1, createdAt: -1, _id: -1 });
+productSchema.index({ deletedAt: 1, createdAt: -1, _id: -1 });
 
 // 관리자 상품 목록의 status/type(isPremium|isFeatured) 필터 전용 — 위 admin cursor
 // index와 동일하게 equality 필드(deletedAt + 필터 1개)를 앞에, 기본 정렬(createdAt/_id)을
 // 뒤에 둔다. 세 인덱스는 필터 1개짜리 조회만 커버한다 — status+type을 동시에 거는
 // 조합은 이번 스코프 밖(#389에 그런 UI 없음)이라 만들지 않는다.
-ProductSchema.index({ deletedAt: 1, status: 1, createdAt: -1, _id: -1 });
-ProductSchema.index({ deletedAt: 1, isPremium: 1, createdAt: -1, _id: -1 });
-ProductSchema.index({ deletedAt: 1, isFeatured: 1, createdAt: -1, _id: -1 });
+productSchema.index({ deletedAt: 1, status: 1, createdAt: -1, _id: -1 });
+productSchema.index({ deletedAt: 1, isPremium: 1, createdAt: -1, _id: -1 });
+productSchema.index({ deletedAt: 1, isFeatured: 1, createdAt: -1, _id: -1 });
 
 // 기능-상품 연결 목록(getFeatureProductBindingsPageService)의 attached 필터 전용.
 // featureIds가 multikey라 같은 index에 array 필드는 이것 하나까지만 둘 수 있다
 // (MongoDB 제약) — isPremium/deletedAt은 scalar라 함께 둬도 문제없다.
-ProductSchema.index({
+productSchema.index({
   isPremium: 1,
   deletedAt: 1,
   featureIds: 1,
@@ -230,7 +227,7 @@ ProductSchema.index({
 // Home 인기 상품 섹션(getPopularProductsService) 전용 — deletedAt/status는 equality,
 // likesCount는 $gt 필터와 정렬을 겸하고, 나머지는 정렬 전용 필드다(위 공개 목록
 // index들과 동일하게 equality → range/sort → 나머지 sort 순서를 따른다).
-ProductSchema.index({
+productSchema.index({
   deletedAt: 1,
   status: 1,
   likesCount: -1,
@@ -243,9 +240,9 @@ ProductSchema.index({
 // HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const ProductModel =
   (mongoose.models.Product as Model<ProductDocument>) ||
-  model<ProductDocument>("Product", ProductSchema);
+  model<ProductDocument>("Product", productSchema);
 
-const MobileInvitationProductSchema =
+const mobileInvitationProductSchema =
   new Schema<MobileInvitationProductDocument>({
     previewUrl: { type: String },
     theme: { type: String, enum: MOBILE_INVITATION_THEMES, default: "default" },
@@ -258,7 +255,7 @@ const MobileInvitationProductModel =
   ] as Model<MobileInvitationProductDocument>) ||
   ProductModel.discriminator<MobileInvitationProductDocument>(
     "mobile-invitation",
-    MobileInvitationProductSchema,
+    mobileInvitationProductSchema,
   );
 
 export {

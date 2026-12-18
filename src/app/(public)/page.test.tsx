@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { Product } from "@/core/domain/product";
-import type { AvailableSubCategory } from "@/core/domain/product-category";
+import type { Product } from "@/domain/product";
+import type { AvailableSubCategory } from "@/domain/product-category";
 
 const { getPopularProductsServiceMock, getAvailableSubCategoriesServiceMock } =
   vi.hoisted(() => ({

@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import { MyProfileTemplate } from "@/app/(account)/my-profile/_components/MyProfileTemplate";
 import { verifySession, getUser } from "@/services/auth";
 import { redirect } from "next/navigation";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 const page = async () => {
   const session = await verifySession();

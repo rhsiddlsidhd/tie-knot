@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ usePathname: pathnameMock }));
 import {
   CATEGORY_NAVIGATION_ITEMS,
   GENERAL_NAVIGATION_ITEMS,
-} from "@/core/domain/navigation";
+} from "@/domain/navigation";
 import { HeaderNavigationMenu } from "./HeaderNavigationMenu";
 
 const leafItem = GENERAL_NAVIGATION_ITEMS[0]!;

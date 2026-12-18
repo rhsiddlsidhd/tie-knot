@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { PremiumFeature } from "@/domain/premium-feature";
 
 const {
   verifySessionMock,

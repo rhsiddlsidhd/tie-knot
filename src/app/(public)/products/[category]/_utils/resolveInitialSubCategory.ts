@@ -1,4 +1,4 @@
-import type { SubCategory } from "@/core/domain/product-category";
+import type { SubCategory } from "@/domain/product-category";
 
 const resolveInitialSubCategory = (
   querySubCategory: string | string[] | undefined,

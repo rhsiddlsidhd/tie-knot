@@ -2,7 +2,7 @@ import { AnnouncementBar } from "@/app/(public)/_components/AnnouncementBar";
 import { Footer } from "@/app/(public)/_components/Footer";
 import { Header } from "@/app/(public)/_components/Header";
 import React from "react";
-import announcementData from "@/core/content/announcement.json";
+import announcementData from "./_constants/announcement.json";
 
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
   const activeAnnouncements = announcementData.filter((item) => item.isActive);

@@ -12,7 +12,10 @@ const probeFiles = [
   `${templates}/LintProbe.tsx`,
   `${templates}/LintProbe.test.tsx`,
   `${templates}/LintProbe/index.ts`,
-  "src/core/domain/lint-probe.ts",
+  "src/domain/lint-probe.ts",
+  "src/domain/schemas/lint-probe.ts",
+  "src/lib/lint-probe.ts",
+  "src/models/lint-probe.ts",
   "src/ui/components/molecules/LintProbe.tsx",
 ];
 
@@ -87,8 +90,73 @@ test("template 폴더의 index에서도 같은 계층 재수출을 거부한다"
   );
 });
 
+for (const area of ["domain", "lib"]) {
+  const file = `src/${area}/lint-probe.ts`;
+
+  test(`${area}에서 별칭과 상대 경로로 다른 프로젝트 영역을 가져올 수 없다`, async () => {
+    for (const path of [
+      "@/app/layout",
+      "../proxy",
+      "@/models/product.model",
+      "../ui/fetcher",
+      "@test/support/factories/build-order-input",
+    ]) {
+      await check(file, `import "${path}";`, ["import/no-restricted-paths"]);
+    }
+    await check(file, 'import "zod";');
+  });
+
+  test(`${area}에서 UI, 서버, DB 패키지와 런타임 표식을 거부한다`, async () => {
+    for (const path of [
+      "react",
+      "react/jsx-runtime",
+      "react-dom/client",
+      "next",
+      "next/server",
+      "lucide-react",
+      "mongoose",
+      "mongodb",
+      "server-only",
+      "client-only",
+      "@portone/server-sdk",
+    ]) {
+      await check(file, `import "${path}";`, ["no-restricted-imports"]);
+    }
+    await check(
+      file,
+      'import type { ReactNode } from "react"; export type { ReactNode };',
+      ["no-restricted-imports"],
+    );
+    await check(file, 'import "node:fs";', ["import/no-nodejs-modules"]);
+  });
+}
+
+test("domain은 lib를 사용할 수 있고 lib는 domain을 가져올 수 없다", async () => {
+  await check("src/domain/lint-probe.ts", 'import "@/lib/cn";');
+  await check("src/domain/lint-probe.ts", 'import "./product";');
+  await check("src/lib/lint-probe.ts", 'import "./cn";');
+  for (const path of ["@/domain/product", "../domain/product"]) {
+    await check("src/lib/lint-probe.ts", `import "${path}";`, [
+      "import/no-restricted-paths",
+    ]);
+  }
+});
+
+for (const dir of ["domain", "domain/schemas", "lib", "models"]) {
+  test(`${dir}에서 Schema 변수는 camelCase만 허용하고 타입은 PascalCase로 쓴다`, async () => {
+    const file = `src/${dir}/lint-probe.ts`;
+    await check(
+      file,
+      "const orderSchema = {}; type Order = typeof orderSchema; export { orderSchema, type Order };",
+    );
+    await check(file, "const OrderSchema = {}; export { OrderSchema };", [
+      "@typescript-eslint/naming-convention",
+    ]);
+  });
+}
+
 test("도메인 공개 함수와 조건 boolean 외의 공개 변수는 UPPER_CASE를 유지한다", async () => {
-  const file = "src/core/domain/lint-probe.ts";
+  const file = "src/domain/lint-probe.ts";
   await check(
     file,
     `
@@ -118,7 +186,7 @@ test("함수 선언도 컴포넌트 이름과 분리 export 규칙을 지킨다"
 
 test("전역과 Next.js 예외 블록 모두 enum을 차단하고 설정 export 예외를 유지한다", async () => {
   for (const file of [
-    "src/core/domain/lint-probe.ts",
+    "src/domain/lint-probe.ts",
     "src/app/layout.tsx",
     "src/proxy.ts",
   ]) {

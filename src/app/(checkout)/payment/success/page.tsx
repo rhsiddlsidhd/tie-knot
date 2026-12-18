@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { redirect } from "next/navigation";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { verifySession } from "@/services/auth";
 import { PaymentSuccessTemplate } from "@/app/(checkout)/payment/success/_components/PaymentSuccessTemplate";
 

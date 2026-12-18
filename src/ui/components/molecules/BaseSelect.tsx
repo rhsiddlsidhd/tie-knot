@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from "@/ui/components/ui/select";
 import React from "react";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 
 interface SelectOption {
   value: string;

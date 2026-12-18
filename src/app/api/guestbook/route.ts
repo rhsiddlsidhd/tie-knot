@@ -1,10 +1,10 @@
 import type { ApiRouteResponse } from "@/boundary";
 import { routeSuccess, routeError } from "@/boundary";
-import type { GuestbookListPage } from "@/core/domain/guestbook";
-import { AppError } from "@/core/domain/error";
+import type { GuestbookListPage } from "@/domain/guestbook";
+import { AppError } from "@/domain/error";
 import { getGuestbookService } from "@/services/guestbook";
 import { getAuth } from "@/services/auth";
-import type { GuestbookListResponse } from "@/core/schemas/response/guestbook.schema";
+import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
 import type { NextRequest } from "next/server";
 
 // getGuestbookService가 이미 password/__v/updatedAt은 select에서 제외한다 —

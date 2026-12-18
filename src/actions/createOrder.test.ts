@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
 
 vi.mock("@/services/auth", () => ({ getAuth: vi.fn() }));
 vi.mock("@/services/order", () => ({
@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
 import { getAuth } from "@/services/auth";
 import { createOrderForCurrentUserService } from "@/services/order";
 import { redirect } from "next/navigation";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { createOrder } from "./createOrder";
 
 const buildFormData = (overrides: Record<string, string> = {}): FormData => {

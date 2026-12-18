@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { OrderDetail } from "@/core/domain/order";
-import type { PayStatus } from "@/core/domain/payment";
+import type { OrderDetail } from "@/domain/order";
+import type { PayStatus } from "@/domain/payment";
 import { OrderDetailTemplate } from "./OrderDetailTemplate";
 
 const order: OrderDetail["order"] = {

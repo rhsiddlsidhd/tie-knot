@@ -4,13 +4,13 @@
  * DB에서 아이디 가져오기
  */
 
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 
-import { UserEmailSchema } from "@/core/schemas/request/userEmail.schema";
+import { userEmailSchema } from "@/domain/schemas/user-email";
 
 import { getUserEmail } from "@/services/user";
 import { actionError } from "@/boundary";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
 const findUserEmail = async (
   _prev: unknown,
@@ -21,7 +21,7 @@ const findUserEmail = async (
     phone: formData.get("phone"),
   };
 
-  const parsed = validateAndFlatten(UserEmailSchema, data);
+  const parsed = validateAndFlatten(userEmailSchema, data);
   if (!parsed.success) {
     return {
       success: false,

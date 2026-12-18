@@ -1,8 +1,8 @@
-import type { ProductDto } from "@/core/schemas/request/product.schema";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import type { ProductInput } from "@/domain/schemas/product";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { nextObjectId } from "../setup/input-sequence";
 
-type CreateProductServiceInput = Omit<ProductDto, "thumbnail" | "images"> & {
+type CreateProductServiceInput = Omit<ProductInput, "thumbnail" | "images"> & {
   thumbnail: string;
   images: string[];
   authorId: string;

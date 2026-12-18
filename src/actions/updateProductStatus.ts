@@ -1,10 +1,10 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { updateProductStatusAsAdminService } from "@/services/product";
 import { actionError } from "@/boundary";
-import { ROUTES } from "@/core/domain/routes";
-import { EditableProductStatusSchema } from "@/core/schemas/request/product.schema";
+import { ROUTES } from "@/domain/route";
+import { editableProductStatusSchema } from "@/domain/schemas/product";
 
 import { revalidatePath } from "next/cache";
 
@@ -12,7 +12,7 @@ const updateProductStatus = async (
   productId: string,
   status: string,
 ): Promise<ApiResponse<{ message: string }>> => {
-  const parsedStatus = EditableProductStatusSchema.safeParse(status);
+  const parsedStatus = editableProductStatusSchema.safeParse(status);
   if (!parsedStatus.success) {
     return {
       success: false,

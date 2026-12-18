@@ -1,6 +1,6 @@
 import "server-only";
-import type { PayMethod, PayStatus } from "@/core/domain/payment";
-import { PAY_STATUSES } from "@/core/domain/payment";
+import type { PayMethod, PayStatus } from "@/domain/payment";
+import { PAY_STATUSES } from "@/domain/payment";
 import type { Types, Model } from "mongoose";
 import mongoose, { Schema } from "mongoose";
 
@@ -119,7 +119,7 @@ interface PaymentDocument {
 // "고정 목록 | string"인 open union이다(PG가 계속 값을 추가) — 위 pgProvider와
 // 같은 이유로 enum을 걸지 않는다. type만 예외 — SDK가 정의한 7종 판별값 +
 // Unrecognized 폴백은 고정된 닫힌 집합이라 다르다.
-const MethodDetailSchema = new Schema<PaymentMethodDetail>(
+const methodDetailSchema = new Schema<PaymentMethodDetail>(
   {
     type: {
       type: String,
@@ -185,7 +185,7 @@ const MethodDetailSchema = new Schema<PaymentMethodDetail>(
   { _id: false },
 );
 
-const PaymentSchema = new Schema<PaymentDocument>(
+const paymentSchema = new Schema<PaymentDocument>(
   {
     // 식별자
     merchantUid: { type: String, required: true, unique: true }, // 우리 서버에서 생성, 필수, 고유
@@ -221,7 +221,7 @@ const PaymentSchema = new Schema<PaymentDocument>(
       // 예: "INICIS_V2", "INICIS", "HTML5_INICIS", "NICE_V2", "TOSSPAYMENTS" 등
     },
     pgTid: { type: String },
-    methodDetail: { type: MethodDetailSchema },
+    methodDetail: { type: methodDetailSchema },
 
     // 결제 상태
     status: {
@@ -251,7 +251,7 @@ const PaymentSchema = new Schema<PaymentDocument>(
 // HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const PaymentModel =
   (mongoose.models.Payment as Model<PaymentDocument>) ||
-  mongoose.model<PaymentDocument>("Payment", PaymentSchema);
+  mongoose.model<PaymentDocument>("Payment", paymentSchema);
 
 export {
   PaymentModel,

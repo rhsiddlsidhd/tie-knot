@@ -1,4 +1,4 @@
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 // 최종적으로 MobileInvitationMessage 컴포넌트가 받을 props 타입
 interface Contact {
   relation: string;

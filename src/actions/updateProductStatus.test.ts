@@ -7,7 +7,7 @@ vi.mock("@/services/product", () => ({
 
 import { revalidatePath } from "next/cache";
 import { updateProductStatusAsAdminService } from "@/services/product";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { updateProductStatus } from "./updateProductStatus";
 
 describe("updateProductStatus", () => {

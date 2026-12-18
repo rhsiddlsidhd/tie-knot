@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { fetchSeoulOpenApi } from "@/adapters/server/seoul-open-api/request";
 import {
-  SubwayStationLineRowSchema,
-  SubwayStationRowSchema,
-} from "@/core/schemas/response/subway.schema";
+  subwayStationLineRowSchema,
+  subwayStationRowSchema,
+} from "@/domain/schemas/subway";
 import { requireEnv } from "@test/support/contract/require-env";
 
 const nonEmptyString = expect.stringMatching(/\S/);
@@ -15,7 +15,7 @@ describe("서울 열린데이터광장 지하철 API", () => {
     const rows = await fetchSeoulOpenApi(
       "SearchSTNBySubwayLineInfo",
       [1, 5],
-      SubwayStationRowSchema,
+      subwayStationRowSchema,
     );
 
     expect(rows.length).toBeGreaterThan(0);
@@ -28,7 +28,7 @@ describe("서울 열린데이터광장 지하철 API", () => {
     const rows = await fetchSeoulOpenApi(
       "SearchInfoBySubwayNameService",
       [1, 50, "서울역"],
-      SubwayStationLineRowSchema,
+      subwayStationLineRowSchema,
     );
 
     expect(rows.length).toBeGreaterThan(0);

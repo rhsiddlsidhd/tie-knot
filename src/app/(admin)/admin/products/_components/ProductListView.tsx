@@ -3,8 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { ADMIN_PRODUCT_SOFT_DELETED_VALUES } from "@/core/domain/product";
-import { parseOffsetListQuery } from "@/core/utils/offset-list-query";
+import { ADMIN_PRODUCT_SOFT_DELETED_VALUES } from "@/domain/product";
+import { parseOffsetListQuery } from "@/lib/offset-list-query";
 
 interface ProductListViewProps {
   active: ReactNode;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ErrorPayload } from "@/core/domain/error";
+import type { ErrorPayload } from "@/domain/error";
 import { fetcher } from "./fetcher";
 
 describe("fetcher", () => {

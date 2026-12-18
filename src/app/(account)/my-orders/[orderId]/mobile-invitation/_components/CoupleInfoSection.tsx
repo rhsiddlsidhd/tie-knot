@@ -9,8 +9,8 @@ import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { BankField } from "@/ui/components/organisms/BankField";
 import { InputField } from "@/ui/components/organisms/InputField";
 
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
-import type { BanksResponse } from "@/core/schemas/response/banks.schema";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import type { BanksResponse } from "@/domain/schemas/bank";
 
 type CoupleInfoSectionProps = {
   data?: Pick<MobileInvitationContent, "groom" | "bride">;

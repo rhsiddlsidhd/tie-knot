@@ -6,15 +6,15 @@ import { getAuth } from "@/services/auth";
 import { getPremiumFeatureService } from "@/services/premiumFeature";
 import { getProductReviewsPageService } from "@/services/review";
 import { getProductService } from "@/services/product";
-import { ProductReviewListRequestSchema } from "@/core/schemas/request/productReviewList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
+import { productReviewListRequestSchema } from "@/domain/schemas/product-review-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
 import { notFound } from "next/navigation";
 
 const resolveReviewQuery = (
   searchParams: Record<string, string | string[] | undefined>,
 ) => {
-  const parsed = validateAndFlatten(ProductReviewListRequestSchema, {
+  const parsed = validateAndFlatten(productReviewListRequestSchema, {
     sort: typeof searchParams.sort === "string" ? searchParams.sort : null,
     reviewCursor:
       typeof searchParams.reviewCursor === "string"

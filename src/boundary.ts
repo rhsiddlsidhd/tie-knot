@@ -5,9 +5,8 @@ import type {
   SuccessResponse,
   ErrorResponse,
   ApiResponse,
-} from "@/core/domain/error";
-import { AppError } from "@/core/domain/error";
-import { ERROR_SAFE_MESSAGES } from "@/core/domain/error-messages";
+} from "@/domain/error";
+import { AppError, ERROR_SAFE_MESSAGES } from "@/domain/error";
 
 // Re-export types for convenience
 type ApiRouteResponse<T = unknown> = NextResponse<ApiResponse<T>>;

@@ -1,8 +1,8 @@
 export const revalidate = 600;
 
 import { HomeTemplate } from "@/app/(public)/_components/HomeTemplate";
-import { POPULAR_PRODUCTS_LIMIT, type Product } from "@/core/domain/product";
-import type { AvailableSubCategory } from "@/core/domain/product-category";
+import { POPULAR_PRODUCTS_LIMIT, type Product } from "@/domain/product";
+import type { AvailableSubCategory } from "@/domain/product-category";
 import {
   getAvailableSubCategoriesService,
   getPopularProductsService,

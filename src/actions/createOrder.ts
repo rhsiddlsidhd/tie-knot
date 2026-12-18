@@ -1,18 +1,18 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { redirect } from "next/navigation";
 
 import { getAuth } from "@/services/auth";
 import { createOrderForCurrentUserService } from "@/services/order";
 import { actionError } from "@/boundary";
 
-import { categoryRequiresShipping } from "@/core/utils/category";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { CreateOrderSchema } from "@/core/schemas/request/order.schema";
-import type { PayMethod } from "@/core/domain/payment";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { ROUTES } from "@/core/domain/routes";
+import { categoryRequiresShipping } from "@/domain/product-category";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { createOrderSchema } from "@/domain/schemas/order";
+import type { PayMethod } from "@/domain/payment";
+import type { ProductCategory } from "@/domain/product-category";
+import { ROUTES } from "@/domain/route";
 type CreateOrderResult = {
   merchantUid: string;
   finalPrice: number;
@@ -71,7 +71,7 @@ const createOrder = async (
   };
 
   // Zod 스키마로 유효성 검증
-  const parsed = validateAndFlatten(CreateOrderSchema, data);
+  const parsed = validateAndFlatten(createOrderSchema, data);
 
   if (!parsed.success) {
     return {

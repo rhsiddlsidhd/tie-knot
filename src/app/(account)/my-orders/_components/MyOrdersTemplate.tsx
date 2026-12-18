@@ -1,7 +1,7 @@
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import type { OrderListPage, OrderStatus } from "@/core/domain/order";
-import type { ProductCategory } from "@/core/domain/product-category";
+import type { OrderListPage, OrderStatus } from "@/domain/order";
+import type { ProductCategory } from "@/domain/product-category";
 import { OrderFilters } from "./OrderFilters";
 import { OrderList } from "./OrderList";
 

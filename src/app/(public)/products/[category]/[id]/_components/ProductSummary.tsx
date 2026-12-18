@@ -13,19 +13,19 @@ import {
 } from "@/ui/components/ui/card";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import { isProductCategory } from "@/core/utils/category";
-import { calculatePrice, formatDiscountLabel } from "@/core/utils/price";
-import type { SubCategory } from "@/core/domain/product-category";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
 import {
+  isProductCategory,
   MOBILE_INVITATION_CATEGORY,
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
-} from "@/core/domain/product-category";
-import { ROUTES } from "@/core/domain/routes";
+} from "@/domain/product-category";
+import { calculatePrice, formatDiscountLabel } from "@/domain/price";
+import type { SubCategory } from "@/domain/product-category";
+import { ROUTES } from "@/domain/route";
 
-import type { CheckoutItem } from "@/core/domain/checkout";
+import type { CheckoutItem } from "@/domain/checkout";
 import { ProductLikeBadge } from "./ProductLikeBadge";
 import { ProductOptions } from "./ProductOptions";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";

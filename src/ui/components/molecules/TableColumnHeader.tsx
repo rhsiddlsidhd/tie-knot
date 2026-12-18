@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
-import type { SortState } from "@/core/utils/sort-cycle";
+import type { SortState } from "@/lib/sort-cycle";
 import { Button } from "@/ui/components/ui/button";
 import { TableHead } from "@/ui/components/ui/table";
 

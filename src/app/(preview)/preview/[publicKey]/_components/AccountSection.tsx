@@ -7,7 +7,7 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { PersonValueCard } from "@/ui/components/organisms/PersonValueCard";
 import { useCopy } from "@/ui/hooks/useCopy";
 
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 import { useBanks } from "@/ui/hooks/useBanks";
 
 import type {

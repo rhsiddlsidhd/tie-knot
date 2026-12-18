@@ -1,5 +1,5 @@
 import "client-only";
-import type { NullableCoordinates } from "@/core/domain/geo";
+import type { NullableCoordinates } from "@/domain/geo";
 
 const openTmap = (address: string) => {
   const timeout = setTimeout(() => {

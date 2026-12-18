@@ -7,8 +7,8 @@ vi.mock("@/services/product", () => ({
 
 import { revalidatePath } from "next/cache";
 import { createProductWorkflow } from "@/services/product";
-import { ROUTES } from "@/core/domain/routes";
-import { DISCOUNT_TYPE } from "@/core/domain/product";
+import { ROUTES } from "@/domain/route";
+import { DISCOUNT_TYPE } from "@/domain/product";
 import { createProduct } from "./createProduct";
 
 // ProductSchema를 실제로 통과하는 최소 입력. mobile-invitation은 images 없이도

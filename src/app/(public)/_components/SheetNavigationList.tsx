@@ -1,7 +1,7 @@
 "use client";
-import type { NavigationSection } from "@/core/domain/navigation";
-import { resolveActiveNavigationHref } from "@/core/utils/navigation";
-import { cn } from "@/core/utils/cn";
+import type { NavigationSection } from "@/domain/navigation";
+import { resolveActiveNavigationHref } from "@/domain/navigation";
+import { cn } from "@/lib/cn";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {

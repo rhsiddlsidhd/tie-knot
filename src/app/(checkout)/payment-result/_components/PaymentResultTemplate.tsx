@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 import { Card, CardContent } from "@/ui/components/ui/card";
 import { Spinner } from "@/ui/components/ui/spinner";

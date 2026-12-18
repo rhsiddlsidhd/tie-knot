@@ -1,4 +1,4 @@
-import type { AdminReviewSortKey } from "@/core/domain/review";
+import type { AdminReviewSortKey } from "@/domain/review";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
 type Column = DataTableColumn<AdminReviewSortKey>;

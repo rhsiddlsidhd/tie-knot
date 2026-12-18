@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import type { BanksResponse } from "@/core/schemas/response/banks.schema";
+import type { BanksResponse } from "@/domain/schemas/bank";
 import type * as UseBanksModule from "@/ui/hooks/useBanks";
 
 vi.mock("@/ui/hooks/useBanks", async (importOriginal) => {

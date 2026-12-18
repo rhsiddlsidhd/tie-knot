@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { SubCategoryNavigationSection } from "./SubCategoryNavigationSection";
-import type { AvailableSubCategory } from "@/core/domain/product-category";
+import type { AvailableSubCategory } from "@/domain/product-category";
 import {
   PRODUCT_CATEGORIES,
   SUB_CATEGORY_MAP,
-} from "@/core/domain/product-category";
+} from "@/domain/product-category";
 
 const ALL_SUB_CATEGORY_COUNT = PRODUCT_CATEGORIES.reduce(
   (count, category) => count + SUB_CATEGORY_MAP[category].length,

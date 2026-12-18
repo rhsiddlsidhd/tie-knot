@@ -1,12 +1,14 @@
 import "server-only";
 import type { Types, Model } from "mongoose";
 import mongoose, { Schema } from "mongoose";
-import type { PayMethod } from "@/core/domain/payment";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { PAY_METHOD } from "@/core/domain/payment";
-import { PRODUCT_CATEGORIES } from "@/core/domain/product-category";
-import { categoryRequiresShipping } from "@/core/utils/category";
-import type { OrderJson } from "@/core/domain/order";
+import type { PayMethod } from "@/domain/payment";
+import type { ProductCategory } from "@/domain/product-category";
+import { PAY_METHOD } from "@/domain/payment";
+import {
+  PRODUCT_CATEGORIES,
+  categoryRequiresShipping,
+} from "@/domain/product-category";
+import type { OrderJson } from "@/domain/order";
 interface ProductPricing {
   originalPrice: number;
   discountedPrice: number;
@@ -35,7 +37,7 @@ interface ShippingInfo {
   addressDetail: string;
 }
 
-const SelectedFeatureSnapShotSchema = new Schema<SelectedFeatureSnapShot>(
+const selectedFeatureSnapshotSchema = new Schema<SelectedFeatureSnapShot>(
   {
     // ref를 두지 않는다 — 이 id는 결제 시점의 식별자 기록이지 살아 있는 외래키가
     // 아니다. Feature 문서는 참조 상품이 없으면 하드 삭제되므로 populate하면
@@ -53,7 +55,7 @@ const SelectedFeatureSnapShotSchema = new Schema<SelectedFeatureSnapShot>(
   },
 );
 
-const ProductSnapShotSchema = new Schema<ProductSnapShot>(
+const productSnapshotSchema = new Schema<ProductSnapShot>(
   {
     productId: {
       type: Schema.Types.ObjectId,
@@ -72,14 +74,14 @@ const ProductSnapShotSchema = new Schema<ProductSnapShot>(
     },
     quantity: { type: Number, required: true, default: 1 },
     selectedFeatures: {
-      type: [SelectedFeatureSnapShotSchema],
+      type: [selectedFeatureSnapshotSchema],
       default: [],
     },
   },
   { _id: false },
 );
 
-const ShippingInfoSchema = new Schema<ShippingInfo>(
+const shippingInfoSchema = new Schema<ShippingInfo>(
   {
     receiver: { type: String, required: true },
     phone: { type: String, required: true },
@@ -107,7 +109,7 @@ interface OrderDocument {
   buyerPhone: string;
   product: ProductSnapShot;
   // 모바일초대장 카테고리는 배송이 필요 없어 없을 수 있다 — required 여부는
-  // OrderSchema.shipping의 conditional required(형제 필드 product.category 참조)가 정한다.
+  // orderSchema.shipping의 conditional required(형제 필드 product.category 참조)가 정한다.
   shipping?: ShippingInfo;
   finalPrice: number;
   discountRate: number;
@@ -123,7 +125,7 @@ interface OrderDocument {
   updatedAt: Date;
 }
 
-const OrderSchema = new Schema<OrderDocument>(
+const orderSchema = new Schema<OrderDocument>(
   {
     // 식별자
     merchantUid: { type: String, required: true, unique: true },
@@ -141,10 +143,10 @@ const OrderSchema = new Schema<OrderDocument>(
     buyerPhone: { type: String, required: true },
 
     // 상품정보
-    product: { type: ProductSnapShotSchema, required: true },
+    product: { type: productSnapshotSchema, required: true },
     // 서비스 검증을 거치지 않은 주문도 상품 카테고리에 따라 배송지 누락을 막는다.
     shipping: {
-      type: ShippingInfoSchema,
+      type: shippingInfoSchema,
       required: function (
         this: OrderDocument | mongoose.Query<unknown, OrderDocument>,
       ) {
@@ -195,29 +197,29 @@ const OrderSchema = new Schema<OrderDocument>(
 
 // my-orders 목록은 (유저 + 상태 필터) 조건에 createdAt 내림차순 커서 페이징을 얹는다 —
 // 상태 필터가 걸린 조회가 정렬까지 인덱스로 처리되도록 복합 인덱스를 둔다.
-OrderSchema.index({ userId: 1, orderStatus: 1, createdAt: -1 });
+orderSchema.index({ userId: 1, orderStatus: 1, createdAt: -1 });
 
 // 스케줄러 배치(/api/cron/expired-orders) 전용 — 배치 쿼리는 userId 필터가 없어
 // 위 인덱스의 선두 필드를 못 쓴다(안 붙이면 COLLSCAN). sparse는 붙이지 않는다 —
 // paymentId: null 쿼리가 필드 누락 문서와도 매칭돼야 하는데 sparse면 그 문서들이
 // 인덱스에서 빠진다.
-OrderSchema.index({ orderStatus: 1, paymentId: 1, createdAt: 1 }); // findExpiredPendingOrdersForAllUsers
-OrderSchema.index({ orderStatus: 1, confirmedAt: 1 }); // findExpiredAwaitingMobileInvitationOrdersForAllUsers
+orderSchema.index({ orderStatus: 1, paymentId: 1, createdAt: 1 }); // findExpiredPendingOrdersForAllUsers
+orderSchema.index({ orderStatus: 1, confirmedAt: 1 }); // findExpiredAwaitingMobileInvitationOrdersForAllUsers
 
 // 관리자 대시보드 "최근 주문" + 관리자 전역 주문 목록(상태 필터 없음) 전용 — 둘 다
 // 위 복합 인덱스(선두 필드가 userId/orderStatus)를 못 쓴다. _id를 tie-break로
 // 포함해 getAdminOrdersPageService의 (createdAt desc, _id desc) 정렬을 전부
 // 인덱스로 커버한다 — createdAt만 있으면 같은 createdAt인 문서들의 _id 정렬은
 // blocking in-memory SORT로 떨어진다(32MB 상한에 걸리면 쿼리 자체가 실패한다).
-OrderSchema.index({ createdAt: -1, _id: -1 });
+orderSchema.index({ createdAt: -1, _id: -1 });
 
 // 관리자 전역 주문 목록의 상태 필터 조회 전용 — 위 { userId, orderStatus, createdAt }
 // 인덱스는 선두가 userId라 소유자 스코프 없는 전역 상태 필터 조회엔 못 쓴다.
-OrderSchema.index({ orderStatus: 1, createdAt: -1, _id: -1 });
+orderSchema.index({ orderStatus: 1, createdAt: -1, _id: -1 });
 
 // HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const OrderModel =
   (mongoose.models.Order as Model<OrderDocument>) ||
-  mongoose.model<OrderDocument>("Order", OrderSchema);
+  mongoose.model<OrderDocument>("Order", orderSchema);
 
 export { OrderModel, type OrderJson, type ShippingInfo, type OrderDocument };

@@ -1,7 +1,7 @@
 import type { ApiRouteResponse } from "@/boundary";
 import { routeSuccess, routeError } from "@/boundary";
 import { getAuth } from "@/services/auth";
-import type { AuthSessionResponse } from "@/core/schemas/response/auth.schema";
+import type { AuthSessionResponse } from "@/domain/schemas/auth";
 
 const GET = async (): Promise<ApiRouteResponse<AuthSessionResponse>> => {
   try {

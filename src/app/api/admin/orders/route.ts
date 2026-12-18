@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/boundary";
-import type { AdminOrderListPage } from "@/core/domain/order";
+import type { AdminOrderListPage } from "@/domain/order";
 import { routeError, routeSuccess } from "@/boundary";
-import { AppError } from "@/core/domain/error";
-import { AdminOrderListRequestSchema } from "@/core/schemas/request/adminOrderList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
+import { AppError } from "@/domain/error";
+import { adminOrderListRequestSchema } from "@/domain/schemas/admin-order-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { requireAdmin } from "@/services/auth";
 import { getAdminOrdersPageService } from "@/services/order";
 
@@ -14,7 +14,7 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(AdminOrderListRequestSchema, {
+    const parsed = validateAndFlatten(adminOrderListRequestSchema, {
       page: searchParams.get("page"),
       limit: searchParams.get("limit"),
       q: searchParams.get("q"),
