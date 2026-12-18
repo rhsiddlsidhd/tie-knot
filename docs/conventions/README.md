@@ -6,3 +6,4 @@
 
 - [네이밍 컨벤션](naming-convention.md): 프로젝트 전반의 단어 선택, 역할별 이름, 컬렉션·UI·외부 계약 예외를 정의한다.
 - [식별자 명명 규칙](identifier-naming.md): 역할별 식별자 케이스와 상수·일반 변수의 의미 경계를 정의한다.
+- [타입 import/export 규칙](type-imports.md): 타입 전용 의존을 표시하는 구문과 검사 방법을 설명한다.

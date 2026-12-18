@@ -2,10 +2,6 @@
 
 > Last updated: 2026-08-26
 
-## Overview
-
-여러 컴포넌트가 공유하되 특정 도메인/UI 트리에 한정된 상태(예: 상품 필터)는 React Context로 관리한다.
-
 ## Critical Convention
 
 - 새 Context 도메인을 추가할 때 `createStateContext.tsx`를 직접 복붙해 새 팩토리를 만들지 않는다 — 기존 팩토리를 import해서 쓴다(제네릭이라 도메인 무관 재사용 가능).
@@ -13,4 +9,4 @@
 
 ## 관련 문서
 
-- 전역 상태(Zustand)와의 경계: `src/ui/stores/AGENTS.md` — 앱 전체에서 공유하는 상태는 Zustand로 관리한다.
+- Zustand 사용법은 `src/ui/stores/AGENTS.md`를 참고한다.

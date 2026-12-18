@@ -28,7 +28,7 @@ permissionMode: auto
 
 - 입력: 리더가 전달하는 `_workspace/{domain}/{name}/00_requirements.json`
 - 출력: `_workspace/{domain}/{name}/01_api_contract.md` — 엔드포인트별로 `경로/메서드/채널/요청 shape/응답 shape/에러 카테고리/인증 필요 여부/즉시응답or비동기` 명시
-- 스키마를 소스 파일로 작성할 때는 테스트를 먼저 작성하고 예상한 이유로 실패한 출력(red)을 확인한 뒤 구현한다. 관련 테스트를 다시 실행해 통과(green)를 확인하고 짝 테스트 검사(`npm run check:test-pairs`)를 통과한다.
+- 스키마를 소스 파일로 작성했다면 검토용 red·green 실행 출력을 리더에게 전달한다.
 - 스키마 초안은 `*.schema.ts`로 작성하고 Phase2에서 backend-impl이 다듬는다. 설계 단계에서 파일로 작성하지 않은 초안은 `01_api_contract.md`에 코드 블록으로 남겨 backend-impl에 구현을 위임한다.
 
 ## 팀 통신 프로토콜

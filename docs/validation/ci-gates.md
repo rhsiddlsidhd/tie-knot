@@ -2,25 +2,18 @@
 
 ## Pull request 게이트
 
-`dev`와 `main`을 대상으로 하는 PR의 필수 체크는 다음 다섯 가지다. 두 workflow 모두 수동으로 실행할 수 있다.
+`static.yml`과 `test.yml`은 수동으로도 실행할 수 있다. `static.yml`의 `build`는 수동 실행에서만 동작한다.
 
-| Workflow     | 체크          | 책임                                                                      |
-| ------------ | ------------- | ------------------------------------------------------------------------- |
-| `static.yml` | `lint`        | Prettier, ESLint, 배럴·컴포넌트 구조, 짝 테스트 검사와 검사기 자체 테스트 |
-| `static.yml` | `tsc`         | Next.js 타입 생성과 TypeScript 검사                                       |
-| `test.yml`   | `unit`        | Node와 jsdom 단위 테스트                                                  |
-| `test.yml`   | `integration` | MongoDB와 브라우저 데이터 흐름 통합 테스트                                |
-| `test.yml`   | `e2e`         | Playwright core. 재시도 후에만 통과한 테스트도 실패 처리                  |
-
-기존 `static` 취합 job은 제거했다. `build`는 `static.yml` 수동 실행 시에만 수행한다.
+- `static.yml`에서 포맷, ESLint, 배럴·컴포넌트 구조와 짝 테스트 검사기 자체를 점검한다. TypeScript 검사 전에 Next.js 타입을 생성한다.
+- `test.yml`의 Playwright core는 재시도 후에만 통과한 테스트도 실패로 처리한다.
 
 Prettier의 관리 대상은 `npm run format`과 `npm run format:check`로 통일한다. 생성된 `.agents/`, 로컬 worktree와 테스트 산출물, 작업 기록 및 내보낸 디자인 원본은 `.prettierignore`에서 제외한다.
 
 ## 선택 검사
 
-- `contract.yml`은 매주 월요일 03시(KST), 수동 실행, 외부 연동 경로 변경 PR에서 실행한다. 경로와 필요한 secrets는 workflow에서 관리한다.
-- `smoke.yml`은 Production 배포 성공과 수동 실행 시 운영 앱을 확인한다. 저장소 변수 `SMOKE_BASE_URL`을 지정하지 않으면 테스트에 정의한 운영 URL을 사용한다.
-- 두 검사 모두 실패하면 별도 job이 실행 링크를 담은 Issue를 만든다. 포크 PR은 secrets와 쓰기 권한이 제한되어 contract 실패를 Actions 결과에서 확인한다.
+- `contract.yml`의 예약 시각은 월요일 03시(KST)다. 대상 경로와 필요한 secrets는 workflow에서 관리한다.
+- `smoke.yml`은 저장소 변수 `SMOKE_BASE_URL`을 지정하지 않으면 테스트에 정의한 운영 URL을 사용한다.
+- 실패 시 별도 job이 생성한 Issue에서 실행 링크를 확인한다. 포크 PR은 secrets와 쓰기 권한이 제한되므로 contract 결과를 Actions에서 직접 확인한다.
 
 ## 필수 체크 변경
 

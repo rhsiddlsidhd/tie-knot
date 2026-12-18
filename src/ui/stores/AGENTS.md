@@ -4,7 +4,7 @@
 
 ## Overview
 
-Zustand(`node_modules/zustand`, v5) 기반 앱 전체 범위 클라이언트 상태 레이어. **결합된 store 하나**(slices 패턴, 공식 가이드 `flux-inspired-practice.md` "Single store")를 **요청/마운트당 인스턴스화**(`zustand/vanilla` `createStore` + Context, 공식 가이드 `nextjs.md` "No global stores")한다.
+Zustand(`node_modules/zustand`, v5)로 **결합된 store 하나**(slices 패턴, 공식 가이드 `flux-inspired-practice.md` "Single store")를 **요청/마운트당 인스턴스화**(`zustand/vanilla` `createStore` + Context, 공식 가이드 `nextjs.md` "No global stores")한다.
 
 슬라이스는 `createXSlice(set, get) => ({...})` 형태의 순수 상태 전이 함수로 작성하고 React를 import하지 않는다. store 결합·Provider·소비 훅 배선 코드에는 자체 분기를 두지 않는다.
 
@@ -23,4 +23,4 @@ Zustand(`node_modules/zustand`, v5) 기반 앱 전체 범위 클라이언트 상
 
 ## 관련 문서
 
-- 특정 UI 트리 한정 상태와의 경계: `src/ui/context/AGENTS.md`
+- Context 사용법은 `src/ui/context/AGENTS.md`를 참고한다.

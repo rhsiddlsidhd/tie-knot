@@ -69,6 +69,8 @@ npm run dev
 | `npm run test:smoke`              | 배포된 운영 앱 응답 검사                             |
 | `npm run bench:admin-products`    | 관리자 상품 목록 정렬 속도 측정(로컬 전용)           |
 
+짝 테스트를 확인하려면 `npm run check:test-pairs`를 실행한다. 해소된 경로는 `npm run check:test-pairs -- --update-baseline`으로 [기준 목록](scripts/test-pairs-baseline.json)에서 삭제한다.
+
 ## Design Highlights
 
 ### 인증 흐름
@@ -116,16 +118,6 @@ Proxy 통과를 인가 완료로 취급하지 않는다 — 낙관적 체크일 
 
 이 저장소는 Claude Code/Codex 같은 AI 코딩 에이전트를 보조 도구가 아니라 정해진
 프로세스를 따르는 팀원으로 편입시키는 자체 하네스를 갖추고 있다.
-
-### 테스트 선행과 짝 검사
-
-신규·기존 동작 모두 테스트를 먼저 작성한다. 예상한 이유로 실패한 출력(red)을 확인한 뒤 구현하고, 관련 테스트가 통과하는지(green) 확인한다. 검토할 때 두 실행 결과를 함께 확인한다.
-
-CI의 lint 작업에서 `npm run check:test-pairs`로 `src/`의 TypeScript 소스와 같은 폴더에 `<대상>.test.ts(x)` 또는 `<대상>.integration.test.ts(x)`가 있는지 검사한다. 소스가 없는 테스트도 보고한다. 이름은 확장자를 제외하고 정확히 일치해야 한다.
-
-화면 특수 파일, shadcn 원본, 선언·타입 전용 파일, 순수 상수는 짝을 요구하지 않는다. `route.ts`와 배럴 `index.ts`는 검사한다. E2E·contract·smoke는 별도 시나리오다.
-
-[`scripts/test-pairs-baseline.json`](scripts/test-pairs-baseline.json)은 마이그레이션 이전 부채만 담는다. 개별 예외를 추가할 수 없으며 목록은 줄어들기만 한다. 새 위반과 이미 해소된 항목 모두 검사에 실패한다. 새 위반을 해결한 뒤 `npm run check:test-pairs -- --update-baseline`으로 해소된 경로를 삭제한다.
 
 ### feature-team-orchestrator — 설계 팬아웃 멀티에이전트 하네스
 
