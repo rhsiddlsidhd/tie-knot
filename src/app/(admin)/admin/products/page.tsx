@@ -22,7 +22,9 @@ const ProductsPage = async () => {
           description="등록된 템플릿 상품을 관리합니다."
           actions={
             <>
-              <LinkButton href={`${ROUTES.admin.products.root}?softDeleted=true`}>
+              <LinkButton
+                href={`${ROUTES.admin.products.root}?softDeleted=true`}
+              >
                 휴지통
               </LinkButton>
               <LinkButton href={ROUTES.admin.products.new}>

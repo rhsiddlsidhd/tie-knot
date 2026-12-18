@@ -156,7 +156,6 @@ describe("AdminOrdersTable", () => {
     expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
   });
 
-
   it("상태 필터만 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
     useOffsetListMock.mockReturnValue(
       buildTable({ items: [], params: { status: "CANCELLED" } }),
