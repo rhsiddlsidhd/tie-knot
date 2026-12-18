@@ -597,7 +597,6 @@ const eslintConfig = [
       ".claude/hooks/**",
       ".claude/worktrees/**",
       "coverage/**",
-      "docs/design/**",
     ],
   },
 ];

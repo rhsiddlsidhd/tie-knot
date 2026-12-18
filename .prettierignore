@@ -18,5 +18,3 @@ _workspace/
 # shared skill sources use the dedicated migration workflow
 .claude/skills/
 
-# exported design references
-docs/design/

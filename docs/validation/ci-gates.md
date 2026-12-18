@@ -7,7 +7,7 @@
 - `static.yml`에서 포맷, ESLint, 배럴·컴포넌트 구조와 짝 테스트 검사기 자체를 점검한다. TypeScript 검사 전에 Next.js 타입을 생성한다.
 - `test.yml`의 Playwright core는 재시도 후에만 통과한 테스트도 실패로 처리한다.
 
-Prettier의 관리 대상은 `npm run format`과 `npm run format:check`로 통일한다. 생성된 `.agents/`, 로컬 worktree와 테스트 산출물, 작업 기록 및 내보낸 디자인 원본은 `.prettierignore`에서 제외한다.
+Prettier의 관리 대상은 `npm run format`과 `npm run format:check`로 통일한다. 생성된 `.agents/`, 로컬 worktree와 테스트 산출물, 작업 기록은 `.prettierignore`에서 제외한다.
 
 ## 선택 검사
 
