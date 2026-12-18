@@ -29,10 +29,22 @@ function fixture(t) {
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, code);
   }
+  const nodeArgs = [];
+  function injectGitError(stderr) {
+    const stub = join(cwd, "git-error.cjs");
+    writeFileSync(
+      stub,
+      `require("node:child_process").execFileSync = () => {
+        const stderr = ${JSON.stringify(stderr)};
+        throw Object.assign(new Error(stderr), { stderr });
+      };`,
+    );
+    nodeArgs.push("--require", stub);
+  }
   function run(status, ...args) {
     const log = join(cwd, "output.log");
     const fd = openSync(log, "w");
-    const result = spawnSync(process.execPath, [script, ...args], {
+    const result = spawnSync(process.execPath, [...nodeArgs, script, ...args], {
       cwd,
       stdio: ["ignore", fd, fd],
     });
@@ -46,7 +58,12 @@ function fixture(t) {
     run(0, "--update-baseline");
     return JSON.parse(readFileSync(baseline, "utf8"));
   }
-  return { add, run, update };
+  function compareBase(status, files) {
+    const base = join(cwd, "base.json");
+    writeFileSync(base, JSON.stringify(files));
+    return run(status, "--base-file", base);
+  }
+  return { add, run, update, compareBase, injectGitError };
 }
 
 test("화면 특수 파일, shadcn 원본, 선언 파일과 별도 시나리오는 제외한다", (t) => {
@@ -73,6 +90,19 @@ test("화면 특수 파일, shadcn 원본, 선언 파일과 별도 시나리오�
   ])
     add(name);
   assert.deepEqual(update(), []);
+});
+
+test("src/app 밖의 화면 특수 파일과 같은 이름의 실행 코드도 검사한다", (t) => {
+  const { add, update } = fixture(t);
+  add("lib/page.ts");
+  add("domain/error.ts", "class AppError extends Error {}");
+  add("application/layout.tsx");
+  add("domain/page.ts", 'const title = "결제";');
+  assert.deepEqual(update(), [
+    "src/application/layout.tsx",
+    "src/domain/error.ts",
+    "src/lib/page.ts",
+  ]);
 });
 
 test("타입 전용과 순수 상수는 파일명에 관계없이 제외한다", (t) => {
@@ -186,3 +216,55 @@ test("해소된 두 종류의 부채를 지우도록 안내하고 갱신 후 통
   assert.deepEqual(update(), []);
   run(0);
 });
+
+test("기준 브랜치의 baseline을 유지하거나 줄일 수 있다", (t) => {
+  const { add, update, compareBase } = fixture(t);
+  add("old.ts");
+  update();
+  compareBase(0, ["src/old.ts"]);
+  compareBase(0, ["src/old.ts", "src/resolved.ts"]);
+});
+
+test("baseline 개수가 같아도 기준에 없던 경로를 추가하면 실패한다", (t) => {
+  const { add, update, compareBase } = fixture(t);
+  add("new.ts");
+  update();
+  assert.match(compareBase(1, ["src/old.ts"]), /baseline.*src\/new\.ts/);
+});
+
+test("빈 기준 목록에 고아 테스트를 추가하면 실패한다", (t) => {
+  const { add, update, compareBase } = fixture(t);
+  add("gone.test.ts");
+  update();
+  assert.match(compareBase(1, []), /baseline.*src\/gone\.test\.ts/);
+});
+
+for (const reason of ["exists on disk, but not in", "does not exist in"]) {
+  test(`기준 ref에 baseline이 없으면 증가 검사만 생략한다 (${reason})`, (t) => {
+    const { add, update, run, injectGitError } = fixture(t);
+    add("old.ts");
+    update();
+    injectGitError(
+      `fatal: path 'scripts/test-pairs-baseline.json' ${reason} 'main'`,
+    );
+    assert.match(
+      run(0, "--base", "main"),
+      /기준 baseline 없음 — 증가 검사 생략/,
+    );
+    add("new.ts");
+    assert.match(run(1, "--base", "main"), /신규.*new\.ts/);
+  });
+}
+
+for (const stderr of [
+  "fatal: invalid object name 'main'.",
+  "fatal: not a git repository",
+]) {
+  test(`기준 baseline 조회 오류를 전파한다 (${stderr})`, (t) => {
+    const { add, update, run, injectGitError } = fixture(t);
+    add("old.ts");
+    update();
+    injectGitError(stderr);
+    assert.ok(run(1, "--base", "main").includes(stderr));
+  });
+}

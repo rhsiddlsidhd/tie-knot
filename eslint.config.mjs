@@ -1,6 +1,12 @@
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 import checkFile from "eslint-plugin-check-file";
+import { noSameTierImport } from "./scripts/no-same-tier-import.mjs";
+
+const NO_ENUM = {
+  selector: "TSEnumDeclaration",
+  message: "enum 대신 리터럴 유니온이나 as const 배열·객체를 사용하세요.",
+};
 
 const TYPE_NAMING_CONVENTIONS = [
   {
@@ -15,20 +21,20 @@ const TYPE_NAMING_CONVENTIONS = [
 ];
 
 const CAMEL_CASE_FUNCTION = {
-  selector: "variable",
+  selector: ["variable", "function"],
   types: ["function"],
   format: ["camelCase"],
 };
 
 const PASCAL_CASE_EXPORTED_FUNCTION = {
-  selector: "variable",
+  selector: ["variable", "function"],
   modifiers: ["exported"],
   types: ["function"],
   format: ["PascalCase"],
 };
 
 const HOOK_FUNCTION = {
-  selector: "variable",
+  selector: ["variable", "function"],
   modifiers: ["exported"],
   types: ["function"],
   format: ["camelCase"],
@@ -47,6 +53,7 @@ const eslintConfig = [
       ],
       "no-restricted-syntax": [
         "error",
+        NO_ENUM,
         {
           selector: "ExportNamedDeclaration[declaration!=null]",
           message:
@@ -243,6 +250,19 @@ const eslintConfig = [
         "error",
         ...TYPE_NAMING_CONVENTIONS,
         {
+          selector: ["variable", "function"],
+          modifiers: ["exported"],
+          types: ["function"],
+          format: ["camelCase", "UPPER_CASE"],
+        },
+        {
+          selector: "variable",
+          modifiers: ["exported"],
+          types: ["boolean"],
+          filter: { regex: "^(is|has|can|should)[A-Z]", match: true },
+          format: ["camelCase"],
+        },
+        {
           selector: "variable",
           modifiers: ["exported"],
           format: ["UPPER_CASE"],
@@ -302,7 +322,7 @@ const eslintConfig = [
         ...TYPE_NAMING_CONVENTIONS,
         PASCAL_CASE_EXPORTED_FUNCTION,
         {
-          selector: "variable",
+          selector: ["variable", "function"],
           types: ["function"],
           format: ["camelCase", "PascalCase"],
         },
@@ -330,7 +350,7 @@ const eslintConfig = [
         "error",
         ...TYPE_NAMING_CONVENTIONS,
         {
-          selector: "variable",
+          selector: ["variable", "function"],
           types: ["function"],
           format: ["camelCase", "PascalCase"],
         },
@@ -344,7 +364,7 @@ const eslintConfig = [
         "error",
         ...TYPE_NAMING_CONVENTIONS,
         {
-          selector: "variable",
+          selector: ["variable", "function"],
           modifiers: ["exported"],
           types: ["function"],
           format: ["camelCase", "PascalCase"],
@@ -362,7 +382,7 @@ const eslintConfig = [
         {
           selector: "variable",
           filter: { regex: "[Ss]chema$", match: true },
-          format: ["PascalCase"],
+          format: ["PascalCase", "camelCase"],
         },
         {
           selector: "variable",
@@ -412,10 +432,6 @@ const eslintConfig = [
         "error",
         {
           paths: [
-            {
-              name: "server-only",
-              message: "action은 server-only marker를 사용하지 않는다",
-            },
             {
               name: "client-only",
               message: "action은 client-only marker를 사용하지 않는다",
@@ -486,8 +502,14 @@ const eslintConfig = [
     },
   },
   {
-    // ui와 atoms는 flat 구조라 kebab-case 파일명, molecules/organisms/templates는
-    // 컴포넌트별 디렉토리(PascalCase)와 파일명이 일치해야 한다 — docs/decisions/0007-per-component-directory-barrel.md
+    files: ["src/ui/components/{atoms,templates}/**/*.{ts,tsx}"],
+    plugins: {
+      project: { rules: { "no-same-tier-import": noSameTierImport } },
+    },
+    rules: { "project/no-same-tier-import": "error" },
+  },
+  {
+    // 전환기에는 atom의 두 표기법을 허용하고 기존 컴포넌트 폴더와 파일명 대응은 유지한다.
     files: ["src/ui/components/**/*.{ts,tsx}"],
     plugins: {
       "check-file": checkFile,
@@ -497,7 +519,8 @@ const eslintConfig = [
         "error",
         {
           "src/ui/components/ui/*.{ts,tsx}": "KEBAB_CASE",
-          "src/ui/components/atoms/*.{ts,tsx}": "KEBAB_CASE",
+          "src/ui/components/atoms/[A-Z]*.{ts,tsx}": "PASCAL_CASE",
+          "src/ui/components/atoms/!([A-Z]*).{ts,tsx}": "KEBAB_CASE",
           "src/ui/components/{molecules,organisms,templates}/*/!(index).{ts,tsx}":
             "<1>",
         },
@@ -555,6 +578,7 @@ const eslintConfig = [
     rules: {
       "no-restricted-syntax": [
         "error",
+        NO_ENUM,
         {
           selector:
             "ExportNamedDeclaration[declaration!=null]:not(:has(VariableDeclarator[id.name=/^(dynamic|dynamicParams|fetchCache|maxDuration|preferredRegion|revalidate|runtime|unstable_instant)$/]))",
@@ -570,6 +594,7 @@ const eslintConfig = [
     rules: {
       "no-restricted-syntax": [
         "error",
+        NO_ENUM,
         {
           selector:
             "ExportNamedDeclaration[declaration!=null]:not(:has(VariableDeclarator[id.name='config']))",
@@ -577,13 +602,6 @@ const eslintConfig = [
             "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 proxy config만 inline export가 허용된다. docs/decisions/0009-project-wide-list-style-named-exports.md",
         },
       ],
-    },
-  },
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/ui/components/ui/**", "src/ui/components/atoms/**"],
-    rules: {
-      "func-style": ["error", "expression"],
     },
   },
   {

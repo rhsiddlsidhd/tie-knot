@@ -58,7 +58,7 @@ npm run dev
 | `npm run start`                   | 프로덕션 서버 실행                                   |
 | `npm run lint`                    | ESLint 검사                                          |
 | `npm run check:test-pairs`        | 소스 옆 짝 테스트 및 고아 검사                       |
-| `npm run test:test-pairs`         | 짝 검사 스크립트 자체 테스트                         |
+| `npm run test:scripts`            | 스크립트 전체 테스트                                 |
 | `npm run tsc`                     | 타입 검사(`next typegen` 포함)                       |
 | `npm run format` / `format:check` | Prettier 포맷 적용 / 검사                            |
 | `npm run test:unit`               | Unit 테스트(Node와 jsdom)                            |

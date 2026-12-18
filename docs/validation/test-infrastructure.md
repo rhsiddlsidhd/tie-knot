@@ -15,7 +15,7 @@
 
 ## 짝 테스트 검사와 실행 결과
 
-`npm run check:test-pairs`가 통과해도 Vitest에서 테스트가 수집되지 않을 수 있다. 검사기는 경로와 파일명만 비교하므로 수집 누락은 해당 project의 `include`와 `exclude`에서 확인한다. `npm run test:test-pairs`는 임시 디렉터리에서 검사기 자체를 검증한다.
+`npm run check:test-pairs`가 통과해도 Vitest에서 테스트가 수집되지 않을 수 있다. 검사기는 경로와 파일명만 비교하므로 수집 누락은 해당 project의 `include`와 `exclude`에서 확인한다. `npm run test:scripts`는 임시 디렉터리에서 실행하는 짝 검사기 테스트를 포함해 스크립트 전체를 검증한다.
 
 ## 외부 네트워크 차단
 

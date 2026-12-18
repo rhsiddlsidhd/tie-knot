@@ -15,6 +15,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # PR의 기준 브랜치와 비교할 때 이벤트 시점의 base SHA를 사용한다.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -25,8 +28,14 @@ jobs:
       - run: npm run lint
       - run: npm run lint:barrels
       - run: npm run lint:component-shape
-      - run: npm run check:test-pairs
-      - run: npm run test:test-pairs
+      - run: npm run lint:app-structure
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npm run check:test-pairs -- --base "$BASE_SHA"
+      - if: github.event_name != 'pull_request'
+        run: npm run check:test-pairs
+      - run: npm run test:scripts
 
   tsc:
     runs-on: ubuntu-latest

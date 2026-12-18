@@ -1,5 +1,7 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import ts from "typescript";
 
 const baselinePath = "scripts/test-pairs-baseline.json";
@@ -63,7 +65,10 @@ function isConstantValue(node) {
 
 function needsTest(file) {
   const name = path.parse(file).name;
-  if (screens.has(name) || file.startsWith("src/ui/components/ui/"))
+  if (
+    (file.startsWith("src/app/") && screens.has(name)) ||
+    file.startsWith("src/ui/components/ui/")
+  )
     return false;
   if (name === "route" || name === "index") return true;
 
@@ -145,13 +150,57 @@ function describe(file) {
   return `짝 없는 소스 ${file} → ${base}.test.ts(x) 또는 ${base}.integration.test.ts(x) 필요`;
 }
 
+function checkBaseline(baseline, base, baseFile) {
+  if (base === undefined && baseFile === undefined) return;
+  if (base !== undefined && baseFile !== undefined)
+    throw new Error("--base와 --base-file은 함께 사용할 수 없습니다.");
+  if (base === "") throw new Error("--base에 기준 ref가 필요합니다.");
+  let contents;
+  if (baseFile !== undefined) {
+    contents = readFileSync(baseFile, "utf8");
+  } else {
+    try {
+      contents = execFileSync(
+        "git",
+        ["show", "--end-of-options", `${base}:${baselinePath}`],
+        { encoding: "utf8", stdio: "pipe" },
+      );
+    } catch (error) {
+      const stderr = error.stderr?.trim();
+      if (
+        stderr ===
+          `fatal: path '${baselinePath}' exists on disk, but not in '${base}'` ||
+        stderr === `fatal: path '${baselinePath}' does not exist in '${base}'`
+      ) {
+        console.log("기준 baseline 없음 — 증가 검사 생략");
+        return;
+      }
+      throw error;
+    }
+  }
+  const allowed = new Set(JSON.parse(contents));
+  const additions = baseline.filter((file) => !allowed.delete(file));
+  if (additions.length)
+    throw new Error(
+      `baseline에 추가되거나 중복된 항목이 있습니다. ${additions.join(", ")}`,
+    );
+}
+
 function check() {
+  const { values } = parseArgs({
+    options: {
+      base: { type: "string" },
+      "base-file": { type: "string" },
+      "update-baseline": { type: "boolean" },
+    },
+  });
   const current = findViolations();
-  const update = process.argv.includes("--update-baseline");
+  const update = values["update-baseline"];
   const baseline =
     update && !existsSync(baselinePath)
       ? current
       : JSON.parse(readFileSync(baselinePath, "utf8"));
+  checkBaseline(baseline, values.base, values["base-file"]);
   const previous = new Set(baseline);
   const remaining = new Set(current);
   const added = current.filter((file) => !previous.has(file));
