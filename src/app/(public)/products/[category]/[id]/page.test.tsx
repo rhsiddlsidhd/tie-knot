@@ -36,27 +36,33 @@ vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
 }));
 
-vi.mock(
-  "@/app/(public)/products/[category]/[id]/_components/ProductDetailTemplate",
-  () => ({
-    ProductDetailTemplate: ({
-      product,
-      options,
-      reviews,
-      sort,
-    }: {
-      product: Product;
-      options: PremiumFeature[];
-      reviews: ReviewListPage;
-      sort: string;
-    }) => (
-      <div>
-        Template:title={product.title}:options={options.length}:reviews=
-        {reviews.items.length}:sort={sort}
-      </div>
-    ),
-  }),
-);
+vi.mock("./_components/ProductViewTracker", () => ({
+  ProductViewTracker: (): null => null,
+}));
+
+vi.mock("./_components/ProductSummarySection", () => ({
+  ProductSummarySection: ({ product }: { product: { title: string } }) => (
+    <div>{product.title}</div>
+  ),
+}));
+
+vi.mock("./_components/ReviewsSection", () => ({
+  ReviewsSection: ({
+    reviews,
+    sort,
+  }: {
+    reviews: ReviewListPage;
+    sort: string;
+  }) => <div data-sort={sort}>리뷰 {reviews.items.length}개</div>,
+}));
+
+vi.mock("./_components/ProductFeatures", () => ({
+  ProductFeatures: ({ options }: { options: { label: string }[] }) => (
+    <div data-count={options.length}>
+      {options.map((o) => o.label).join(",")}
+    </div>
+  ),
+}));
 
 import ProductDetailPage from "./page";
 
@@ -195,7 +201,7 @@ describe("상품 상세 페이지", () => {
     );
   });
 
-  it("조회한 상품/옵션/리뷰/정렬을 Template props로 전달한다", async () => {
+  it("조회한 상품/옵션/리뷰/정렬을 각 구역에 전달한다", async () => {
     getProductServiceMock.mockResolvedValue(
       buildProduct({ title: "봄맞이 청첩장" }),
     );
@@ -234,10 +240,25 @@ describe("상품 상세 페이지", () => {
       }),
     );
 
-    expect(
-      screen.getByText(
-        "Template:title=봄맞이 청첩장:options=1:reviews=1:sort=RATING_HIGH",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
+    expect(screen.getByText("나만의 폰트")).toHaveAttribute("data-count", "1");
+    expect(screen.getByText("리뷰 1개")).toHaveAttribute(
+      "data-sort",
+      "RATING_HIGH",
+    );
+  });
+
+  it("상품 요약과 상세 옵션, 리뷰 섹션을 함께 렌더링한다", async () => {
+    getProductServiceMock.mockResolvedValue(buildProduct());
+    getPremiumFeatureServiceMock.mockResolvedValue([{ label: "고급 테마" }]);
+    render(
+      await ProductDetailPage({
+        params: buildParams(),
+        searchParams: buildSearchParams(),
+      }),
+    );
+    expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
+    expect(screen.getByText("고급 테마")).toBeInTheDocument();
+    expect(screen.getByText("리뷰 0개")).toBeInTheDocument();
   });
 });

@@ -1,140 +1,198 @@
-import { describe, it, expect, vi } from "vitest";
-import userEvent from "@testing-library/user-event";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { RefObject } from "react";
-import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
-import type { SubCategory } from "@/domain/product-category";
+import type { Product, PublicProductListPage } from "@/domain/product";
+
+const { useSWRInfiniteMock, usePremiumFeatureMock } = vi.hoisted(() => ({
+  useSWRInfiniteMock: vi.fn(),
+  usePremiumFeatureMock: vi.fn(),
+}));
+
+vi.mock("swr/infinite", () => ({ default: useSWRInfiniteMock }));
+vi.mock("@/client/fetcher", () => ({ fetcher: vi.fn() }));
+vi.mock("@/client/hooks/usePremiumFeature", () => ({
+  usePremiumFeature: usePremiumFeatureMock,
+}));
+
+vi.mock("./ProductCatalogView", () => ({
+  ProductCatalogView: ({
+    products,
+    category,
+    premiumFeatures,
+    availableSubCategories,
+    subCategory,
+    hasMore,
+    isLoadingMore,
+  }: {
+    products: { title: string }[];
+    category: string;
+    premiumFeatures: { label: string }[];
+    availableSubCategories: string[];
+    subCategory: string;
+    hasMore: boolean;
+    isLoadingMore: boolean;
+  }) => (
+    <div>
+      <span data-testid="category">{category}</span>
+      <span data-testid="sub-category">{subCategory}</span>
+      <span data-testid="available-sub-categories">
+        {availableSubCategories.join(",")}
+      </span>
+      <span data-testid="premium-count">{premiumFeatures.length}</span>
+      <span data-testid="has-more">{String(hasMore)}</span>
+      <span data-testid="is-loading-more">{String(isLoadingMore)}</span>
+      {products.map((p) => (
+        <div key={p.title}>{p.title}</div>
+      ))}
+    </div>
+  ),
+}));
+
 import { ProductCatalog } from "./ProductCatalog";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
-// ProductCatalog는 내부적으로 ProductFilters를 렌더링하고, ProductFilters는
-// subCategory 탭 클릭 시 router.push를 쓴다(useRouter) — app router 없이 렌더링하는
-// 이 component test에서는 next/navigation을 mock한다.
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
-}));
-
 const buildProduct = (overrides?: Partial<Product>): Product =>
-  ({
-    _id: "product-1",
-    authorId: "author-1",
-    title: "봄맞이 청첩장",
-    description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
-    thumbnail: "https://example.com/thumb.jpg",
-    price: 10000,
-    category: MOBILE_INVITATION_CATEGORY,
-    subCategory: "wedding",
-    isPremium: false,
-    isFeatured: false,
-    priority: 0,
-    discount: { discountType: "rate", value: 0 },
-    status: "active",
-    likes: [],
-    featureIds: [],
-    isLiked: false,
-    discountedPrice: 10000,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-    deletedAt: null,
-    ...overrides,
-  }) as Product;
+  ({ title: "봄맞이 청첩장", ...overrides }) as Product;
 
-// category는 object spread({...defaultProps})를 거치면 리터럴 타입이 string으로
-// widen되는 TS의 알려진 동작(as const로 태그된 값만 spread에서 좁은 타입을 유지) 때문에
-// 상수 참조 대신 리터럴에 직접 as const를 건다.
-const defaultProps = {
-  category: "mobile-invitation" as const,
-  premiumFeatures: [] as PremiumFeature[],
-  availableSubCategories: [] as SubCategory[],
-  subCategory: "all" as const,
-  hasMore: false,
-  isLoadingMore: false,
-  sentinelRef: { current: null } as RefObject<HTMLDivElement | null>,
-};
+const buildPage = (
+  overrides?: Partial<PublicProductListPage>,
+): PublicProductListPage => ({
+  items: [buildProduct()],
+  nextCursor: null,
+  ...overrides,
+});
 
 describe("ProductCatalog", () => {
-  it("검색 결과가 없을 때 필터를 초기화하면 할인된 상품이 다시 표시된다", async () => {
-    const user = userEvent.setup();
-    render(
-      <ProductCatalog
-        products={[
-          buildProduct({ discount: { discountType: "rate", value: 0.3 } }),
-        ]}
-        {...defaultProps}
-      />,
-    );
-    const input = screen.getByPlaceholderText("상품 검색...");
-    await user.type(input, "겨울");
-    expect(screen.queryByText("봄맞이 청첩장")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "필터 초기화" }));
-    expect(input).toHaveValue("");
-    expect(screen.getByText("7,000원")).toBeInTheDocument();
-    expect(screen.getByText("30% OFF")).toBeInTheDocument();
+  beforeEach(() => {
+    vi.clearAllMocks();
+    usePremiumFeatureMock.mockReturnValue({ premiumFeatures: [] });
   });
 
-  it("검색창과 상품 카드를 함께 렌더링한다", () => {
-    render(<ProductCatalog products={[buildProduct()]} {...defaultProps} />);
+  it("firstPage를 fallbackData로 useSWRInfinite에 넘기고, 누적된 모든 페이지의 items를 View에 전달한다", () => {
+    useSWRInfiniteMock.mockReturnValue({
+      data: undefined,
+      size: 1,
+      setSize: vi.fn(),
+      isValidating: false,
+    });
 
-    expect(screen.getByPlaceholderText("상품 검색...")).toBeInTheDocument();
+    const firstPage = buildPage({
+      items: [buildProduct()],
+      nextCursor: "cursor-1",
+    });
+
+    render(
+      <ProductCatalog
+        firstPage={firstPage}
+        category={MOBILE_INVITATION_CATEGORY}
+        availableSubCategories={["wedding"]}
+        initialSubCategory="wedding"
+      />,
+    );
+
+    expect(screen.getByTestId("category")).toHaveTextContent(
+      MOBILE_INVITATION_CATEGORY,
+    );
+    expect(screen.getByTestId("sub-category")).toHaveTextContent("wedding");
+    expect(screen.getByTestId("available-sub-categories")).toHaveTextContent(
+      "wedding",
+    );
+    expect(screen.getByTestId("has-more")).toHaveTextContent("true");
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
+
+    expect(useSWRInfiniteMock).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      expect.objectContaining({
+        fallbackData: [firstPage],
+        revalidateFirstPage: false,
+        revalidateOnMount: false,
+      }),
+    );
   });
 
-  it("products는 이미 서버가 subCategory로 필터링한 값이라 그대로 전부 렌더링한다", () => {
+  it("SWR이 여러 페이지를 반환하면 items를 flatMap으로 누적한다", () => {
+    useSWRInfiniteMock.mockReturnValue({
+      data: [
+        buildPage({
+          items: [buildProduct({ title: "1페이지" })],
+          nextCursor: "cursor-2",
+        }),
+        buildPage({
+          items: [buildProduct({ title: "2페이지" })],
+          nextCursor: null,
+        }),
+      ],
+      size: 2,
+      setSize: vi.fn(),
+      isValidating: false,
+    });
+
     render(
       <ProductCatalog
-        products={[
-          buildProduct({ title: "봄맞이 청첩장", subCategory: "wedding" }),
-          buildProduct({
-            _id: "product-2",
-            title: "또 다른 청첩장",
-            subCategory: "wedding",
-          }),
-        ]}
-        {...defaultProps}
-        subCategory="wedding"
-        availableSubCategories={["wedding", "first-birthday"]}
+        firstPage={buildPage()}
+        category={MOBILE_INVITATION_CATEGORY}
+        availableSubCategories={[]}
+        initialSubCategory="all"
       />,
     );
 
-    expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
-    expect(screen.getByText("또 다른 청첩장")).toBeInTheDocument();
+    expect(screen.getByText("1페이지")).toBeInTheDocument();
+    expect(screen.getByText("2페이지")).toBeInTheDocument();
+    expect(screen.getByTestId("has-more")).toHaveTextContent("false");
   });
 
-  it("hasMore가 true면 더보기 sentinel을 렌더링한다", () => {
+  it("getKey는 첫 페이지에서 category/subCategory 쿼리를 담은 key를 만든다", () => {
+    useSWRInfiniteMock.mockReturnValue({
+      data: undefined,
+      size: 1,
+      setSize: vi.fn(),
+      isValidating: false,
+    });
+
     render(
       <ProductCatalog
-        products={[buildProduct()]}
-        {...defaultProps}
-        hasMore={true}
+        firstPage={buildPage()}
+        category="favor"
+        availableSubCategories={["candle"]}
+        initialSubCategory="candle"
       />,
     );
 
-    expect(screen.getByTestId("load-more-sentinel")).toBeInTheDocument();
+    const getKey = useSWRInfiniteMock.mock.calls[0][0] as (
+      pageIndex: number,
+      previousPage: PublicProductListPage | null,
+    ) => string | null;
+
+    expect(getKey(0, null)).toBe(
+      "/api/products?category=favor&subCategory=candle",
+    );
   });
 
-  it("hasMore가 false면 더보기 sentinel을 렌더링하지 않는다", () => {
+  it("getKey는 이전 페이지의 nextCursor를 다음 페이지 key에 담고, nextCursor가 없으면 null을 리턴한다", () => {
+    useSWRInfiniteMock.mockReturnValue({
+      data: undefined,
+      size: 1,
+      setSize: vi.fn(),
+      isValidating: false,
+    });
+
     render(
       <ProductCatalog
-        products={[buildProduct()]}
-        {...defaultProps}
-        hasMore={false}
+        firstPage={buildPage()}
+        category={MOBILE_INVITATION_CATEGORY}
+        availableSubCategories={[]}
+        initialSubCategory="all"
       />,
     );
 
-    expect(screen.queryByTestId("load-more-sentinel")).not.toBeInTheDocument();
-  });
+    const getKey = useSWRInfiniteMock.mock.calls[0][0] as (
+      pageIndex: number,
+      previousPage: PublicProductListPage | null,
+    ) => string | null;
 
-  it("isLoadingMore가 true면 불러오는 중 안내 문구를 렌더링한다", () => {
-    render(
-      <ProductCatalog
-        products={[buildProduct()]}
-        {...defaultProps}
-        hasMore={true}
-        isLoadingMore={true}
-      />,
+    expect(getKey(1, buildPage({ nextCursor: "cursor-9" }))).toBe(
+      `/api/products?category=${MOBILE_INVITATION_CATEGORY}&cursor=cursor-9`,
     );
-
-    expect(screen.getByText("불러오는 중...")).toBeInTheDocument();
+    expect(getKey(1, buildPage({ nextCursor: null }))).toBeNull();
   });
 });

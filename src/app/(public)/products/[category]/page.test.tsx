@@ -32,31 +32,26 @@ vi.mock("next/navigation", () => ({
   redirect: redirectMock,
 }));
 
-vi.mock(
-  "@/app/(public)/products/[category]/_components/ProductCatalogTemplate",
-  () => ({
-    ProductCatalogTemplate: ({
-      firstPage,
-      category,
-      categoryLabel,
-      availableSubCategories,
-      initialSubCategory,
-    }: {
-      firstPage: PublicProductListPage;
-      category: ProductCategory;
-      categoryLabel: string;
-      availableSubCategories: SubCategory[];
-      initialSubCategory: SubCategory | "all";
-    }) => (
-      <div>
-        Template:category={category}:label={categoryLabel}:products=
-        {firstPage.items.length}:available={availableSubCategories.join(",")}
-        :initial=
-        {initialSubCategory}
-      </div>
-    ),
-  }),
-);
+vi.mock("./_components/ProductCatalog", () => ({
+  ProductCatalog: ({
+    firstPage,
+    category,
+    availableSubCategories,
+    initialSubCategory,
+  }: {
+    firstPage: PublicProductListPage;
+    category: ProductCategory;
+    availableSubCategories: SubCategory[];
+    initialSubCategory: SubCategory | "all";
+  }) => (
+    <div>
+      category={category}:products=
+      {firstPage.items.length}:available={availableSubCategories.join(",")}
+      :initial=
+      {initialSubCategory}
+    </div>
+  ),
+}));
 
 import ProductsPage from "./page";
 
@@ -163,7 +158,7 @@ describe("상품 카테고리 목록 페이지", () => {
     expect(redirectMock).not.toHaveBeenCalled();
   });
 
-  it("조회한 상품/서브카테고리와 카테고리 라벨을 Template props로 전달한다", async () => {
+  it("조회한 상품/서브카테고리와 카테고리 라벨을 표시한다", async () => {
     getAvailableSubCategoriesServiceMock.mockResolvedValue(
       buildAvailable("mobile-invitation", ["wedding", "first-birthday"]),
     );
@@ -185,8 +180,11 @@ describe("상품 카테고리 목록 페이지", () => {
     );
 
     expect(
+      screen.getByRole("heading", { name: "모바일초대장" }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText(
-        "Template:category=mobile-invitation:label=모바일초대장:products=1:available=wedding,first-birthday:initial=wedding",
+        "category=mobile-invitation:products=1:available=wedding,first-birthday:initial=wedding",
       ),
     ).toBeInTheDocument();
   });

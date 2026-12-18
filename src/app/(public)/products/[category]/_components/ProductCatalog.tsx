@@ -1,105 +1,100 @@
 "use client";
 
-import { getProductCardData } from "@/domain/get-product-card-data";
-import type { RefObject } from "react";
-import { initialFilterState } from "@/client/context/product-filter/reducer";
-import { ProductFilterProvider } from "@/client/context/product-filter/ProductFilterProvider";
-import { useProductFilter } from "@/client/context/product-filter/useProductFilter";
-import { useVisibleProducts } from "../_hooks/useVisibleProducts";
-import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
-import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import { ProductFilters } from "./ProductFilters";
-import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
-
+import { useEffect, useRef } from "react";
+import useSWRInfinite from "swr/infinite";
+import { fetcher } from "@/client/fetcher";
+import { usePremiumFeature } from "@/client/hooks/usePremiumFeature";
+import { ProductCatalogView } from "./ProductCatalogView";
+import type { PublicProductListPage } from "@/domain/product";
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
 
-interface ProductCatalogProps {
-  products: Product[];
-  category: ProductCategory;
-  premiumFeatures: PremiumFeature[];
-  availableSubCategories: SubCategory[];
-  subCategory: SubCategory | "all";
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  sentinelRef: RefObject<HTMLDivElement | null>;
-}
-
-const ProductCatalogBody = ({
-  products,
+const buildKey = ({
   category,
-  premiumFeatures,
-  availableSubCategories,
   subCategory,
-  hasMore,
-  isLoadingMore,
-  sentinelRef,
-}: ProductCatalogProps) => {
-  const [state, dispatch] = useProductFilter();
-  const { visibleProducts } = useVisibleProducts({ state, data: products });
-
-  return (
-    <>
-      {/* Filters */}
-      <ProductFilters
-        data={products}
-        category={category}
-        subCategory={subCategory}
-        availableSubCategories={availableSubCategories}
-        premiumFeatures={premiumFeatures}
-        state={state}
-        dispatch={dispatch}
-      />
-      {/* Product Grid */}
-      <ProductGrid
-        data={visibleProducts.map(getProductCardData)}
-        onReset={
-          products.length ? () => dispatch({ type: "RESET_ALL" }) : undefined
-        }
-      />
-
-      {/* 더보기 자동 로드 트리거 — 목록 하단에 닿으면 IntersectionObserver가 다음
-          페이지를 요청한다(LiveGuestbookSection.tsx와 동일 패턴, 버튼 없음). */}
-      {hasMore && (
-        <div
-          ref={sentinelRef}
-          data-testid="load-more-sentinel"
-          className="h-4"
-          aria-hidden="true"
-        />
-      )}
-      {isLoadingMore && (
-        <TypographyMuted className="py-4 text-center">
-          불러오는 중...
-        </TypographyMuted>
-      )}
-    </>
-  );
+  cursor,
+}: {
+  category: ProductCategory;
+  subCategory?: SubCategory;
+  cursor?: string;
+}) => {
+  const params = new URLSearchParams({ category });
+  if (subCategory) params.set("subCategory", subCategory);
+  if (cursor) params.set("cursor", cursor);
+  return `/api/products?${params.toString()}`;
 };
 
+interface ProductCatalogProps {
+  firstPage: PublicProductListPage;
+  category: ProductCategory;
+  availableSubCategories: SubCategory[];
+  initialSubCategory: SubCategory | "all";
+}
+
+/**
+ * 더보기는 버튼이 아니라 목록 하단 sentinel의 IntersectionObserver로
+ * 트리거한다(LiveGuestbookSection.tsx 패턴).
+ */
 const ProductCatalog = ({
-  products,
+  firstPage,
   category,
-  premiumFeatures,
   availableSubCategories,
-  subCategory,
-  hasMore,
-  isLoadingMore,
-  sentinelRef,
+  initialSubCategory,
 }: ProductCatalogProps) => {
+  const subCategory =
+    initialSubCategory === "all" ? undefined : initialSubCategory;
+
+  const { data, size, setSize, isValidating } =
+    useSWRInfinite<PublicProductListPage>(
+      (pageIndex, previousPage: PublicProductListPage | null) => {
+        if (pageIndex === 0) return buildKey({ category, subCategory });
+        if (!previousPage?.nextCursor) return null;
+        return buildKey({
+          category,
+          subCategory,
+          cursor: previousPage.nextCursor,
+        });
+      },
+      fetcher,
+      {
+        fallbackData: [firstPage],
+        revalidateFirstPage: false,
+        revalidateOnMount: false,
+      },
+    );
+
+  const { premiumFeatures } = usePremiumFeature();
+
+  const pages = data ?? [firstPage];
+  const products = pages.flatMap((page) => page.items);
+  const hasMore = Boolean(pages.at(-1)?.nextCursor);
+
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!hasMore || isValidating) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setSize(size + 1);
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, isValidating, size, setSize]);
+
   return (
-    <ProductFilterProvider initialValue={initialFilterState}>
-      <ProductCatalogBody
-        products={products}
-        category={category}
-        premiumFeatures={premiumFeatures}
-        availableSubCategories={availableSubCategories}
-        subCategory={subCategory}
-        hasMore={hasMore}
-        isLoadingMore={isLoadingMore}
-        sentinelRef={sentinelRef}
-      />
-    </ProductFilterProvider>
+    <ProductCatalogView
+      products={products}
+      category={category}
+      premiumFeatures={premiumFeatures}
+      availableSubCategories={availableSubCategories}
+      subCategory={initialSubCategory}
+      hasMore={hasMore}
+      isLoadingMore={isValidating}
+      sentinelRef={sentinelRef}
+    />
   );
 };
 

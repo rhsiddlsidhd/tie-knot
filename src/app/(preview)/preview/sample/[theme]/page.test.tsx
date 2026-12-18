@@ -13,32 +13,24 @@ vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
 }));
 
-// MobileInvitationTemplate은 GallerySection·AccountSection 등 실제 하위
-// organism 트리 전체를 조립한다 — 이 페이지 테스트의 대상은 "[theme] 세그먼트에
-// 따라 어떤 props로 Template을 호출하는가"이지 Template 내부 렌더링이 아니므로,
-// products/[category]/page.test.tsx와 동일하게 Template 경계를
-// stub으로 대체하고 전달받은 props만 관찰한다.
-vi.mock(
-  "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate",
-  () => ({
-    MobileInvitationTemplate: ({
-      content,
-      publicKey,
-      features,
-      theme,
-    }: {
-      content: MobileInvitationContent;
-      publicKey: string;
-      features: string[];
-      theme: string;
-    }) => (
-      <div>
-        Template:theme={theme}:publicKey={publicKey}:features=
-        {features.join(",")}:venue={content.venue}
-      </div>
-    ),
-  }),
-);
+vi.mock("../../../../_components/MobileInvitation", () => ({
+  MobileInvitation: ({
+    content,
+    publicKey,
+    features,
+    theme,
+  }: {
+    content: MobileInvitationContent;
+    publicKey: string;
+    features: string[];
+    theme: string;
+  }) => (
+    <div>
+      초대장:theme={theme}:publicKey={publicKey}:features=
+      {features.join(",")}:venue={content.venue}
+    </div>
+  ),
+}));
 
 import Page from "./page";
 
@@ -55,12 +47,12 @@ describe("sample/[theme] 프리뷰 페이지", () => {
     );
   });
 
-  it("등록된 테마 세그먼트면 sample 고정 콘텐츠와 그 테마로 Template을 렌더한다", async () => {
+  it("등록된 테마 세그먼트면 sample 고정 콘텐츠와 그 테마로 초대장을 렌더한다", async () => {
     render(await Page({ params: buildParams("botanical") }));
 
     expect(
       screen.getByText(
-        "Template:theme=botanical:publicKey=sample:features=GALLERY_LIGHTBOX:venue=타이노트 웨딩홀",
+        "초대장:theme=botanical:publicKey=sample:features=GALLERY_LIGHTBOX:venue=타이노트 웨딩홀",
       ),
     ).toBeInTheDocument();
   });
@@ -71,7 +63,7 @@ describe("sample/[theme] 프리뷰 페이지", () => {
       render(await Page({ params: buildParams(theme) }));
 
       expect(
-        screen.getByText(new RegExp(`Template:theme=${theme}:`)),
+        screen.getByText(new RegExp(`초대장:theme=${theme}:`)),
       ).toBeInTheDocument();
       expect(notFoundMock).not.toHaveBeenCalled();
     },

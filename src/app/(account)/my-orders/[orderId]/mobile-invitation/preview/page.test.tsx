@@ -29,24 +29,21 @@ vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
 }));
 
-vi.mock(
-  "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate",
-  () => ({
-    MobileInvitationTemplate: ({
-      publicKey,
-      theme,
-      features,
-    }: {
-      publicKey: string;
-      theme: string;
-      features: string[];
-    }) => (
-      <div>
-        Template:publicKey={publicKey}:theme={theme}:features={features.length}
-      </div>
-    ),
-  }),
-);
+vi.mock("../../../../../_components/MobileInvitation", () => ({
+  MobileInvitation: ({
+    publicKey,
+    theme,
+    features,
+  }: {
+    publicKey: string;
+    theme: string;
+    features: string[];
+  }) => (
+    <div>
+      초대장:publicKey={publicKey}:theme={theme}:features={features.length}
+    </div>
+  ),
+}));
 
 import Page from "./page";
 
@@ -94,7 +91,7 @@ describe("모바일 청첩장 미리보기 페이지", () => {
     expect(getProductServiceMock).not.toHaveBeenCalled();
   });
 
-  it("미리보기가 있으면 상품을 조회해 테마를 Template에 전달한다", async () => {
+  it("미리보기가 있으면 상품을 조회해 테마를 초대장에 전달한다", async () => {
     getOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue({
       invitation: { productId: "prod-1", publicKey: "pub-1" },
       features: ["GUESTBOOK"],
@@ -105,7 +102,7 @@ describe("모바일 청첩장 미리보기 페이지", () => {
 
     expect(getProductServiceMock).toHaveBeenCalledWith("prod-1");
     expect(
-      screen.getByText("Template:publicKey=pub-1:theme=floral:features=1"),
+      screen.getByText("초대장:publicKey=pub-1:theme=floral:features=1"),
     ).toBeInTheDocument();
   });
 
@@ -119,7 +116,7 @@ describe("모바일 청첩장 미리보기 페이지", () => {
     render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
 
     expect(
-      screen.getByText("Template:publicKey=pub-1:theme=default:features=0"),
+      screen.getByText("초대장:publicKey=pub-1:theme=default:features=0"),
     ).toBeInTheDocument();
   });
 });

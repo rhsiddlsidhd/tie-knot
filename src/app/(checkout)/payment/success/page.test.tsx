@@ -16,19 +16,6 @@ vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 
-// PaymentSuccessTemplate 자체의 behavior(주문번호/링크 렌더링)는
-// PaymentSuccessTemplate.test.tsx가 이미 검증한다 — README의 "상위 레이어
-// 테스트로 하위 레이어의 모든 behavior를 반복해서 검증하지 않는다" 원칙에 따라 이 page
-// 테스트는 orderId 분기(redirect 또는 props 전달)만 확인한다.
-vi.mock(
-  "@/app/(checkout)/payment/success/_components/PaymentSuccessTemplate",
-  () => ({
-    PaymentSuccessTemplate: ({ orderId }: { orderId: string }) => (
-      <div>Template:orderId={orderId}</div>
-    ),
-  }),
-);
-
 import PaymentSuccessPage from "./page";
 
 describe("결제 성공 페이지", () => {
@@ -36,7 +23,7 @@ describe("결제 성공 페이지", () => {
     vi.clearAllMocks();
   });
 
-  it("orderId가 없으면 홈으로 redirect하고 Template을 렌더링하지 않는다", async () => {
+  it("orderId가 없으면 홈으로 redirect하고 성공 화면을 렌더링하지 않는다", async () => {
     await expect(
       PaymentSuccessPage({ searchParams: Promise.resolve({}) }),
     ).rejects.toThrow("NEXT_REDIRECT");
@@ -44,14 +31,40 @@ describe("결제 성공 페이지", () => {
     expect(redirectMock).toHaveBeenCalledWith("/");
   });
 
-  it("orderId가 있으면 그 값을 Template props로 전달한다", async () => {
+  it("orderId가 있으면 주문번호를 표시한다", async () => {
     render(
       await PaymentSuccessPage({
         searchParams: Promise.resolve({ orderId: "order-1" }),
       }),
     );
 
-    expect(screen.getByText("Template:orderId=order-1")).toBeInTheDocument();
+    expect(screen.getByText("order-1")).toBeInTheDocument();
     expect(redirectMock).not.toHaveBeenCalled();
+  });
+  it("주문번호와 안내 문구를 렌더링한다", async () => {
+    render(
+      await PaymentSuccessPage({
+        searchParams: Promise.resolve({ orderId: "order-123" }),
+      }),
+    );
+
+    expect(screen.getByText("결제가 완료되었습니다!")).toBeInTheDocument();
+    expect(screen.getByText("order-123")).toBeInTheDocument();
+  });
+
+  it("홈으로 이동/주문 내역 확인 링크를 렌더링한다", async () => {
+    render(
+      await PaymentSuccessPage({
+        searchParams: Promise.resolve({ orderId: "order-123" }),
+      }),
+    );
+
+    expect(screen.getByRole("link", { name: /홈으로 이동/ })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    expect(
+      screen.getByRole("link", { name: /주문 내역 확인/ }),
+    ).toHaveAttribute("href", "/my-orders");
   });
 });

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { completePaymentAction } from "@/server/actions/complete-payment-action";
 import { ROUTES } from "@/domain/route";
 import { useOrderStore } from "@/client/stores/useOrderStore";
-import { PaymentResultTemplate } from "./PaymentResultTemplate";
+import { PaymentVerificationStatus } from "./PaymentVerificationStatus";
 
 interface PaymentResultProps {
   paymentId?: string;
@@ -51,7 +51,7 @@ const PaymentResult = ({ paymentId }: PaymentResultProps) => {
     });
   }, [clearOrder, paymentId, router, setPaymentStatus]);
 
-  return <PaymentResultTemplate errorMessage={errorMessage} />;
+  return <PaymentVerificationStatus errorMessage={errorMessage} />;
 };
 
 export { PaymentResult };

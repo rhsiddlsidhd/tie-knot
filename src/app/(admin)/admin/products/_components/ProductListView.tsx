@@ -1,7 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { useContext, useLayoutEffect, type ReactNode } from "react";
+import { BreadcrumbLabelContext } from "../../_components/AdminBreadcrumbProvider";
 
 import { ADMIN_PRODUCT_SOFT_DELETED_VALUES } from "@/domain/product";
 import { parseOffsetListQuery } from "@/lib/offset-list-query";
@@ -17,7 +18,14 @@ const ProductListView = ({ active, trash }: ProductListViewProps) => {
     sortKeys: [],
     params: { softDeleted: ADMIN_PRODUCT_SOFT_DELETED_VALUES },
   });
-  return params.softDeleted === "true" ? trash : active;
+  const isTrash = params.softDeleted === "true";
+  const setLabel = useContext(BreadcrumbLabelContext);
+  useLayoutEffect(() => {
+    if (!isTrash) return;
+    setLabel("휴지통");
+    return () => setLabel(null);
+  }, [isTrash, setLabel]);
+  return isTrash ? trash : active;
 };
 
 export { ProductListView };
