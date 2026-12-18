@@ -8,13 +8,13 @@
 - **쿼리 결과를 수정 없이 그대로 반환할 거면 `.lean()`을 쓴다** — mongoose 공식 문서: "you should use lean if you're executing a query and sending the results without modifying them"(lean 가이드). 반환값에 Document 인스턴스 메서드(`.save()`, virtual, custom getter)를 추가로 써야 하는 경우에만 `.lean()`을 안 쓴다.
 - `.lean()` 결과의 ObjectId 필드는 명시적으로 `.toString()` 변환한다 — 모델 `toJSON` transform에 기대지 않는다(`src/models/AGENTS.md` 참고).
 - **update 쿼리(`updateOne`/`findOneAndUpdate`/`findByIdAndUpdate`)는 `runValidators: true`를 명시한다** — mongoose 공식 문서: "Update validators are off by default — you need to specify the `runValidators` option." `save()`와 달리 update류는 기본적으로 스키마 검증을 건너뛴다.
-- **id를 받아 `mongoose.Types.ObjectId`로 변환하기 전에 `mongoose.isObjectIdOrHexString()`으로 형식을 먼저 검증한다** — 형식이 안 맞으면(24자리 hex 아님) 애초에 존재할 수 없는 리소스이므로 `AppError("NOT_FOUND", ...)`를 던진다. 검증 없이 바로 `new mongoose.Types.ObjectId(id)`를 호출하면 형식이 틀렸을 때 `AppError`가 아닌 raw 에러가 던져져 "services는 `AppError` 하나로 통일한다" 규칙이 깨진다(`docs/architecture/error-handling.md` 에러 표현 규칙).
+- **id를 받아 `mongoose.Types.ObjectId`로 변환하기 전에 `mongoose.isObjectIdOrHexString()`으로 형식을 먼저 검증한다** — 형식이 안 맞으면(24자리 hex 아님) 애초에 존재할 수 없는 리소스이므로 `AppError("NOT_FOUND", ...)`를 던진다. 검증 없이 바로 `new mongoose.Types.ObjectId(id)`를 호출하면 형식이 틀렸을 때 `AppError`가 아닌 raw 에러가 던져져 "services는 `AppError` 하나로 통일한다" 규칙이 깨진다(`docs/architecture/README.md` 3절).
 - **mongoose 자체 에러(`ValidationError`/`CastError` 등)는 `AppError("INTERNAL", 원본 message)`로 감싸서 다시 throw한다** — services 호출 시점엔 이미 zod 검증을 통과한 데이터이므로, 이 시점에 나는 mongoose 에러는 "사용자가 고칠 수 있는 입력 오류"가 아니라 "서버가 처리 못한 예외"다. raw mongoose 에러를 그대로 던지지 않는다.
 - **조회/판별형 함수(없는 게 정상 흐름인 경우, 예: `getUser`/`getAuth`)는 미존재 시 `null`을 리턴한다** — 공식 문서(`node_modules/next/dist/docs/01-app/02-guides/authentication.md` Line 1176-1198, `dal.ts` 예제)가 이 패턴 근거다. 단 `null`은 "레코드 없음"만 뜻한다 — DB 커넥션/타임아웃 같은 인프라 예외까지 try/catch로 삼켜 `null`로 만들지 않고 `AppError(INTERNAL)`로 throw한다(삼키면 DB 장애가 "미로그인/미존재"로 오분류돼 유효 세션 유저가 튕기고 장애도 로그에 안 잡힌다).
 - **필수 존재/인가 확인형 함수(없으면 요청 자체가 잘못된 경우, 예: `getUserById`/`getUserEmail`/`requireAuth`)는 구조화된 에러 타입을 throw한다, plain `Error`를 던지지 않는다** — 공식 문서(`node_modules/next/dist/docs/01-app/02-guides/data-security.md` Line 401-421)가 DAL 함수 안에서 `throw new Error(...)`하는 예제 근거다. 두 패턴을 섞어서 "조회형인데 throw" 또는 "확인형인데 null 리턴"으로 짓지 않는다.
 - **생성/변경형 함수(DB 쓰기, 예: `createCoupleInfoService`/`createProductService`)에서 Mongoose 저장 에러를 catch해 `false`/`null` 같은 sentinel 값으로 바꿔 리턴하지 않는다** — 호출자가 검증 실패인지 커넥션 실패인지 구분하지 못한다. 원인에 맞는 분류로 구조화된 에러를 만들어 다시 throw한다.
 
-> 실제 에러 타입/분류 체계는 마이그레이션 진행 중이다 — 공용 taxonomy/전체 그림은 `docs/architecture/error-handling.md` 참고, 이 문서에 세부를 복붙하지 않는다.
+> 오류 분류와 응답 변환은 `docs/architecture/README.md` 3절을 참고한다.
 
 ## 트랜잭션
 

@@ -41,11 +41,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Cross-cutting References (Lazy Loading)
 
-- 서버↔브라우저 경계에서 데이터가 오가는 방식, 캐싱·재검증, 에러 처리 흐름을 정하거나 바꿀 때는 먼저 `docs/architecture/README.md`에서 해당 문서를 골라 끝까지 읽는다.
+- 서버↔브라우저 경계에서 데이터가 오가는 방식, 캐싱·재검증, 에러 처리 흐름을 정하거나 바꿀 때는 먼저 `docs/architecture/README.md`를 끝까지 읽는다.
 - 인증·인가, 세션, Proxy 또는 `page.tsx` 접근 제어를 변경할 때는 먼저 `docs/security/page-access-control.md`를 끝까지 읽는다.
 - Vitest·Playwright·MongoDB·jsdom·factory 등 테스트 인프라를 변경할 때는 먼저 `docs/validation/test-infrastructure.md`를 끝까지 읽는다.
 - CI workflow나 브랜치 보호·필수 체크를 변경할 때는 먼저 `docs/validation/ci-gates.md`를 끝까지 읽는다.
-- import 구문을 추가·수정할 때는 먼저 `docs/conventions/type-imports.md`를 끝까지 읽는다.
 - ADR을 새로 작성하거나 기존 ADR의 상태·기록을 갱신할 때는 먼저 `docs/decisions/README.md`를 끝까지 읽는다.
 
 ---

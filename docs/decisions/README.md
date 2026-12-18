@@ -1,15 +1,15 @@
 # 아키텍처 결정 기록
 
-ADR(Architecture Decision Record)은 프로젝트에 장기간 영향을 주는 기술적 선택의 맥락, 검토한 대안, 결정과 결과를 보존한다. 현재 적용할 규칙은 `docs/architecture/`, `docs/conventions/`, `docs/validation/`과 코드 가까이의 `AGENTS.md`가 담당한다.
+ADR(Architecture Decision Record)은 프로젝트에 장기간 영향을 주는 기술적 선택의 맥락, 검토한 대안, 결정과 결과를 보존한다. 현행 코딩 컨벤션은 저장소 밖에서 관리한다.
 
 ## 상태
 
 - `Proposed`: 검토 중이며 아직 적용 기준이 아니다.
 - `Accepted`: 채택되어 현재 또는 기록된 시점의 기준이다.
-- `Superseded`: 후속 ADR로 대체됐다.
+- `Superseded`: 후속 ADR 또는 저장소 밖 컨벤션으로 대체됐다.
 - `Deprecated`: 더 이상 유효하지 않으며 대체 결정이 없을 수 있다.
 
-승인된 ADR의 과거 판단을 현재 관점으로 덮어쓰지 않는다. 결정을 바꾸면 새 ADR을 작성하고 기존 ADR의 상태와 대체 문서 링크만 갱신한다.
+승인된 ADR의 과거 판단을 현재 관점으로 덮어쓰지 않는다. 결정을 바꾸면 새 ADR을 작성한다. 저장소 밖 컨벤션이 결정을 대체한 경우에는 후속 ADR 링크 대신 컨벤션의 이름을 적는다. 기존 ADR은 상태와 대체 정보만 갱신하고 기록 표의 상태를 맞춘다.
 
 ## 형식
 
@@ -18,7 +18,7 @@ ADR(Architecture Decision Record)은 프로젝트에 장기간 영향을 주는 
 ```markdown
 # ADR-{번호}: {결정을 요약한 명사구}
 
-- 상태: {Proposed | Accepted | Superseded by [ADR-XXXX](파일명) | Deprecated}
+- 상태: {Proposed | Accepted | Superseded by [ADR-XXXX](파일명) | Superseded by 저장소 밖 {이름} 컨벤션 | Deprecated}
 - 결정일: {YYYY-MM-DD}
 - 적용 범위: {경로 또는 영역}
 - 대체: {대체하는 ADR 링크와 대체 대상 결정}
@@ -50,7 +50,7 @@ ADR(Architecture Decision Record)은 프로젝트에 장기간 영향을 주는 
 
 문서에 쓰지 않는 것:
 
-- 운영 규칙의 전문. 규칙의 단일 원본은 `docs/architecture/`, `docs/conventions/`, `docs/validation/`과 각 계층의 `AGENTS.md`이며 ADR은 그 링크만 남긴다.
+- 저장소 밖에서 관리하는 코딩 컨벤션 전문. 동작이나 운영에 관한 세부 설명은 해당 문서로 연결한다.
 - 구현 절차, 작업 목록, 진행 상태. 후속 작업은 GitHub Issue로 관리한다.
 - 결정과 무관한 배경 설명, 기술 소개, 요약 반복.
 

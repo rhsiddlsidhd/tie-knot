@@ -10,9 +10,9 @@
 
 ## Critical Convention
 
-- **Server Action은 `fetcher` 계약 대상이 아니다.** Server Action의 실패는 `fetcher`/`boundary.ts` envelope를 거치지 않고 `useActionState` state(`ErrorPayload`)로 직접 내려온다 — `fetcher`를 Server Action 호출에 쓰지 않는다(`ErrorPayload` 타입 자체는 공유 계약이다).
-  - `fetcher`가 던진 에러든 action이 리턴한 `ErrorPayload`든, 클라이언트는 서버가 준 shape을 그대로 렌더할 뿐 판단하지 않는다 — 상세 규칙(useSWR/useActionState 렌더 패턴)은 `docs/architecture/error-handling.md` §채널 C 참고.
-- `fetcher` 밖에서 client-side fetch를 직접 만들지 않는다 — envelope 파싱/에러 정규화가 `fetcher`에 집중돼있으므로 우회하면 각자 다른 파싱 로직을 재구현하게 된다. GET 조회는 `useSWR`+`fetcher`, mutation은 Server Action이라 클라이언트에 그 외 fetch가 없다.
+- **Server Action 호출에는 `fetcher`를 쓰지 않는다.** 폼에서 `actionError`가 반환한 오류는 `useActionState` 결과의 `error`에 담긴다.
+  - `fetcher`가 던지는 `body.error`와 `actionError`의 `error`는 같은 `ErrorPayload`다. 전달 경로는 `docs/architecture/README.md` 3절을 참고한다.
+- `fetcher` 밖에서 client-side fetch를 직접 만들지 않는다 — envelope 파싱/에러 정규화가 `fetcher`에 집중돼있으므로 우회하면 각자 다른 파싱 로직을 재구현하게 된다. Cloudinary 위젯의 서명 요청 예외는 `docs/architecture/README.md` 4절을 참고한다.
 - DB 드라이버나 `next/headers` 같은 서버 전용 API를 브라우저에서 실행하지 않는다.
 
 ## References

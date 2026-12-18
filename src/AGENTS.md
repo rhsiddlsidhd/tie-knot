@@ -9,7 +9,7 @@
 | `proxy.ts`    | 인증/권한 기반 라우트 접근 제어(로그인 필요 경로, 어드민 role 체크, 로그인 유저의 auth 페이지 차단) |
 | `boundary.ts` | Route Handler/Server Action 공용 에러 응답 경계 — AppError를 HTTP status로 매핑, 민감 메시지 마스킹 |
 
-응답 빌더와 채널별 반환 계약은 `docs/architecture/error-handling.md`의 채널 분리 규칙을 따른다.
+응답 빌더와 채널별 반환 계약은 `docs/architecture/README.md` 3절을 참고한다.
 
 ## Critical Convention
 
@@ -21,7 +21,7 @@
 - **named export는 선언과 분리해 파일 하단의 list로 모은다**(`const X = ...; export { X };`). Next.js가 build-time에 직접 분석하는 route segment config와 `proxy.ts`의 `config`만 `export const`를 유지한다. `no-restricted-syntax`가 저장소 전역에서 강제하며 근거와 예외는 `docs/decisions/0009-project-wide-list-style-named-exports.md`를 따른다.
 - 권한이 필요한 기능(클립보드·위치 조회), 비결정적 동작(`crypto.randomUUID`), 외부 SDK·앱 호출은 기능 단위로 감싸 대역으로 교체할 수 있게 한다. 렌더 부수효과인 DOM 조작·이벤트 리스너·미디어쿼리는 제외한다.
 - 상품 카테고리 추가 절차의 단일 원본은 `src/core/domain/product-category.ts`다. 타입 확장부터 시작한다.
-- Route Handler의 `NextResponse` 변환과 Server Action의 반환 오류 변환은 `ERROR_STATUS_MAP`과 마스킹 정책을 공유한다.
+- Route Handler와 Server Action은 오류 메시지 변환을 공유한다. `ERROR_STATUS_MAP`은 HTTP 응답을 만드는 `routeError`에서만 사용한다.
 - 로컬 상태로 충분한 걸 곧바로 Context나 Zustand로 확장하지 않는다 — 클라이언트 상태 범위는 로컬 → Context API → Zustand 순으로만 넓힌다.
 - 서버에서 온 데이터를 Context/Zustand로 직접 옮기지 않는다 — 캐싱·중복 호출 방지는 `useSWR`가 전담한다.
 - **구현체 하나가 2곳 이상의 구체적 소비처에서 쓰이면, 이름에 그 소비처 중 하나를 특정하지 않는다** — 특정하면 그 이름이 다른 소비처 입장에선 의미가 맞지 않게 된다.
@@ -31,6 +31,6 @@
   - SCREAMING_SNAKE_CASE 객체·배열은 바인딩뿐 아니라 내부 값도 변경하지 않는다. 가능한 경우 `as const` 또는 `Readonly` 타입으로 불변성을 구조적으로 표현하고, 속성 대입·`push` 등 mutation을 금지한다.
   - 실행 흐름·입력과 무관하게 UI의 선택지·필드·라벨·표시 방식을 정의하는 정적 구성 데이터는 SCREAMING_SNAKE_CASE로 짓는다. props·API·권한·locale 등에 따라 계산한 UI 데이터는 camelCase로 짓는다.
   - 요청·사용자·함수 호출마다 달라지는 결과, 지역 계산값, 런타임 상태의 초기값·seed·template, 테스트 fixture·mock·sample·expected 데이터, 가변 상태, accumulator, 캐시 및 런타임 리소스는 `const`로 선언해도 camelCase로 짓는다. 테스트 timeout·고정 경로·환경 설정처럼 테스트 실행 자체의 정책인 값만 SCREAMING_SNAKE_CASE로 짓는다.
-  - 판정할 때는 "이 값을 바꾸면 애플리케이션의 공통 설정·정책·판단 기준이 바뀌는가"를 확인한다. 맞으면 상수 후보이고, 현재 실행의 결과나 작업 상태만 바뀌면 일반 변수다. 상세 판정 기준과 예시는 `docs/conventions/identifier-naming.md`를 따른다.
+  - 판정할 때는 "이 값을 바꾸면 애플리케이션의 공통 설정·정책·판단 기준이 바뀌는가"를 확인한다. 맞으면 상수 후보이고, 현재 실행의 결과나 작업 상태만 바뀌면 일반 변수다.
 - 같은 아티팩트 타입끼리 파일명 케이스가 겹치지 않게 짓는다 — 파일명만 보고 컴포넌트인지 훅인지 유틸인지 구분할 수 있어야 한다.
 - 순수 함수·도메인 타입과 상수·스키마·정적 콘텐츠 파일은 kebab-case로 짓고 파일 하나는 목적 하나만 담당한다.

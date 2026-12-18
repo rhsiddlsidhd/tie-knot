@@ -10,7 +10,7 @@ Mongoose 스키마와 Document 타입은 DB 저장 형태를 나타낸다. API�
 
 - 파일명은 `{도메인}.model.ts`로 고정한다.
 - 문서 인터페이스는 **mongoose 공식 권장 패턴**을 따른다 — `Document`를 extends하지 않는 순수 인터페이스(`{Domain}Document`)로 정의하고 `Schema<{Domain}Document>`/`model<{Domain}Document>` 제네릭에 넘긴다. Mongoose가 반환하는 실제 문서 인스턴스는 `HydratedDocument<{Domain}Document>`가 `.save()`/`.toJSON()` 등 Document 메서드를 자동으로 얹어주므로, 인터페이스 자체가 `Document`를 extends할 필요 없다. Mongoose 문서의 `IUser`는 예시 이름일 뿐이며, 이 프로젝트에서는 인터페이스에 `I` 접두사를 붙이지 않는다.
-- DB 저장 shape과 별도로 API 응답용 JSON shape이 필요하면 서로 구분되는 이름을 쓴다(`ProductJson`처럼) — 이름이 섞이면 "지금 이게 DB raw인지 API 응답인지" 판단 불가능해짐. 약어는 `docs/conventions/identifier-naming.md`에 따라 일반 단어처럼 표기한다.
+- DB 저장 shape과 별도로 API 응답용 JSON shape이 필요하면 서로 구분되는 이름을 쓴다(`ProductJson`처럼) — 이름이 섞이면 "지금 이게 DB raw인지 API 응답인지" 판단 불가능해짐.
 - 개발 환경 HMR로 인한 모델 재컴파일 에러를 피하려면 `(mongoose.models.{Model} as Model<{Domain}Document>) || mongoose.model<{Domain}Document>(...)` 가드를 쓴다 — **캐스팅을 생략하지 않는다.** `mongoose.models.X`는 타입이 `Model<any>`라, 캐스팅 없이 `mongoose.model<{Domain}Document>(...)`과 `||`로 묶으면 두 오버로드 시그니처가 합쳐지면서 TS가 `.find()`/`.findOne()` 등 호출을 전부 "This expression is not callable"로 막는다(실제로 이 문서의 예전 버전이 "캐스팅 없는 `||` 가드가 기본"이라고 잘못 적어놨다가 전수 리팩토링 중 8개 서비스 파일에서 이 에러로 드러남 — 원래 `user.model.ts`가 캐스팅 없이도 동작했던 건 좌변에 명시 타입 annotation을 달아 같은 효과를 냈기 때문이었다).
 - 모델 인스턴스에서 `._id`를 쓰는 곳이 있으면 `{Domain}Document`에 `_id: Types.ObjectId`를 명시한다 — `Document`를 안 extend하므로 자동으로 안 붙는다.
 - 스키마 옵션에 `{ timestamps: true }`를 쓰면 인터페이스에 `createdAt`/`updatedAt` 둘 다 선언한다 — mongoose가 이 옵션으로 두 필드를 다 만드는데 인터페이스에 하나만 선언하면 실제 DB 문서와 타입이 어긋난다.

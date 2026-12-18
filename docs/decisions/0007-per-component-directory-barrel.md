@@ -3,6 +3,7 @@
 - 상태: Superseded by 저장소 밖 디렉터리 아키텍처 컨벤션
 - 결정일: 2026-09-14
 - 적용 범위: `src/ui/components/{molecules,organisms,templates}/`
+- 대체: [ADR-0004](0004-explicit-module-paths-over-barrels.md)의 배럴 금지 중 컴포넌트별 단일 재수출에 관한 부분
 
 ## 맥락
 

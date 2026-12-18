@@ -3,6 +3,7 @@
 - 상태: Accepted
 - 결정일: 2026-09-04
 - 적용 범위: `src/core/schemas/request/mobileInvitationContent.schema.ts`, `src/services/mobile-invitation.ts`
+- 대체: [ADR-0003](0003-order-scoped-invitation-model.md)의 발행 요건 중 썸네일 개수에 관한 결정
 
 ## 맥락
 

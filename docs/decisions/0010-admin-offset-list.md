@@ -26,7 +26,7 @@ Container (클라) useOffsetList → URL ↔ History API
 mutation 성공    → onRefreshed → SWR mutate()
 ```
 
-인가는 route handler의 `requireAdmin`과 page의 `verifySession`이 각각 맡는다. mutation 후 갱신은 [캐싱과 재검증](../architecture/caching-and-revalidation.md), 흐름은 [서버-클라이언트 데이터 흐름](../architecture/server-client-data-flow.md)을 따른다.
+인가는 route handler의 `requireAdmin`과 page의 `verifySession`이 각각 맡는다. 목록 조회와 변경 후 캐시 갱신 과정은 [서버와 브라우저의 데이터 흐름](../architecture/README.md)에 설명한다.
 
 ## 검토한 대안
 

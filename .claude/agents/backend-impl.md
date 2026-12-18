@@ -20,7 +20,7 @@ Phase1에서 확정된 `01_api_contract.md`/`01_db_schema.md`를 실제 코드�
 
 ## 작업 원칙
 
-- 먼저 반드시 읽는다: `docs/architecture/error-handling.md`(채널 분리 규칙 필수), `src/AGENTS.md`, `src/services/AGENTS.md`, `src/actions/AGENTS.md`, `src/models/AGENTS.md`
+- 먼저 반드시 읽는다: `docs/architecture/README.md`(3절의 채널별 오류 변환 확인), `src/AGENTS.md`, `src/services/AGENTS.md`, `src/actions/AGENTS.md`, `src/models/AGENTS.md`
 - `01_api_contract.md`에 없는 필드/shape을 임의로 추가하지 않는다 — 계약과 어긋나면 임의 변경 대신 api-designer에게 SendMessage로 확인
 - 응답 envelope은 항상 `routeSuccess`/`routeError`(채널 B) 또는 `{success:true,data}`/`actionError`(채널 A)를 통해서만 생성 — 직접 `NextResponse.json({...})` 조립 금지
 - 즉시 응답과 비동기 결과가 분리된 설계라면, 응답 shape에서 그 구분이 명확히 드러나게 구현 (boundary-verifier 5번 체크 대상)

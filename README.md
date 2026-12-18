@@ -8,8 +8,8 @@
 
 ### 하이라이트
 
-- **인증 흐름** — Proxy(낙관적 검사)→`page.tsx`(재검증)→Service(재확인) 3중 게이트로
-  어느 레이어도 상위 통과를 신뢰하지 않는 인가 구조. ([인증 흐름](#인증-흐름) 참고)
+- **인증 흐름** — Proxy가 토큰을 검사하고 페이지가 현재 사용자 권한을 확인한다.
+  관리자 목록 API는 요청마다 별도로 권한을 검사한다. ([인증 흐름](#인증-흐름) 참고)
 - **AI 활용 — 하네스 엔지니어링** — 짝 테스트 검사와 설계→구현→검증→PR을 조율하는 멀티에이전트 하네스. ([AI 활용](#ai-활용--하네스-엔지니어링) 참고)
 
 ## Tech Stack
@@ -75,9 +75,7 @@ npm run dev
 
 ### 인증 흐름
 
-세션은 `token` httpOnly 쿠키 단일 트랙(access/refresh 이중 토큰 없음)으로 관리하며,
-보호 라우트 접근은 Proxy(낙관적) → `page.tsx`(`verifySession()`) → Service(재검증)
-3중 게이트를 통과한다. 자세한 설계 배경은
+세션은 `token` httpOnly 쿠키 하나로 관리한다. 페이지와 API의 권한 검사 범위는
 [`docs/security/page-access-control.md`](docs/security/page-access-control.md) 참고.
 
 **1. 로그인 발급**
@@ -86,33 +84,35 @@ npm run dev
 Browser
   │  POST 이메일/비밀번호
   ▼
-Server Action (loginUserService)
+Server Action (loginUser) → loginUserService
   │  getUser(email) + comparePasswords  ──▶  MongoDB
   │  encrypt(JWT, type=REFRESH)
   ▼
 Browser  ◀──  Set-Cookie: token (httpOnly)
 ```
 
-**2. 보호 라우트 접근 — 3중 게이트**
+**2. 관리자 주문 목록 접근**
 
 ```
 Browser
   │  GET /admin/orders  (Cookie: token)
   ▼
-Proxy (middleware)                      decrypt(token) 낙관적 검사
+Proxy                                   JWT 서명·만료·role 검사
   │  실패(토큰 없음/만료/role 불일치) ──▶  redirect(/login 또는 /)
   ▼  통과
-page.tsx: verifySession()               getAuth() 재검증 (cache)
+page.tsx                                verifySession("ADMIN") → DB 사용자 조회
   │  실패(세션 없음/role 불일치)     ──▶  redirect(/login 또는 /)
   ▼  통과
-Service: requireAuth() / requireAdmin() 재확인
+Browser                                 AdminOrdersTable 렌더링
+  │  GET /api/admin/orders
   ▼
-MongoDB 쿼리  ──▶  렌더링된 페이지
+Route Handler                           requireAdmin() → DB 사용자 조회
+  ▼  통과
+getAdminOrdersPageService  ──▶  주문 목록 응답
 ```
 
-Proxy 통과를 인가 완료로 취급하지 않는다 — 낙관적 체크일 뿐이라 `page.tsx`가 항상
-재검증하고, service 레이어도 page 게이트 존재를 전제하지 않고 다시 확인한다
-(`src/proxy.ts`, `src/services/auth.ts`).
+페이지 렌더링과 목록 조회는 별도 요청이다. 페이지의 `verifySession` 캐시는
+목록 API의 `requireAdmin`과 공유되지 않는다.
 
 ## AI 활용 — 하네스 엔지니어링
 
@@ -130,12 +130,11 @@ Proxy 통과를 인가 완료로 취급하지 않는다 — 낙관적 체크일 
 
 ## Documentation
 
-프로젝트 코딩 규칙과 아키텍처 결정 기록은 다음 문서에서 확인한다.
+[프로젝트 문서](docs/README.md)는 설계 배경과 동작, 운영 지식을 다룬다.
 
-- [`docs/architecture/`](docs/architecture/README.md) — 데이터 접근 경로, 에러 처리 흐름
-- [`docs/conventions/`](docs/conventions/README.md) — 네이밍, import 규칙
-- [`docs/decisions/`](docs/decisions/README.md) — 아키텍처 결정 기록(ADR)
-- [`docs/security/`](docs/security/README.md) — 인증/인가, 접근 제어
-- [`docs/validation/`](docs/validation/README.md) — 테스트 인프라, CI 게이트
+- [아키텍처](docs/architecture/README.md) — 데이터 조회, 캐시 갱신, 오류 전달
+- [결정 기록](docs/decisions/README.md) — 아키텍처 결정 기록(ADR)
+- [페이지 접근 제어](docs/security/page-access-control.md) — 인증/인가, 접근 제어
+- [검증](docs/validation/README.md) — 테스트 인프라, CI 게이트
 
-작업에 적용되는 코딩 지침은 해당 `AGENTS.md`를 우선 확인한다.
+코딩 컨벤션은 저장소 밖에서 관리한다.
