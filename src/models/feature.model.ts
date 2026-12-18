@@ -32,6 +32,7 @@ const FeatureSchema = new Schema<FeatureDocument>(
 // 아니지만, 이 저장소 admin 목록 index 컨벤션(equality → 정렬) 일관성을 위해 둔다.
 FeatureSchema.index({ isActive: 1, createdAt: -1, _id: -1 });
 
+// HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const FeatureModel =
   (mongoose.models.Feature as Model<FeatureDocument>) ||
   mongoose.model<FeatureDocument>("Feature", FeatureSchema);

@@ -8,7 +8,7 @@
 
 named export는 두 가지 동등한 문법으로 쓸 수 있다 — `export const X = ...`처럼 선언에 export를 바로 붙이는 inline 방식과, `const X = ...; export { X };`처럼 선언과 export 문을 분리하는 list 방식이다. 컴포넌트 24개를 컴포넌트별 디렉토리로 옮기며 살펴보니 이 둘이 무작위로 섞여 있었다 — 절반은 list(`Alert.tsx`, `TextField.tsx` 등), 절반은 inline(`ProductCard.tsx`, `ClipboardButton.tsx` 등)이었다.
 
-shadcn/Radix CLI 산출물(`atoms/`)은 export 개수와 무관하게 항상 list 스타일이다. 이 프로젝트가 이미 atoms 티어에서 shadcn 컨벤션을 그대로 따르기로 한 것([atoms/AGENTS.md](../../src/ui/components/atoms/AGENTS.md))과 같은 결로, molecules/organisms/templates도 list 스타일로 통일한다.
+shadcn/Radix CLI 산출물(`atoms/`)은 export 개수와 무관하게 항상 list 스타일이다. 이 프로젝트가 이미 atoms 티어에서 shadcn 컨벤션을 그대로 따르기로 한 것과 같은 결로, molecules/organisms/templates도 list 스타일로 통일한다.
 
 두 스타일이 의미상 완전히 동등하고(같은 모듈 바인딩을 만든다) 도구로 강제 가능하다는 것도 실측했다 — ESLint 코어 규칙 `no-restricted-syntax`에 `ExportNamedDeclaration[declaration!=null]` 셀렉터를 걸면 inline export(`export const/function/interface X`)만 정확히 골라내고, list 스타일(`export { X }`, 배럴의 `export { X } from "./X"`)은 건드리지 않는다. `import/group-exports`(export가 2개 이상일 때만 발동)와 달리 export 개수와 무관하게 걸린다.
 

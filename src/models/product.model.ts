@@ -162,8 +162,7 @@ const ProductSchema = new Schema<ProductDocument>(
   },
   {
     timestamps: true,
-    // 이미 존재하는 category 필드를 판별키로 재사용한다 — 카테고리별 discriminator를
-    // 추가할 때 새 필드를 만들지 않는다(src/models/AGENTS.md 참고).
+    // 기존 문서의 카테고리 값으로 하위 모델을 식별한다.
     discriminatorKey: "category",
   },
 );
@@ -232,6 +231,7 @@ ProductSchema.index({
   _id: -1,
 });
 
+// HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const ProductModel =
   (mongoose.models.Product as Model<ProductDocument>) ||
   model<ProductDocument>("Product", ProductSchema);
@@ -242,9 +242,7 @@ const MobileInvitationProductSchema =
     theme: { type: String, enum: MOBILE_INVITATION_THEMES, default: "default" },
   });
 
-// discriminator 이름("mobile-invitation")이 곧 category 필드에 저장되는 값이다 —
-// 기존 category enum 값과 그대로 일치시킨다. HMR 재컴파일 시 이미 등록된
-// discriminator를 재사용해 "Cannot overwrite discriminator" 에러를 피한다.
+// HMR 때 같은 category 값으로 discriminator를 중복 등록하지 않도록 기존 모델을 재사용한다.
 const MobileInvitationProductModel =
   (ProductModel.discriminators?.[
     "mobile-invitation"

@@ -285,9 +285,7 @@ const getOrderSeviceByMerchantUid = async (
  * 안내)를 주문에 붙인다. 첫 페이지(Server Component)와 더보기(route handler)가
  * 이 변환을 공유하므로 조회 진입점이 갈려도 행 shape은 하나로 유지된다.
  *
- * .lean() 결과의 ObjectId 필드를 명시적으로 문자열화한다(services/AGENTS.md
- * 컨벤션) — Server Component가 Client Component로 그대로 넘기므로, ObjectId
- * 인스턴스가 하나라도 남으면 "Only plain objects..." 에러가 난다.
+ * Client Component에 전달할 수 있도록 .lean() 결과의 ObjectId를 문자열로 변환한다.
  */
 const toOrderListItems = async (
   orders: OrderDocument[],

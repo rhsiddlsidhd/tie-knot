@@ -6,7 +6,7 @@
 
 ## 맥락
 
-`src/AGENTS.md`는 "src/ 안 파일은 export default를 쓰지 않는다"는 규칙을 문서로만 선언했고, 이를 기계적으로 검사하는 도구는 없었다. `src/app/AGENTS.md`가 나열하던 예외 목록(`page.tsx`/`layout.tsx`/`loading.tsx`/`error.tsx`/`not-found.tsx`/`template.tsx`/`default.tsx`)도 Next.js 파일 컨벤션 전수조사 결과와 어긋났다 — 리포에 실존하는 `global-error.tsx`가 목록에서 빠져 있었고, `forbidden.tsx`/`unauthorized.tsx`/`global-not-found.tsx`/아이콘·OG 이미지·`manifest.ts`/`robots.ts`/`sitemap.ts` 등 Next.js가 지원하지만 아직 안 쓰는 컨벤션도 반영되지 않았다.
+당시 소스 코드 지침은 "src/ 안 파일은 export default를 쓰지 않는다"는 규칙을 문서로만 선언했고, 이를 기계적으로 검사하는 도구는 없었다. `src/app/AGENTS.md`가 나열하던 예외 목록(`page.tsx`/`layout.tsx`/`loading.tsx`/`error.tsx`/`not-found.tsx`/`template.tsx`/`default.tsx`)도 Next.js 파일 컨벤션 전수조사 결과와 어긋났다 — 리포에 실존하는 `global-error.tsx`가 목록에서 빠져 있었고, `forbidden.tsx`/`unauthorized.tsx`/`global-not-found.tsx`/아이콘·OG 이미지·`manifest.ts`/`robots.ts`/`sitemap.ts` 등 Next.js가 지원하지만 아직 안 쓰는 컨벤션도 반영되지 않았다.
 
 같은 시기 병합된 컴포넌트 파일명/폴더명 컨벤션 검증(#279, `eslint-plugin-check-file`)이 선례를 남겼다 — 코드 리뷰에 맡기던 명명 규칙을 `npm run lint`로 기계 검사화했고, 아직 안 쓰는 레이아웃(컴포넌트별 디렉토리)에 대한 규칙도 "지금은 아무것도 안 걸리지만 그 구조를 쓰는 순간 바로 작동하는" 휴면 상태로 먼저 넣어뒀다. export default 규칙도 같은 방식으로 다뤄야 한다는 근거가 됐다.
 

@@ -316,9 +316,7 @@ const syncPayment = async (paymentId: string) => {
         );
       }
 
-      // 4~6. Payment 저장 + Order 상태 전이 + Product salesCount 증가는 하나의
-      // 논리적 단위라 트랜잭션으로 묶는다 — 중간에 하나라도 실패하면 전부
-      // 롤백된다(services/AGENTS.md "트랜잭션" 섹션 참고).
+      // 결제 저장, 주문 상태 변경, 판매량 증가가 함께 커밋되거나 롤백돼야 한다.
       let payment!: mongoose.HydratedDocument<PaymentDocument>;
 
       await mongoose.connection.transaction(async (session) => {
@@ -832,12 +830,7 @@ const completePaymentService = async (
     throw new AppError("VALIDATION", "올바르지 않은 요청입니다.");
   }
 
-  // completePayment 액션은 이제 방금 자신이 만든 merchantUid뿐 아니라
-  // PaymentButton(다른 세션에서 만들어진 주문 목록)에서 넘어온 merchantUid로도
-  // 호출된다 — 소유권을 세션에서 다시 조회해 대조한다(src/actions/AGENTS.md).
-  // syncPayment 자체에는 이 체크를 넣지 않는다 — webhook(세션 없음)과
-  // cancelPendingOrderCandidates(/api/cron/expired-orders 스케줄러 배치, 스케줄러
-  // 시크릿으로 인증된 서버 내부 호출이라 사용자 소유권 개념이 없다)가 세션 없이 직접 호출한다.
+  // 웹훅·Cron도 세션 없이 syncPayment를 호출하므로 사용자 주문의 소유권은 여기서 확인한다.
   const order = await getOrderSeviceByMerchantUid(paymentId);
   if (!order) {
     throw new AppError("NOT_FOUND", "주문을 찾을 수 없습니다.");

@@ -4,13 +4,7 @@ import {
   cancelExpiredPendingOrdersForAllUsers,
 } from "@/services/payment";
 
-// 이 라우트는 src/app/api/AGENTS.md의 routeSuccess/routeError 계약을 따르지 않는다 —
-// 세션이 아니라 스케줄러 시크릿으로 인증하므로 AppError(UNAUTHENTICATED)와 의미가 다르고,
-// 응답을 읽는 주체도 사용자가 아니라 Vercel Cron이다. webhooks/portone/route.ts와 동일한 예외.
-//
-// Vercel Cron은 설정된 CRON_SECRET을 Authorization: Bearer 헤더로 실어 GET으로 호출한다.
-// GH #82가 문제 삼은 "GET이 부수효과를 낸다"는 사용자 페이지 렌더 경로 이야기이고,
-// 이 엔드포인트는 인증된 전용 배치 진입점이라 해당하지 않는다(메서드 선택권도 없다).
+// Vercel Cron이 시크릿을 담은 GET으로 배치를 실행하므로 스케줄러에 처리 결과를 직접 반환한다.
 
 export const maxDuration = 60;
 

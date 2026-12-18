@@ -1,35 +1,29 @@
-# AGENTS.md — src/app/
+# Next.js App Router 제약
 
-> Last updated: 2026-10-01
+## 오류와 로딩 경계
 
-Next.js App Router의 코딩 규칙을 다룬다. Route Handler 세부 규칙은 `src/app/api/AGENTS.md`를 따른다.
+- `global-error.tsx`는 루트 레이아웃을 대체하는 Client Component다. `<html>`과 `<body>`를 직접 렌더링하고 필요한 전역 스타일(`globals.css`)과 폰트를 직접 불러온다. 루트 레이아웃의 `StoreProvider`와 `(public)/layout.tsx`·`(admin)/admin/layout.tsx`의 `Toaster`는 이 화면에 없다.
+- `global-error.tsx`에서는 서버 전용 `metadata`·`generateMetadata`를 export할 수 없다. 제목은 React의 `<title>`로 지정할 수 있다.
+- `loading.tsx`의 Suspense 경계는 같은 세그먼트의 `page.tsx`·`not-found.tsx`와 하위 레이아웃을 감싼다. 같은 세그먼트의 `layout.tsx`·`template.tsx`·`error.tsx`는 경계 밖이다. 레이아웃에서 `cookies()`·`headers()` 등 요청별 데이터를 기다리면 이 fallback이 표시되지 않고 탐색이 지연될 수 있다.
 
-## `global-error.tsx`
+## 메타데이터
 
-루트 레이아웃 전체를 대체할 때 다음 제약이 생긴다.
+- 세그먼트별 metadata는 루트부터 얕게 병합된다. 하위에서 `openGraph`나 `twitter`를 정의하면 해당 객체 전체가 대체된다.
+- `generateMetadata`와 페이지의 동일한 GET `fetch` 요청은 렌더링 중 자동으로 메모이제이션된다. DB 직접 조회에는 이 최적화가 적용되지 않는다. React `cache()`로 감싼 함수를 공유하면 같은 렌더링에서 중복 조회를 줄일 수 있다.
 
-- **Provider 소멸**: Provider와 Toaster도 함께 사라진다 — 렌더하는 컴포넌트는 provider 없이도 동작하는 self-contained 컴포넌트여야 한다(예: `ErrorFallback` — context 의존 없음).
-- **CSS 재import 필요**: root layout이 담당하던 `globals.css` import도 같이 대체된다 — `global-error.tsx` 안에서 별도로 다시 import하지 않으면 스타일이 안 먹는다.
-- **metadata 미지원**: `metadata`/`generateMetadata` export가 안 먹힌다 — Client Component 강제라서다, 필요하면 React `<title>` 컴포넌트로 대체한다(공식문서).
+## Route Handler
 
-## Critical Conventions
+- `route.ts`는 HTTP 메서드 이름으로 핸들러를 named export한다. 지원하는 이름은 `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`, `OPTIONS`다. 각 핸들러는 `Response` 또는 `NextResponse`를 반환해야 한다.
+- 동적 세그먼트의 `params`는 Promise다. `next typegen`으로 생성한 전역 타입 `RouteContext<'/api/mobile-invitations/[orderId]'>`을 핸들러의 두 번째 인자에 지정하면 `await ctx.params`에서 경로별 타입을 얻는다. `next/headers`의 `cookies()`와 `headers()`도 비동기이므로 각각 `await`한다.
+- 기본적으로 응답은 캐시되지 않는다. `GET`만 `export const dynamic = "force-static"` 등으로 캐시를 켤 수 있다. 같은 파일의 다른 메서드에는 적용되지 않는다.
+- `updateTag()`는 Server Action 전용이다. Route Handler에서 캐시를 무효화할 때는 `revalidateTag()` 또는 `revalidatePath()`를 쓴다.
 
-- `<main>`을 중첩하지 않는다.
-- 환경변수를 검증한다.
-- 라우트 고유 metadata는 정적이면 `metadata`, 데이터가 필요하면 `generateMetadata`를 쓴다. 기본은 `title`(문자열, 루트 template이 접미사를 붙인다)만 정하고, 검색·공유에 의미가 있는 페이지(상품 상세 등)만 `description`과 OG를 더한다.
-  - metadata 객체는 얕게 병합되므로 `openGraph`·`twitter`를 하위에서 정의하면 상위 값이 통째로 대체된다 — 정의할 거면 `siteName`·`locale` 등 공통 필드까지 다시 적는다.
-  - `generateMetadata`가 `page.tsx`와 같은 데이터를 조회하면 그 조회 함수를 `cache()`로 감싸 한 렌더 패스에 한 번만 실행되게 한다(`fetch`가 아니면 자동 메모이제이션이 없다).
-  - 유효하지 않은 params·없는 리소스의 `notFound()`는 `page.tsx`가 처리하고, `generateMetadata`는 `{}`를 반환한다.
-  - 로그인 뒤 영역은 검색 노출 대상이 아니므로 `title`만으로 충분하다.
-- `loading.tsx`는 그 세그먼트의 `page.tsx` + 중첩 `layout.tsx` + `not-found.tsx`를 Suspense로 감싸는 fallback UI다 — 같은 세그먼트의 `layout.tsx`/`template.tsx`/`error.tsx`는 감싸지 않는다(공식문서: layout이 `cookies()`/`headers()` 같은 uncached 데이터를 쓰면 그 부분엔 fallback이 안 먹고 layout 렌더가 끝날 때까지 네비게이션이 블록된다).
-- **Next.js가 파일 컨벤션으로 `export default`를 요구하는 파일만 예외로 그 방식을 쓴다** — `page.tsx`/`layout.tsx`/`loading.tsx`/`error.tsx`/`global-error.tsx`/`not-found.tsx`/`global-not-found.tsx`/`template.tsx`/`default.tsx`/`forbidden.tsx`/`unauthorized.tsx`, 아이콘·소셜 이미지 생성 파일(`icon.tsx`/`apple-icon.tsx`와 숫자 접미사 변형/`opengraph-image.tsx`/`twitter-image.tsx`), 메타데이터 파일(`manifest.ts`/`robots.ts`/`sitemap.ts`)이 대상이다. `route.ts`는 반대로 `GET`/`POST` 등 메서드명 named export를 강제한다(`api/AGENTS.md`). `proxy.ts`는 default와 named `proxy`를 모두 지원하므로 강제 대상이 아니며 `src/` 공통 규칙대로 named export를 쓴다. 그 밖의 모든 파일은 named export만 쓴다 — 근거는 `docs/decisions/0006-named-exports-over-default.md`.
+## `export default` 예외 목록
 
-## References
+[ADR-0006](../../docs/decisions/0006-named-exports-over-default.md)에 따라 Next.js가 기본 내보내기를 요구하는 파일만 허용한다.
 
-즉시 로드(`@import`) 아님 — 트리거 열 키워드에 해당하는 작업일 때만 해당 문서를 읽는다.
+- 화면과 경계 — `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `global-not-found.tsx`, `template.tsx`, `default.tsx`, `forbidden.tsx`, `unauthorized.tsx`
+- 이미지 생성 — `icon.tsx`·`apple-icon.tsx`와 각각의 숫자 접미사 변형, `opengraph-image.tsx`, `twitter-image.tsx`
+- 메타데이터 — `manifest.ts`, `robots.ts`, `sitemap.ts`
 
-| 문서        | 위치           | 트리거                                | 요약                     |
-| ----------- | -------------- | ------------------------------------- | ------------------------ |
-| `AGENTS.md` | `src/actions/` | Server Actions 확인 시                | Server Action 컨벤션     |
-| `AGENTS.md` | `src/`         | 응답/에러 계약(Route Handler) 확인 시 | 성공/에러 응답 빌더 계약 |
-| `AGENTS.md` | `src/ui/`      | 응답/에러 계약(Client fetch) 확인 시  | fetcher 계약             |
+`proxy.ts`는 named export인 `proxy`도 지원하므로 예외에 포함되지 않는다.

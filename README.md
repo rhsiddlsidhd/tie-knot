@@ -28,7 +28,7 @@
 
 ### 요구 사항
 
-- Node.js 20 이상
+- Node.js 22.x (CI와 동일한 버전대, jsdom 요구 사항에 따라 22.13.0 이상)
 - MongoDB Atlas 접속 정보(팀 내부 공유) 또는 자체 클러스터
 
 ### 설치
@@ -51,25 +51,28 @@ npm run dev
 
 ## Scripts
 
-| Command                           | 설명                                                 |
-| --------------------------------- | ---------------------------------------------------- |
-| `npm run dev`                     | 개발 서버 실행(Turbopack)                            |
-| `npm run build`                   | 프로덕션 빌드                                        |
-| `npm run start`                   | 프로덕션 서버 실행                                   |
-| `npm run lint`                    | ESLint 검사                                          |
-| `npm run check:test-pairs`        | 소스 옆 짝 테스트 및 고아 검사                       |
-| `npm run test:scripts`            | 스크립트 전체 테스트                                 |
-| `npm run tsc`                     | 타입 검사(`next typegen` 포함)                       |
-| `npm run format` / `format:check` | Prettier 포맷 적용 / 검사                            |
-| `npm run test:unit`               | Unit 테스트(Node와 jsdom)                            |
-| `npm test`                        | Unit과 Integration 네 project 전체                   |
-| `npm run test:integration`        | Integration 테스트(실제 MongoDB, 브라우저 data flow) |
-| `npm run test:e2e`                | E2E 테스트(Playwright)                               |
-| `npm run test:contract`           | 실제 외부 API 응답 형식 검사                         |
-| `npm run test:smoke`              | 배포된 운영 앱 응답 검사                             |
-| `npm run bench:admin-products`    | 관리자 상품 목록 정렬 속도 측정(로컬 전용)           |
+| Command                                   | 설명                                                 |
+| ----------------------------------------- | ---------------------------------------------------- |
+| `npm run dev`                             | 개발 서버 실행(Turbopack)                            |
+| `npm run build`                           | 프로덕션 빌드                                        |
+| `npm run start`                           | 프로덕션 서버 실행                                   |
+| `npm run lint`                            | ESLint 검사                                          |
+| `npm run lint:barrels`                    | 배럴 파일 검사                                       |
+| `npm run lint:component-shape`            | 공용 컴포넌트 계층별 파일·폴더 구조 검사             |
+| `npm run lint:app-structure`              | 앱 private 폴더 이름과 Route Handler 위치 검사       |
+| `npm run check:test-pairs`                | 소스 옆 짝 테스트 및 고아 검사                       |
+| `npm run test:scripts`                    | 검사 스크립트의 회귀 테스트                          |
+| `npm run tsc`                             | 타입 검사(`next typegen` 포함)                       |
+| `npm run format` / `npm run format:check` | Prettier 포맷 적용 / 검사                            |
+| `npm run test:unit`                       | Unit 테스트(Node와 jsdom)                            |
+| `npm test`                                | Unit과 Integration 네 project 전체                   |
+| `npm run test:integration`                | Integration 테스트(실제 MongoDB, 브라우저 data flow) |
+| `npm run test:e2e`                        | E2E 테스트(Playwright)                               |
+| `npm run test:contract`                   | 실제 외부 API 응답 형식 검사                         |
+| `npm run test:smoke`                      | 배포된 운영 앱 응답 검사                             |
+| `npm run bench:admin-products`            | 관리자 상품 목록 정렬 속도 측정(로컬 전용)           |
 
-짝 테스트를 확인하려면 `npm run check:test-pairs`를 실행한다. 해소된 경로는 `npm run check:test-pairs -- --update-baseline`으로 [기준 목록](scripts/test-pairs-baseline.json)에서 삭제한다.
+`npm run lint`는 ESLint만 실행한다. [검사별 실패 진단과 짝 테스트 기준 목록 관리](scripts/README.md), [CI 검사 순서](docs/validation/ci-gates.md)를 참고한다.
 
 ## Design Highlights
 
@@ -116,17 +119,13 @@ getAdminOrdersPageService  ──▶  주문 목록 응답
 
 ## AI 활용 — 하네스 엔지니어링
 
-이 저장소는 Claude Code/Codex 같은 AI 코딩 에이전트를 보조 도구가 아니라 정해진
-프로세스를 따르는 팀원으로 편입시키는 자체 하네스를 갖추고 있다.
+[feature-team-orchestrator](.claude/skills/feature-team-orchestrator/SKILL.md)는 새 엔드포인트·화면·데이터 모델이 함께 필요한 기능을 구현하는 Claude Code 전용 하네스다.
 
-### feature-team-orchestrator — 설계 팬아웃 멀티에이전트 하네스
-
-[`.claude/skills/feature-team-orchestrator/`](.claude/skills/feature-team-orchestrator)는
-신규 기능 하나를 API/UI/DB 설계 팬아웃(Phase 1) → 백엔드/프론트 구현 + 경계면 실시간
-검증(Phase 2-3) → 통합 테스트(Phase 4) → PR(Phase 5)까지 끌고 가는 skill이다. 설계자
-3명(api-designer/ui-designer/db-migrator)의 출력 — API 응답 shape, UI 상태, DB
-필드명 — 이 서로 맞물려야 하는 Phase 1만 에이전트 팀으로 묶고, 구현 단계는 동시
-쓰기로 인한 git 레이스를 피하려 워크트리로 격리한다.
+- **Phase 0**에서 리더가 브랜치와 요구사항을 확정한다.
+- **Phase 1**에서 API·UI·DB 설계자 팀이 요청·응답 계약, 화면 흐름, 저장 구조를 함께 설계한다.
+- **Phase 2+3**에서 백엔드·프론트엔드 구현자와 경계 검증자가 한 팀으로 일한다. 두 구현자는 별도 워크트리에서 작업하고 검증자는 기능 단위로 양쪽 코드를 대조한다.
+- **Phase 4**에서 테스트 담당 에이전트가 사용자 시나리오와 회귀 테스트를 실행한다. 리더는 결과를 검토한 뒤 요구사항 충족 여부를 판정한다.
+- **Phase 5**에서 모든 요구사항을 충족하면 리더가 PR을 생성한다. 병합은 사람이 맡는다.
 
 ## Documentation
 

@@ -12,7 +12,7 @@ import { ERROR_SAFE_MESSAGES } from "@/core/domain/error-messages";
 // Re-export types for convenience
 type ApiRouteResponse<T = unknown> = NextResponse<ApiResponse<T>>;
 
-// 분류→HTTP status 매핑 — services/AppError는 HTTP를 모르므로 이 경계에서만 번역한다(src/AGENTS.md 참고).
+// 서비스 오류를 HTTP와 분리하기 위해 응답 경계에서만 상태 코드로 변환한다.
 const ERROR_STATUS_MAP: Record<ErrorCategory, number> = {
   VALIDATION: 400,
   UNAUTHENTICATED: 401,
