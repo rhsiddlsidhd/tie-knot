@@ -24,8 +24,11 @@ const eslint = new ESLint({
   },
 });
 
+const testLint = new ESLint();
+
 async function check(filePath, code, expected = []) {
-  const [result] = await eslint.lintText(code, { filePath });
+  const linter = filePath.startsWith("src/") ? eslint : testLint;
+  const [result] = await linter.lintText(code, { filePath });
   assert.deepEqual(
     result.messages.map((message) => message.ruleId),
     expected,
@@ -124,8 +127,18 @@ test("E2E 초기화를 우회하는 Playwright test 값 import는 fixtures.ts에
     "no-restricted-imports",
   ]);
   await check(file, base, ["no-restricted-imports"]);
-  await check("test/e2e/fixtures.ts", base);
-  await check(file, 'import { test } from "./fixtures"; export { test };');
+  await check("test/e2e/fixtures.ts", base, ["no-restricted-imports"]);
+  await check("test/support/playwright/base.ts", base, [
+    "no-restricted-imports",
+  ]);
+  await check(
+    "test/support/playwright/fixtures.ts",
+    'import { expect, test as base } from "@playwright/test"; const test = base.extend({}); export { expect, test };',
+  );
+  await check(
+    file,
+    'import { test } from "@test/support/playwright/fixtures"; export { test };',
+  );
   await check(
     file,
     'import { expect, type Page } from "@playwright/test"; export { expect, type Page };',
@@ -133,5 +146,96 @@ test("E2E 초기화를 우회하는 Playwright test 값 import는 fixtures.ts에
   await check(
     file,
     'import type { test } from "@playwright/test"; export type { test };',
+  );
+});
+
+test("E2E는 초기화 fixture 외의 경로에서 test를 가져올 수 없다", async () => {
+  await check(
+    "test/e2e/core.spec.ts",
+    'import { test as run } from "./fixtures"; export { run };',
+    ["no-restricted-imports"],
+  );
+});
+
+test("지원 파일은 역할 폴더 아래에 두고 중간 확장자와 camelCase를 거부한다", async () => {
+  for (const name of [
+    "db.ts",
+    "misc/data.ts",
+    "factories/order.factory.ts",
+    "setup/mongoServer.ts",
+    "fake-servers/portOne.mjs",
+  ]) {
+    await check(`test/support/${name}`, "", ["support/file-name"]);
+  }
+  await check("test/support/setup/network-guard.integration.test.ts", "");
+});
+
+test("지원 파일명은 단일 공개 심볼의 모든 단어를 유지한다", async () => {
+  const builder =
+    "const buildProductInput = () => ({}); export { buildProductInput };";
+  await check("test/support/factories/product.ts", builder, [
+    "support/file-name",
+  ]);
+  await check("test/support/factories/build-product-input.ts", builder);
+  await check(
+    "test/support/setup/db.ts",
+    "const clearCollections = () => {}; export { clearCollections };",
+    ["support/file-name"],
+  );
+  await check(
+    "test/support/setup/test-swr.tsx",
+    "const TestSWR = () => <div/>; export { TestSWR };",
+  );
+});
+
+test("같은 주제의 여러 빌더는 묶을 수 있고 빌더 이름은 입력 계약을 드러낸다", async () => {
+  const code =
+    "const buildFeatureInput = () => ({}), buildFeatureDocumentInput = () => ({}); export { buildFeatureInput, buildFeatureDocumentInput };";
+  await check("test/support/factories/feature.ts", code);
+  await check(
+    "test/support/factories/make-order.ts",
+    "const makeOrder = () => ({}); export { makeOrder };",
+    ["support/file-name"],
+  );
+});
+
+for (const file of [
+  "test/support/factories/build-user-input.ts",
+  "test/support/e2e/database.mjs",
+  "test/support/fake-servers/port-one.mjs",
+  "scripts/e2e/server.mjs",
+]) {
+  test(`${file}에서 현재 시각과 난수를 금지하고 고정값은 허용한다`, async () => {
+    await check(file, "Date.now(); Math.random();", [
+      "no-restricted-properties",
+      "no-restricted-properties",
+    ]);
+    await check(file, 'new Date("2026-01-01"); Math.floor(3.5);');
+  });
+}
+
+test("E2E 밖에서는 Vitest의 test 값을 가져올 수 있다", async () => {
+  await check(
+    "test/contract/example.contract.test.ts",
+    'import { test } from "vitest"; export { test };',
+  );
+});
+
+test("빌더 여럿을 묶을 때 파일명은 공통 대상과 일치해야 한다", async () => {
+  const code =
+    "const buildUserInput = () => ({}), buildUserDocumentInput = () => ({}); export { buildUserInput, buildUserDocumentInput };";
+  await check("test/support/factories/data.ts", code, ["support/file-name"]);
+  await check(
+    "test/support/factories/user.ts",
+    code.replaceAll("UserDocument", "OrderDocument"),
+    ["support/file-name"],
+  );
+});
+
+test("지원 파일에서 배럴 역할을 하는 재수출을 금지한다", async () => {
+  await check(
+    "test/support/factories/product.ts",
+    'export * from "./build-product-input";',
+    ["support/file-name"],
   );
 });

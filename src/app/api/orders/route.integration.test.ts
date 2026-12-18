@@ -8,11 +8,9 @@ import { NextRequest } from "next/server";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
 import { AppError } from "@/core/domain/error";
-import {
-  buildOrderInput,
-  buildProductInput,
-  clearCollections,
-} from "@test/support";
+import { buildOrderInput } from "@test/support/factories/build-order-input";
+import { buildProductInput } from "@test/support/factories/build-product-input";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { ProductModel } from "@/models/product.model";
 import type * as AuthServiceModule from "@/services/auth";
 import { createOrderService } from "@/services/order";

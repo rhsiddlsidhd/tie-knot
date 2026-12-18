@@ -9,12 +9,10 @@ import {
 } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
-import {
-  buildFeatureDocumentInput,
-  buildOrderInput,
-  buildProductInput,
-  clearCollections,
-} from "@test/support";
+import { buildPremiumFeatureDocumentInput } from "@test/support/factories/premium-feature";
+import { buildOrderInput } from "@test/support/factories/build-order-input";
+import { buildProductInput } from "@test/support/factories/build-product-input";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { EXPIRED_ORDER_BATCH_LIMIT } from "@/core/domain/order";
 import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
 import type { FeatureDocument } from "@/models/feature.model";
@@ -398,7 +396,7 @@ describe("order", () => {
     describe("finalPrice 계산", () => {
       it("할인 없으면 상품가*수량 + 옵션가 합산이 finalPrice다", async () => {
         const feature = await FeatureModel.create(
-          buildFeatureDocumentInput({ additionalPrice: 500 }),
+          buildPremiumFeatureDocumentInput({ additionalPrice: 500 }),
         );
         const input = await buildPricedOrderInput({
           price: 10000,
@@ -531,7 +529,7 @@ describe("order", () => {
 
       it("요청한 옵션 가격이 실제 가격과 다르면 주문을 거부한다", async () => {
         const feature = await FeatureModel.create(
-          buildFeatureDocumentInput({ additionalPrice: 3000 }),
+          buildPremiumFeatureDocumentInput({ additionalPrice: 3000 }),
         );
         const input = await buildPricedOrderInput({
           price: 10000,
@@ -547,7 +545,7 @@ describe("order", () => {
 
       it("상품에 연결되지 않은 옵션이면 주문을 거부한다", async () => {
         const feature = await FeatureModel.create(
-          buildFeatureDocumentInput({ additionalPrice: 3000 }),
+          buildPremiumFeatureDocumentInput({ additionalPrice: 3000 }),
         );
         const input = await buildPricedOrderInput({
           price: 10000,
@@ -568,7 +566,7 @@ describe("order", () => {
 
       it("요청한 옵션 코드와 이름 대신 실제 옵션 정보를 저장한다", async () => {
         const feature = await FeatureModel.create(
-          buildFeatureDocumentInput({
+          buildPremiumFeatureDocumentInput({
             code: "BASIC",
             label: "기본 옵션",
             additionalPrice: 500,
@@ -1090,11 +1088,15 @@ describe("order", () => {
 
   describe("getOrdersPageForUser", () => {
     it("해당 유저의 주문만 리턴하고 _id를 문자열로 직렬화한다", async () => {
-      const input = buildOrderInputForTest();
-      const created = await createOrderService(input);
-      await createOrderService(buildOrderInputForTest());
+      const userId = "640000000000000000000001";
+      const created = await createOrderService(
+        buildOrderInputForTest({ userId }),
+      );
+      await createOrderService(
+        buildOrderInputForTest({ userId: "640000000000000000000002" }),
+      );
 
-      const result = await getOrdersPageForUser({ userId: input.userId });
+      const result = await getOrdersPageForUser({ userId });
 
       expect(result.items).toHaveLength(1);
       expect(result.items[0]._id).toBe(created._id.toString());

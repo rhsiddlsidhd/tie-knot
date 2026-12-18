@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse, delay } from "msw";
-import { server, TestSWR } from "@test/support/browser";
+import { mswServer } from "@test/support/fake-servers/msw-server";
+import { TestSWR } from "@test/support/setup/test-swr";
 import type { AuthSession } from "@/core/schemas/response/auth.schema";
 import { useAuth } from "./useAuth";
 
@@ -13,7 +14,7 @@ const session: AuthSession = {
 
 // /api/auth/me는 routeSuccess(session)을 리턴한다 — 세션이 없으면 data가 null이다.
 beforeEach(() => {
-  server.use(
+  mswServer.use(
     http.get("http://localhost/api/auth/me", async () => {
       await delay(50);
       return HttpResponse.json({ success: true, data: session });
@@ -30,7 +31,7 @@ describe("실제 useSWR + fetcher + MSW /api/auth/me 경계", () => {
   });
 
   it("세션이 없으면(data:null) session이 null이다", async () => {
-    server.use(
+    mswServer.use(
       http.get("http://localhost/api/auth/me", () =>
         HttpResponse.json({ success: true, data: null }),
       ),

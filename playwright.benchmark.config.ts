@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 import baseConfig from "./playwright.config";
 
-const baseURL = "http://127.0.0.1:3100";
+const baseURL = baseConfig.use.baseURL;
 
 export default defineConfig({
   testDir: "./test/benchmarks",

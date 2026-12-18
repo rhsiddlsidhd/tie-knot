@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach, afterAll } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
 import {
-  buildFeatureDocumentInput,
-  buildFeatureInput,
-  buildOrderInput,
-  buildProductInput,
-  clearCollections,
-} from "@test/support";
+  buildPremiumFeatureDocumentInput,
+  buildPremiumFeatureInput,
+} from "@test/support/factories/premium-feature";
+import { buildOrderInput } from "@test/support/factories/build-order-input";
+import { buildProductInput } from "@test/support/factories/build-product-input";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { FeatureModel } from "@/models/feature.model";
 import { OrderModel } from "@/models/order.model";
 import { ProductModel } from "@/models/product.model";
@@ -35,11 +35,11 @@ describe("premiumFeature", () => {
 
   describe("createPremiumFeatureService", () => {
     it("정상 데이터로 프리미엄 기능을 생성한다", async () => {
-      const input = buildFeatureInput();
+      const input = buildPremiumFeatureInput({ code: "GALLERY_LIGHTBOX" });
 
       const created = await createPremiumFeatureService(input);
 
-      expect(created.code).toBe(input.code);
+      expect(created.code).toBe("GALLERY_LIGHTBOX");
       const saved = await FeatureModel.findOne({ code: input.code }).lean();
       expect(saved).not.toBeNull();
     });
@@ -48,10 +48,10 @@ describe("premiumFeature", () => {
   describe("getAllPremiumFeatureService", () => {
     it("FeatureDocument 기반으로 매핑된 PremiumFeature 목록을 리턴한다", async () => {
       await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "GUESTBOOK" }),
+        buildPremiumFeatureDocumentInput({ code: "GUESTBOOK" }),
       );
       await FeatureModel.create(
-        buildFeatureDocumentInput({
+        buildPremiumFeatureDocumentInput({
           code: "MAP",
           label: "지도",
           description: "오시는 길 지도를 추가합니다.",
@@ -87,9 +87,11 @@ describe("premiumFeature", () => {
     });
 
     it("id 목록에 해당하는 기능만 리턴한다", async () => {
-      const created = await createPremiumFeatureService(buildFeatureInput());
+      const created = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
       await FeatureModel.create(
-        buildFeatureDocumentInput({
+        buildPremiumFeatureDocumentInput({
           code: "OTHER",
           label: "다른기능",
           description: "다른 기능 설명입니다.",
@@ -105,10 +107,12 @@ describe("premiumFeature", () => {
 
   describe("updatePremiumFeatureService", () => {
     it("정상 수정하면 갱신된 문서를 리턴한다", async () => {
-      const created = await createPremiumFeatureService(buildFeatureInput());
+      const created = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
 
       const updated = await updatePremiumFeatureService(String(created._id), {
-        ...buildFeatureInput(),
+        ...buildPremiumFeatureInput(),
         label: "수정된 라벨",
       });
 
@@ -120,7 +124,7 @@ describe("premiumFeature", () => {
 
       const result = await updatePremiumFeatureService(
         missingId,
-        buildFeatureInput(),
+        buildPremiumFeatureInput(),
       );
 
       expect(result).toBeNull();
@@ -145,7 +149,7 @@ describe("premiumFeature", () => {
       const ids: string[] = [];
       for (let i = 0; i < count; i += 1) {
         const feature = await FeatureModel.create(
-          buildFeatureDocumentInput({ code: `FEATURE_${i}` }),
+          buildPremiumFeatureDocumentInput({ code: `FEATURE_${i}` }),
         );
         await setCreatedAt(feature._id, new Date(2026, 0, i + 1));
         ids.push(feature._id.toString());
@@ -208,10 +212,13 @@ describe("premiumFeature", () => {
 
     it("status=active면 활성 기능만, status=inactive면 비활성 기능만 좁힌다", async () => {
       const active = await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "ACTIVE_1", isActive: true }),
+        buildPremiumFeatureDocumentInput({ code: "ACTIVE_1", isActive: true }),
       );
       const inactive = await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "INACTIVE_1", isActive: false }),
+        buildPremiumFeatureDocumentInput({
+          code: "INACTIVE_1",
+          isActive: false,
+        }),
       );
 
       const activeResult = await getAdminPremiumFeaturesPageService({
@@ -233,14 +240,14 @@ describe("premiumFeature", () => {
       "%s를 양방향 정렬한다",
       async (sort) => {
         const first = await FeatureModel.create(
-          buildFeatureDocumentInput({
+          buildPremiumFeatureDocumentInput({
             code: "SORT_A",
             label: "가",
             additionalPrice: 1000,
           }),
         );
         const second = await FeatureModel.create(
-          buildFeatureDocumentInput({
+          buildPremiumFeatureDocumentInput({
             code: "SORT_B",
             label: "나",
             additionalPrice: 2000,
@@ -272,10 +279,13 @@ describe("premiumFeature", () => {
     describe("검색(q)", () => {
       it("code 부분일치로 찾는다", async () => {
         await FeatureModel.create(
-          buildFeatureDocumentInput({ code: "GUESTBOOK", label: "방명록" }),
+          buildPremiumFeatureDocumentInput({
+            code: "GUESTBOOK",
+            label: "방명록",
+          }),
         );
         await FeatureModel.create(
-          buildFeatureDocumentInput({ code: "MAP", label: "지도" }),
+          buildPremiumFeatureDocumentInput({ code: "MAP", label: "지도" }),
         );
 
         const result = await getAdminPremiumFeaturesPageService({
@@ -287,10 +297,13 @@ describe("premiumFeature", () => {
 
       it("label 부분일치로 찾는다", async () => {
         await FeatureModel.create(
-          buildFeatureDocumentInput({ code: "GUESTBOOK", label: "방명록" }),
+          buildPremiumFeatureDocumentInput({
+            code: "GUESTBOOK",
+            label: "방명록",
+          }),
         );
         await FeatureModel.create(
-          buildFeatureDocumentInput({ code: "MAP", label: "지도" }),
+          buildPremiumFeatureDocumentInput({ code: "MAP", label: "지도" }),
         );
 
         const result = await getAdminPremiumFeaturesPageService({
@@ -302,7 +315,10 @@ describe("premiumFeature", () => {
 
       it("대소문자를 무시한다", async () => {
         await FeatureModel.create(
-          buildFeatureDocumentInput({ code: "GUESTBOOK", label: "방명록" }),
+          buildPremiumFeatureDocumentInput({
+            code: "GUESTBOOK",
+            label: "방명록",
+          }),
         );
 
         const result = await getAdminPremiumFeaturesPageService({
@@ -314,13 +330,13 @@ describe("premiumFeature", () => {
 
       it("정규식 특수문자를 글자 그대로 찾는다", async () => {
         await FeatureModel.create(
-          buildFeatureDocumentInput({
+          buildPremiumFeatureDocumentInput({
             code: "MAP_V2",
             label: "지도(구버전)",
           }),
         );
         await FeatureModel.create(
-          buildFeatureDocumentInput({ code: "MAP_V3", label: "지도" }),
+          buildPremiumFeatureDocumentInput({ code: "MAP_V3", label: "지도" }),
         );
 
         const result = await getAdminPremiumFeaturesPageService({
@@ -332,7 +348,10 @@ describe("premiumFeature", () => {
 
       it("조건에 맞는 기능이 없으면 빈 배열을 리턴한다", async () => {
         await FeatureModel.create(
-          buildFeatureDocumentInput({ code: "GUESTBOOK", label: "방명록" }),
+          buildPremiumFeatureDocumentInput({
+            code: "GUESTBOOK",
+            label: "방명록",
+          }),
         );
 
         const result = await getAdminPremiumFeaturesPageService({
@@ -347,7 +366,7 @@ describe("premiumFeature", () => {
       it("검색 결과를 offset 페이지로 나눠 반환한다", async () => {
         for (let i = 0; i < 3; i += 1) {
           const feature = await FeatureModel.create(
-            buildFeatureDocumentInput({
+            buildPremiumFeatureDocumentInput({
               code: `GUESTBOOK_${i}`,
               label: "방명록",
             }),
@@ -355,7 +374,7 @@ describe("premiumFeature", () => {
           await setCreatedAt(feature._id, new Date(2026, 0, i + 1));
         }
         const other = await FeatureModel.create(
-          buildFeatureDocumentInput({ code: "MAP", label: "지도" }),
+          buildPremiumFeatureDocumentInput({ code: "MAP", label: "지도" }),
         );
         await setCreatedAt(other._id, new Date(2026, 1, 1));
 
@@ -388,7 +407,9 @@ describe("premiumFeature", () => {
       );
 
     it("참조하는 상품이 없으면 문서를 삭제한다", async () => {
-      const created = await createPremiumFeatureService(buildFeatureInput());
+      const created = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
 
       const result = await deletePremiumFeatureService(String(created._id));
 
@@ -407,7 +428,9 @@ describe("premiumFeature", () => {
     });
 
     it("참조 중인 상품이 있으면 VALIDATION을 던지고 기능을 남긴다", async () => {
-      const created = await createPremiumFeatureService(buildFeatureInput());
+      const created = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
       await createReferencingProduct(String(created._id), "봄맞이 청첩장");
 
       await expect(
@@ -417,7 +440,9 @@ describe("premiumFeature", () => {
     });
 
     it("차단 메시지에 막고 있는 상품명을 담는다", async () => {
-      const created = await createPremiumFeatureService(buildFeatureInput());
+      const created = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
       await createReferencingProduct(String(created._id), "봄맞이 청첩장");
 
       await expect(
@@ -428,7 +453,9 @@ describe("premiumFeature", () => {
     });
 
     it("참조 상품이 미리보기 개수를 넘으면 나머지를 건수로 요약한다", async () => {
-      const created = await createPremiumFeatureService(buildFeatureInput());
+      const created = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
       for (const title of ["청첩장1", "청첩장2", "청첩장3", "청첩장4"]) {
         await createReferencingProduct(String(created._id), title);
       }
@@ -439,7 +466,9 @@ describe("premiumFeature", () => {
     });
 
     it("휴지통에 있는 상품이 참조해도 삭제를 막는다", async () => {
-      const created = await createPremiumFeatureService(buildFeatureInput());
+      const created = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
       await createReferencingProduct(String(created._id), "휴지통 청첩장");
       const product = await ProductModel.findOne({
         title: "휴지통 청첩장",
@@ -456,7 +485,9 @@ describe("premiumFeature", () => {
     // 발행된 청첩장이 그대로 동작하기 때문이다(order.model의 featureId는 살아
     // 있는 외래키가 아니라 그때의 식별자 기록이다).
     it("과거 주문만 참조하는 기능은 삭제되고 주문 스냅샷은 그대로 남는다", async () => {
-      const feature = await createPremiumFeatureService(buildFeatureInput());
+      const feature = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
       await createReferencingProduct(String(feature._id), "주문된 청첩장");
       const product = await ProductModel.findOne({
         title: "주문된 청첩장",
@@ -495,9 +526,11 @@ describe("premiumFeature", () => {
     });
 
     it("다른 기능을 참조하는 상품은 삭제를 막지 않는다", async () => {
-      const referenced = await createPremiumFeatureService(buildFeatureInput());
+      const referenced = await createPremiumFeatureService(
+        buildPremiumFeatureInput(),
+      );
       const orphan = await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "MAP", label: "지도" }),
+        buildPremiumFeatureDocumentInput({ code: "MAP", label: "지도" }),
       );
       await createReferencingProduct(String(referenced._id), "봄맞이 청첩장");
 
@@ -507,10 +540,16 @@ describe("premiumFeature", () => {
   describe("getSelectablePremiumFeatureService", () => {
     it("등록 가능(isActive: true) 기능만 리턴한다", async () => {
       await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "ACTIVE_ONE", isActive: true }),
+        buildPremiumFeatureDocumentInput({
+          code: "ACTIVE_ONE",
+          isActive: true,
+        }),
       );
       await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "STOPPED_ONE", isActive: false }),
+        buildPremiumFeatureDocumentInput({
+          code: "STOPPED_ONE",
+          isActive: false,
+        }),
       );
 
       const result = await getSelectablePremiumFeatureService();
@@ -520,10 +559,16 @@ describe("premiumFeature", () => {
 
     it("전체 조회는 등록 중단 기능도 함께 리턴한다", async () => {
       await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "ACTIVE_ONE", isActive: true }),
+        buildPremiumFeatureDocumentInput({
+          code: "ACTIVE_ONE",
+          isActive: true,
+        }),
       );
       await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "STOPPED_ONE", isActive: false }),
+        buildPremiumFeatureDocumentInput({
+          code: "STOPPED_ONE",
+          isActive: false,
+        }),
       );
 
       const all = await getAllPremiumFeatureService();
@@ -536,7 +581,10 @@ describe("premiumFeature", () => {
 
     it("등록 가능한 기능이 없으면 빈 배열을 리턴한다", async () => {
       await FeatureModel.create(
-        buildFeatureDocumentInput({ code: "STOPPED_ONE", isActive: false }),
+        buildPremiumFeatureDocumentInput({
+          code: "STOPPED_ONE",
+          isActive: false,
+        }),
       );
 
       expect(await getSelectablePremiumFeatureService()).toEqual([]);

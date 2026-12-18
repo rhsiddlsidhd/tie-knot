@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { admin } from "@test/support/e2e/environment.mjs";
+import { expect, test } from "@test/support/playwright/fixtures";
 import type { Locator, Page } from "@playwright/test";
 
 const SAMPLES = 10;
@@ -100,8 +101,8 @@ test("관리자 상품 목록의 가격 정렬 결과 표시 시간을 비교한
   browser,
 }, testInfo) => {
   await page.goto("/login");
-  await page.getByLabel("이메일").fill("admin-e2e@example.com");
-  await page.getByLabel("비밀번호").fill("Admin-e2e1!");
+  await page.getByLabel("이메일").fill(admin.email);
+  await page.getByLabel("비밀번호").fill(admin.password);
   await page.getByRole("button", { name: "로그인" }).click();
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
 

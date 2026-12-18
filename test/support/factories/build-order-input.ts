@@ -1,11 +1,11 @@
-import mongoose from "mongoose";
 import type { CreateOrderDto } from "@/core/schemas/request/order.schema";
 import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { nextObjectId } from "../setup/input-sequence";
 
 const buildOrderInput = (
   overrides?: Partial<CreateOrderDto & { userId: string }>,
 ): CreateOrderDto & { userId: string } => ({
-  userId: new mongoose.Types.ObjectId().toString(),
+  userId: nextObjectId(),
   buyerName: "김철수",
   buyerEmail: "buyer@example.com",
   buyerPhone: "010-1234-5678",
@@ -13,7 +13,7 @@ const buildOrderInput = (
   discountRate: 0,
   discountAmount: 0,
   product: {
-    productId: new mongoose.Types.ObjectId().toString(),
+    productId: nextObjectId(),
     title: "봄맞이 청첩장",
     thumbnail: "https://example.com/thumbnail.jpg",
     // 기본값은 배송이 필요 없는 카테고리로 둔다 — 배송 관련 테스트가 아닌

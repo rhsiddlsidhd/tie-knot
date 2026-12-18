@@ -19,7 +19,8 @@ import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import type * as ProductServiceModule from "@/services/product";
 import { dbConnect } from "@/db/connect";
-import { buildProductInput, clearCollections } from "@test/support";
+import { buildProductInput } from "@test/support/factories/build-product-input";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { ProductModel } from "@/models/product.model";
 
 // getPopularProductsService만 vi.fn으로 감싸 개별 테스트에서 override할 수

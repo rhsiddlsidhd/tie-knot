@@ -4,7 +4,7 @@ import type { PremiumFeatureDto } from "@/core/schemas/request/premiumFeature.sc
  * 관리자 등록 경로(createPremiumFeatureService 등)에 넣는 입력. code는 구현된 기능만
  * 허용하는 z.enum으로 좁혀져 있다.
  */
-const buildFeatureInput = (
+const buildPremiumFeatureInput = (
   overrides?: Partial<PremiumFeatureDto>,
 ): PremiumFeatureDto => ({
   code: "GALLERY_LIGHTBOX",
@@ -20,11 +20,11 @@ const buildFeatureInput = (
  * 등록 경로를 거치지 않은 값도 담길 수 있다 — 조회·페이징처럼 여러 행이 필요한
  * 테스트는 등록 경로를 우회해 이쪽을 쓴다.
  */
-const buildFeatureDocumentInput = (
+const buildPremiumFeatureDocumentInput = (
   overrides?: Partial<Omit<PremiumFeatureDto, "code"> & { code: string }>,
 ): Omit<PremiumFeatureDto, "code"> & { code: string } => ({
-  ...buildFeatureInput(),
+  ...buildPremiumFeatureInput(),
   ...overrides,
 });
 
-export { buildFeatureInput, buildFeatureDocumentInput };
+export { buildPremiumFeatureInput, buildPremiumFeatureDocumentInput };

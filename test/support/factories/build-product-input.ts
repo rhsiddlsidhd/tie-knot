@@ -1,6 +1,6 @@
-import mongoose from "mongoose";
 import type { ProductDto } from "@/core/schemas/request/product.schema";
 import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { nextObjectId } from "../setup/input-sequence";
 
 type CreateProductServiceInput = Omit<ProductDto, "thumbnail" | "images"> & {
   thumbnail: string;
@@ -16,7 +16,7 @@ type CreateProductServiceInput = Omit<ProductDto, "thumbnail" | "images"> & {
 const buildProductInput = (
   overrides?: Partial<CreateProductServiceInput>,
 ): CreateProductServiceInput => ({
-  authorId: new mongoose.Types.ObjectId().toString(),
+  authorId: nextObjectId(),
   title: "테스트 샘플 상품",
   description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
   category: MOBILE_INVITATION_CATEGORY,

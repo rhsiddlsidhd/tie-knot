@@ -1,12 +1,10 @@
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
-import {
-  buildOrderInput,
-  buildProductInput,
-  buildUserInput,
-  clearCollections,
-} from "@test/support";
+import { buildOrderInput } from "@test/support/factories/build-order-input";
+import { buildProductInput } from "@test/support/factories/build-product-input";
+import { buildUserDocumentInput } from "@test/support/factories/user";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { getKstMonthRange } from "@/core/utils/date";
 import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
 import { OrderModel } from "@/models/order.model";
@@ -128,13 +126,16 @@ describe("getDashboardStatsService", () => {
 
     it("탈퇴 회원은 totalUsers에서 제외되고, 이번 달 가입만 usersCreatedThisMonth에 잡힌다", async () => {
       await UserModel.create(
-        buildUserInput({ email: "active-this-month@example.com" }),
+        buildUserDocumentInput({ email: "active-this-month@example.com" }),
       );
       await UserModel.create(
-        buildUserInput({ email: "deleted@example.com", deletedAt: new Date() }),
+        buildUserDocumentInput({
+          email: "deleted@example.com",
+          deletedAt: new Date(),
+        }),
       );
       const oldUser = await UserModel.create(
-        buildUserInput({ email: "old@example.com" }),
+        buildUserDocumentInput({ email: "old@example.com" }),
       );
       await UserModel.updateOne(
         { _id: oldUser._id },

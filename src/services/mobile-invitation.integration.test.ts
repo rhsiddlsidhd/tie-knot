@@ -4,11 +4,8 @@ import { AppError } from "@/core/domain/error";
 import { dbConnect } from "@/db/connect";
 import { MobileInvitationModel } from "@/models/mobile-invitation.model";
 import { OrderModel } from "@/models/order.model";
-import {
-  buildMobileInvitationContentInput,
-  buildOrderInput,
-  clearCollections,
-} from "@test/support";
+import { buildOrderInput } from "@test/support/factories/build-order-input";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import type * as AuthModule from "@/services/auth";
 import {
   saveMobileInvitationForOrder,
@@ -50,22 +47,22 @@ describe("invitation", () => {
     });
   };
 
-  const buildContent = () => {
-    const input = buildMobileInvitationContentInput();
-    return {
-      groom: input.groom,
-      bride: input.bride,
-      weddingDate: input.weddingDate,
-      weddingTime: input.weddingTime,
-      venue: input.venue,
-      address: input.address,
-      addressDetail: input.addressDetail,
-      subwayStation: input.subwayStation,
-      guestbookEnabled: input.guestbookEnabled,
-      thumbnailImages: input.thumbnailImages,
-      galleryImages: input.galleryImages,
-    };
-  };
+  const buildContent = () => ({
+    groom: { name: "김철수", phone: "010-1111-2222" },
+    bride: { name: "이영희", phone: "010-3333-4444" },
+    weddingDate: "2026-12-25",
+    weddingTime: "13:00",
+    venue: "그랜드 웨딩홀",
+    address: "서울시 강남구",
+    addressDetail: "3층",
+    guestbookEnabled: true,
+    thumbnailImages: [
+      "https://example.com/thumbnail-1.jpg",
+      "https://example.com/thumbnail-2.jpg",
+      "https://example.com/thumbnail-3.jpg",
+    ],
+    galleryImages: ["https://example.com/gallery.jpg"],
+  });
 
   it("22자 base64url 공개 키를 발급한다", async () => {
     const userId = new mongoose.Types.ObjectId().toString();

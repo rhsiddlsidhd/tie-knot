@@ -2,7 +2,8 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
-import { buildUserInput, clearCollections } from "@test/support";
+import { buildUserDocumentInput } from "@test/support/factories/user";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/core/domain/error";
 import { UserModel } from "@/models/user.model";
 import { encrypt } from "@/adapters/server/jose/encrypt";
@@ -50,21 +51,21 @@ describe("auth", () => {
 
   describe("getUser", () => {
     it("id로 존재하는 유저를 조회한다", async () => {
-      const input = buildUserInput();
+      const input = buildUserDocumentInput({ email: "member@example.com" });
       const saved = await UserModel.create(input);
 
       const result = await getUser({ id: saved._id.toString() });
 
-      expect(result?.email).toBe(input.email);
+      expect(result?.email).toBe("member@example.com");
     });
 
     it("email로 존재하는 유저를 조회한다", async () => {
-      const input = buildUserInput();
+      const input = buildUserDocumentInput({ name: "이영희" });
       await UserModel.create(input);
 
       const result = await getUser({ email: input.email });
 
-      expect(result?.name).toBe(input.name);
+      expect(result?.name).toBe("이영희");
     });
 
     it("존재하지 않는 id면 null을 리턴한다", async () => {
@@ -82,7 +83,7 @@ describe("auth", () => {
     });
 
     it("deletedAt이 non-null인 유저는 조회되지 않는다", async () => {
-      const input = buildUserInput({ deletedAt: new Date() });
+      const input = buildUserDocumentInput({ deletedAt: new Date() });
       await UserModel.create(input);
 
       const result = await getUser({ email: input.email });
@@ -93,7 +94,11 @@ describe("auth", () => {
 
   describe("loginUserService", () => {
     it("비밀번호를 검증하고 refresh token 쿠키를 저장한다", async () => {
-      const input = buildUserInput({ password: await hashPassword("pw1234!") });
+      const input = buildUserDocumentInput({
+        email: "login@example.com",
+        role: "USER",
+        password: await hashPassword("pw1234!"),
+      });
       const saved = await UserModel.create(input);
 
       const result = await loginUserService({
@@ -103,8 +108,8 @@ describe("auth", () => {
       });
 
       expect(result).toEqual({
-        role: input.role,
-        email: input.email,
+        role: "USER",
+        email: "login@example.com",
         userId: saved._id.toString(),
       });
       expect(setCookie).toHaveBeenCalledWith({
@@ -115,7 +120,9 @@ describe("auth", () => {
     });
 
     it("비밀번호가 다르면 UNAUTHENTICATED를 던진다", async () => {
-      const input = buildUserInput({ password: await hashPassword("pw1234!") });
+      const input = buildUserDocumentInput({
+        password: await hashPassword("pw1234!"),
+      });
       await UserModel.create(input);
 
       await expect(
@@ -139,7 +146,10 @@ describe("auth", () => {
     });
 
     it("token 쿠키가 유효하면 DB를 재조회해 세션을 리턴한다", async () => {
-      const input = buildUserInput({ role: "ADMIN" });
+      const input = buildUserDocumentInput({
+        role: "ADMIN",
+        email: "admin@example.com",
+      });
       const saved = await UserModel.create(input);
       const token = await encrypt({
         id: saved._id.toString(),
@@ -152,13 +162,15 @@ describe("auth", () => {
 
       expect(result).toEqual({
         role: "ADMIN",
-        email: input.email,
+        email: "admin@example.com",
         userId: saved._id.toString(),
       });
     });
 
     it("token의 role이 DB와 다르면 DB의 role을 따른다", async () => {
-      const saved = await UserModel.create(buildUserInput({ role: "USER" }));
+      const saved = await UserModel.create(
+        buildUserDocumentInput({ role: "USER" }),
+      );
       const token = await encrypt({
         id: saved._id.toString(),
         role: "ADMIN",
@@ -197,7 +209,7 @@ describe("auth", () => {
     });
 
     it("유저 조회 자체가 실패하면(인프라 예외) null로 삼키지 않고 AppError(INTERNAL)를 던진다", async () => {
-      const input = buildUserInput();
+      const input = buildUserDocumentInput();
       const saved = await UserModel.create(input);
       const token = await encrypt({
         id: saved._id.toString(),
@@ -221,7 +233,7 @@ describe("auth", () => {
 
   describe("requireAuth", () => {
     it("세션이 있으면 세션을 리턴한다", async () => {
-      const input = buildUserInput();
+      const input = buildUserDocumentInput();
       const saved = await UserModel.create(input);
       const token = await encrypt({
         id: saved._id.toString(),
@@ -254,7 +266,7 @@ describe("auth", () => {
     });
 
     it("세션이 있고 role 요구가 없으면 세션을 리턴한다", async () => {
-      const input = buildUserInput();
+      const input = buildUserDocumentInput();
       const saved = await UserModel.create(input);
       const token = await encrypt({
         id: saved._id.toString(),
@@ -270,7 +282,7 @@ describe("auth", () => {
     });
 
     it("role을 요구했는데 불일치하면 /로 redirect한다", async () => {
-      const input = buildUserInput({ role: "USER" });
+      const input = buildUserDocumentInput({ role: "USER" });
       const saved = await UserModel.create(input);
       const token = await encrypt({
         id: saved._id.toString(),
@@ -284,7 +296,7 @@ describe("auth", () => {
     });
 
     it("role이 일치하면 세션을 리턴한다", async () => {
-      const input = buildUserInput({ role: "ADMIN" });
+      const input = buildUserDocumentInput({ role: "ADMIN" });
       const saved = await UserModel.create(input);
       const token = await encrypt({
         id: saved._id.toString(),

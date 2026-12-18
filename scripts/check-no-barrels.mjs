@@ -1,4 +1,4 @@
-// src/ 안에 배럴(index.ts/index.tsx)을 두지 않는다.
+// src/와 test/ 안에 배럴(index 모듈)을 두지 않는다.
 // 배럴 제거 PR까지의 전환기 예외 — src/ui/components/{molecules,organisms,templates}/{Component}/index.ts는
 // 같은 이름의 컴포넌트 파일 하나만 재수출하면 예외로 허용한다.
 //
@@ -15,7 +15,7 @@ const walk = (dir, out = []) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, out);
-    else if (/^index\.tsx?$/.test(entry.name)) out.push(full);
+    else if (/^index\.[cm]?[jt]sx?$/.test(entry.name)) out.push(full);
   }
   return out;
 };
@@ -45,13 +45,13 @@ const isValidComponentBarrel = (file) => {
   return pattern.test(statements[0]);
 };
 
-const found = walk(SRC)
+const found = [...walk(SRC), ...walk(path.join(process.cwd(), "test"))]
   .filter((file) => !isValidComponentBarrel(file))
   .sort();
 
 if (found.length > 0) {
   console.error(
-    `배럴 파일 ${found.length}개를 찾았다. src/ 안에는 index.ts/index.tsx를 두지 않는다.\n` +
+    `배럴 파일 ${found.length}개를 찾았다. src/와 test/ 안에는 index 모듈을 두지 않는다.\n` +
       `심볼이 정의된 파일을 직접 지정해 import한다.\n` +
       `배럴 제거 PR까지의 전환기 예외로 컴포넌트 폴더의 동일 이름 파일 하나만 재수출할 수 있다.\n`,
   );

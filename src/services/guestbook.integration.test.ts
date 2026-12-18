@@ -4,13 +4,21 @@ import { AppError } from "@/core/domain/error";
 import { dbConnect } from "@/db/connect";
 import { GuestbookModel } from "@/models/guestbook.model";
 import { MobileInvitationModel } from "@/models/mobile-invitation.model";
-import { buildGuestbookInput, clearCollections } from "@test/support";
+import { clearCollections } from "@test/support/setup/clear-collections";
 import {
   createGuestbookService,
   deleteGuestbookService,
   getGuestbookService,
   getPrivateGuestbookService,
 } from "@/services/guestbook";
+
+const buildGuestbookInput = (publicKey: string) => ({
+  publicKey,
+  author: "하객1",
+  password: "1234",
+  message: "결혼 축하드립니다!",
+  isPrivate: false,
+});
 
 describe("guestbook", () => {
   beforeEach(async () => {
@@ -45,11 +53,11 @@ describe("guestbook", () => {
 
   it("publicKey로 게시된 청첩장에 방명록을 생성한다", async () => {
     const { invitation } = await createInvitation();
-    const input = buildGuestbookInput({ publicKey: invitation.publicKey });
+    const input = buildGuestbookInput(invitation.publicKey);
 
     const result = await createGuestbookService({ data: input });
 
-    expect(result.author).toBe(input.author);
+    expect(result.author).toBe("하객1");
     expect(result.mobileInvitationId.toString()).toBe(
       invitation._id.toString(),
     );
@@ -64,7 +72,7 @@ describe("guestbook", () => {
 
     await expect(
       createGuestbookService({
-        data: buildGuestbookInput({ publicKey: invitation.publicKey }),
+        data: buildGuestbookInput(invitation.publicKey),
       }),
     ).rejects.toMatchObject({ category: "NOT_FOUND" });
   });
@@ -151,10 +159,10 @@ describe("guestbook", () => {
 
   it("필수 필드 누락으로 저장에 실패하면 INTERNAL을 던진다", async () => {
     const { invitation } = await createInvitation();
-    const input = buildGuestbookInput({
-      publicKey: invitation.publicKey,
-      author: undefined as unknown as string,
-    });
+    const input: ReturnType<typeof buildGuestbookInput> = {
+      ...buildGuestbookInput(invitation.publicKey),
+      author: undefined,
+    };
 
     await expect(
       createGuestbookService({ data: input }),
