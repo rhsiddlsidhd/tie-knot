@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import promotionsData from "../_constants/promotions.json";
 import type { Promotion } from "@/domain/promotion";

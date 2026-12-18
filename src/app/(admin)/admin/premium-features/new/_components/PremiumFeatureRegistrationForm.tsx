@@ -16,9 +16,9 @@ import {
 import { getFieldError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { IMPLEMENTED_PREMIUM_FEATURE_CODES } from "@/domain/premium-feature";
-import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
-import { TextareaField } from "@/ui/components/organisms/TextareaField";
+import { BaseSelect } from "@/ui/components/atoms/BaseSelect";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
+import { TextareaField } from "@/ui/components/molecules/TextareaField";
 
 interface PremiumFeatureRegistrationFormProps {
   action: (formData: FormData) => void;

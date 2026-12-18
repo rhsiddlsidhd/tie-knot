@@ -12,7 +12,7 @@ const menuTree = (
     pathname = "/admin",
   }: { open?: boolean; pathname?: string } = {},
 ) => (
-  <SidebarProvider defaultOpen={open}>
+  <SidebarProvider isMobile={false} defaultOpen={open}>
     <SidebarNavigationMenu type={type} pathname={pathname} />
   </SidebarProvider>
 );

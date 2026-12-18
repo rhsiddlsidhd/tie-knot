@@ -1,5 +1,6 @@
 "use client";
 
+import { getProductCardData } from "@/domain/get-product-card-data";
 import { useState } from "react";
 import { SearchBar } from "./SearchBar";
 import { SearchEmptyState } from "./SearchEmptyState";
@@ -9,7 +10,6 @@ import { Spinner } from "@/ui/components/ui/spinner";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Alert, AlertDescription } from "@/ui/components/ui/alert";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
-import { initialFilterState } from "@/ui/context/productFilter/reducer";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -45,11 +45,7 @@ const ProductSearch = () => {
               <SearchEmptyState query={debouncedQuery} />
             ) : (
               <div className={isValidating ? "opacity-60" : undefined}>
-                <ProductGrid
-                  data={products ?? []}
-                  state={initialFilterState}
-                  dispatch={() => {}}
-                />
+                <ProductGrid data={(products ?? []).map(getProductCardData)} />
               </div>
             )}
           </div>

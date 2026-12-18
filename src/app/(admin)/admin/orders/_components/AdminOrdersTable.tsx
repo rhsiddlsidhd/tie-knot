@@ -2,7 +2,7 @@
 
 import { Badge } from "@/ui/components/ui/badge";
 import { TableCell, TableRow } from "@/ui/components/ui/table";
-import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
+import { FilterSelect } from "@/ui/components/atoms/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
 import type { AdminOrderListItem, AdminOrderSortKey } from "@/domain/order";

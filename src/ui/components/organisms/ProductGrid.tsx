@@ -2,36 +2,22 @@
 
 import { ProductCard } from "@/ui/components/molecules/ProductCard";
 
-import { useVisibleProducts } from "@/ui/hooks/useVisibleProducts";
+import type { ProductCardData } from "@/domain/get-product-card-data";
 import { Button } from "@/ui/components/ui/button";
-import type {
-  ProductFilterAction,
-  ProductFilterState,
-} from "@/ui/context/productFilter/type";
-import type { Product } from "@/domain/product";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographyP } from "@/ui/components/atoms/TypographyP";
 import { PackageOpen, SearchX } from "lucide-react";
-import type { Dispatch } from "react";
 
-const ProductGrid = ({
-  data,
-  state,
-  dispatch,
-}: {
-  data: Product[];
-  state: ProductFilterState;
-  dispatch: Dispatch<ProductFilterAction>;
-}) => {
-  const { visibleProducts } = useVisibleProducts({
-    state,
-    data,
-  });
+interface ProductGridProps {
+  data: ProductCardData[];
+  onReset?: () => void;
+}
 
-  if (visibleProducts.length !== 0) {
+const ProductGrid = ({ data, onReset }: ProductGridProps) => {
+  if (data.length !== 0) {
     return (
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-        {visibleProducts.map((item) => (
+        {data.map((item) => (
           <ProductCard key={item._id} product={item} />
         ))}
       </section>
@@ -40,7 +26,7 @@ const ProductGrid = ({
 
   // 카테고리 자체에 상품이 없는 것과, 필터 조건 때문에 결과가 0개인 것은 다른 상태다 —
   // 후자는 필터를 초기화하면 해결되므로 별도 안내+초기화 버튼을 보여준다.
-  const isFilteredEmpty = data.length !== 0;
+  const isFilteredEmpty = Boolean(onReset);
 
   return (
     <div className="flex min-h-[400px] w-full flex-col items-center justify-center rounded-2xl border border-dashed py-20 text-center">
@@ -60,10 +46,7 @@ const ProductGrid = ({
             다른 카테고리나 정렬 조건으로 <br />
             다시 검색해보세요.
           </TypographyMuted>
-          <Button
-            variant="outline"
-            onClick={() => dispatch({ type: "RESET_ALL" })}
-          >
+          <Button variant="outline" onClick={onReset}>
             필터 초기화
           </Button>
         </>

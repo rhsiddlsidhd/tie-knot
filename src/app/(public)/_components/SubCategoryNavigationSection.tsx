@@ -1,7 +1,7 @@
 "use client";
 
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
-import { CarouselList } from "@/ui/components/molecules/CarouselList";
+import { CarouselList } from "./CarouselList";
 import type { AvailableSubCategory } from "@/domain/product-category";
 import { buildAllSubCategoryPairs } from "@/domain/navigation";
 import { SubCategoryNavigationItem } from "./SubCategoryNavigationItem";

@@ -1,6 +1,6 @@
 "use client";
 
-import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
+import { FilterSelect } from "@/ui/components/atoms/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
 import type { AdminProductSortKey, Product } from "@/domain/product";

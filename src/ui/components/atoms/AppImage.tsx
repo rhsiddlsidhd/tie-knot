@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import type { StaticImageData } from "next/image";
 import Image from "next/image";
 import { useState } from "react";
-import { cloudinaryImageLoader } from "@/ui/utils/image-loader";
+import { cloudinaryImageLoader } from "@/lib/cloudinary-image-loader";
 
 const FALLBACK_SRC = "/assets/images/default/placeholder.svg";
 

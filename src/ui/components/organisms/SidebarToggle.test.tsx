@@ -7,7 +7,7 @@ import { SidebarToggle } from "@/ui/components/organisms/SidebarToggle";
 describe("SidebarToggle", () => {
   it("숨김 대상이 아닌 경로 segment마다 navigation 라벨로 breadcrumb 링크를 표시한다", () => {
     render(
-      <SidebarProvider>
+      <SidebarProvider isMobile={false}>
         <SidebarToggle pathname="/admin/products/new" />
       </SidebarProvider>,
     );
@@ -24,7 +24,7 @@ describe("SidebarToggle", () => {
 
   it("admin처럼 숨김 대상 segment는 breadcrumb에 표시하지 않는다", () => {
     render(
-      <SidebarProvider>
+      <SidebarProvider isMobile={false}>
         <SidebarToggle pathname="/admin/products/new" />
       </SidebarProvider>,
     );

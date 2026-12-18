@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { setMobileInvitationStatusAction } from "@/server/actions/set-mobile-invitation-status-action";
 import { ROUTES } from "@/domain/route";
 import { Button } from "@/ui/components/ui/button";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 
 const MobileInvitationStatusControls = ({
   orderId,

@@ -4,7 +4,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import { InputField } from "@/ui/components/organisms/InputField";
+import { InputField } from "@/ui/components/molecules/InputField";
 import type { BuyerInfo } from "@/domain/schemas/order";
 
 interface BuyerInfoCardProps {

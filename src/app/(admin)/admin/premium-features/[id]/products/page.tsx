@@ -7,7 +7,7 @@ import { FeatureProductBindingTable } from "./_components/FeatureProductBindingT
 import { getPremiumFeatureService } from "@/server/data/premium-feature";
 import { verifySession } from "@/server/data/auth";
 import { ROUTES } from "@/domain/route";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { ListPage } from "@/ui/components/templates/ListPage";
 
 const FeatureProductsPage = async ({

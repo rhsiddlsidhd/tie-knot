@@ -9,9 +9,9 @@ import { getFieldError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import type { ProductCategory } from "@/domain/product-category";
 import { getMobileInvitationThemeOptions } from "@/domain/theme";
-import { InputField } from "@/ui/components/organisms/InputField";
-import { SelectField } from "@/ui/components/organisms/SelectField";
-import { TextareaField } from "@/ui/components/organisms/TextareaField";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { SelectField } from "@/ui/components/molecules/SelectField";
+import { TextareaField } from "@/ui/components/molecules/TextareaField";
 import type { ProductFormAction } from "../_types/productForm";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 

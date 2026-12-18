@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import type { RefObject } from "react";
 import type { Product } from "@/domain/product";
@@ -53,6 +54,25 @@ const defaultProps = {
 };
 
 describe("ProductCatalog", () => {
+  it("검색 결과가 없을 때 필터를 초기화하면 할인된 상품이 다시 표시된다", async () => {
+    const user = userEvent.setup();
+    render(
+      <ProductCatalog
+        products={[
+          buildProduct({ discount: { discountType: "rate", value: 0.3 } }),
+        ]}
+        {...defaultProps}
+      />,
+    );
+    const input = screen.getByPlaceholderText("상품 검색...");
+    await user.type(input, "겨울");
+    expect(screen.queryByText("봄맞이 청첩장")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "필터 초기화" }));
+    expect(input).toHaveValue("");
+    expect(screen.getByText("7,000원")).toBeInTheDocument();
+    expect(screen.getByText("30% OFF")).toBeInTheDocument();
+  });
+
   it("검색창과 상품 카드를 함께 렌더링한다", () => {
     render(<ProductCatalog products={[buildProduct()]} {...defaultProps} />);
 

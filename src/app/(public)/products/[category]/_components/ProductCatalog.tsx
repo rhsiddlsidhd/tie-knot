@@ -1,11 +1,13 @@
 "use client";
 
+import { getProductCardData } from "@/domain/get-product-card-data";
 import type { RefObject } from "react";
 import { initialFilterState } from "@/ui/context/productFilter/reducer";
 import {
   ProductFilterProvider,
   useProductFilter,
 } from "@/ui/context/productFilter/provider";
+import { useVisibleProducts } from "@/ui/hooks/useVisibleProducts";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ProductFilters } from "./ProductFilters";
@@ -36,6 +38,7 @@ const ProductCatalogBody = ({
   sentinelRef,
 }: ProductCatalogProps) => {
   const [state, dispatch] = useProductFilter();
+  const { visibleProducts } = useVisibleProducts({ state, data: products });
 
   return (
     <>
@@ -50,7 +53,12 @@ const ProductCatalogBody = ({
         dispatch={dispatch}
       />
       {/* Product Grid */}
-      <ProductGrid data={products} state={state} dispatch={dispatch} />
+      <ProductGrid
+        data={visibleProducts.map(getProductCardData)}
+        onReset={
+          products.length ? () => dispatch({ type: "RESET_ALL" }) : undefined
+        }
+      />
 
       {/* 더보기 자동 로드 트리거 — 목록 하단에 닿으면 IntersectionObserver가 다음
           페이지를 요청한다(LiveGuestbookSection.tsx와 동일 패턴, 버튼 없음). */}

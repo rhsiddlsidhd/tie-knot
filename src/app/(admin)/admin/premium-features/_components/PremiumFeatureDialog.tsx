@@ -9,9 +9,9 @@ import {
 } from "@/ui/components/ui/input-group";
 
 import type { PremiumFeature } from "@/domain/premium-feature";
-import { InputField } from "@/ui/components/organisms/InputField";
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
-import { TextareaField } from "@/ui/components/organisms/TextareaField";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
+import { TextareaField } from "@/ui/components/molecules/TextareaField";
 import type { ApiResponse } from "@/domain/error";
 import { getFieldError } from "@/domain/error";
 

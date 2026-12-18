@@ -6,10 +6,11 @@ import {
 } from "@/ui/components/ui/card";
 import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 
-import { BankField } from "@/ui/components/organisms/BankField";
-import { InputField } from "@/ui/components/organisms/InputField";
+import { BankField } from "@/ui/components/molecules/BankField";
+import { InputField } from "@/ui/components/molecules/InputField";
 
 import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import { getBankOptions } from "@/domain/get-bank-options";
 import type { BanksResponse } from "@/domain/schemas/bank";
 
 type CoupleInfoSectionProps = {
@@ -18,6 +19,7 @@ type CoupleInfoSectionProps = {
 };
 
 const CoupleInfoSection = ({ data, banks }: CoupleInfoSectionProps) => {
+  const bankOptions = getBankOptions(banks);
   return (
     <Card>
       <CardHeader>
@@ -55,7 +57,7 @@ const CoupleInfoSection = ({ data, banks }: CoupleInfoSectionProps) => {
               id="groom"
               defaultBankName={data?.groom?.bankName}
               defaultAccountNumber={data?.groom?.accountNumber}
-              banks={banks}
+              options={bankOptions}
             />
           </div>
 
@@ -89,7 +91,7 @@ const CoupleInfoSection = ({ data, banks }: CoupleInfoSectionProps) => {
               id="bride"
               defaultBankName={data?.bride?.bankName}
               defaultAccountNumber={data?.bride?.accountNumber}
-              banks={banks}
+              options={bankOptions}
             />
           </div>
         </div>

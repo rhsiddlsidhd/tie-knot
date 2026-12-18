@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Badge } from "@/ui/components/ui/badge";
 import { Button } from "@/ui/components/ui/button";
 
-import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
+import { BaseSelect } from "@/ui/components/atoms/BaseSelect";
 import { QuantityStepper } from "./QuantityStepper";
 import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";

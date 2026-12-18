@@ -12,7 +12,7 @@ import {
   buildCategoryNavigationItems,
 } from "@/domain/navigation";
 import { getAvailableSubCategoriesService } from "@/server/data/product";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { Logo } from "@/ui/components/atoms/Logo";
 
 const Header = async () => {

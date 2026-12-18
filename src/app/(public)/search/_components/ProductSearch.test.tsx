@@ -88,7 +88,7 @@ describe("ProductSearch", () => {
 
   it("SUCCESS: 결과가 있으면 ProductGrid를 렌더한다", () => {
     useProductSearchMock.mockReturnValue({
-      products: [{ _id: "1" }],
+      products: [{ _id: "1", price: 10000 }],
       error: undefined,
       isLoading: false,
       isValidating: false,

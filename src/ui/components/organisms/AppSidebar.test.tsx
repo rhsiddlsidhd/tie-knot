@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { SidebarProvider } from "@/ui/components/ui/sidebar";
+import { SidebarTrigger, SidebarProvider } from "@/ui/components/ui/sidebar";
 import { AppSidebar } from "@/ui/components/organisms/AppSidebar";
 
 const renderSidebar = (navigationType: "ADMIN" | "MY_PROFILE" | "MY_ORDER") => {
   return render(
-    <SidebarProvider defaultOpen>
+    <SidebarProvider isMobile={false} defaultOpen>
       <AppSidebar navigationType={navigationType} pathname="/admin" />
     </SidebarProvider>,
   );
@@ -63,4 +63,21 @@ describe("AppSidebar", () => {
 
     expect(sidebar).toHaveAttribute("data-state", "collapsed");
   });
+});
+
+it("모바일에서는 토글을 눌러야 메뉴 대화상자가 열린다", async () => {
+  const user = userEvent.setup();
+  render(
+    <SidebarProvider isMobile>
+      <SidebarTrigger />
+      <AppSidebar navigationType="ADMIN" pathname="/admin" />
+    </SidebarProvider>,
+  );
+  expect(
+    screen.queryByRole("link", { name: "대시보드" }),
+  ).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+  expect(
+    await screen.findByRole("dialog", { name: "Sidebar" }),
+  ).toBeInTheDocument();
 });

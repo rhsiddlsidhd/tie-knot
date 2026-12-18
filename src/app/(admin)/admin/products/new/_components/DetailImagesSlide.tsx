@@ -4,7 +4,8 @@ import { memo } from "react";
 import type { ApiResponse } from "@/domain/error";
 import { getFieldError } from "@/domain/error";
 import { FieldError } from "@/ui/components/ui/field";
-import { ImageField } from "@/ui/components/organisms/ImageField";
+import { CloudinaryWidget } from "@/adapters/browser/cloudinary/widget";
+import { ImageField } from "@/ui/components/molecules/ImageField";
 import type { ImageItem } from "@/ui/hooks/useImageList";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 
@@ -46,6 +47,7 @@ const DetailImagesSlide = memo(
         onNext={onNext}
       >
         <ImageField
+          UploadWidget={CloudinaryWidget}
           id="images-upload"
           folder="products/images"
           items={items}

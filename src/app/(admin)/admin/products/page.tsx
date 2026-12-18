@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { verifySession } from "@/server/data/auth";
 import { NAVIGATION_LABEL_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { AdminProductsTable } from "./_components/AdminProductsTable";
 import { ProductListView } from "./_components/ProductListView";

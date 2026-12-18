@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-// AddressField는 useDaumPopup 어댑터를 사용한다 — 외부 Daum 팝업 SDK 경계만 Mock으로
+// 주소 검색은 useDaumPopup 어댑터를 사용한다 — 외부 Daum 팝업 SDK 경계만 Mock으로
 // 대체하고, 이 테스트는 주소 필드 렌더링/에러 표시만 검증한다.
 vi.mock("@/adapters/browser/daum/useDaumPopup", () => ({
   useDaumPopup: () => ({ address: "", handleDaumAddressPopup: vi.fn() }),

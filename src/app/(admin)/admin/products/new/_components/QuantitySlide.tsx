@@ -6,8 +6,8 @@ import { getFieldError } from "@/domain/error";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldLabel } from "@/ui/components/ui/field";
 import { Input } from "@/ui/components/ui/input";
-import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
-import { InputField } from "@/ui/components/organisms/InputField";
+import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
+import { InputField } from "@/ui/components/molecules/InputField";
 import type { ProductFormAction } from "../_types/productForm";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 

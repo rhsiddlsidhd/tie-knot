@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge } from "@/ui/components/ui/badge";
-import { ClipboardButton } from "@/ui/components/organisms/ClipboardButton";
+import { ClipboardButton } from "@/ui/components/atoms/ClipboardButton";
 import { useCopy } from "@/ui/hooks/useCopy";
 import { useNavigationGeo } from "@/ui/hooks/useNavigationGeo";
 import { useSubwayLineInfo } from "@/ui/hooks/useSubwayLineInfo";

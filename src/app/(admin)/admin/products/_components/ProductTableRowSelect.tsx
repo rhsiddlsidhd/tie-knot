@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { updateProductStatusAction } from "@/server/actions/update-product-status-action";
 import { toast } from "sonner";
-import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
+import { BaseSelect } from "@/ui/components/atoms/BaseSelect";
 import type { Product } from "@/domain/product";
 import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/domain/product";
 const ProductTableRowSelect = ({

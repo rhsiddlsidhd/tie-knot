@@ -1,0 +1,84 @@
+"use client";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/ui/components/ui/select";
+import React from "react";
+import { cn } from "@/lib/cn";
+
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface BaseSelectProps {
+  id?: string;
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  placeholder?: string;
+  options: SelectOption[];
+  className?: string;
+  contentClassName?: string;
+  disabled?: boolean;
+  required?: boolean;
+  "aria-label"?: string;
+  /** 트리거에 그대로 전달한다 — ui/select가 aria-invalid로 테두리를 붉게 바꾼다. */
+  "aria-invalid"?: boolean;
+}
+
+/**
+ * 옵션과 선택값을 Select 하나로 표시한다.
+ */
+const BaseSelect = ({
+  id,
+  name,
+  value,
+  defaultValue,
+  onValueChange,
+  placeholder = "선택해주세요",
+  options,
+  className,
+  contentClassName,
+  disabled,
+  required,
+  "aria-label": ariaLabel,
+  "aria-invalid": ariaInvalid,
+}: BaseSelectProps) => {
+  return (
+    <Select
+      name={name}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange}
+      disabled={disabled}
+      required={required}
+    >
+      <SelectTrigger
+        id={id}
+        aria-label={ariaLabel}
+        aria-invalid={ariaInvalid}
+        className={cn("w-full", className)}
+      >
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent
+        className={cn("max-h-60!", contentClassName)}
+        position="popper"
+        align="start"
+      >
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+};
+
+export { BaseSelect, type SelectOption };

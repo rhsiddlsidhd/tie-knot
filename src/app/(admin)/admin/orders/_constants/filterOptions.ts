@@ -1,6 +1,6 @@
 import type { OrderStatus } from "@/domain/order";
 import { ORDER_STATUS_LABELS } from "@/domain/order";
-import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect";
+import type { FilterSelectOption } from "@/ui/components/atoms/FilterSelect";
 
 const STATUS_FILTER_OPTIONS: ReadonlyArray<FilterSelectOption<OrderStatus>> = [
   { value: "PENDING", label: ORDER_STATUS_LABELS.PENDING },

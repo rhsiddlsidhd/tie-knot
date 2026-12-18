@@ -15,9 +15,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/ui/components/ui/dialog";
-import { TextareaField } from "@/ui/components/organisms/TextareaField";
+import { TextareaField } from "@/ui/components/molecules/TextareaField";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
-import { ImageField } from "@/ui/components/organisms/ImageField";
+import { CloudinaryWidget } from "@/adapters/browser/cloudinary/widget";
+import { ImageField } from "@/ui/components/molecules/ImageField";
+import { REVIEW_RATING_MAX } from "@/domain/review";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
 import { useImageList } from "@/ui/hooks/useImageList";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
@@ -131,7 +133,11 @@ const ReviewFormDialog = ({
 
           <div className="space-y-2">
             <span className="text-sm font-medium">평점</span>
-            <RatingStars value={rating} onChange={setRating} />
+            <RatingStars
+              max={REVIEW_RATING_MAX}
+              value={rating}
+              onChange={setRating}
+            />
             {ratingError && (
               <p className="text-destructive text-sm">{ratingError}</p>
             )}
@@ -150,6 +156,7 @@ const ReviewFormDialog = ({
           <div className="space-y-2">
             <span className="text-sm font-medium">사진 (선택, 최대 5장)</span>
             <ImageField
+              UploadWidget={CloudinaryWidget}
               id="review-images"
               items={images.items}
               folder="reviews"

@@ -1,7 +1,7 @@
 "use client";
 
-import { AutoCompleteList } from "@/ui/components/molecules/AutoCompleteList";
-import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
+import { AutoCompleteList } from "@/ui/components/atoms/AutoCompleteList";
+import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
 import { Command, CommandInput } from "@/ui/components/ui/command";
 import type { ReactNode } from "react";
 import type { FieldBase } from "@/domain/field";
