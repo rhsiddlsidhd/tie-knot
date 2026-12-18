@@ -1,25 +1,31 @@
 # CI gates
 
-`.github/workflows/static.yml`은 `dev`/`main` 대상 pull request와 수동 실행에서 정적 검증 게이트를 제공한다. 정확한 job 이름, 명령, timeout은 workflow를 단일 소스로 삼는다.
-
 ## Pull request 게이트
 
-| 게이트   | 책임                                                |
-| -------- | --------------------------------------------------- |
-| `static` | Prettier, ESLint, TypeScript 검사, production build |
+`dev`와 `main`을 대상으로 하는 PR의 필수 체크는 다음 다섯 가지다. 두 workflow 모두 수동으로 실행할 수 있다.
 
-정적 검증은 별도 테스트 래퍼 없이 `npm run build`를 직접 실행한다.
+| Workflow     | 체크          | 책임                                                                      |
+| ------------ | ------------- | ------------------------------------------------------------------------- |
+| `static.yml` | `lint`        | Prettier, ESLint, 배럴·컴포넌트 구조, 짝 테스트 검사와 검사기 자체 테스트 |
+| `static.yml` | `tsc`         | Next.js 타입 생성과 TypeScript 검사                                       |
+| `test.yml`   | `unit`        | Node와 jsdom 단위 테스트                                                  |
+| `test.yml`   | `integration` | MongoDB와 브라우저 데이터 흐름 통합 테스트                                |
+| `test.yml`   | `e2e`         | Playwright core. 재시도 후에만 통과한 테스트도 실패 처리                  |
 
-`format:check`, ESLint, 배럴·컴포넌트 구조 검사, 짝 테스트 검사와 자체 테스트는 lint job에서 순차 실행되고, lint/tsc/build는 워크플로 내부에서 별도 job으로 병렬 실행된다 — 정적 검증에서 브랜치 보호가 요구하는 required status check 이름은 그 세 job을 취합하는 `static` job 하나로 고정돼 있다(job을 쪼개거나 늘려도 이 취합 job 이름만 유지하면 브랜치 보호 설정을 다시 동기화할 필요가 없다).
+기존 `static` 취합 job은 제거했다. `build`는 `static.yml` 수동 실행 시에만 수행한다.
 
 Prettier의 관리 대상은 `npm run format`과 `npm run format:check`로 통일한다. 생성된 `.agents/`, 로컬 worktree와 테스트 산출물, 작업 기록 및 내보낸 디자인 원본은 `.prettierignore`에서 제외한다.
 
-## 테스트 검사
+## 선택 검사
 
-`.github/workflows/test.yml`은 같은 pull request에서 테스트를 실행한다. Playwright는 재시도 후 통과한 flaky 테스트도 실패로 처리한다.
+- `contract.yml`은 매주 월요일 03시(KST), 수동 실행, 외부 연동 경로 변경 PR에서 실행한다. 경로와 필요한 secrets는 workflow에서 관리한다.
+- `smoke.yml`은 Production 배포 성공과 수동 실행 시 운영 앱을 확인한다. 저장소 변수 `SMOKE_BASE_URL`을 지정하지 않으면 테스트에 정의한 운영 URL을 사용한다.
+- 두 검사 모두 실패하면 별도 job이 실행 링크를 담은 Issue를 만든다. 포크 PR은 secrets와 쓰기 권한이 제한되어 contract 실패를 Actions 결과에서 확인한다.
 
-- 승격: 새 검사는 `dev` 대상 PR에서 연속 10회 코드와 무관한 실패가 없으면 필수 체크에 추가한다.
-- 롤백: 코드와 무관한 실패가 반복되면 필수 체크에서 빼고 원인을 Issue로 등록한다. 검사 실행은 유지한다.
+## 필수 체크 변경
+
+- 새 검사는 `dev` 대상 PR에서 연속 10회 코드와 무관한 실패가 없으면 필수 체크에 추가한다.
+- 코드와 무관한 실패가 반복되면 필수 체크에서 빼고 원인을 Issue로 등록한다. 검사 실행은 유지한다.
 
 ## 브랜치 보호
 

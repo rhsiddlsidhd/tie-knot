@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({
 // MobileInvitationTemplate은 GallerySection·AccountSection 등 실제 하위
 // organism 트리 전체를 조립한다 — 이 페이지 테스트의 대상은 "[theme] 세그먼트에
 // 따라 어떤 props로 Template을 호출하는가"이지 Template 내부 렌더링이 아니므로,
-// products/[category]/page.component.test.tsx와 동일하게 Template 경계를
+// products/[category]/page.test.tsx와 동일하게 Template 경계를
 // stub으로 대체하고 전달받은 props만 관찰한다.
 vi.mock(
   "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate",

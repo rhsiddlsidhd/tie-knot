@@ -93,8 +93,12 @@ describe("트랜잭션 지원 여부 (replSet)", () => {
       new mongoose.Schema({ value: String }),
     );
 
-  it("session.withTransaction으로 커밋하면 변경사항이 실제로 저장된다", async () => {
+  beforeEach(async () => {
     await dbConnect();
+    await TxnTestModel.deleteMany({});
+  });
+
+  it("session.withTransaction으로 커밋하면 변경사항이 실제로 저장된다", async () => {
     const session = await mongoose.startSession();
 
     await session.withTransaction(async () => {
@@ -107,7 +111,6 @@ describe("트랜잭션 지원 여부 (replSet)", () => {
   });
 
   it("트랜잭션 도중 에러가 나면 커밋 전 변경사항이 롤백된다", async () => {
-    await dbConnect();
     const session = await mongoose.startSession();
 
     await expect(

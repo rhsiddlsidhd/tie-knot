@@ -2,19 +2,10 @@
 // 커서 기반 무한스크롤로 불러온다. 이 파일은 그 hook→SWR→fetch→MSW 경계를 실제로
 // 관통시켜 (1) 첫 페이지 렌더, (2) 교차 관찰 트리거 시 다음 커서 페이지 병합,
 // (3) 작성/삭제 모달이 닫힐 때 전체 페이지 재검증이 실제로 일어나는지 검증한다.
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { SWRConfig } from "swr";
+import { server, TestSWR } from "@test/support/browser";
 import { http, HttpResponse } from "msw";
-import { setupServer } from "msw/node";
 import type { GuestbookListResponse } from "@/core/schemas/response/guestbook.schema";
 import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
 import { StoreProvider } from "@/ui/stores/provider";
@@ -24,15 +15,12 @@ const PUBLIC_KEY = "guestbook-infinite-scroll-test";
 
 let testStore: AppStoreApi;
 
-// 테스트마다 새 SWR 캐시를 준다 — 기본 전역 캐시를 쓰면 같은 key(publicKey)로
-// 렌더하는 뒤쪽 테스트가 앞선 테스트의 캐시를 그대로 재사용해 네트워크 호출
-// 자체가 생략된다.
 const renderGuestbookSection = () =>
   render(
     <StoreProvider store={testStore}>
-      <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+      <TestSWR>
         <GuestbookSection publicKey={PUBLIC_KEY} />
-      </SWRConfig>
+      </TestSWR>
     </StoreProvider>,
   );
 
@@ -64,17 +52,6 @@ const page2: GuestbookListResponse = {
 
 let requestedCursors: (string | null)[] = [];
 
-const server = setupServer(
-  http.get("http://localhost/api/guestbook", ({ request }) => {
-    const cursor = new URL(request.url).searchParams.get("cursor");
-    requestedCursors.push(cursor);
-    const data = cursor === "cursor-to-page-2" ? page2 : page1;
-    return HttpResponse.json({ success: true, data });
-  }),
-);
-
-const nativeFetch = globalThis.fetch;
-
 // jsdom-polyfill.ts의 IntersectionObserverMock은 콜백을 저장하지 않는 no-op이라
 // 교차 발생을 재현할 수 없다 — 이 파일에서만 콜백을 캡처하는 mock으로 교체한다.
 let latestIntersectionCallback: IntersectionObserverCallback | null = null;
@@ -93,30 +70,26 @@ class CapturingIntersectionObserverMock {
 }
 
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: "error" });
-  const interceptedFetch = globalThis.fetch;
-  globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
-    const resolved =
-      typeof input === "string" && input.startsWith("/")
-        ? new URL(input, "http://localhost")
-        : input;
-    return interceptedFetch(resolved, init);
-  }) as typeof fetch;
   globalThis.IntersectionObserver =
     CapturingIntersectionObserverMock as unknown as typeof IntersectionObserver;
 });
 
 beforeEach(() => {
+  server.use(
+    http.get("http://localhost/api/guestbook", ({ request }) => {
+      const cursor = new URL(request.url).searchParams.get("cursor");
+      requestedCursors.push(cursor);
+      const data = cursor === "cursor-to-page-2" ? page2 : page1;
+      return HttpResponse.json({ success: true, data });
+    }),
+  );
+
   requestedCursors = [];
   latestIntersectionCallback = null;
   testStore = createAppStore();
 });
 
-afterEach(() => server.resetHandlers());
-
 afterAll(() => {
-  server.close();
-  globalThis.fetch = nativeFetch;
   globalThis.IntersectionObserver = nativeIntersectionObserver;
 });
 

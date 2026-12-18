@@ -61,8 +61,8 @@ npm run dev
 | `npm run test:test-pairs`         | 짝 검사 스크립트 자체 테스트                         |
 | `npm run tsc`                     | 타입 검사(`next typegen` 포함)                       |
 | `npm run format` / `format:check` | Prettier 포맷 적용 / 검사                            |
-| `npm run test:unit`               | Unit 테스트(Vitest)                                  |
-| `npm run test:component`          | jsdom Unit 테스트(Vitest + Testing Library)          |
+| `npm run test:unit`               | Unit 테스트(Node와 jsdom)                            |
+| `npm test`                        | Unit과 Integration 네 project 전체                   |
 | `npm run test:integration`        | Integration 테스트(실제 MongoDB, 브라우저 data flow) |
 | `npm run test:e2e`                | E2E 테스트(Playwright)                               |
 | `npm run test:contract`           | 실제 외부 API 응답 형식 검사                         |
@@ -121,7 +121,7 @@ Proxy 통과를 인가 완료로 취급하지 않는다 — 낙관적 체크일 
 
 신규·기존 동작 모두 테스트를 먼저 작성한다. 예상한 이유로 실패한 출력(red)을 확인한 뒤 구현하고, 관련 테스트가 통과하는지(green) 확인한다. 검토할 때 두 실행 결과를 함께 확인한다.
 
-CI의 lint 작업에서 `npm run check:test-pairs`로 `src/`의 TypeScript 소스와 같은 폴더에 `<대상>.test.ts(x)` 또는 `<대상>.integration.test.ts(x)`가 있는지 검사한다. 소스가 없는 테스트도 보고한다. 이름은 확장자를 제외하고 정확히 일치해야 하며, 기존 `.unit.test`와 `.component.test`는 이름 변경 전까지 짝으로 인정하지 않는다.
+CI의 lint 작업에서 `npm run check:test-pairs`로 `src/`의 TypeScript 소스와 같은 폴더에 `<대상>.test.ts(x)` 또는 `<대상>.integration.test.ts(x)`가 있는지 검사한다. 소스가 없는 테스트도 보고한다. 이름은 확장자를 제외하고 정확히 일치해야 한다.
 
 화면 특수 파일, shadcn 원본, 선언·타입 전용 파일, 순수 상수는 짝을 요구하지 않는다. `route.ts`와 배럴 `index.ts`는 검사한다. E2E·contract·smoke는 별도 시나리오다.
 

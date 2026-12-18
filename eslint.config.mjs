@@ -376,7 +376,7 @@ const eslintConfig = [
   },
   {
     files: ["src/core/**/*.{ts,tsx}"],
-    ignores: ["src/core/**/*.unit.test.ts", "src/core/**/*.unit.test.tsx"],
+    ignores: ["src/core/**/*.test.ts", "src/core/**/*.test.tsx"],
     rules: {
       "import/no-nodejs-modules": "error",
       "no-restricted-imports": [
@@ -407,10 +407,7 @@ const eslintConfig = [
   },
   {
     files: ["src/actions/**/*.{ts,tsx}"],
-    ignores: [
-      "src/actions/**/*.unit.test.ts",
-      "src/actions/**/*.unit.test.tsx",
-    ],
+    ignores: ["src/actions/**/*.test.ts", "src/actions/**/*.test.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -430,7 +427,7 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/actions/**/*.unit.test.ts"],
+    files: ["src/actions/**/*.test.{ts,tsx}"],
     rules: {
       "import/no-restricted-paths": "off",
     },

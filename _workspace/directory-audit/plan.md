@@ -132,7 +132,7 @@ Q3 대상 12건의 성격 분류:
 
 **작업**
 1. 각 라우트에 `_containers/` 생성 (`admin/products`, `admin/reviews`, `my-orders`, `payment-result`, `preview/[publicKey]`는 신설 / `my-orders/[orderId]/invitation`, `products/[category]/[id]`는 기존 활용)
-2. `git mv`로 본체 + 동거 테스트(`*.component.test.tsx`) 함께 이동
+2. `git mv`로 본체 + 동거 테스트(`*.test.tsx`) 함께 이동
 3. 상대 경로 import 수정 — 이동 파일끼리 서로 import하는 3쌍이 있어 한 커밋에 묶어야 한다 (부록 A 참조)
 4. 외부 소비자 import 경로 수정 (`page.tsx`, `MyOrdersTemplate.tsx`, `ProductDetailTemplate.tsx` 등)
 
@@ -140,7 +140,7 @@ Q3 대상 12건의 성격 분류:
 
 이동 시 소스와 짝 테스트를 함께 옮기고 `npm run check:test-pairs`로 확인한다.
 
-**검증**: `npm run tsc` + `npm run lint` + `npm run lint:barrels` + `npm run test:unit` + `npm run test:component`.
+**검증**: `npm run tsc` + `npm run lint` + `npm run lint:barrels` + `npm run test:unit`.
 
 **부수 리네임**: `AdminReviewsTemplate` → `AdminReviewsTable`. `Template` 접미사는 `src/ui/components/templates/AGENTS.md`가 "완성된 콘텐츠를 props로 받는 순수 페이지 몸통"에만 허용하는데 이 파일은 `deleteReviewByAdmin`·`toast`·`router.refresh`를 소유한다. `_containers`로 옮기면 이름이 주장하는 순수성과 위치가 정면으로 어긋나므로 같은 PR에서 처리한다. 형제 컨테이너 27개가 모두 무접미사라 `Container`도 붙이지 않는다.
 
@@ -159,7 +159,7 @@ Q3 대상 12건의 성격 분류:
 
 **선행 조건**: Step 3 머지. `OrderList.tsx`가 Step 3에서 `_containers`로 이동한 파일이라, dev에서 새로 분기하면 같은 파일에서 충돌한다.
 
-**검증**: `npm run tsc` / `lint` / `test:unit` / `test:component`. 주문 목록 조회 경로만 바뀌므로 결제 통합 시나리오는 대상이 아니다.
+**검증**: `npm run tsc` / `lint` / `test:unit`. 주문 목록 조회 경로만 바뀌므로 결제 통합 시나리오는 대상이 아니다.
 **산출물**: Issue 1개 + PR 1개.
 
 ### Step 5 — 잔여 항목 (낮은 우선순위)
@@ -217,7 +217,7 @@ Step 3 완료 후 `_components/*.tsx`에서 `@/actions/*` import를 금지하는
 | 12 | `(main)/payment-result/_components/PaymentResult.tsx` | 신설 | → `./PaymentResultTemplate` (미이동) |
 | 13 | `(preview)/preview/[publicKey]/_components/LiveGuestbookSection.tsx` | 신설 | → `./EyebrowSection`, `./GuestbookList`, `../_utils/...` (미이동) |
 
-13개 모두 동거 테스트 `*.component.test.tsx`가 존재하며 함께 이동한다.
+13개 모두 동거 테스트 `*.test.tsx`가 존재하며 함께 이동한다.
 
 주의 지점:
 - #6·#7은 서로 import하며 둘 다 이동 대상 → 상대 경로 유지

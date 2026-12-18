@@ -14,12 +14,13 @@ concurrency:
 
 jobs:
   vitest:
+    name: ${{ matrix.project }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        project: [unit, component, integration]
+        project: [unit, integration]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

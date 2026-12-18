@@ -4,6 +4,7 @@ const baseURL = "http://127.0.0.1:3100";
 
 export default defineConfig({
   testDir: "./test/e2e",
+  testMatch: "**/*.spec.ts",
   timeout: 60_000,
   expect: { timeout: 10_000 },
   retries: process.env.CI ? 1 : 0,
@@ -28,7 +29,6 @@ export default defineConfig({
     {
       name: "core",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: /portone-smoke/,
     },
   ],
 });

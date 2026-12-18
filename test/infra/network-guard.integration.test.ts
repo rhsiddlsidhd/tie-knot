@@ -2,7 +2,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
 
-import { takeBlockedHosts } from "../../support/setup/network-guard";
+import { takeBlockedHosts } from "./network-guard";
 
 describe("외부 네트워크 차단", () => {
   it.each(["http://example.invalid", "https://example.invalid"])(

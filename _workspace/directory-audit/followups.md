@@ -148,7 +148,7 @@ Issue 제목도 주문 취소·리뷰 삭제만 가리키고 있어 상품 삭�
 
 **따라오는 테스트**:
 
-- 기존 `window.confirm` spy는 3파일의 4개 위치다(`ProductTableRowAction.component.test.tsx:77`, `AdminReviewsTable.component.test.tsx:60,75`, `ReviewFormDialog.component.test.tsx:90`). 실제 다이얼로그에서 취소/확인 버튼을 누르는 방식으로 바꾼다.
+- 기존 `window.confirm` spy는 3파일의 4개 위치다(`ProductTableRowAction.test.tsx:77`, `AdminReviewsTable.test.tsx:60,75`, `ReviewFormDialog.test.tsx:90`). 실제 다이얼로그에서 취소/확인 버튼을 누르는 방식으로 바꾼다.
 - `ProductTableRowAction`의 공용 beforeEach spy는 복구·삭제·영구 삭제 3개 성공 테스트에 영향을 준다.
 - `OrderCard`에는 주문 취소 동작 테스트가 전혀 없다. 다이얼로그 표시, 취소 시 Action 미호출, 확인 성공 시 `onOrderChanged`와 `router.refresh` 호출을 추가한다.
 

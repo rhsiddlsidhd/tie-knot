@@ -26,7 +26,7 @@ Phase2/3에서 팀이 이미 점진적 검증(단위 테스트 + boundary-verifi
 
 - 입력: `_workspace/{domain}/{name}/`의 전체 설계 문서(01\_\*) + `04_integration_report.md`(리더가 작성한 통합 리포트) + 실제 구현 코드
 - 출력: 통합 테스트 파일 + `_workspace/{domain}/{name}/04_test_report.md`(검증한 동작, 실행 환경, 대체한 경계, 실행 명령과 결과, 확인하지 못한 동작 순서로 기록)
-- 테스트는 실제로 실행해서 통과를 확인한 뒤 보고한다: 작성한 티어는 `npm run test:integration`(E2E를 썼으면 `npm run test:e2e`도), 회귀 확인은 `npm run test`
+- 통합 테스트는 대상 옆에 두고 `npm run test:integration`으로 DB와 DOM project를 실행한다. E2E를 작성했다면 `npm run test:e2e`도 실행한다. 회귀 확인은 단위·통합 네 project를 실행하는 `npm test`로 한다.
 - `04_test_report.md`에 실행한 명령과 통과/실패 건수를 그대로 붙여 넣는다
 
 ## 에러 핸들링

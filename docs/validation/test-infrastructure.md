@@ -6,7 +6,9 @@
 
 ## MongoDB
 
-`test/support/setup/mongo-server.ts`의 global setup은 단일 노드 replica set을 하나 띄우고 `MONGO_TEST_URI`를 설정한다. replica set과 WiredTiger는 transaction을 실제 조건에 가깝게 검증하기 위한 제약이다. mongod 버전은 이 setup 파일에서 고정하며 운영 버전 변경 시 함께 검토한다.
+`test/support/setup/mongo-server.ts`의 global setup은 `integration-db`에서만 단일 노드 replica set을 하나 띄우고 `MONGO_TEST_URI`를 설정한다. replica set과 WiredTiger는 transaction을 실제 조건에 가깝게 검증하기 위한 제약이다. mongod 버전은 이 setup 파일에서 고정하며 운영 버전 변경 시 함께 검토한다.
+
+두 unit project의 `setup/block-mongo.ts`는 URI 주입 여부와 무관하게 Mongoose와 직접 사용하는 MongoDB 드라이버의 연결을 차단한다.
 
 여러 파일이 같은 DB를 공유하므로 파일을 순차 실행한다. 각 테스트의 `beforeEach`에서 `clearCollections`로 데이터를 비울 때 병렬로 실행 중인 다른 파일의 데이터까지 지울 수 있기 때문이다.
 
@@ -16,7 +18,7 @@
 
 ## 외부 네트워크 차단
 
-모든 project는 `test/support/setup/block-network.ts`를 setup으로 불러온다. 이 setup은 Node 소켓 연결에서 loopback이 아닌 호스트를 차단한다. 제품 코드가 연결 오류를 잡아 처리해도 놓치지 않도록, 차단된 호스트가 있으면 해당 테스트의 `afterEach`에서 실패시킨다.
+기본 네 project는 `test/support/setup/block-network.ts`를 setup으로 불러온다. 이 setup은 Node 소켓 연결에서 loopback이 아닌 호스트를 차단한다. 제품 코드가 연결 오류를 잡아 처리해도 놓치지 않도록, 차단된 호스트가 있으면 해당 테스트의 `afterEach`에서 실패시킨다.
 
 MSW가 처리한 요청은 소켓을 열지 않고 테스트용 MongoDB는 loopback이므로 영향을 받지 않는다.
 
@@ -28,10 +30,9 @@ DB 하나를 공유하므로 worker는 로컬과 CI 모두 1개다. 기본 실�
 
 ## 공개 명령
 
-- `npm run test:unit`
-- `npm run test:component`
-- `npm run test:integration`
-- `npm test`
+- `npm run test:unit`은 `unit-node`와 `unit-jsdom`을 실행한다.
+- `npm run test:integration`은 `integration-db`와 `integration-dom`을 실행한다.
+- `npm test`는 위 네 project를 모두 실행한다.
 - `npm run test:e2e`: Playwright core 시나리오
 - `npm run test:contract`: 실제 외부 API 응답 형식
 - `npm run test:smoke`: 배포된 운영 앱 응답
@@ -39,6 +40,8 @@ DB 하나를 공유하므로 worker는 로컬과 CI 모두 1개다. 기본 실�
 `dbConnect()`는 연결 시점에 테스트 URI를 선택하고 검증해야 한다. 모듈 로드 시점에 DB 환경을 요구하면 MongoDB를 띄우지 않는 unit 테스트도 이 모듈을 그래프에 포함하는 것만으로 실패한다.
 
 ## jsdom
+
+`integration-dom`은 `test/support/setup/integration-dom.ts`에서 MSW를 시작하고 매 테스트 후 핸들러를 초기화한다. 처리되지 않은 요청은 앱이 오류를 흡수해도 실패한다. `@test/support/browser`에서 `server`를 가져와 `beforeEach`에서 응답을 등록하고, `TestSWR`로 렌더를 감싸 테스트마다 새 캐시를 사용한다.
 
 `test/support/setup/jsdom-polyfill.ts`는 렌더 cleanup과 jsdom에 없는 브라우저 API를 보완한다. 전역을 변경하므로 setup 진입점에서만 불러오고 `@test/support` 배럴에 export하지 않는다. 폴리필은 브라우저 환경 가드 안에 추가해 Node project를 오염시키지 않는다.
 

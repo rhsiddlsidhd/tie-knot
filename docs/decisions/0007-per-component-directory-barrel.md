@@ -6,7 +6,7 @@
 
 ## 맥락
 
-`molecules`/`organisms`/`templates` 티어는 `{Component}.tsx`와 `{Component}.component.test.tsx`가 같은 폴더에 flat하게 나열돼 있었다. 이 둘을 컴포넌트별 디렉토리(`Alert/Alert.tsx`, `Alert/Alert.component.test.tsx`)로 묶는 레이어를 도입하면서, 소비자가 파일을 직접 지정(`.../Alert/Alert`)할지 디렉토리 하나당 배럴 하나(`.../Alert/index.ts` → `.../Alert`)를 둘지가 갈렸다.
+`molecules`/`organisms`/`templates` 티어는 `{Component}.tsx`와 해당 컴포넌트 테스트가 같은 폴더에 flat하게 나열돼 있었다. 이 둘을 컴포넌트별 디렉토리(예를 들어 `Alert/Alert.tsx`와 같은 폴더에 테스트를 둔다)로 묶는 레이어를 도입하면서, 소비자가 파일을 직접 지정(`.../Alert/Alert`)할지 디렉토리 하나당 배럴 하나(`.../Alert/index.ts` → `.../Alert`)를 둘지가 갈렸다.
 
 [ADR-0004](0004-explicit-module-paths-over-barrels.md)는 `src/` 전역에서 배럴을 금지했다. 근거는 `export *`로 여러 모듈을 한 배럴에 묶으면 심볼 하나만 가져와도 배럴 파일이 평가되며 재수출 대상 전부가 모듈 그래프에 끌려 들어온다는 실측(`vitest related` 466배 차이)이었다. 그 결정은 "일부 폴더만 배럴 허용"안을 검토했으나, 어떤 폴더가 무해한지 판정이 사람의 재분류에 남고 시간이 지나면 조용히 거짓이 될 수 있다는 이유로 기각했다.
 

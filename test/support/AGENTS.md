@@ -8,7 +8,7 @@
 
 - `index.ts`는 `db.ts`와 `factories/`만 재수출한다. 테스트에서 `db.ts`의 `clearCollections`를 직접 호출한다.
 - `setup/mongo-server.ts`는 Vitest의 `globalSetup`에서 MongoDB replica set을 시작하고 종료한다.
-- Vitest의 `setupFiles`에서 `setup/block-network.ts`는 `network-guard.ts`로 외부 연결을 차단하고, `setup/jsdom-polyfill.ts`는 jsdom에 없는 API를 보완한다.
+- Vitest의 `setupFiles`에서 `setup/block-network.ts`는 `test/infra/network-guard.ts`로 외부 연결을 차단하고, `setup/jsdom-polyfill.ts`는 jsdom에 없는 API를 보완한다.
 
 ## Critical Convention
 

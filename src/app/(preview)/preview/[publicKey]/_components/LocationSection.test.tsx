@@ -7,7 +7,7 @@ import type * as UseSubwayLineInfoModule from "@/ui/hooks/useSubwayLineInfo";
 // useNavigationGeo는 내부적으로 실제 geolocation/카카오 geocode 경계를 태워서
 // jsdom에 없는 navigator.geolocation과 실제 네트워크 요청에 부딪힌다 —
 // LocationSection 자체 behavior(주소 표시, 복사, 지하철 배지)와 무관하므로
-// AccountSection.component.test.tsx의 useBanks mock과 동일한 패턴으로
+// AccountSection.test.tsx의 useBanks mock과 동일한 패턴으로
 // 공식 hook 경계만 고정값으로 대체한다.
 vi.mock("@/ui/hooks/useNavigationGeo", async (importOriginal) => {
   const hooks = await importOriginal<typeof UseNavigationGeoModule>();
@@ -29,7 +29,7 @@ vi.mock("@/ui/hooks/useSubwayLineInfo", async (importOriginal) => {
 });
 
 // KakaoMap은 react-kakao-maps-sdk/useKakaoLoader에 강결합돼 있고 이미
-// KakaoMap.component.test.tsx가 그 자체 behavior를 커버한다 — 여기서는
+// KakaoMap.test.tsx가 그 자체 behavior를 커버한다 — 여기서는
 // LocationSection이 address를 그대로 전달하는지만 필요하므로 가벼운 stub으로
 // 대체한다.
 vi.mock("./KakaoMap", () => ({

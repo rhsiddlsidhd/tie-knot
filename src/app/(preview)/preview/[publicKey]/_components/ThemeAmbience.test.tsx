@@ -36,7 +36,7 @@ afterAll(() => {
 // motion/react의 useReducedMotion은 matchMedia 결과를 모듈 스코프에 프로세스
 // 생애주기 동안 딱 한 번만 캐시해서, 같은 테스트 파일 안에서 matchMedia를
 // 목킹해 값을 바꿔가며 검증하면 그 뒤 테스트 전부가 첫 캐시값에 오염된다
-// (InteractionOverlay.component.test.tsx와 동일한 제약).
+// (InteractionOverlay.test.tsx와 동일한 제약).
 
 describe("ThemeAmbience", () => {
   it("blossom 테마는 낙하하는 꽃잎 파티클을 렌더한다", () => {

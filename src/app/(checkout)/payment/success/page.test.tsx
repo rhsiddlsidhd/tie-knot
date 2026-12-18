@@ -17,7 +17,7 @@ vi.mock("@/services/auth", () => ({
 }));
 
 // PaymentSuccessTemplate 자체의 behavior(주문번호/링크 렌더링)는
-// PaymentSuccessTemplate.component.test.tsx가 이미 검증한다 — README의 "상위 레이어
+// PaymentSuccessTemplate.test.tsx가 이미 검증한다 — README의 "상위 레이어
 // 테스트로 하위 레이어의 모든 behavior를 반복해서 검증하지 않는다" 원칙에 따라 이 page
 // 테스트는 orderId 분기(redirect 또는 props 전달)만 확인한다.
 vi.mock(

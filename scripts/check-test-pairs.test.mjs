@@ -134,8 +134,7 @@ test("부분 일치, 관점, 옛 접미사와 다른 폴더는 짝이 아니며 
     "a.ts",
     "ab.test.ts",
     "a.empty.test.tsx",
-    "a.unit.test.ts",
-    "a.component.test.tsx",
+    ...["unit", "component"].map((tier) => `a.${tier}.test.ts`),
     "other/a.test.ts",
     "gone.integration.test.ts",
   ];

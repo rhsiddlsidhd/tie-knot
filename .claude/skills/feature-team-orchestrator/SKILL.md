@@ -110,6 +110,7 @@ Phase2("구현")와 Phase3("검증 루프")는 별도 팀 재구성 없이 **하
 
 1. 리더가 `_workspace/feat/{name}/04_integration_report.md` 작성: Phase1~3 산출물 요약, `03_boundary/MANUAL_INTERVENTION_REQUIRED.md`에 남은 항목(있다면) 명시, `00_requirements.json`의 각 item acceptance 충족 여부 판단 → 충족된 item만 `passes:true`
 2. `Agent(subagent_type:"test-suite", model:"sonnet", ...)` 단독 호출 — `04_integration_report.md` 경로 + 전체 `_workspace/feat/{name}/` 경로 전달, 골든패스/에러흐름 통합 테스트 작성 지시
+   - `npm test`로 단위·통합 네 project를 검증하고 E2E는 `npm run test:e2e`로 별도 실행한다. PR 필수 체크는 `lint`, `tsc`, `unit`, `integration`, `e2e`다.
 3. 반환값 + `04_test_report.md` 수집. 최종 커밋(테스트 추가분)도 표준 브랜치에 직접
 
 ### Phase 5: 정리 + PR
