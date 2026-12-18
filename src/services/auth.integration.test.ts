@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import mongoose from "mongoose";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import { buildUserDocumentInput } from "@test/support/factories/user";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/domain/error";
-import { UserModel } from "@/models/user.model";
+import { UserModel } from "@/server/db/user";
 import { encrypt } from "@/adapters/server/jose/encrypt";
 
 vi.mock("@/adapters/server/cookies/get", () => ({

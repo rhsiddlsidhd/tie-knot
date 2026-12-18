@@ -1,9 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import { AppError } from "@/domain/error";
-import { dbConnect } from "@/db/connect";
-import { MobileInvitationModel } from "@/models/mobile-invitation.model";
-import { OrderModel } from "@/models/order.model";
+import { dbConnect } from "@/server/db/connect";
+import { MobileInvitationModel } from "@/server/db/mobile-invitation";
+import { OrderModel } from "@/server/db/order";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import type * as AuthModule from "@/services/auth";

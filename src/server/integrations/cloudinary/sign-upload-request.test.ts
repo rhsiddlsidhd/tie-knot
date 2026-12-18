@@ -1,3 +1,4 @@
+import "server-only";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("cloudinary", () => ({
@@ -9,7 +10,7 @@ vi.mock("cloudinary", () => ({
 }));
 
 import { v2 as cloudinary } from "cloudinary";
-import { signUploadRequest } from "./sign";
+import { signUploadRequest } from "./sign-upload-request";
 
 describe("signUploadRequest", () => {
   beforeEach(() => {

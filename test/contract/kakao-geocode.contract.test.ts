@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { geocodeAddress } from "@/adapters/server/kakao/geocode";
+import { geocodeAddress } from "@/server/integrations/kakao/geocode-address";
 import { requireEnv } from "@test/support/contract/require-env";
 
 describe("카카오 주소 검색 API", () => {

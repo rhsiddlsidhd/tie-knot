@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { ProductModel } from "@/models/product.model";
-import { OrderModel } from "@/models/order.model";
-import { PaymentModel } from "@/models/payment.model";
-import { MobileInvitationModel } from "@/models/mobile-invitation.model";
+import { ProductModel } from "@/server/db/product";
+import { OrderModel } from "@/server/db/order";
+import { PaymentModel } from "@/server/db/payment";
+import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import { createProductService } from "@/services/product";
 import { createOrderService } from "@/services/order";
 import type * as AuthModule from "@/services/auth";

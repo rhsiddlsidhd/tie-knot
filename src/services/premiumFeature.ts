@@ -1,7 +1,7 @@
 import "server-only";
-import type { FeatureDocument } from "@/models/feature.model";
-import { FeatureModel } from "@/models/feature.model";
-import { ProductModel } from "@/models/product.model";
+import type { FeatureDocument } from "@/server/db/feature";
+import { FeatureModel } from "@/server/db/feature";
+import { ProductModel } from "@/server/db/product";
 import type { PremiumFeatureInput } from "@/domain/schemas/premium-feature";
 import type {
   AdminPremiumFeatureListPage,
@@ -13,7 +13,7 @@ import { ADMIN_PREMIUM_FEATURE_SORT_KEYS } from "@/domain/premium-feature";
 import { AppError } from "@/domain/error";
 import { DEFAULT_PAGE_SIZE, isValidPageLimit } from "@/domain/cursor";
 import { escapeRegExp } from "@/lib/escape-reg-exp";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 
 import mongoose from "mongoose";
 import { requireAdmin } from "./auth";

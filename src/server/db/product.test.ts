@@ -1,5 +1,6 @@
+import "server-only";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ProductModel } from "@/models/product.model";
+import { ProductModel } from "@/server/db/product";
 
 beforeEach(() => {
   vi.spyOn(ProductModel.collection, "findOneAndUpdate").mockResolvedValue(null);

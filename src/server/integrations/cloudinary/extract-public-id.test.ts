@@ -1,5 +1,6 @@
+import "server-only";
 import { describe, it, expect } from "vitest";
-import { extractPublicId } from "./publicId";
+import { extractPublicId } from "./extract-public-id";
 
 describe("extractPublicId", () => {
   it("버전 세그먼트가 있는 URL에서 publicId를 추출한다", () => {

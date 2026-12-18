@@ -9,6 +9,15 @@ const NO_ENUM = {
   message: "enum 대신 리터럴 유니온이나 as const 배열·객체를 사용하세요.",
 };
 
+const RESTRICTED_SYNTAX = [
+  "error",
+  NO_ENUM,
+  {
+    selector: "ExportNamedDeclaration[declaration!=null]",
+    message: "선언과 export를 분리하라 — 파일 끝에 export { X } 형태로 모아라.",
+  },
+];
+
 const NAMING_CONVENTIONS = [
   {
     selector: "variable",
@@ -68,15 +77,7 @@ const eslintConfig = [
         "error",
         { prefer: "type-imports", fixStyle: "separate-type-imports" },
       ],
-      "no-restricted-syntax": [
-        "error",
-        NO_ENUM,
-        {
-          selector: "ExportNamedDeclaration[declaration!=null]",
-          message:
-            "선언과 export를 분리하라 — 파일 끝에 export { X } 형태로 모아라.",
-        },
-      ],
+      "no-restricted-syntax": RESTRICTED_SYNTAX,
     },
   },
   {
@@ -156,30 +157,26 @@ const eslintConfig = [
               except: ["src/lib", "node_modules"],
               message: "lib는 다른 프로젝트 영역에 의존할 수 없다",
             },
+            ...["db", "integrations"].map((area) => ({
+              target: `./src/server/${area}`,
+              from: ".",
+              except: [
+                `src/server/${area}`,
+                "src/domain",
+                "src/lib",
+                "node_modules",
+              ],
+              message: `server/${area}는 다른 프로젝트 영역 중 domain과 lib만 참조할 수 있다`,
+            })),
             {
-              target: "./src/models",
+              target: [
+                "./src/services",
+                "./src/server/actions",
+                "./src/server/data",
+                "./src/server/http",
+              ],
               from: "./src/ui",
-              message: "모델은 UI를 모른다",
-            },
-            {
-              target: "./src/services",
-              from: "./src/ui",
-              message: "서비스는 UI를 모른다",
-            },
-            {
-              target: "./src/db",
-              from: "./src/ui",
-              message: "DB는 UI를 모른다",
-            },
-            {
-              target: "./src/server",
-              from: "./src/ui",
-              message: "서버는 UI를 모른다",
-            },
-            {
-              target: "./src/ui",
-              from: "./src/models",
-              message: "UI는 model을 직접 못 만진다",
+              message: "서버는 UI를 참조할 수 없다",
             },
             {
               target: "./src/ui",
@@ -187,23 +184,13 @@ const eslintConfig = [
               message: "UI는 service를 직접 못 만진다",
             },
             {
-              target: "./src/ui",
-              from: "./src/db",
-              message: "UI는 DB를 직접 못 만진다",
+              target: ["./src/ui", "./src/actions", "./src/server/actions"],
+              from: ["./src/server/db", "./src/server/integrations"],
+              message: "UI와 Action은 DB와 외부 연동을 직접 참조할 수 없다",
             },
             {
               target: "./src/actions",
-              from: "./src/models",
-              message: "action은 model을 직접 못 만진다",
-            },
-            {
-              target: "./src/actions",
-              from: "./src/db",
-              message: "action은 DB를 직접 못 만진다",
-            },
-            {
-              target: "./src/actions",
-              from: "./src/adapters",
+              from: ["./src/adapters/browser", "./src/adapters/server"],
               message: "action은 adapter를 직접 못 만진다",
             },
             {
@@ -278,6 +265,19 @@ const eslintConfig = [
     },
   },
   {
+    files: ["src/server/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    rules: {
+      "no-restricted-syntax": [
+        ...RESTRICTED_SYNTAX,
+        {
+          selector:
+            "Program:not(:has(ImportDeclaration[source.value='server-only'][importKind!='type'][specifiers.length=0]))",
+          message: '서버 모듈 상단에 import "server-only";를 추가하세요.',
+        },
+      ],
+    },
+  },
+  {
     files: ["src/domain/**/*.{ts,tsx}"],
     ignores: ["src/domain/**/*.test.ts", "src/domain/**/*.test.tsx"],
     rules: {
@@ -310,6 +310,7 @@ const eslintConfig = [
       "src/actions/**/*.{ts,tsx}",
       "src/services/**/*.{ts,tsx}",
       "src/lib/**/*.{ts,tsx}",
+      "src/server/integrations/**/*.{ts,tsx}",
       "src/adapters/server/**/*.{ts,tsx}",
       "src/adapters/browser/{clipboard,deeplink,geolocation,portone}/**/*.{ts,tsx}",
       "src/ui/stores/app.store.ts",
@@ -408,7 +409,7 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/domain/schemas/**/*.{ts,tsx}", "src/models/**/*.{ts,tsx}"],
+    files: ["src/domain/schemas/**/*.{ts,tsx}", "src/server/db/**/*.{ts,tsx}"],
     ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     rules: {
       "@typescript-eslint/naming-convention": [

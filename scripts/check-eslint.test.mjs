@@ -15,7 +15,7 @@ const probeFiles = [
   "src/domain/lint-probe.ts",
   "src/domain/schemas/lint-probe.ts",
   "src/lib/lint-probe.ts",
-  "src/models/lint-probe.ts",
+  "src/server/actions/lint-probe.ts",
   "src/ui/components/molecules/LintProbe.tsx",
 ];
 
@@ -90,6 +90,83 @@ test("template 폴더의 index에서도 같은 계층 재수출을 거부한다"
   );
 });
 
+for (const area of ["db", "integrations"]) {
+  const file =
+    area === "db"
+      ? "src/server/db/order.ts"
+      : "src/server/integrations/portone/fetch-banks.ts";
+  const src = area === "db" ? "../.." : "../../..";
+
+  test(`server/${area}는 다른 영역 중 domain과 lib만 가져온다`, async () => {
+    const other =
+      area === "db" ? "integrations/portone/fetch-banks" : "db/order";
+    for (const path of [
+      "@/services/auth",
+      `${src}/app/layout`,
+      "@/ui/fetcher",
+      `@/server/${other}`,
+      `${src}/server/${other}`,
+    ]) {
+      await check(file, `import "server-only"; import "${path}";`, [
+        "import/no-restricted-paths",
+      ]);
+    }
+    await check(
+      file,
+      `import "server-only"; import "@/domain/product"; import "${src}/lib/cn";`,
+    );
+  });
+
+  test(`server/${area}에 server-only가 빠지면 거부한다`, async () => {
+    await check(file, 'import "@/domain/product";', ["no-restricted-syntax"]);
+    await check(file, 'import "server-only";');
+  });
+}
+
+test("UI와 Action에서 DB와 외부 연동을 직접 가져올 수 없다", async () => {
+  for (const file of ["src/ui/fetcher.ts", "src/actions/createOrder.ts"]) {
+    for (const path of [
+      "@/server/db/product",
+      "../server/integrations/portone/fetch-banks",
+    ]) {
+      await check(file, `import "${path}";`, ["import/no-restricted-paths"]);
+    }
+  }
+});
+
+test("서버 Action은 UI와 DB, 외부 연동을 직접 가져올 수 없다", async () => {
+  for (const path of [
+    "@/ui/fetcher",
+    "@/server/db/order",
+    "@/server/integrations/portone/fetch-banks",
+  ]) {
+    await check(
+      "src/server/actions/lint-probe.ts",
+      `"use server"; import "server-only"; import "${path}";`,
+      ["import/no-restricted-paths"],
+    );
+  }
+});
+
+test("서버 Action의 use server 지시문만으로 server-only를 대신할 수 없다", async () => {
+  const file = "src/server/actions/lint-probe.ts";
+  await check(file, '"use server";', ["no-restricted-syntax"]);
+  await check(file, '"use server"; import "server-only";');
+});
+
+test("DB 모델 변수는 PascalCase로 쓴다", async () => {
+  const file = "src/server/db/order.ts";
+  await check(
+    file,
+    'import "server-only"; const OrderModel = {}; export { OrderModel };',
+  );
+  await check(
+    file,
+    'import "server-only"; const orderModel = {}; export { orderModel };',
+    ["@typescript-eslint/naming-convention"],
+  );
+});
+
 for (const area of ["domain", "lib"]) {
   const file = `src/${area}/lint-probe.ts`;
 
@@ -97,7 +174,7 @@ for (const area of ["domain", "lib"]) {
     for (const path of [
       "@/app/layout",
       "../proxy",
-      "@/models/product.model",
+      "@/server/db/product",
       "../ui/fetcher",
       "@test/support/factories/build-order-input",
     ]) {
@@ -142,16 +219,23 @@ test("domain은 lib를 사용할 수 있고 lib는 domain을 가져올 수 없�
   }
 });
 
-for (const dir of ["domain", "domain/schemas", "lib", "models"]) {
+for (const dir of ["domain", "domain/schemas", "lib", "server/db"]) {
   test(`${dir}에서 Schema 변수는 camelCase만 허용하고 타입은 PascalCase로 쓴다`, async () => {
-    const file = `src/${dir}/lint-probe.ts`;
+    const file =
+      dir === "server/db"
+        ? "src/server/db/order.ts"
+        : `src/${dir}/lint-probe.ts`;
+    const marker = dir === "server/db" ? 'import "server-only";' : "";
     await check(
       file,
-      "const orderSchema = {}; type Order = typeof orderSchema; export { orderSchema, type Order };",
+      marker +
+        "const orderSchema = {}; type Order = typeof orderSchema; export { orderSchema, type Order };",
     );
-    await check(file, "const OrderSchema = {}; export { OrderSchema };", [
-      "@typescript-eslint/naming-convention",
-    ]);
+    await check(
+      file,
+      marker + "const OrderSchema = {}; export { OrderSchema };",
+      ["@typescript-eslint/naming-convention"],
+    );
   });
 }
 

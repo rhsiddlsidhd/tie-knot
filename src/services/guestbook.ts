@@ -1,9 +1,9 @@
 import "server-only";
-import type { GuestbookDocument } from "@/models/guestbook.model";
-import { GuestbookModel } from "@/models/guestbook.model";
-import { MobileInvitationModel } from "@/models/mobile-invitation.model";
+import type { GuestbookDocument } from "@/server/db/guestbook";
+import { GuestbookModel } from "@/server/db/guestbook";
+import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import type { CreateGuestbookInput } from "@/domain/schemas/guestbook";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import type { GuestbookListPage } from "@/domain/guestbook";
 import { AppError } from "@/domain/error";
 import { DEFAULT_PAGE_SIZE, decodeCursor, encodeCursor } from "@/domain/cursor";

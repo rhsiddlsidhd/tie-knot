@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { fetchSeoulOpenApi } from "@/adapters/server/seoul-open-api/request";
+import { fetchSeoulOpenApi } from "@/server/integrations/seoul-open-api/fetch-seoul-open-api";
 import {
   subwayStationLineRowSchema,
   subwayStationRowSchema,

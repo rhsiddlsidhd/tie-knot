@@ -1,9 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import mongoose from "mongoose";
 import { AppError } from "@/domain/error";
-import { dbConnect } from "@/db/connect";
-import { GuestbookModel } from "@/models/guestbook.model";
-import { MobileInvitationModel } from "@/models/mobile-invitation.model";
+import { dbConnect } from "@/server/db/connect";
+import { GuestbookModel } from "@/server/db/guestbook";
+import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import {
   createGuestbookService,

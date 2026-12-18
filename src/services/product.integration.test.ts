@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
-import { dbConnect } from "@/db/connect";
-import { FeatureModel } from "@/models/feature.model";
+import { dbConnect } from "@/server/db/connect";
+import { FeatureModel } from "@/server/db/feature";
 import { createPremiumFeatureService } from "@/services/premiumFeature";
 import {
   buildPremiumFeatureInput,
@@ -14,12 +14,14 @@ import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import {
   ProductModel,
   MobileInvitationProductModel,
-} from "@/models/product.model";
+} from "@/server/db/product";
 
 const { deleteProductAsset } = vi.hoisted(() => ({
   deleteProductAsset: vi.fn(),
 }));
-vi.mock("@/adapters/server/cloudinary/cleanup", () => ({ deleteProductAsset }));
+vi.mock("@/server/integrations/cloudinary/delete-product-asset", () => ({
+  deleteProductAsset,
+}));
 
 import {
   attachPremiumFeatureToProductService,

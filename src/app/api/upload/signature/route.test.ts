@@ -7,7 +7,7 @@ vi.mock("@/services/auth", () => ({
   requireAuth: vi.fn(),
 }));
 
-vi.mock("@/adapters/server/cloudinary/sign", () => ({
+vi.mock("@/server/integrations/cloudinary/sign-upload-request", () => ({
   signUploadRequest: vi.fn().mockReturnValue({
     signature: "mock-signature",
     timestamp: 1234567890,
@@ -19,7 +19,7 @@ vi.mock("@/adapters/server/cloudinary/sign", () => ({
 }));
 
 import { requireAuth } from "@/services/auth";
-import { signUploadRequest } from "@/adapters/server/cloudinary/sign";
+import { signUploadRequest } from "@/server/integrations/cloudinary/sign-upload-request";
 import { POST } from "./route";
 
 const buildRequest = (body: unknown) =>

@@ -1,5 +1,6 @@
+import "server-only";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { fetchBanks } from "./banks";
+import { fetchBanks } from "./fetch-banks";
 import { AppError } from "@/domain/error";
 
 const mockResponse = (status: number, ok: boolean, body: string): Response => {

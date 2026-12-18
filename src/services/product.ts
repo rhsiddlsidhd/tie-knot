@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { ProductDb, ProductDocument } from "@/models/product.model";
+import type { ProductDb, ProductDocument } from "@/server/db/product";
 import type {
   EditableProductStatus,
   AdminProductSortKey,
@@ -14,13 +14,13 @@ import type {
   FeatureProductBindingSortKey,
 } from "@/domain/premium-feature";
 import { FEATURE_PRODUCT_BINDING_SORT_KEYS } from "@/domain/premium-feature";
-import { FeatureModel } from "@/models/feature.model";
+import { FeatureModel } from "@/server/db/feature";
 import {
   ProductModel,
   MobileInvitationProductModel,
-} from "@/models/product.model";
+} from "@/server/db/product";
 import type { ProductInput } from "@/domain/schemas/product";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import { calculatePrice } from "@/domain/price";
 import {
   decodeCursor,
@@ -49,8 +49,8 @@ import {
 import type { Model, Types } from "mongoose";
 import mongoose from "mongoose";
 import { requireAdmin, requireAuth } from "./auth";
-import { deleteProductAsset } from "@/adapters/server/cloudinary/cleanup";
-import { extractPublicId } from "@/adapters/server/cloudinary/publicId";
+import { deleteProductAsset } from "@/server/integrations/cloudinary/delete-product-asset";
+import { extractPublicId } from "@/server/integrations/cloudinary/extract-public-id";
 
 type ProductUploadInput = ProductInput & {
   previewUrl?: string;
@@ -87,7 +87,7 @@ const transformProduct = (
     createdAt,
     updatedAt,
     // likesCount는 좋아요 토글이 likes 배열과 함께 원자적으로 갱신하는 내부 비정규화
-    // 카운터다(src/models/product.model.ts) — ProductJson엔 없는 필드라 spread에
+    // 카운터다(src/server/db/product.ts) — ProductJson엔 없는 필드라 spread에
     // 섞여 나가지 않도록 여기서 제외한다.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     likesCount: _likesCount,
@@ -688,7 +688,7 @@ const searchProductsService = async (
 };
 
 // Home 인기 상품 섹션 — likesCount 내림차순 Top N 조회. likesCount는 좋아요 토글이
-// likes 배열과 원자적으로 동기화하는 비정규화 카운터라(src/models/product.model.ts,
+// likes 배열과 원자적으로 동기화하는 비정규화 카운터라(src/server/db/product.ts,
 // updateProductLikeService) find().sort()로 바로 정렬할 수 있다 — 배열 길이(likes.length)
 // 자체를 정렬 기준으로 쓰던 이전 버전만 aggregation이 필요했다.
 const getPopularProductsService = async (

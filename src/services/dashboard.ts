@@ -1,14 +1,14 @@
 import "server-only";
 import type { PipelineStage } from "mongoose";
-import { OrderModel } from "@/models/order.model";
-import { ProductModel } from "@/models/product.model";
-import { UserModel } from "@/models/user.model";
+import { OrderModel } from "@/server/db/order";
+import { ProductModel } from "@/server/db/product";
+import { UserModel } from "@/server/db/user";
 import type { DashboardStats, DashboardRecentOrder } from "@/domain/dashboard";
 import type { OrderStatus } from "@/domain/order";
 import { AppError } from "@/domain/error";
 import { PAID_ORDER_STATUSES } from "@/domain/order";
 import { getKstMonthRange } from "@/lib/date";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 
 type OrderMonthlyBucket = {
   _id: "current" | "previous";

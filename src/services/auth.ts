@@ -1,7 +1,7 @@
 import "server-only";
 import type { UserRole } from "@/domain/user";
-import { UserModel } from "@/models/user.model";
-import { dbConnect } from "@/db/connect";
+import { UserModel } from "@/server/db/user";
+import { dbConnect } from "@/server/db/connect";
 import { getCookie } from "@/adapters/server/cookies/get";
 import { deleteCookie } from "@/adapters/server/cookies/delete";
 import { setCookie } from "@/adapters/server/cookies/set";

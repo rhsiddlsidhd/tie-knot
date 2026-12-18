@@ -11,15 +11,15 @@ import type {
 import { AppError } from "@/domain/error";
 import { DEFAULT_PAGE_SIZE, isValidPageLimit } from "@/domain/cursor";
 import { ADMIN_USER_SORT_KEYS, USER_ROLES } from "@/domain/user";
-import type { BaseUser, UserDocument } from "@/models/user.model";
-import { UserModel } from "@/models/user.model";
-import { dbConnect } from "@/db/connect";
+import type { BaseUser, UserDocument } from "@/server/db/user";
+import { UserModel } from "@/server/db/user";
+import { dbConnect } from "@/server/db/connect";
 import { escapeRegExp } from "@/lib/escape-reg-exp";
 import { hashPassword } from "@/adapters/server/bcrypt/hash";
 import { decrypt } from "@/adapters/server/jose/decrypt";
 import { encrypt } from "@/adapters/server/jose/encrypt";
 import { deleteCookie } from "@/adapters/server/cookies/delete";
-import { sendEmail } from "@/adapters/server/nodemailer/send";
+import { sendEmail } from "@/server/integrations/nodemailer/send-email";
 import { ROUTES } from "@/domain/route";
 
 const PASSWORD_RESET_COOLDOWN_MS = 60_000;

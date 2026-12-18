@@ -19,7 +19,7 @@ color: green
 ## 작업 원칙
 
 - 메인 세션(오케스트레이터)이 작업 지시와 함께 전달한 프로젝트 컨벤션을 따른다. DB·식별자 기준과 관련 모델을 확인하고 기존 저장 키와 외부 계약의 호환성을 검토한다.
-- 기존 모델 확장을 먼저 검토한다. `order.model.ts`는 상품과 배송 정보를 스냅샷으로 보존하고 `mobile-invitation.model.ts`는 `userId`·`orderId`·`productId`로 기존 문서를 참조한다. 새 모델이 필요하면 이유를 기록한다.
+- 기존 모델 확장을 먼저 검토한다. `src/server/db/order.ts`는 상품과 배송 정보를 스냅샷으로 보존하고 `src/server/db/mobile-invitation.ts`는 `userId`·`orderId`·`productId`로 기존 문서를 참조한다. 새 모델이 필요하면 이유를 기록한다.
 - MongoDB는 스키마리스이므로 "마이그레이션 SQL"이 아니라 기존 문서 backfill 스크립트 초안(있어야 하는 경우만)으로 작성
 - Document와 DTO의 필드명이 다를 수 있다. 이름·타입·선택 여부가 달라지는 필드의 변환을 api-designer와 합의해 매핑표에 기록한다.
 

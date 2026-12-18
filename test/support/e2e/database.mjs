@@ -11,8 +11,8 @@ const load = createJiti(import.meta.url, {
     "server-only": resolve(import.meta.dirname, "../setup/server-only.ts"),
   },
 });
-const { UserModel } = load("@/models/user.model");
-const { ProductModel } = load("@/models/product.model");
+const { UserModel } = load("@/server/db/user");
+const { ProductModel } = load("@/server/db/product");
 
 // 매 초기화마다 비밀번호를 다시 해싱하지 않는다.
 const adminPasswordHash = await bcrypt.hash(admin.password, 12);

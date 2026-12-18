@@ -1,11 +1,11 @@
 import "server-only";
 import mongoose from "mongoose";
-import type { OrderDocument } from "@/models/order.model";
-import { MobileInvitationModel } from "@/models/mobile-invitation.model";
-import { OrderModel } from "@/models/order.model";
-import { PaymentModel } from "@/models/payment.model";
-import { ProductModel } from "@/models/product.model";
-import { ReviewModel } from "@/models/review.model";
+import type { OrderDocument } from "@/server/db/order";
+import { MobileInvitationModel } from "@/server/db/mobile-invitation";
+import { OrderModel } from "@/server/db/order";
+import { PaymentModel } from "@/server/db/payment";
+import { ProductModel } from "@/server/db/product";
+import { ReviewModel } from "@/server/db/review";
 import type { CreateOrderInput } from "@/domain/schemas/order";
 import { categoryRequiresShipping } from "@/domain/product-category";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/domain/cursor";
 import { escapeRegExp } from "@/lib/escape-reg-exp";
 import { generateUid } from "@/domain/id";
-import { dbConnect } from "@/db/connect";
+import { dbConnect } from "@/server/db/connect";
 import type {
   AdminOrderListPage,
   AdminOrderSortKey,

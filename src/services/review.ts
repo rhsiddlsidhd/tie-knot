@@ -1,12 +1,12 @@
 import "server-only";
 import mongoose from "mongoose";
-import type { ReviewDocument } from "@/models/review.model";
-import type { OrderDocument } from "@/models/order.model";
-import { ReviewModel } from "@/models/review.model";
-import { OrderModel } from "@/models/order.model";
-import { ProductModel } from "@/models/product.model";
-import { UserModel } from "@/models/user.model";
-import { dbConnect } from "@/db/connect";
+import type { ReviewDocument } from "@/server/db/review";
+import type { OrderDocument } from "@/server/db/order";
+import { ReviewModel } from "@/server/db/review";
+import { OrderModel } from "@/server/db/order";
+import { ProductModel } from "@/server/db/product";
+import { UserModel } from "@/server/db/user";
+import { dbConnect } from "@/server/db/connect";
 import {
   decodeCursor,
   encodeCursor,

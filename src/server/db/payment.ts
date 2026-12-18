@@ -185,7 +185,7 @@ const methodDetailSchema = new Schema<PaymentMethodDetail>(
   { _id: false },
 );
 
-const paymentSchema = new Schema<PaymentDocument>(
+const paymentDocumentSchema = new Schema<PaymentDocument>(
   {
     // 식별자
     merchantUid: { type: String, required: true, unique: true }, // 우리 서버에서 생성, 필수, 고유
@@ -251,7 +251,7 @@ const paymentSchema = new Schema<PaymentDocument>(
 // HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const PaymentModel =
   (mongoose.models.Payment as Model<PaymentDocument>) ||
-  mongoose.model<PaymentDocument>("Payment", paymentSchema);
+  mongoose.model<PaymentDocument>("Payment", paymentDocumentSchema);
 
 export {
   PaymentModel,
