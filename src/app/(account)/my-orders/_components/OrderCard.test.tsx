@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { OrderListItem } from "@/core/domain/order";
+import type { OrderListItem } from "@/domain/order";
 
 const refresh = vi.hoisted(() => vi.fn());
 
@@ -21,7 +21,7 @@ vi.mock("@/actions/cancelOrder", () => ({
 
 import { cancelOrder } from "@/actions/cancelOrder";
 import { OrderCard } from "./OrderCard";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildOrder = (overrides?: Partial<OrderListItem>): OrderListItem =>
   ({

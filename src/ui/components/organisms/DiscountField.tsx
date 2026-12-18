@@ -9,8 +9,8 @@ import {
 } from "@/ui/components/ui/input-group";
 import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
 import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
-import type { DiscountType } from "@/core/domain/product";
-import { DISCOUNT_TYPE } from "@/core/domain/product";
+import type { DiscountType } from "@/domain/product";
+import { DISCOUNT_TYPE } from "@/domain/product";
 
 interface DiscountFieldProps {
   idPrefix: string;

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
 
 vi.mock("@/services/user", () => ({ signupUserService: vi.fn() }));
 

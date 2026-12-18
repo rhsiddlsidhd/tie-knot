@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
 
 import { useIsMobile } from "@/ui/hooks/useMobile";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import {
   Sheet,

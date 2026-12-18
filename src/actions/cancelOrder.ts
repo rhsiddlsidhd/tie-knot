@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ApiResponse } from "@/core/domain/error";
-import { ROUTES } from "@/core/domain/routes";
+import type { ApiResponse } from "@/domain/error";
+import { ROUTES } from "@/domain/route";
 import { actionError } from "@/boundary";
 import { cancelPendingOrderForCurrentUser } from "@/services/order";
 

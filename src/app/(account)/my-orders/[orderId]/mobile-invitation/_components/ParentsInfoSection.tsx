@@ -19,8 +19,8 @@ import { InputField } from "@/ui/components/organisms/InputField";
 
 import { ChevronDown } from "lucide-react";
 
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
-import type { BanksResponse } from "@/core/schemas/response/banks.schema";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import type { BanksResponse } from "@/domain/schemas/bank";
 
 import { useState } from "react";
 

@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AppImage } from "@/ui/components/atoms/AppImage";
 import { Button } from "@/ui/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/ui/components/ui/dialog";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { EyebrowSection } from "./EyebrowSection";

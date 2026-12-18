@@ -1,10 +1,10 @@
-import type { CreateOrderDto } from "@/core/schemas/request/order.schema";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import type { CreateOrderInput } from "@/domain/schemas/order";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { nextObjectId } from "../setup/input-sequence";
 
 const buildOrderInput = (
-  overrides?: Partial<CreateOrderDto & { userId: string }>,
-): CreateOrderDto & { userId: string } => ({
+  overrides?: Partial<CreateOrderInput & { userId: string }>,
+): CreateOrderInput & { userId: string } => ({
   userId: nextObjectId(),
   buyerName: "김철수",
   buyerEmail: "buyer@example.com",

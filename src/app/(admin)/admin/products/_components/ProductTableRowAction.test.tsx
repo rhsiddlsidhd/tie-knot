@@ -22,10 +22,10 @@ vi.mock("@/actions/permanentlyDeleteProduct", () => ({
 import { deleteProduct } from "@/actions/deleteProduct";
 import { restoreProduct } from "@/actions/restoreProduct";
 import { permanentlyDeleteProduct } from "@/actions/permanentlyDeleteProduct";
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 import { ProductTableRowAction } from "./ProductTableRowAction";
 import type { ProductTableRowProps } from "./ProductTableRow";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
 import { StoreProvider } from "@/ui/stores/provider";
 

@@ -8,7 +8,7 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 interface ErrorProps {
   error: Error & { digest?: string };

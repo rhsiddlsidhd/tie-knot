@@ -3,13 +3,13 @@
 import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
-import type { AdminProductSortKey, Product } from "@/core/domain/product";
+import type { AdminProductSortKey, Product } from "@/domain/product";
 import {
   ADMIN_PRODUCT_SOFT_DELETED_VALUES,
   ADMIN_PRODUCT_SORT_KEYS,
   ADMIN_PRODUCT_TYPE_FILTERS,
   EDITABLE_PRODUCT_STATUSES,
-} from "@/core/domain/product";
+} from "@/domain/product";
 import { PRODUCT_EMPTY_MESSAGES } from "../_constants/emptyMessages";
 import {
   STATUS_FILTER_OPTIONS,

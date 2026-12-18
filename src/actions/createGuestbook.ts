@@ -1,10 +1,10 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
-import { parseGuestbookFormData } from "@/core/schemas/request/guestbook.schema";
+import type { ApiResponse } from "@/domain/error";
+import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
 import { createGuestbookWithPasswordService } from "@/services/guestbook";
 import { actionError } from "@/boundary";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
 
 const createGuestbook = async (

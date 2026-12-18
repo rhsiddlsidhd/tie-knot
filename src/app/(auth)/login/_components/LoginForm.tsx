@@ -8,7 +8,7 @@ import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldLabel } from "@/ui/components/ui/field";
 
 import { InputField } from "@/ui/components/organisms/InputField";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 interface LoginFormProps {
   action: (formData: FormData) => void;
   pending: boolean;

@@ -5,8 +5,8 @@ import { EyebrowSection } from "./EyebrowSection";
 import { GuestbookList } from "./GuestbookList";
 import { PenLine } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_PAGE_SIZE } from "@/core/domain/cursor";
-import { ROUTES } from "@/core/domain/routes";
+import { DEFAULT_PAGE_SIZE } from "@/domain/cursor";
+import { ROUTES } from "@/domain/route";
 import { useGuestbookDemo } from "@/ui/context/guestbookDemo/provider";
 import { useGuestbookModalStore } from "@/ui/stores/use-app-store";
 

@@ -5,12 +5,9 @@ import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
-import type {
-  AdminReviewListItem,
-  AdminReviewSortKey,
-} from "@/core/domain/review";
-import { ADMIN_REVIEW_SORT_KEYS } from "@/core/domain/review";
-import { formatKstDate } from "@/core/utils/date";
+import type { AdminReviewListItem, AdminReviewSortKey } from "@/domain/review";
+import { ADMIN_REVIEW_SORT_KEYS } from "@/domain/review";
+import { formatKstDate } from "@/lib/date";
 import {
   RATING_FILTER_OPTIONS,
   RATING_FILTER_VALUES,

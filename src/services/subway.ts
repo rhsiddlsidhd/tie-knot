@@ -1,16 +1,13 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { fetchSeoulOpenApi } from "@/adapters/server/seoul-open-api/request";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
+import { SUBWAY_LINE_COLORS, DEFAULT_SUBWAY_LINE_COLOR } from "@/domain/subway";
 import {
-  SUBWAY_LINE_COLORS,
-  DEFAULT_SUBWAY_LINE_COLOR,
-} from "@/core/domain/subway";
-import {
-  SubwayStationLineRowSchema,
-  SubwayStationRowSchema,
-} from "@/core/schemas/response/subway.schema";
-import type { SubwayStationLineInfoResponse } from "@/core/schemas/response/subway.schema";
+  subwayStationLineRowSchema,
+  subwayStationRowSchema,
+} from "@/domain/schemas/subway";
+import type { SubwayStationLineInfoResponse } from "@/domain/schemas/subway";
 
 const STATION_LIST_SERVICE_NAME = "SearchSTNBySubwayLineInfo";
 const STATION_LINE_SERVICE_NAME = "SearchInfoBySubwayNameService";
@@ -26,7 +23,7 @@ const getCachedSubwayStationNames = unstable_cache(
     const rows = await fetchSeoulOpenApi(
       STATION_LIST_SERVICE_NAME,
       [1, 1000],
-      SubwayStationRowSchema,
+      subwayStationRowSchema,
     );
     return [...new Set(rows.map((row) => row.STATION_NM))];
   },
@@ -52,7 +49,7 @@ const getSubwayStationLines = async (
   const rows = await fetchSeoulOpenApi(
     STATION_LINE_SERVICE_NAME,
     [1, 50, station],
-    SubwayStationLineRowSchema,
+    subwayStationLineRowSchema,
   );
 
   if (rows.length === 0) {

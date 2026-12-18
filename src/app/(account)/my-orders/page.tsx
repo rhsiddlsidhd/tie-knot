@@ -2,8 +2,8 @@ export const dynamic = "force-dynamic";
 
 import { verifySession } from "@/services/auth";
 import { getOrdersPageForUser } from "@/services/order";
-import { OrderListRequestSchema } from "@/core/schemas/request/orderList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
+import { orderListRequestSchema } from "@/domain/schemas/order-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { MyOrdersTemplate } from "@/app/(account)/my-orders/_components/MyOrdersTemplate";
 
 // 필터는 URL이 소유하므로 어떤 입력이 와도 throw하지 않는다 — 유효하지 않은 값은
@@ -11,7 +11,7 @@ import { MyOrdersTemplate } from "@/app/(account)/my-orders/_components/MyOrders
 const resolveFilters = (
   searchParams: Record<string, string | string[] | undefined>,
 ) => {
-  const parsed = validateAndFlatten(OrderListRequestSchema, {
+  const parsed = validateAndFlatten(orderListRequestSchema, {
     status:
       typeof searchParams.status === "string" ? searchParams.status : null,
     category:

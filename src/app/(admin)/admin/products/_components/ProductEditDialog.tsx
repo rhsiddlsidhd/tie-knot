@@ -3,8 +3,8 @@
 import type React from "react";
 import { useActionState, useEffect, useReducer } from "react";
 import { updateProduct } from "@/actions/updateProduct";
-import type { Product } from "@/core/domain/product";
-import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
+import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/domain/product";
 import { Spinner } from "@/ui/components/ui/spinner";
 import { DiscountField } from "@/ui/components/organisms/DiscountField";
 import { ImageField } from "@/ui/components/organisms/ImageField";
@@ -26,11 +26,11 @@ import { useImageList } from "@/ui/hooks/useImageList";
 import {
   getCategoryOptions,
   getSubCategoryOptions,
-} from "@/core/utils/category";
-import { getFieldError, hasFieldErrors } from "@/core/utils/error";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
-import { getMobileInvitationThemeOptions } from "@/core/utils/theme";
+  MOBILE_INVITATION_CATEGORY,
+} from "@/domain/product-category";
+import { getFieldError, hasFieldErrors } from "@/domain/error";
+import type { ProductCategory } from "@/domain/product-category";
+import { getMobileInvitationThemeOptions } from "@/domain/theme";
 import { toast } from "sonner";
 import { useAdminModalStore } from "@/ui/stores/use-app-store";
 import {

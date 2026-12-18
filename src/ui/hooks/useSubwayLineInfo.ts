@@ -2,7 +2,7 @@
 
 import useSWR from "swr";
 import { fetcher } from "@/ui/fetcher";
-import type { SubwayStationLineInfoResponse } from "@/core/schemas/response/subway.schema";
+import type { SubwayStationLineInfoResponse } from "@/domain/schemas/subway";
 
 const useSubwayLineInfo = (station?: string) => {
   const swrKey = station ? `/api/subway/${encodeURIComponent(station)}` : null;

@@ -2,7 +2,7 @@
 
 import { incrementProductViewsService } from "@/services/product";
 import { actionError } from "@/boundary";
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 
 const incrementProductViews = async (
   productId: string,

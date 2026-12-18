@@ -7,8 +7,8 @@ vi.mock("@/services/product", () => ({
 
 import { revalidatePath } from "next/cache";
 import { updateProductWorkflow } from "@/services/product";
-import { ROUTES } from "@/core/domain/routes";
-import { DISCOUNT_TYPE } from "@/core/domain/product";
+import { ROUTES } from "@/domain/route";
+import { DISCOUNT_TYPE } from "@/domain/product";
 import { updateProduct } from "./updateProduct";
 
 const buildFormData = (overrides?: Record<string, string>): FormData => {

@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { createProduct } from "@/actions/createProduct";
-import type { ApiResponse } from "@/core/domain/error";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { ApiResponse } from "@/domain/error";
+import type { PremiumFeature } from "@/domain/premium-feature";
 import { ProductRegistrationForm } from "./ProductRegistrationForm";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 const ProductRegistrationFormSection = ({
   premiumFeatures,
 }: {

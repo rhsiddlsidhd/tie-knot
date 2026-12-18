@@ -1,4 +1,4 @@
-import type { GuestbookListResponse } from "@/core/schemas/response/guestbook.schema";
+import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
 interface GuestbookEntryProps {
   id: string;
   author: string;

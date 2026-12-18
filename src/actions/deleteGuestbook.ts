@@ -1,10 +1,10 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
-import { parseDeleteGuestbookFormData } from "@/core/schemas/request/guestbook.schema";
+import type { ApiResponse } from "@/domain/error";
+import { parseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
 import { deleteGuestbookWithPasswordService } from "@/services/guestbook";
 import { actionError } from "@/boundary";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
 
 const deleteGuestbook = async (

@@ -1,5 +1,5 @@
-import type { Product } from "@/core/domain/product";
-import { productFormFieldsReducer } from "@/core/utils/product-form";
+import type { Product } from "@/domain/product";
+import { productFormFieldsReducer } from "@/domain/product-form";
 import type {
   ProductEditFormAction,
   ProductEditFormState,

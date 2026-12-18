@@ -6,7 +6,7 @@ const { useSWRMock } = vi.hoisted(() => ({ useSWRMock: vi.fn() }));
 vi.mock("swr", () => ({ default: useSWRMock }));
 vi.mock("@/ui/fetcher", () => ({ fetcher: vi.fn() }));
 
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 import { useProductSearch } from "./useProductSearch";
 
 const swrOptions = { keepPreviousData: true, revalidateOnFocus: false };

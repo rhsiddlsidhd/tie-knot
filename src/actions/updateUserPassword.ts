@@ -1,8 +1,8 @@
 "use server";
 
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { PWConfirmSchema } from "@/core/schemas/request/pwConfirm.schema";
-import type { ApiResponse } from "@/core/domain/error";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { passwordConfirmationSchema } from "@/domain/schemas/password-confirmation";
+import type { ApiResponse } from "@/domain/error";
 import { resetUserPasswordService } from "@/services/user";
 import { actionError } from "@/boundary";
 
@@ -17,7 +17,7 @@ const updateUserPassword = async (
     confirmPassword: formData.get("confirmPassword") as string,
   };
 
-  const parsed = validateAndFlatten(PWConfirmSchema, data);
+  const parsed = validateAndFlatten(passwordConfirmationSchema, data);
 
   if (!parsed.success) {
     return {

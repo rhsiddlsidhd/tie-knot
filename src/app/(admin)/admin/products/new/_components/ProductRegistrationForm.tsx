@@ -1,7 +1,7 @@
 "use client";
 
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import type { ApiResponse } from "@/core/domain/error";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import type { ApiResponse } from "@/domain/error";
 import { Button } from "@/ui/components/ui/button";
 import {
   Carousel,

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { GuestbookListResponse } from "@/core/schemas/response/guestbook.schema";
+import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
 
 // GuestbookSection.integration.test.tsx가 이미 실제 useSWRInfinite + MSW +
 // IntersectionObserver 결합으로 이 컨테이너를 통과시켜 첫 페이지 로드, 무한

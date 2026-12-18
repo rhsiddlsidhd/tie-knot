@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
 import { ProductOptions } from "./ProductOptions";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildOption = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
   _id: "feature-1",

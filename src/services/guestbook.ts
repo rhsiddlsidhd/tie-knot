@@ -2,17 +2,20 @@ import "server-only";
 import type { GuestbookDocument } from "@/models/guestbook.model";
 import { GuestbookModel } from "@/models/guestbook.model";
 import { MobileInvitationModel } from "@/models/mobile-invitation.model";
-import type { GuestbookType } from "@/core/schemas/request/guestbook.schema";
+import type { CreateGuestbookInput } from "@/domain/schemas/guestbook";
 import { dbConnect } from "@/db/connect";
-import type { GuestbookListPage } from "@/core/domain/guestbook";
-import { AppError } from "@/core/domain/error";
-import { DEFAULT_PAGE_SIZE } from "@/core/domain/cursor";
+import type { GuestbookListPage } from "@/domain/guestbook";
+import { AppError } from "@/domain/error";
+import { DEFAULT_PAGE_SIZE, decodeCursor, encodeCursor } from "@/domain/cursor";
 import { comparePasswords, hashPassword } from "@/adapters/server/bcrypt/hash";
-import { decodeCursor, encodeCursor } from "@/core/utils/cursor";
 
 import mongoose from "mongoose";
 
-const createGuestbookService = async ({ data }: { data: GuestbookType }) => {
+const createGuestbookService = async ({
+  data,
+}: {
+  data: CreateGuestbookInput;
+}) => {
   await dbConnect();
 
   const invitation = await MobileInvitationModel.findOne({
@@ -138,7 +141,7 @@ const deleteGuestbookService = async (
 };
 
 const createGuestbookWithPasswordService = async (
-  data: GuestbookType,
+  data: CreateGuestbookInput,
 ): Promise<void> => {
   await createGuestbookService({
     data: { ...data, password: await hashPassword(data.password) },

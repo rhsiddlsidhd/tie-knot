@@ -1,12 +1,12 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { updateProductWorkflow } from "@/services/product";
 import { actionError } from "@/boundary";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
-import { ProductSchema } from "@/core/schemas/request/product.schema";
-import { ROUTES } from "@/core/domain/routes";
+import { productSchema } from "@/domain/schemas/product";
+import { ROUTES } from "@/domain/route";
 
 import { revalidatePath } from "next/cache";
 
@@ -43,7 +43,7 @@ const updateProduct = async (
     maxQuantity: parseOptionalNumber(formData.get("maxQuantity")),
   };
 
-  const parsed = validateAndFlatten(ProductSchema, data);
+  const parsed = validateAndFlatten(productSchema, data);
 
   if (!parsed.success) {
     return {

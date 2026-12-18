@@ -2,18 +2,17 @@ import "server-only";
 import type { FeatureDocument } from "@/models/feature.model";
 import { FeatureModel } from "@/models/feature.model";
 import { ProductModel } from "@/models/product.model";
-import type { PremiumFeatureDto } from "@/core/schemas/request/premiumFeature.schema";
+import type { PremiumFeatureInput } from "@/domain/schemas/premium-feature";
 import type {
   AdminPremiumFeatureListPage,
   AdminPremiumFeatureSortKey,
   AdminPremiumFeatureStatusFilter,
   PremiumFeature,
-} from "@/core/domain/premium-feature";
-import { ADMIN_PREMIUM_FEATURE_SORT_KEYS } from "@/core/domain/premium-feature";
-import { AppError } from "@/core/domain/error";
-import { DEFAULT_PAGE_SIZE } from "@/core/domain/cursor";
-import { isValidPageLimit } from "@/core/utils/cursor";
-import { escapeRegExp } from "@/core/utils/escape-regexp";
+} from "@/domain/premium-feature";
+import { ADMIN_PREMIUM_FEATURE_SORT_KEYS } from "@/domain/premium-feature";
+import { AppError } from "@/domain/error";
+import { DEFAULT_PAGE_SIZE, isValidPageLimit } from "@/domain/cursor";
+import { escapeRegExp } from "@/lib/escape-reg-exp";
 import { dbConnect } from "@/db/connect";
 
 import mongoose from "mongoose";
@@ -30,7 +29,7 @@ const mapToPremiumFeature = (doc: FeatureDocument): PremiumFeature => ({
   createdAt: doc.createdAt.toISOString(),
 });
 
-const createPremiumFeatureService = async (data: PremiumFeatureDto) => {
+const createPremiumFeatureService = async (data: PremiumFeatureInput) => {
   await dbConnect();
   const newFeatureModel = await new FeatureModel(data).save();
   return newFeatureModel;
@@ -157,7 +156,7 @@ const getPremiumFeatureService = async (ids: string[] | []) => {
 
 const updatePremiumFeatureService = async (
   id: string,
-  data: PremiumFeatureDto,
+  data: PremiumFeatureInput,
 ) => {
   await dbConnect();
 
@@ -178,7 +177,7 @@ const REFERENCING_PRODUCT_PREVIEW_LIMIT = 3;
  * 갖고 있어 과거 이력은 삭제에 영향받지 않는다.
  *
  * 참조하는 상품이 하나라도 있으면 지우지 않는다 — 어떤 상품의 마지막 기능을 지우면
- * 그 상품은 `isPremium`인데 `featureIds`가 비어 `product.schema`의 refine을 통과하지
+ * 그 상품은 `isPremium`인데 `featureIds`가 비어 `productSchema`의 refine을 통과하지
  * 못해 이후 수정 저장이 전부 막힌다. 휴지통(deletedAt) 상품도 참조로 센다 — 복구하면
  * 같은 상태로 되살아나기 때문이다.
  */
@@ -226,7 +225,7 @@ const deletePremiumFeatureService = async (
 };
 
 const createPremiumFeatureAsAdminService = async (
-  data: PremiumFeatureDto,
+  data: PremiumFeatureInput,
 ): Promise<void> => {
   await requireAdmin();
   await createPremiumFeatureService(data);
@@ -234,7 +233,7 @@ const createPremiumFeatureAsAdminService = async (
 
 const updatePremiumFeatureAsAdminService = async (
   id: string,
-  data: PremiumFeatureDto,
+  data: PremiumFeatureInput,
 ): Promise<void> => {
   await requireAdmin();
   if (!(await updatePremiumFeatureService(id, data))) {

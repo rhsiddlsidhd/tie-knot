@@ -14,11 +14,11 @@ import {
   EmptyContent,
 } from "@/ui/components/ui/empty";
 import { fetcher } from "@/ui/fetcher";
-import type { ErrorPayload } from "@/core/domain/error";
-import type { OrderListPage, OrderStatus } from "@/core/domain/order";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { ROUTES } from "@/core/domain/routes";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import type { ErrorPayload } from "@/domain/error";
+import type { OrderListPage, OrderStatus } from "@/domain/order";
+import type { ProductCategory } from "@/domain/product-category";
+import { ROUTES } from "@/domain/route";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { OrderCard } from "./OrderCard";
 
 interface OrderListProps {

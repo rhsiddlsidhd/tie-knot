@@ -14,14 +14,14 @@ import {
 } from "@/ui/components/ui/empty";
 import { TableRow, TableCell } from "@/ui/components/ui/table";
 import { TableShell } from "@/ui/components/molecules/TableShell";
-import type { DashboardRecentOrder } from "@/core/domain/dashboard";
+import type { DashboardRecentOrder } from "@/domain/dashboard";
 import {
   ORDER_STATUS_BADGE_VARIANTS,
   ORDER_STATUS_LABELS,
-} from "@/core/domain/order";
-import { ROUTES } from "@/core/domain/routes";
-import { formatPriceWithComma } from "@/core/utils/price";
-import { formatRelativeTime } from "@/core/utils/date";
+} from "@/domain/order";
+import { ROUTES } from "@/domain/route";
+import { formatPriceWithComma } from "@/domain/price";
+import { formatRelativeTime } from "@/lib/date";
 
 const TABLE_HEADINGS = ["주문번호", "고객명", "상품", "상태", "금액", "시간"];
 

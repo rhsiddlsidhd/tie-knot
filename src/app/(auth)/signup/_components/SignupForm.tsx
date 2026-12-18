@@ -12,9 +12,9 @@ import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
 import { InputField } from "@/ui/components/organisms/InputField";
-import { getFieldError } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
-import { ROUTES } from "@/core/domain/routes";
+import { getFieldError } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
+import { ROUTES } from "@/domain/route";
 
 interface SignupFormProps {
   action: (formData: FormData) => void;

@@ -1,5 +1,5 @@
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
-import { productFormFieldsReducer } from "@/core/utils/product-form";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { productFormFieldsReducer } from "@/domain/product-form";
 import type {
   ProductFormAction,
   ProductFormState,

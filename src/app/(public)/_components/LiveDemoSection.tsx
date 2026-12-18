@@ -2,7 +2,7 @@ import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 
 import { Eye } from "lucide-react";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 /**
  * 메인 페이지에서 대표 청첩장 샘플(/preview/sample)을 보여주는 섹션 (Organism)

@@ -1,11 +1,11 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
-import { CreateReviewSchema } from "@/core/schemas/request/review.schema";
+import type { ApiResponse } from "@/domain/error";
+import { createReviewSchema } from "@/domain/schemas/review";
 import { createReviewForCurrentUserService } from "@/services/review";
 import { actionError } from "@/boundary";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { ROUTES } from "@/core/domain/routes";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
 
 const createReview = async (
@@ -19,7 +19,7 @@ const createReview = async (
     images: formData.getAll("images") as string[],
   };
 
-  const parsed = validateAndFlatten(CreateReviewSchema, data);
+  const parsed = validateAndFlatten(createReviewSchema, data);
   if (!parsed.success) {
     return {
       success: false,

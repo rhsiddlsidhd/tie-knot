@@ -2,10 +2,10 @@ import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/boundary";
 import { routeSuccess, routeError } from "@/boundary";
 import { searchProductsService } from "@/services/product";
-import type { ProductResponse } from "@/core/schemas/response/product.schema";
-import { ProductSearchRequestSchema } from "@/core/schemas/request/productSearch.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { AppError } from "@/core/domain/error";
+import type { ProductResponse } from "@/domain/schemas/product";
+import { productSearchRequestSchema } from "@/domain/schemas/product-search";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { AppError } from "@/domain/error";
 
 const GET = async (
   request: NextRequest,
@@ -13,7 +13,7 @@ const GET = async (
   try {
     const { searchParams } = new URL(request.url);
 
-    const parsed = validateAndFlatten(ProductSearchRequestSchema, {
+    const parsed = validateAndFlatten(productSearchRequestSchema, {
       q: searchParams.get("q") ?? undefined,
     });
 

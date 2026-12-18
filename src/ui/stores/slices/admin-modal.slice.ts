@@ -1,6 +1,6 @@
 import type { StateCreator } from "zustand";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import type { Product } from "@/core/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import type { Product } from "@/domain/product";
 import type { AppStore } from "../app.store";
 
 interface AdminModalPropsMap {

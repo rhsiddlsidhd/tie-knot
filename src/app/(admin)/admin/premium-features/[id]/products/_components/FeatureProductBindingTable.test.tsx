@@ -17,7 +17,7 @@ vi.mock("@/actions/setProductPremiumFeature", () => ({
 import {
   FEATURE_PRODUCT_BINDING_SORT_KEYS,
   FEATURE_PRODUCT_BINDING_STATUS_FILTERS,
-} from "@/core/domain/premium-feature";
+} from "@/domain/premium-feature";
 import { FeatureProductBindingTable } from "./FeatureProductBindingTable";
 
 const buildTable = (overrides: Record<string, unknown> = {}) => ({

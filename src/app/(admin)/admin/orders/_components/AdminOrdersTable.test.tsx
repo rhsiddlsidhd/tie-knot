@@ -10,7 +10,7 @@ vi.mock("@/ui/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
 
-import { ADMIN_ORDER_SORT_KEYS, ORDER_STATUSES } from "@/core/domain/order";
+import { ADMIN_ORDER_SORT_KEYS, ORDER_STATUSES } from "@/domain/order";
 import { AdminOrdersTable } from "./AdminOrdersTable";
 
 const buildTable = (overrides: Record<string, unknown> = {}) => ({

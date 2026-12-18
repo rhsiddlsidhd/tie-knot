@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
 
 const { usePremiumFeatureMock, closeModalMock } = vi.hoisted(() => ({
   usePremiumFeatureMock: vi.fn(),

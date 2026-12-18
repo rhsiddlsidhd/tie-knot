@@ -1,4 +1,4 @@
-import type { AdminPremiumFeatureSortKey } from "@/core/domain/premium-feature";
+import type { AdminPremiumFeatureSortKey } from "@/domain/premium-feature";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
 type Column = DataTableColumn<AdminPremiumFeatureSortKey>;

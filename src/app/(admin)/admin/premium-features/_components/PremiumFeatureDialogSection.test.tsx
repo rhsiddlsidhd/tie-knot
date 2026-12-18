@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { PremiumFeature } from "@/domain/premium-feature";
 
 vi.mock("@/actions/updatePremiumFeature", () => ({
   updatePremiumFeature: vi.fn(),

@@ -1,4 +1,4 @@
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { Button } from "@/ui/components/ui/button";
 import {
   Card,

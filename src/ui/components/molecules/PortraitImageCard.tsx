@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 import { AppImage } from "@/ui/components/atoms/AppImage";
 import { Card, CardContent } from "@/ui/components/ui/card";
 

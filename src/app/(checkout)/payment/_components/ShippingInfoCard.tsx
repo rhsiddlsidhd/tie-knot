@@ -7,7 +7,7 @@ import {
 import { Input } from "@/ui/components/ui/input";
 import { AddressField } from "@/ui/components/organisms/AddressField";
 import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
-import type { ShippingInfo } from "@/core/schemas/request/order.schema";
+import type { ShippingInfo } from "@/domain/schemas/order";
 
 interface ShippingInfoCardProps {
   step: number;

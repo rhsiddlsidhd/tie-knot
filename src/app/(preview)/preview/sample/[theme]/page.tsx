@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { ROUTES } from "@/core/domain/routes";
-import { MOBILE_INVITATION_THEMES } from "@/core/domain/theme";
+import { ROUTES } from "@/domain/route";
+import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
 import { MobileInvitationTemplate } from "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate";
 import {
   SAMPLE_FEATURES,

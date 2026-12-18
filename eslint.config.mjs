@@ -9,7 +9,14 @@ const NO_ENUM = {
   message: "enum 대신 리터럴 유니온이나 as const 배열·객체를 사용하세요.",
 };
 
-const TYPE_NAMING_CONVENTIONS = [
+const NAMING_CONVENTIONS = [
+  {
+    selector: "variable",
+    filter: { regex: "[Ss]chema$", match: true },
+    format: ["camelCase"],
+    custom: { regex: "Schema$", match: true },
+  },
+
   {
     selector: ["typeAlias", "interface", "class", "enum", "enumMember"],
     format: ["PascalCase"],
@@ -131,54 +138,23 @@ const eslintConfig = [
     },
     rules: {
       "@typescript-eslint/consistent-type-exports": "error",
-      "@typescript-eslint/naming-convention": [
-        "error",
-        ...TYPE_NAMING_CONVENTIONS,
-      ],
+      "@typescript-eslint/naming-convention": ["error", ...NAMING_CONVENTIONS],
       "import/no-default-export": "error",
       "import/no-restricted-paths": [
         "error",
         {
           zones: [
             {
-              target: "./src/core",
-              from: "./src/models",
-              message: "core는 순수해야 한다",
+              target: "./src/domain",
+              from: ".",
+              except: ["src/domain", "src/lib", "node_modules"],
+              message: "domain은 다른 프로젝트 영역 중 lib만 참조할 수 있다",
             },
             {
-              target: "./src/core",
-              from: "./src/services",
-              message: "core는 순수해야 한다",
-            },
-            {
-              target: "./src/core",
-              from: "./src/db",
-              message: "core는 순수해야 한다",
-            },
-            {
-              target: "./src/core",
-              from: "./src/adapters",
-              message: "core는 순수해야 한다",
-            },
-            {
-              target: "./src/core",
-              from: "./src/actions",
-              message: "core는 순수해야 한다",
-            },
-            {
-              target: "./src/core",
-              from: "./src/server",
-              message: "core는 순수해야 한다",
-            },
-            {
-              target: "./src/core",
-              from: "./src/ui",
-              message: "core는 순수해야 한다",
-            },
-            {
-              target: "./src/core",
-              from: "./src/app",
-              message: "core는 순수해야 한다",
+              target: "./src/lib",
+              from: ".",
+              except: ["src/lib", "node_modules"],
+              message: "lib는 다른 프로젝트 영역에 의존할 수 없다",
             },
             {
               target: "./src/models",
@@ -302,12 +278,12 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/core/domain/**/*.{ts,tsx}"],
-    ignores: ["src/core/domain/**/*.test.ts", "src/core/domain/**/*.test.tsx"],
+    files: ["src/domain/**/*.{ts,tsx}"],
+    ignores: ["src/domain/**/*.test.ts", "src/domain/**/*.test.tsx"],
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...TYPE_NAMING_CONVENTIONS,
+        ...NAMING_CONVENTIONS,
         {
           selector: ["variable", "function"],
           modifiers: ["exported"],
@@ -333,7 +309,7 @@ const eslintConfig = [
     files: [
       "src/actions/**/*.{ts,tsx}",
       "src/services/**/*.{ts,tsx}",
-      "src/core/utils/**/*.{ts,tsx}",
+      "src/lib/**/*.{ts,tsx}",
       "src/adapters/server/**/*.{ts,tsx}",
       "src/adapters/browser/{clipboard,deeplink,geolocation,portone}/**/*.{ts,tsx}",
       "src/ui/stores/app.store.ts",
@@ -346,7 +322,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...TYPE_NAMING_CONVENTIONS,
+        ...NAMING_CONVENTIONS,
         CAMEL_CASE_FUNCTION,
       ],
     },
@@ -362,7 +338,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...TYPE_NAMING_CONVENTIONS,
+        ...NAMING_CONVENTIONS,
         HOOK_FUNCTION,
         CAMEL_CASE_FUNCTION,
       ],
@@ -378,7 +354,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...TYPE_NAMING_CONVENTIONS,
+        ...NAMING_CONVENTIONS,
         PASCAL_CASE_EXPORTED_FUNCTION,
         {
           selector: ["variable", "function"],
@@ -393,7 +369,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...TYPE_NAMING_CONVENTIONS,
+        ...NAMING_CONVENTIONS,
         {
           selector: "variable",
           modifiers: ["exported"],
@@ -407,7 +383,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...TYPE_NAMING_CONVENTIONS,
+        ...NAMING_CONVENTIONS,
         {
           selector: ["variable", "function"],
           types: ["function"],
@@ -421,7 +397,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...TYPE_NAMING_CONVENTIONS,
+        ...NAMING_CONVENTIONS,
         {
           selector: ["variable", "function"],
           modifiers: ["exported"],
@@ -432,17 +408,12 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/core/schemas/**/*.{ts,tsx}", "src/models/**/*.{ts,tsx}"],
+    files: ["src/domain/schemas/**/*.{ts,tsx}", "src/models/**/*.{ts,tsx}"],
     ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...TYPE_NAMING_CONVENTIONS,
-        {
-          selector: "variable",
-          filter: { regex: "[Ss]chema$", match: true },
-          format: ["PascalCase", "camelCase"],
-        },
+        ...NAMING_CONVENTIONS,
         {
           selector: "variable",
           filter: { regex: "[Mm]odel$", match: true },
@@ -453,31 +424,19 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/core/**/*.{ts,tsx}"],
-    ignores: ["src/core/**/*.test.ts", "src/core/**/*.test.tsx"],
+    files: ["src/{domain,lib}/**/*.{ts,tsx}"],
     rules: {
       "import/no-nodejs-modules": "error",
       "no-restricted-imports": [
         "error",
         {
-          paths: [
-            { name: "mongoose", message: "core는 Mongoose에 의존하지 않는다" },
-            { name: "next", message: "core는 Next.js에 의존하지 않는다" },
-            {
-              name: "server-only",
-              message: "core는 runtime marker에 의존하지 않는다",
-            },
-            {
-              name: "client-only",
-              message: "core는 runtime marker에 의존하지 않는다",
-            },
-          ],
           patterns: [
             {
-              group: ["mongoose/*"],
-              message: "core는 Mongoose에 의존하지 않는다",
+              regex:
+                "^(react|react-dom|next|lucide|lucide-react|mongoose|mongodb|server-only|client-only|@portone/server-sdk|cloudinary|nodemailer)(/|$)",
+              message:
+                "domain과 lib는 UI, 서버 SDK, DB 드라이버, 런타임 표식에 의존하지 않는다",
             },
-            { group: ["next/*"], message: "core는 Next.js에 의존하지 않는다" },
           ],
         },
       ],

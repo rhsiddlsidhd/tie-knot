@@ -33,6 +33,19 @@ describe("AccountMenu", () => {
     ).toBeInTheDocument();
   });
 
+  it("사용자 메뉴에 프로필과 주문 아이콘을 표시한다", async () => {
+    const user = userEvent.setup();
+    render(<AccountMenu />);
+    await user.click(screen.getByRole("button", { name: "사용자 메뉴" }));
+
+    expect(
+      screen.getByRole("menuitem", { name: "프로필" }).querySelector("svg"),
+    ).toHaveClass("lucide-user");
+    expect(
+      screen.getByRole("menuitem", { name: "주문 정보" }).querySelector("svg"),
+    ).toHaveClass("lucide-shopping-cart");
+  });
+
   it("로그아웃 클릭 시 useLogout의 logout을 호출한다", async () => {
     const user = userEvent.setup();
     render(<AccountMenu />);

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { AvailableSubCategory } from "@/core/domain/product-category";
+import type { AvailableSubCategory } from "@/domain/product-category";
 
 const { getAvailableSubCategoriesServiceMock } = vi.hoisted(() => ({
   getAvailableSubCategoriesServiceMock: vi.fn(),
@@ -18,7 +18,7 @@ vi.mock("@/services/product", () => ({
   getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
 }));
 
-import { NAVIGATION_BY_TYPE } from "@/core/domain/navigation";
+import { NAVIGATION_BY_TYPE } from "@/domain/navigation";
 import { Header } from "./Header";
 
 const leafItem = NAVIGATION_BY_TYPE.MAIN.links[0]!;

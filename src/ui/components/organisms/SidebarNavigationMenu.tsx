@@ -1,13 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { NavigationIcon } from "@/ui/components/atoms/NavigationIcon";
 import { ChevronRight } from "lucide-react";
-import type {
-  NavigationGroup,
-  NavigationLinkItem,
-} from "@/core/domain/navigation";
-import { NAVIGATION_BY_TYPE } from "@/core/domain/navigation";
-import { cn } from "@/core/utils/cn";
+import type { NavigationGroup, NavigationItem } from "@/domain/navigation";
+import { NAVIGATION_BY_TYPE } from "@/domain/navigation";
+import { cn } from "@/lib/cn";
 import {
   Popover,
   PopoverContent,
@@ -25,11 +23,11 @@ import {
 
 type NavigationEntry =
   | ({ kind: "group" } & NavigationGroup)
-  | ({ kind: "link" } & NavigationLinkItem);
+  | ({ kind: "link" } & NavigationItem);
 
 const buildSortedEntries = (
   groups: NavigationGroup[],
-  links: NavigationLinkItem[],
+  links: NavigationItem[],
 ): NavigationEntry[] =>
   [
     ...groups.map((group, index) => ({
@@ -107,8 +105,6 @@ const SidebarNavigationMenu = ({
     <SidebarMenu className="gap-1 px-2 py-4">
       {entries.map((entry) => {
         if (entry.kind === "link") {
-          const ItemIcon = entry.icon;
-
           return (
             <SidebarMenuItem key={entry.id}>
               <SidebarMenuButton
@@ -117,7 +113,7 @@ const SidebarNavigationMenu = ({
                 isActive={activeHref === entry.href}
               >
                 <Link href={entry.href} onClick={onNavigate}>
-                  {ItemIcon ? <ItemIcon /> : null}
+                  <NavigationIcon id={entry.id} />
                   <span>{entry.label}</span>
                 </Link>
               </SidebarMenuButton>
@@ -125,7 +121,6 @@ const SidebarNavigationMenu = ({
           );
         }
 
-        const GroupIcon = entry.icon;
         const isOpen = openGroupIds.has(entry.id);
         const groupButton = (
           <SidebarMenuButton
@@ -135,7 +130,7 @@ const SidebarNavigationMenu = ({
             aria-expanded={isCollapsedRail ? undefined : isOpen}
             onClick={isCollapsedRail ? undefined : () => toggleGroup(entry.id)}
           >
-            {GroupIcon ? <GroupIcon /> : null}
+            <NavigationIcon id={entry.id} />
             <span>{entry.label}</span>
             {!isCollapsedRail && (
               <ChevronRight

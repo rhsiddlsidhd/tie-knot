@@ -1,10 +1,10 @@
 "use server";
-import type { ApiResponse } from "@/core/domain/error";
-import { PremiumFeatureSchema } from "@/core/schemas/request/premiumFeature.schema";
+import type { ApiResponse } from "@/domain/error";
+import { premiumFeatureSchema } from "@/domain/schemas/premium-feature";
 import { createPremiumFeatureAsAdminService } from "@/services/premiumFeature";
 import { actionError } from "@/boundary";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { ROUTES } from "@/core/domain/routes";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
 
 const createPremiumFeature = async (
@@ -19,7 +19,7 @@ const createPremiumFeature = async (
     isActive: formData.get("isActive") === "on",
   };
 
-  const parsed = validateAndFlatten(PremiumFeatureSchema, data);
+  const parsed = validateAndFlatten(premiumFeatureSchema, data);
   if (!parsed.success) {
     return {
       success: false,

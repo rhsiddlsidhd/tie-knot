@@ -4,9 +4,11 @@ import type { SelectOption } from "@/ui/components/molecules/BaseSelect";
 import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
 import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
 import { useState } from "react";
-import type { FieldBase } from "@/core/domain/field";
+import type { ReactNode } from "react";
+import type { FieldBase } from "@/domain/field";
 
 type SelectFieldProps = FieldBase & {
+  children: ReactNode;
   placeholder: string;
   data: Record<string, string>[];
   onValueChange?: (value: string) => void;

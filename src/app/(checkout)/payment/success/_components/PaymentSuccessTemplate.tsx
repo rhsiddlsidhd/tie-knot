@@ -10,7 +10,7 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import Link from "next/link";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 interface PaymentSuccessTemplateProps {
   orderId: string;

@@ -1,9 +1,9 @@
 "use client";
 
 import { memo, type Dispatch } from "react";
-import type { ApiResponse } from "@/core/domain/error";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import { getFieldError } from "@/core/utils/error";
+import type { ApiResponse } from "@/domain/error";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import { getFieldError } from "@/domain/error";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/ui/components/ui/field";
 import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";

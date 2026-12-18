@@ -1,7 +1,7 @@
 import "server-only";
-import { AppError } from "@/core/domain/error";
-import { KakaomapResponseSchema } from "@/core/schemas/response/kakaomap.schema";
-import type { KakaomapResponse } from "@/core/schemas/response/kakaomap.schema";
+import { AppError } from "@/domain/error";
+import { kakaoMapResponseSchema } from "@/domain/schemas/kakao-map";
+import type { KakaoMapResponse } from "@/domain/schemas/kakao-map";
 
 const GEOCODE_URL = "https://dapi.kakao.com/v2/local/search/address";
 
@@ -14,7 +14,7 @@ type KakaoErrorBody = { errorType?: string; message?: string };
  * `errorType`으로도 알린다. 그래서 `response.ok`만으로는 성공을 판정할 수 없다.
  * 성공으로 보이는 응답도 스키마로 검증해, 좌표 없는 본문이 성공으로 나가지 않게 한다.
  */
-const geocodeAddress = async (address: string): Promise<KakaomapResponse> => {
+const geocodeAddress = async (address: string): Promise<KakaoMapResponse> => {
   const restApiKey = process.env.KAKAO_REST_API_KEY;
 
   let response: Response;
@@ -49,7 +49,7 @@ const geocodeAddress = async (address: string): Promise<KakaomapResponse> => {
     );
   }
 
-  const parsed = KakaomapResponseSchema.safeParse(data);
+  const parsed = kakaoMapResponseSchema.safeParse(data);
   if (!parsed.success) {
     throw new AppError(
       "EXTERNAL_SERVICE",

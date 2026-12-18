@@ -1,8 +1,8 @@
 import "server-only";
 import type { Model, Types } from "mongoose";
 import mongoose, { Schema } from "mongoose";
-import type { MobileInvitationTheme } from "@/core/domain/theme";
-import { MOBILE_INVITATION_THEMES } from "@/core/domain/theme";
+import type { MobileInvitationTheme } from "@/domain/theme";
+import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
 
 interface MobileInvitationPerson {
   name: string;
@@ -43,7 +43,7 @@ interface MobileInvitationDocument {
   updatedAt: Date;
 }
 
-const ParentSchema = new Schema<MobileInvitationParent>(
+const parentSchema = new Schema<MobileInvitationParent>(
   {
     name: { type: String, required: true },
     phone: { type: String, required: true },
@@ -53,19 +53,19 @@ const ParentSchema = new Schema<MobileInvitationParent>(
   { _id: false },
 );
 
-const SideSchema = new Schema<MobileInvitationSide>(
+const sideSchema = new Schema<MobileInvitationSide>(
   {
     name: { type: String, required: true },
     phone: { type: String, required: true },
     bankName: String,
     accountNumber: String,
-    father: ParentSchema,
-    mother: ParentSchema,
+    father: parentSchema,
+    mother: parentSchema,
   },
   { _id: false },
 );
 
-const MobileInvitationSchema = new Schema<MobileInvitationDocument>(
+const mobileInvitationSchema = new Schema<MobileInvitationDocument>(
   {
     publicKey: { type: String, required: true, unique: true, immutable: true },
     userId: {
@@ -93,8 +93,8 @@ const MobileInvitationSchema = new Schema<MobileInvitationDocument>(
       default: "default",
       required: true,
     },
-    groom: { type: SideSchema, required: true },
-    bride: { type: SideSchema, required: true },
+    groom: { type: sideSchema, required: true },
+    bride: { type: sideSchema, required: true },
     weddingDate: { type: Date, required: true },
     venue: { type: String, required: true },
     address: { type: String, required: true },
@@ -112,7 +112,7 @@ const MobileInvitationModel =
   (mongoose.models.MobileInvitation as Model<MobileInvitationDocument>) ||
   mongoose.model<MobileInvitationDocument>(
     "MobileInvitation",
-    MobileInvitationSchema,
+    mobileInvitationSchema,
   );
 
 export {

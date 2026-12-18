@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Gem } from "lucide-react";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 interface LogoProps {
   className?: string;

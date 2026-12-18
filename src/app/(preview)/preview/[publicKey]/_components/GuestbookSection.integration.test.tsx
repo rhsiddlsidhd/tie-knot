@@ -7,7 +7,7 @@ import { act, render, screen } from "@testing-library/react";
 import { mswServer } from "@test/support/fake-servers/msw-server";
 import { TestSWR } from "@test/support/setup/test-swr";
 import { http, HttpResponse } from "msw";
-import type { GuestbookListResponse } from "@/core/schemas/response/guestbook.schema";
+import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
 import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
 import { StoreProvider } from "@/ui/stores/provider";
 import { GuestbookSection } from "./GuestbookSection";

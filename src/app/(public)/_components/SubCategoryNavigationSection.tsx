@@ -2,8 +2,8 @@
 
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { CarouselList } from "@/ui/components/molecules/CarouselList";
-import type { AvailableSubCategory } from "@/core/domain/product-category";
-import { buildAllSubCategoryPairs } from "@/core/utils/navigation";
+import type { AvailableSubCategory } from "@/domain/product-category";
+import { buildAllSubCategoryPairs } from "@/domain/navigation";
 import { SubCategoryNavigationItem } from "./SubCategoryNavigationItem";
 
 interface SubCategoryNavigationSectionProps {

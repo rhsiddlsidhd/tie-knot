@@ -12,8 +12,7 @@ import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographyP } from "@/ui/components/atoms/TypographyP";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
-import { DELIVERY_FEE } from "@/core/domain/price";
-import { formatPriceWithComma } from "@/core/utils/price";
+import { DELIVERY_FEE, formatPriceWithComma } from "@/domain/price";
 import { useCheckoutData } from "@/ui/hooks/useCheckoutData";
 
 const OrderSummary = () => {

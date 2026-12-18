@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { ErrorFallback } from "@/ui/components/organisms/ErrorFallback";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 interface ErrorProps {
   error: Error & { digest?: string };
   unstable_retry: () => void;

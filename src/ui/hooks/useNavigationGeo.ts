@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { NullableCoordinates } from "@/core/domain/geo";
+import type { NullableCoordinates } from "@/domain/geo";
 import { getCurrentCoordinates } from "@/adapters/browser/geolocation/current-position";
 import { useKakaomapGeocode } from "./useKakaomapGeocode";
 

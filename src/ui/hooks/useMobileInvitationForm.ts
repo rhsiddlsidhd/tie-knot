@@ -6,13 +6,13 @@ import { toast } from "sonner";
 
 import { saveMobileInvitation } from "@/actions/saveMobileInvitation";
 
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { useImageUpload } from "./useImageUpload";
 import { useImageList } from "./useImageList";
 import { useFetchMobileInvitation } from "./useFetchMobileInvitation";
 import { useBanks } from "./useBanks";
 import { useSubwayStations } from "./useSubwayStations";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 const useMobileInvitationForm = () => {
   const router = useRouter();

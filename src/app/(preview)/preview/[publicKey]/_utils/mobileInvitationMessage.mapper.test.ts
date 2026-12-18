@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 
 import { mapCoupleInfoToMobileInvitationProps } from "./mobileInvitationMessage.mapper";
 

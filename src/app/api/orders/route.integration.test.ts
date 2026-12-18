@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import { NextRequest } from "next/server";
 import mongoose from "mongoose";
 import { dbConnect } from "@/db/connect";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";

@@ -1,4 +1,4 @@
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { DemoGuestbookSection } from "./DemoGuestbookSection";
 import { LiveGuestbookSection } from "./LiveGuestbookSection";
 

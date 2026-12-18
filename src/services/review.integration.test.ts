@@ -5,7 +5,7 @@ import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { buildUserDocumentInput } from "@test/support/factories/user";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import type { AppError } from "@/core/domain/error";
+import type { AppError } from "@/domain/error";
 import { OrderModel } from "@/models/order.model";
 import { ProductModel } from "@/models/product.model";
 import { ReviewModel } from "@/models/review.model";

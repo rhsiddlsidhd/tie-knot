@@ -7,21 +7,20 @@ import type {
   AdminUserSortKey,
   AdminUserStatusFilter,
   UserRole,
-} from "@/core/domain/user";
-import { AppError } from "@/core/domain/error";
-import { DEFAULT_PAGE_SIZE } from "@/core/domain/cursor";
-import { ADMIN_USER_SORT_KEYS, USER_ROLES } from "@/core/domain/user";
+} from "@/domain/user";
+import { AppError } from "@/domain/error";
+import { DEFAULT_PAGE_SIZE, isValidPageLimit } from "@/domain/cursor";
+import { ADMIN_USER_SORT_KEYS, USER_ROLES } from "@/domain/user";
 import type { BaseUser, UserDocument } from "@/models/user.model";
 import { UserModel } from "@/models/user.model";
 import { dbConnect } from "@/db/connect";
-import { escapeRegExp } from "@/core/utils/escape-regexp";
+import { escapeRegExp } from "@/lib/escape-reg-exp";
 import { hashPassword } from "@/adapters/server/bcrypt/hash";
 import { decrypt } from "@/adapters/server/jose/decrypt";
 import { encrypt } from "@/adapters/server/jose/encrypt";
 import { deleteCookie } from "@/adapters/server/cookies/delete";
 import { sendEmail } from "@/adapters/server/nodemailer/send";
-import { ROUTES } from "@/core/domain/routes";
-import { isValidPageLimit } from "@/core/utils/cursor";
+import { ROUTES } from "@/domain/route";
 
 const PASSWORD_RESET_COOLDOWN_MS = 60_000;
 

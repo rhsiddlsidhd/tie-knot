@@ -6,10 +6,10 @@ import { toast } from "sonner";
 
 import { updateUserPassword } from "@/actions/updateUserPassword";
 import { clearUserEmailCookie } from "@/actions/clearUserEmailCookie";
-import { hasFieldErrors } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
+import { hasFieldErrors } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { UpdatePasswordForm } from "./UpdatePasswordForm";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 const UpdatePasswordFormSection = () => {
   const router = useRouter();

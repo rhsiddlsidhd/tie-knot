@@ -1,7 +1,7 @@
 "use client";
 
 import useSWR from "swr";
-import type { AuthSessionResponse } from "@/core/schemas/response/auth.schema";
+import type { AuthSessionResponse } from "@/domain/schemas/auth";
 import { fetcher } from "@/ui/fetcher";
 const useAuth = () => {
   const { data: session, isLoading } = useSWR<AuthSessionResponse>(

@@ -3,8 +3,8 @@
 import { useEffect } from "react";
 import useSWR from "swr";
 import { fetcher } from "@/ui/fetcher";
-import type { NullableCoordinates } from "@/core/domain/geo";
-import type { KakaomapResponse } from "@/core/schemas/response/kakaomap.schema";
+import type { NullableCoordinates } from "@/domain/geo";
+import type { KakaoMapResponse } from "@/domain/schemas/kakao-map";
 
 const useKakaomapGeocode = (address: string): NullableCoordinates => {
   const trimmedAddress = address.trim();
@@ -12,7 +12,7 @@ const useKakaomapGeocode = (address: string): NullableCoordinates => {
     ? `/api/kakao-map?address=${encodeURIComponent(trimmedAddress)}`
     : null;
   const { data, error } = useSWR(swrKey, (url: string) =>
-    fetcher<KakaomapResponse>(url),
+    fetcher<KakaoMapResponse>(url),
   );
 
   useEffect(() => {

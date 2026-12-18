@@ -4,8 +4,8 @@ import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
 import { findUserEmail } from "@/actions/findUserEmail";
-import { hasFieldErrors } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
+import { hasFieldErrors } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { FindIdForm } from "./FindIdForm";
 const FindIdFormSection = () => {
   const [state, action, pending] = useActionState<

@@ -8,12 +8,12 @@ import {
   InputGroupAddon,
 } from "@/ui/components/ui/input-group";
 
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { PremiumFeature } from "@/domain/premium-feature";
 import { InputField } from "@/ui/components/organisms/InputField";
 import { SwitchField } from "@/ui/components/organisms/SwitchField";
 import { TextareaField } from "@/ui/components/organisms/TextareaField";
-import type { ApiResponse } from "@/core/domain/error";
-import { getFieldError } from "@/core/utils/error";
+import type { ApiResponse } from "@/domain/error";
+import { getFieldError } from "@/domain/error";
 
 interface PremiumFeatureDialogProps {
   premiumFeature: PremiumFeature;

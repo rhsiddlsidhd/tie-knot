@@ -1,10 +1,10 @@
 import React from "react";
-import type { DateFormatType } from "@/core/utils/date";
-import { formatDate } from "@/core/utils/date";
+import type { DateFormat } from "@/lib/date";
+import { formatDate } from "@/lib/date";
 
 interface DateDisplayProps {
   date: string;
-  type: DateFormatType;
+  type: DateFormat;
   className?: string;
 }
 

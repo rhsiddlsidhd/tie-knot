@@ -1,7 +1,7 @@
 # 카테고리별 이미지 분석 프로필
 
 이 문서는 분석 우선순위를 정한다. 카테고리와 서브카테고리의 유효한 값은 항상
-`src/core/domain/product-category.ts`에서 확인한다. 아래 키는 현재 알려진 프로필이지
+`src/domain/product-category.ts`에서 확인한다. 아래 키는 현재 알려진 프로필이지
 도메인 enum의 복사본이 아니다.
 
 ## 공통 원칙

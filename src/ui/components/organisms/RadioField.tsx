@@ -10,7 +10,7 @@ import {
   FieldTitle,
   FieldDescription,
 } from "@/ui/components/ui/field";
-import type { FieldBase } from "@/core/domain/field";
+import type { FieldBase } from "@/domain/field";
 
 type RadioFieldOption<T = string> = {
   id: string;
@@ -20,7 +20,7 @@ type RadioFieldOption<T = string> = {
   icon?: LucideIcon;
 };
 
-type RadioFieldProps<T = string> = Omit<FieldBase, "children"> & {
+type RadioFieldProps<T = string> = FieldBase & {
   options: RadioFieldOption<T>[];
   defaultValue?: T;
 };

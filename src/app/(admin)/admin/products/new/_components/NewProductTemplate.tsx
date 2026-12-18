@@ -1,5 +1,5 @@
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import { ROUTES } from "@/core/domain/routes";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import { ROUTES } from "@/domain/route";
 import { Button } from "@/ui/components/ui/button";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";

@@ -1,6 +1,6 @@
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import type { ReviewListPage, ReviewSortType } from "@/core/domain/review";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import type { ReviewListPage, ReviewSortType } from "@/domain/review";
 import { ProductSummarySection } from "./ProductSummarySection";
 import { ProductFeatures } from "./ProductFeatures";
 import { ProductViewTracker } from "./ProductViewTracker";

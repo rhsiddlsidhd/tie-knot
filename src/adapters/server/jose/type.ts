@@ -1,5 +1,5 @@
 import "server-only";
-import type { UserRole } from "@/core/domain/user";
+import type { UserRole } from "@/domain/user";
 type JwtType = "REFRESH" | "ENTRY";
 
 interface JwtBaseProps {

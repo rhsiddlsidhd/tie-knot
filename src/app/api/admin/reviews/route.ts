@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/boundary";
-import type { AdminReviewListPage } from "@/core/domain/review";
+import type { AdminReviewListPage } from "@/domain/review";
 import { routeError, routeSuccess } from "@/boundary";
-import { AppError } from "@/core/domain/error";
-import { AdminReviewListRequestSchema } from "@/core/schemas/request/adminReviewList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
+import { AppError } from "@/domain/error";
+import { adminReviewListRequestSchema } from "@/domain/schemas/admin-review-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { requireAdmin } from "@/services/auth";
 import { getAdminReviewsPageService } from "@/services/review";
 
@@ -14,7 +14,7 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(AdminReviewListRequestSchema, {
+    const parsed = validateAndFlatten(adminReviewListRequestSchema, {
       page: searchParams.get("page"),
       limit: searchParams.get("limit"),
       q: searchParams.get("q"),

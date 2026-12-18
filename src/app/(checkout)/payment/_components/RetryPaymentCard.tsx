@@ -2,7 +2,7 @@
 
 import { AlertCircle } from "lucide-react";
 import type { CreateOrderResult } from "@/actions/createOrder";
-import type { PayStatus } from "@/core/domain/payment";
+import type { PayStatus } from "@/domain/payment";
 import { Button } from "@/ui/components/ui/button";
 import { TypographyLarge } from "@/ui/components/atoms/TypographyLarge";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";

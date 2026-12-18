@@ -1,8 +1,8 @@
-import type { ProductStatus } from "@/core/domain/product";
+import type { ProductStatus } from "@/domain/product";
 import type {
   ProductFormFields,
   ProductFormFieldsAction,
-} from "@/core/domain/product-form";
+} from "@/domain/product-form";
 
 /** 공용 상품 속성에 수정 폼 전용 상태를 더한 것이 수정 폼의 상태다. */
 interface ProductEditFormState extends ProductFormFields {

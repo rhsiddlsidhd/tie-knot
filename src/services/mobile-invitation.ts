@@ -3,10 +3,10 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import { unstable_cache } from "next/cache";
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
-import type { MobileInvitationTheme } from "@/core/domain/theme";
-import { AppError } from "@/core/domain/error";
-import type { MobileInvitationContentSchemaDto } from "@/core/schemas/request/mobileInvitationContent.schema";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import type { MobileInvitationTheme } from "@/domain/theme";
+import { AppError } from "@/domain/error";
+import type { MobileInvitationContentInput } from "@/domain/schemas/mobile-invitation-content";
 import type { MobileInvitationDocument } from "@/models/mobile-invitation.model";
 import { MobileInvitationModel } from "@/models/mobile-invitation.model";
 import { OrderModel } from "@/models/order.model";
@@ -43,7 +43,7 @@ const toContent = (
 });
 
 const toStoredContent = (
-  data: MobileInvitationContentSchemaDto,
+  data: MobileInvitationContentInput,
   theme: MobileInvitationTheme,
 ) => ({
   groom: data.groom,
@@ -84,7 +84,7 @@ const requireOwnedEligibleOrder = async (orderId: string, userId: string) => {
 const saveMobileInvitationForOrder = async (
   orderId: string,
   userId: string,
-  data: MobileInvitationContentSchemaDto,
+  data: MobileInvitationContentInput,
 ): Promise<MobileInvitationDocument> => {
   await dbConnect();
   if (
@@ -133,7 +133,7 @@ const saveMobileInvitationForOrder = async (
 
 const saveMobileInvitationForCurrentUser = async (
   orderId: string,
-  data: MobileInvitationContentSchemaDto,
+  data: MobileInvitationContentInput,
 ): Promise<MobileInvitationDocument> => {
   const { userId } = await requireAuth();
   return saveMobileInvitationForOrder(orderId, userId, data);

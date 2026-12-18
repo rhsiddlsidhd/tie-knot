@@ -5,7 +5,7 @@ import {
   CardTitle,
 } from "@/ui/components/ui/card";
 import { InputField } from "@/ui/components/organisms/InputField";
-import type { BuyerInfo } from "@/core/schemas/request/order.schema";
+import type { BuyerInfo } from "@/domain/schemas/order";
 
 interface BuyerInfoCardProps {
   step: number;

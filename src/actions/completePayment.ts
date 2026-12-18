@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { completePaymentService } from "@/services/payment";
-import type { PayStatus } from "@/core/domain/payment";
+import type { PayStatus } from "@/domain/payment";
 import { actionError } from "@/boundary";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 const completePayment = async (
   paymentId: string,

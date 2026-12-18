@@ -1,6 +1,6 @@
 "use client";
 import { fetcher } from "@/ui/fetcher";
-import type { MobileInvitationEditor } from "@/core/domain/mobile-invitation";
+import type { MobileInvitationEditor } from "@/domain/mobile-invitation";
 import useSWR from "swr";
 
 const useFetchMobileInvitation = (orderId?: string) => {

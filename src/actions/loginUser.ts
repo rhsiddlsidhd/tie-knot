@@ -1,11 +1,11 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { LoginSchema } from "@/core/schemas/request/login.schema";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { loginSchema } from "@/domain/schemas/login";
 import { loginUserService } from "@/services/auth";
-import type { UserRole } from "@/core/domain/user";
+import type { UserRole } from "@/domain/user";
 import { actionError } from "@/boundary";
 
 const loginUser = async (
@@ -28,7 +28,7 @@ const loginUser = async (
     };
   }
 
-  const parsed = validateAndFlatten(LoginSchema, data);
+  const parsed = validateAndFlatten(loginSchema, data);
 
   if (!parsed.success) {
     return {

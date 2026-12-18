@@ -1,10 +1,10 @@
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
-import type { Product } from "@/core/domain/product";
-import type { SubCategory } from "@/core/domain/product-category";
-import { ROUTES } from "@/core/domain/routes";
-import { SUB_CATEGORY_LABELS } from "@/core/domain/product-category";
-import { calculatePrice, formatDiscountLabel } from "@/core/utils/price";
+import type { Product } from "@/domain/product";
+import type { SubCategory } from "@/domain/product-category";
+import { ROUTES } from "@/domain/route";
+import { SUB_CATEGORY_LABELS } from "@/domain/product-category";
+import { calculatePrice, formatDiscountLabel } from "@/domain/price";
 import { Badge } from "@/ui/components/ui/badge";
 import { CardAction, CardFooter, CardHeader } from "@/ui/components/ui/card";
 import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";

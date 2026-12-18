@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { initialFilterState } from "@/ui/context/productFilter/reducer";
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({

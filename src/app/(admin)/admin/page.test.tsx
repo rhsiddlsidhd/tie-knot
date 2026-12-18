@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
-import type { DashboardStats } from "@/core/domain/dashboard";
+import type { DashboardStats } from "@/domain/dashboard";
 
 const { verifySessionMock, getDashboardStatsServiceMock } = vi.hoisted(() => ({
   verifySessionMock: vi.fn(),

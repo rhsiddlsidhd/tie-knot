@@ -5,11 +5,8 @@ import useSWRInfinite from "swr/infinite";
 import { fetcher } from "@/ui/fetcher";
 import { usePremiumFeature } from "@/ui/hooks/usePremiumFeatures";
 import { ProductCatalog } from "./ProductCatalog";
-import type { PublicProductListPage } from "@/core/domain/product";
-import type {
-  ProductCategory,
-  SubCategory,
-} from "@/core/domain/product-category";
+import type { PublicProductListPage } from "@/domain/product";
+import type { ProductCategory, SubCategory } from "@/domain/product-category";
 
 const buildKey = ({
   category,

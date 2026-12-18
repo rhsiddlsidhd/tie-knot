@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { Announcement } from "@/core/domain/announcement";
+import type { Announcement } from "@/domain/announcement";
 import { useIntervalIndex } from "@/ui/hooks/useIntervalIndex";
 
 interface AnnouncementBarProps {

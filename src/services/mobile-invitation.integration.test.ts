@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
 import { dbConnect } from "@/db/connect";
 import { MobileInvitationModel } from "@/models/mobile-invitation.model";
 import { OrderModel } from "@/models/order.model";

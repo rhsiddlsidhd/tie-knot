@@ -9,8 +9,8 @@ import {
 } from "@test/support/factories/premium-feature";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { AppError } from "@/core/domain/error";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { AppError } from "@/domain/error";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import {
   ProductModel,
   MobileInvitationProductModel,

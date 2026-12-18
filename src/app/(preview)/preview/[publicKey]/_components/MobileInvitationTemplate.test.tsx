@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 
 // MobileInvitationTemplate은 여러 실제 섹션 컴포넌트를 조합만 하는 최상위
 // 템플릿이다 — 각 하위 섹션 자체의 behavior(데이터 렌더링, interaction)는

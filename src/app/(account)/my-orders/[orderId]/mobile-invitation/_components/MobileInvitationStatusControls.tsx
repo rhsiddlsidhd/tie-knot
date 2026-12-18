@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { setMobileInvitationStatus } from "@/actions/setMobileInvitationStatus";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 import { Button } from "@/ui/components/ui/button";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 

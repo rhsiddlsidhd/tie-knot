@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { NavigationGroup } from "@/core/domain/navigation";
+import type { NavigationGroup } from "@/domain/navigation";
 import { CategoryNavigationGroup } from "./CategoryNavigationGroup";
 import {
   NavigationMenu,
@@ -13,19 +13,16 @@ const items: NavigationGroup[] = [
   {
     id: "mobile-invitation",
     label: "모바일초대장",
-    icon: null,
     submenu: [
       {
         id: "mobile-invitation-all",
         label: "전체보기",
         href: "/products/mobile-invitation",
-        icon: null,
       },
       {
         id: "wedding",
         label: "청첩장",
         href: "/products/mobile-invitation/wedding",
-        icon: null,
       },
     ],
   },

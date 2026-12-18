@@ -13,8 +13,8 @@ import { buildPremiumFeatureDocumentInput } from "@test/support/factories/premiu
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { EXPIRED_ORDER_BATCH_LIMIT } from "@/core/domain/order";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { EXPIRED_ORDER_BATCH_LIMIT } from "@/domain/order";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import type { FeatureDocument } from "@/models/feature.model";
 import { FeatureModel } from "@/models/feature.model";
 import { MobileInvitationModel } from "@/models/mobile-invitation.model";

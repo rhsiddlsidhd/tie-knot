@@ -14,7 +14,7 @@ import {
   ADMIN_USER_SORT_KEYS,
   ADMIN_USER_STATUS_FILTERS,
   USER_ROLES,
-} from "@/core/domain/user";
+} from "@/domain/user";
 import { AdminUsersTable } from "./AdminUsersTable";
 
 const buildTable = (overrides: Record<string, unknown> = {}) => ({

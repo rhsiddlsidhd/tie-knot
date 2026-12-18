@@ -9,13 +9,10 @@ import {
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ProductFilters } from "./ProductFilters";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
 
-import type {
-  ProductCategory,
-  SubCategory,
-} from "@/core/domain/product-category";
+import type { ProductCategory, SubCategory } from "@/domain/product-category";
 
 interface ProductCatalogProps {
   products: Product[];

@@ -14,9 +14,9 @@ vi.mock("@/actions/updateProductStatus", () => ({
 }));
 
 import { updateProductStatus } from "@/actions/updateProductStatus";
-import type { Product } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
 import { ProductTableRowSelect } from "./ProductTableRowSelect";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildProduct = (overrides?: Partial<Product>): Product => ({
   _id: "507f1f77bcf86cd799439011",

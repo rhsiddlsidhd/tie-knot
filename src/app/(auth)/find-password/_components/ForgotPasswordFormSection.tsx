@@ -4,8 +4,8 @@ import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
 import { requestPasswordReset } from "@/actions/requestPasswordReset";
-import { hasFieldErrors } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
+import { hasFieldErrors } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 const ForgotPasswordFormSection = () => {
   const [state, action, pending] = useActionState<

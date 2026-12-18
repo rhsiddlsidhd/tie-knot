@@ -14,7 +14,7 @@ vi.mock("@/actions/deleteReviewByAdmin", () => ({
   deleteReviewByAdmin: deleteReviewByAdminMock,
 }));
 
-import { ADMIN_REVIEW_SORT_KEYS } from "@/core/domain/review";
+import { ADMIN_REVIEW_SORT_KEYS } from "@/domain/review";
 import { RATING_FILTER_VALUES } from "../_constants/filterOptions";
 import { AdminReviewsTable } from "./AdminReviewsTable";
 

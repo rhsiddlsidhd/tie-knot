@@ -3,19 +3,16 @@ import { Badge } from "@/ui/components/ui/badge";
 import { TableRow, TableCell } from "@/ui/components/ui/table";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
-import type { Product } from "@/core/domain/product";
-import { PRODUCT_STATUS_LABELS } from "@/core/domain/product";
-import { formatKstDate } from "@/core/utils/date";
+import type { Product } from "@/domain/product";
+import { PRODUCT_STATUS_LABELS } from "@/domain/product";
+import { formatKstDate } from "@/lib/date";
 import { ProductTableRowAction } from "./ProductTableRowAction";
 import { ProductTableRowSelect } from "./ProductTableRowSelect";
-import type {
-  ProductCategory,
-  SubCategory,
-} from "@/core/domain/product-category";
+import type { ProductCategory, SubCategory } from "@/domain/product-category";
 import {
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
-} from "@/core/domain/product-category";
+} from "@/domain/product-category";
 
 interface ProductTableRowProps {
   product: Product;

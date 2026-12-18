@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import type { SortState } from "@/core/utils/sort-cycle";
+import type { SortState } from "@/lib/sort-cycle";
 
 import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination";
 import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar";

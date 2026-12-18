@@ -5,17 +5,14 @@ import { TableCell, TableRow } from "@/ui/components/ui/table";
 import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
-import type {
-  AdminOrderListItem,
-  AdminOrderSortKey,
-} from "@/core/domain/order";
+import type { AdminOrderListItem, AdminOrderSortKey } from "@/domain/order";
 import {
   ADMIN_ORDER_SORT_KEYS,
   ORDER_STATUS_BADGE_VARIANTS,
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
-} from "@/core/domain/order";
-import { formatKstDate } from "@/core/utils/date";
+} from "@/domain/order";
+import { formatKstDate } from "@/lib/date";
 import { STATUS_FILTER_OPTIONS } from "../_constants/filterOptions";
 import { ORDER_TABLE_COLUMNS } from "../_constants/tableColumns";
 

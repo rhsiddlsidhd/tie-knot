@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { resolveOrderStatusLabel } from "./orderStatusLabel";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 describe("resolveOrderStatusLabel", () => {
   it("청첩장은 발행 기준 라벨을 쓴다", () => {

@@ -3,8 +3,8 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
-import type { ApiResponse } from "@/core/domain/error";
-import { parseGuestbookFormData } from "@/core/schemas/request/guestbook.schema";
+import type { ApiResponse } from "@/domain/error";
+import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
 import { CreateGuestbookForm } from "./CreateGuestbookForm";
 
 type Props = React.ComponentProps<typeof CreateGuestbookForm>;

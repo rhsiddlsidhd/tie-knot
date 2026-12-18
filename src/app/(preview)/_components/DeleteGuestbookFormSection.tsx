@@ -4,10 +4,10 @@ import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
 import { deleteGuestbook } from "@/actions/deleteGuestbook";
-import type { ApiResponse } from "@/core/domain/error";
-import { ROUTES } from "@/core/domain/routes";
-import { parseDeleteGuestbookFormData } from "@/core/schemas/request/guestbook.schema";
-import { hasFieldErrors } from "@/core/utils/error";
+import type { ApiResponse } from "@/domain/error";
+import { ROUTES } from "@/domain/route";
+import { parseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
+import { hasFieldErrors } from "@/domain/error";
 import { useGuestbookDemo } from "@/ui/context/guestbookDemo/provider";
 import { useGuestbookModalStore } from "@/ui/stores/use-app-store";
 import { DeleteGuestbookForm } from "./DeleteGuestbookForm";

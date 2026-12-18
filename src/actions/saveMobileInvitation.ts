@@ -1,14 +1,14 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import {
   mobileInvitationCacheTag,
   saveMobileInvitationForCurrentUser,
 } from "@/services/mobile-invitation";
 import { actionError } from "@/boundary";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { MobileInvitationContentSchema } from "@/core/schemas/request/mobileInvitationContent.schema";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { mobileInvitationContentSchema } from "@/domain/schemas/mobile-invitation-content";
 
 const saveMobileInvitation = async (
   _prev: null,
@@ -64,7 +64,7 @@ const saveMobileInvitation = async (
     galleryImages: galleryData,
   };
 
-  const parsed = validateAndFlatten(MobileInvitationContentSchema, data);
+  const parsed = validateAndFlatten(mobileInvitationContentSchema, data);
 
   if (!parsed.success) {
     return {

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
-import { MOBILE_INVITATION_THEMES } from "@/core/domain/theme";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
 
 const { notFoundMock } = vi.hoisted(() => ({
   notFoundMock: vi.fn(() => {

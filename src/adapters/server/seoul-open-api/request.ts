@@ -1,7 +1,7 @@
 import "server-only";
 import type * as z from "zod";
-import { AppError } from "@/core/domain/error";
-import { parseSeoulOpenApiResponse } from "@/core/utils/seoul-open-api-parser";
+import { AppError } from "@/domain/error";
+import { parseSeoulOpenApiResponse } from "@/domain/schemas/seoul-open-api";
 
 const fetchSeoulOpenApi = async <T>(
   serviceName: string,

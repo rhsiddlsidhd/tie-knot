@@ -2,7 +2,7 @@
 
 import { logoutService } from "@/services/auth";
 import { actionError } from "@/boundary";
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 
 const logoutUser = async (): Promise<ApiResponse<null>> => {
   try {

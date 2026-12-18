@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 import { toast } from "sonner";
-import type { PayStatus } from "@/core/domain/payment";
+import type { PayStatus } from "@/domain/payment";
 import { useCheckoutData } from "./useCheckoutData";
 
 type State = {

@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/ui/components/ui/button";
 import { CreditCard } from "lucide-react";
 import { useOrderStore } from "@/ui/stores/use-app-store";
-import type { OrderJson } from "@/core/domain/order";
-import type { CheckoutItem } from "@/core/domain/checkout";
-import { ROUTES } from "@/core/domain/routes";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import type { OrderJson } from "@/domain/order";
+import type { CheckoutItem } from "@/domain/checkout";
+import { ROUTES } from "@/domain/route";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { completePayment } from "@/actions/completePayment";
 
 const PaymentButton = ({ order }: { order: OrderJson }) => {

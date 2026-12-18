@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
-import type { CheckoutItem } from "@/core/domain/checkout";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import type { CheckoutItem } from "@/domain/checkout";
 import { useCheckoutData } from "@/ui/hooks/useCheckoutData";
 import { OrderSummary } from "./OrderSummary";
 

@@ -4,11 +4,11 @@ import { memo, type Dispatch } from "react";
 import {
   getCategoryOptions,
   getSubCategoryOptions,
-} from "@/core/utils/category";
-import { getFieldError } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { getMobileInvitationThemeOptions } from "@/core/utils/theme";
+} from "@/domain/product-category";
+import { getFieldError } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
+import type { ProductCategory } from "@/domain/product-category";
+import { getMobileInvitationThemeOptions } from "@/domain/theme";
 import { InputField } from "@/ui/components/organisms/InputField";
 import { SelectField } from "@/ui/components/organisms/SelectField";
 import { TextareaField } from "@/ui/components/organisms/TextareaField";

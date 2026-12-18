@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { MobileInvitationEditor } from "@/core/domain/mobile-invitation";
-import type { BanksResponse } from "@/core/schemas/response/banks.schema";
-import type { SubwayStationsResponse } from "@/core/schemas/response/subway.schema";
+import type { MobileInvitationEditor } from "@/domain/mobile-invitation";
+import type { BanksResponse } from "@/domain/schemas/bank";
+import type { SubwayStationsResponse } from "@/domain/schemas/subway";
 import type { ImageItem } from "@/ui/hooks/useImageList";
 
 // 하위 Section들이 쓰는 외부 SDK 경계(Daum 주소 팝업, Cloudinary 업로드 위젯)만

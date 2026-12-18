@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { DashboardRecentOrder } from "@/core/domain/dashboard";
+import type { DashboardRecentOrder } from "@/domain/dashboard";
 import { RecentOrdersCard } from "./RecentOrdersCard";
 
 const buildOrder = (

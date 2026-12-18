@@ -6,57 +6,53 @@ import type {
   AdminProductSortKey,
   ProductJson,
   ProductStatus,
-} from "@/core/domain/product";
+  AdminProductListPage,
+  PublicProductListPage,
+} from "@/domain/product";
 import type {
   FeatureProductBindingPage,
   FeatureProductBindingSortKey,
-} from "@/core/domain/premium-feature";
-import { FEATURE_PRODUCT_BINDING_SORT_KEYS } from "@/core/domain/premium-feature";
+} from "@/domain/premium-feature";
+import { FEATURE_PRODUCT_BINDING_SORT_KEYS } from "@/domain/premium-feature";
 import { FeatureModel } from "@/models/feature.model";
 import {
   ProductModel,
   MobileInvitationProductModel,
 } from "@/models/product.model";
-import type { ProductDto } from "@/core/schemas/request/product.schema";
+import type { ProductInput } from "@/domain/schemas/product";
 import { dbConnect } from "@/db/connect";
-import { calculatePrice } from "@/core/utils/price";
+import { calculatePrice } from "@/domain/price";
 import {
   decodeCursor,
   encodeCursor,
   isValidPageLimit,
-} from "@/core/utils/cursor";
-import { escapeRegExp } from "@/core/utils/escape-regexp";
+  DEFAULT_PAGE_SIZE,
+} from "@/domain/cursor";
+import { escapeRegExp } from "@/lib/escape-reg-exp";
 import {
   findProductCategoriesByTerm,
   findSubCategoriesByTerm,
-} from "@/core/utils/category";
-import { AppError } from "@/core/domain/error";
-import type {
-  AdminProductListPage,
-  PublicProductListPage,
-} from "@/core/domain/product";
-import type {
-  AvailableSubCategory,
-  ProductCategory,
-} from "@/core/domain/product-category";
-import type { MobileInvitationTheme } from "@/core/domain/theme";
-import { DEFAULT_PAGE_SIZE } from "@/core/domain/cursor";
-import {
   MOBILE_INVITATION_CATEGORY,
   PRODUCT_CATEGORIES,
   SUB_CATEGORY_MAP,
-} from "@/core/domain/product-category";
+} from "@/domain/product-category";
+import { AppError } from "@/domain/error";
+import type {
+  AvailableSubCategory,
+  ProductCategory,
+} from "@/domain/product-category";
+import type { MobileInvitationTheme } from "@/domain/theme";
 import {
   ADMIN_PRODUCT_SORT_KEYS,
   POPULAR_PRODUCTS_LIMIT,
-} from "@/core/domain/product";
+} from "@/domain/product";
 import type { Model, Types } from "mongoose";
 import mongoose from "mongoose";
 import { requireAdmin, requireAuth } from "./auth";
 import { deleteProductAsset } from "@/adapters/server/cloudinary/cleanup";
 import { extractPublicId } from "@/adapters/server/cloudinary/publicId";
 
-type ProductUploadInput = ProductDto & {
+type ProductUploadInput = ProductInput & {
   previewUrl?: string;
   currentPreviewUrl?: string;
 };
@@ -156,7 +152,7 @@ const getProductOrderTermsService = async (
 
 // 상품생성
 const createProductService = async (
-  data: Omit<ProductDto, "thumbnail" | "images"> & {
+  data: Omit<ProductInput, "thumbnail" | "images"> & {
     thumbnail: string;
     images: string[];
     authorId: string;
@@ -734,7 +730,7 @@ const getPopularProductsService = async (
 // 상품 업데이트
 const updateProductService = async (
   productId: string,
-  data: Partial<Omit<ProductDto, "thumbnail" | "images">> & {
+  data: Partial<Omit<ProductInput, "thumbnail" | "images">> & {
     thumbnail?: string;
     images?: string[];
     previewUrl?: string;

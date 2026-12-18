@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { DeleteGuestbookForm } from "./DeleteGuestbookForm";
 
 type Props = React.ComponentProps<typeof DeleteGuestbookForm>;

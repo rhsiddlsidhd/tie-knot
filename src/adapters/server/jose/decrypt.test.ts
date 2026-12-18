@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SignJWT } from "jose";
 import { decrypt } from "./decrypt";
 import { ENTRY_ENCODED_KEY, JWT_ENCODED_KEY } from "./config";
-import { AppError } from "@/core/domain/error";
+import { AppError } from "@/domain/error";
 
 const signToken = (
   key: Uint8Array,

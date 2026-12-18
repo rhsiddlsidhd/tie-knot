@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 
 import { createPremiumFeature } from "@/actions/createPremiumFeature";
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import { PremiumFeatureRegistrationForm } from "./PremiumFeatureRegistrationForm";
 const PremiumFeatureRegistrationFormSection = () => {
   const [state, action, pending] = useActionState<

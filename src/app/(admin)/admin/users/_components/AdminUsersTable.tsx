@@ -5,13 +5,13 @@ import { TableCell, TableRow } from "@/ui/components/ui/table";
 import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";
-import type { AdminUserListItem, AdminUserSortKey } from "@/core/domain/user";
+import type { AdminUserListItem, AdminUserSortKey } from "@/domain/user";
 import {
   ADMIN_USER_SORT_KEYS,
   ADMIN_USER_STATUS_FILTERS,
   USER_ROLES,
-} from "@/core/domain/user";
-import { formatKstDate } from "@/core/utils/date";
+} from "@/domain/user";
+import { formatKstDate } from "@/lib/date";
 import {
   ROLE_FILTER_OPTIONS,
   STATUS_FILTER_OPTIONS,

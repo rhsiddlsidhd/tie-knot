@@ -1,12 +1,12 @@
 "use server";
 
-import type { ApiResponse } from "@/core/domain/error";
+import type { ApiResponse } from "@/domain/error";
 import {
   attachPremiumFeatureToProductService,
   detachPremiumFeatureFromProductService,
 } from "@/services/product";
 import { actionError } from "@/boundary";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 import { revalidatePath } from "next/cache";
 

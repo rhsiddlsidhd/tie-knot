@@ -1,6 +1,6 @@
 "use client";
 
-import { NAVIGATION_LABEL_BY_HREF } from "@/core/domain/navigation";
+import { NAVIGATION_LABEL_BY_HREF } from "@/domain/navigation";
 import {
   Breadcrumb,
   BreadcrumbItem,

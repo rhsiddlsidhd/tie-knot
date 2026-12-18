@@ -30,6 +30,16 @@ describe("SidebarNavigationMenu", () => {
     );
   });
 
+  it("관리자 링크와 그룹에 해당 메뉴 아이콘을 표시한다", () => {
+    renderMenu("ADMIN");
+    expect(
+      screen.getByRole("link", { name: "대시보드" }).querySelector("svg"),
+    ).toHaveClass("lucide-layout-dashboard");
+    expect(
+      screen.getByRole("button", { name: "상품 관리" }).querySelector("svg"),
+    ).toHaveClass("lucide-package");
+  });
+
   it("그룹 메뉴는 기본으로 접혀 있다", () => {
     renderMenu("ADMIN");
 

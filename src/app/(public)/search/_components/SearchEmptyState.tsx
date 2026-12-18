@@ -8,8 +8,8 @@ import {
   EmptyDescription,
   EmptyContent,
 } from "@/ui/components/ui/empty";
-import { ROUTES } from "@/core/domain/routes";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { ROUTES } from "@/domain/route";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const SearchEmptyState = ({ query }: { query: string }) => {
   return (
