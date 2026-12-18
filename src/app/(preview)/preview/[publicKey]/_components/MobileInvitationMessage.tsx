@@ -1,11 +1,9 @@
 "use client";
 
 import { Button } from "@/ui/components/ui/button";
-import {
-  TypographyP,
-  TypographyLarge,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyP } from "@/ui/components/atoms/TypographyP";
+import { TypographyLarge } from "@/ui/components/atoms/TypographyLarge";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Separator } from "@/ui/components/ui/separator";
 import { EyebrowSection } from "./EyebrowSection";
 

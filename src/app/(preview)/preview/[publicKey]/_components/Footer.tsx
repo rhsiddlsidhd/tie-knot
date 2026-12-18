@@ -1,7 +1,5 @@
-import {
-  TypographyMuted,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 const Footer = ({ children }: { children: React.ReactNode }) => {
   return (
     <footer className="relative min-h-[60vh] py-12 text-center">

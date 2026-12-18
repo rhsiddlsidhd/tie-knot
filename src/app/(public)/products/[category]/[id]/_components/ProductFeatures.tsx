@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import { Button } from "@/ui/components/ui/button";
 import { Card } from "@/ui/components/ui/card";
-import {
-  TypographyH2,
-  TypographyH3,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
+import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import type { PremiumFeature } from "@/core/domain/premium-feature";
 import clsx from "clsx";
 import {

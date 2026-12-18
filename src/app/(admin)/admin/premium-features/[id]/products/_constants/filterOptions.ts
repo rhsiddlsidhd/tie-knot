@@ -1,5 +1,5 @@
 import type { FeatureProductBindingStatusFilter } from "@/core/domain/premium-feature";
-import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect/FilterSelect";
+import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect";
 
 const ATTACHED_FILTER_OPTIONS: ReadonlyArray<
   FilterSelectOption<FeatureProductBindingStatusFilter>

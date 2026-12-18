@@ -11,10 +11,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/ui/components/ui/collapsible";
-import {
-  TypographyH3,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
 import { BankField } from "@/ui/components/organisms/BankField";
 import { InputField } from "@/ui/components/organisms/InputField";

@@ -1,5 +1,5 @@
 import type { AdminUserStatusFilter, UserRole } from "@/core/domain/user";
-import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect/FilterSelect";
+import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect";
 import { USER_ROLE_LABELS } from "@/app/(admin)/admin/users/_constants/labels";
 
 const ROLE_FILTER_OPTIONS: ReadonlyArray<FilterSelectOption<UserRole>> = [

@@ -18,10 +18,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/ui/components/ui/tabs";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
 const notifyPreparing = () =>
   toast.message("설정 저장 기능은 준비 중입니다 — 실제로 저장되지 않습니다.");

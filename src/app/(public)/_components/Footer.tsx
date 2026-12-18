@@ -1,8 +1,6 @@
 import Link from "next/link";
-import {
-  TypographyH4,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { ROUTES } from "@/core/domain/routes";
 import {
   PRODUCT_CATEGORIES,

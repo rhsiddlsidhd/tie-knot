@@ -1,10 +1,8 @@
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import { Badge } from "@/ui/components/ui/badge";
 import { TableRow, TableCell } from "@/ui/components/ui/table";
-import {
-  TypographyMuted,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import type { Product } from "@/core/domain/product";
 import { PRODUCT_STATUS_LABELS } from "@/core/domain/product";
 import { formatKstDate } from "@/core/utils/date";

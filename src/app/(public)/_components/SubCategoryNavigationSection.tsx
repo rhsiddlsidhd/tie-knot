@@ -1,6 +1,6 @@
 "use client";
 
-import { TypographyH2 } from "@/ui/components/atoms/typography";
+import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { CarouselList } from "@/ui/components/molecules/CarouselList";
 import type { AvailableSubCategory } from "@/core/domain/product-category";
 import { buildAllSubCategoryPairs } from "@/core/utils/navigation";

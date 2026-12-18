@@ -2,10 +2,8 @@
 
 import { Button } from "@/ui/components/ui/button";
 import { Card } from "@/ui/components/ui/card";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";

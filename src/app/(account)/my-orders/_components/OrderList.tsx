@@ -4,7 +4,7 @@ import useSWRInfinite from "swr/infinite";
 import { Inbox } from "lucide-react";
 import { Button } from "@/ui/components/ui/button";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import {
   Empty,
   EmptyHeader,

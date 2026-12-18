@@ -1,10 +1,8 @@
 import type { PremiumFeature } from "@/core/domain/premium-feature";
 import { ROUTES } from "@/core/domain/routes";
 import { Button } from "@/ui/components/ui/button";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 

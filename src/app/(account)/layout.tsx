@@ -2,7 +2,7 @@
 
 import { SidebarProvider } from "@/ui/components/ui/sidebar";
 import { SidebarToggle } from "@/ui/components/organisms/SidebarToggle";
-import { AppSidebar } from "@/ui/components/organisms/AppSidebar/AppSidebar";
+import { AppSidebar } from "@/ui/components/organisms/AppSidebar";
 import { usePathname } from "next/navigation";
 
 const Layout = ({ children }: { children: React.ReactNode }) => {

@@ -3,10 +3,8 @@ import { PAGE_TITLE } from "@/core/domain/page";
 import { isPageTitle } from "@/core/utils/page";
 import { usePathname } from "next/navigation";
 import React from "react";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 const PageTitle = () => {
   const pathname = usePathname();
   const key = pathname.replace("/", "");

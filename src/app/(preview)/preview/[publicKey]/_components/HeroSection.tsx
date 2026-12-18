@@ -3,11 +3,9 @@ import { formatInTimeZone } from "date-fns-tz";
 import { ko } from "date-fns/locale";
 
 import type { HeroSectionProps } from "../_utils/heroSection.mapper";
-import { AppImage } from "@/ui/components/atoms/app-image";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { AppImage } from "@/ui/components/atoms/AppImage";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ScrollIndicator } from "./ScrollIndicator";
 const HeroSection = ({
   groomName,

@@ -3,10 +3,8 @@ import { ROUTES } from "@/core/domain/routes";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 import { Card, CardContent } from "@/ui/components/ui/card";
 import { Spinner } from "@/ui/components/ui/spinner";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
 interface PaymentResultTemplateProps {
   errorMessage: string | null;

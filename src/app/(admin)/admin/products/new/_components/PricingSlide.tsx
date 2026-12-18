@@ -6,7 +6,7 @@ import type { PremiumFeature } from "@/core/domain/premium-feature";
 import { getFieldError } from "@/core/utils/error";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/ui/components/ui/field";
-import { TypographyH4 } from "@/ui/components/atoms/typography";
+import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
 import { DiscountField } from "@/ui/components/organisms/DiscountField";
 import { InputField } from "@/ui/components/organisms/InputField";
 import { SwitchField } from "@/ui/components/organisms/SwitchField";

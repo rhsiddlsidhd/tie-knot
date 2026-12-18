@@ -7,7 +7,7 @@ import {
   useProductFilter,
 } from "@/ui/context/productFilter/provider";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ProductFilters } from "./ProductFilters";
 import type { Product } from "@/core/domain/product";
 import type { PremiumFeature } from "@/core/domain/premium-feature";

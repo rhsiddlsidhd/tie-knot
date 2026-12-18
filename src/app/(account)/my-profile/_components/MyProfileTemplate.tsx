@@ -1,10 +1,8 @@
 "use client";
 
 import { Button } from "@/ui/components/ui/button";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { BasicInfoForm } from "./BasicInfoForm";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { Camera } from "lucide-react";

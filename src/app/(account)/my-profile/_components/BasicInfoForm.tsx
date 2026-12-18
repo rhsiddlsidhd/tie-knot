@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
 import { InputField } from "@/ui/components/organisms/InputField";
 import clsx from "clsx";

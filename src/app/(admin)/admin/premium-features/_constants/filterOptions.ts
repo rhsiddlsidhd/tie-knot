@@ -1,5 +1,5 @@
 import type { AdminPremiumFeatureStatusFilter } from "@/core/domain/premium-feature";
-import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect/FilterSelect";
+import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect";
 
 const STATUS_FILTER_OPTIONS: ReadonlyArray<
   FilterSelectOption<AdminPremiumFeatureStatusFilter>

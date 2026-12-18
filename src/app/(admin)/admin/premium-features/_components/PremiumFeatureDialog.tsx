@@ -1,6 +1,6 @@
 import { Button } from "@/ui/components/ui/button";
 import { DialogFooter } from "@/ui/components/ui/dialog";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Field, FieldLabel, FieldError } from "@/ui/components/ui/field";
 import {
   InputGroup,

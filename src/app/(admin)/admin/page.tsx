@@ -7,7 +7,7 @@ import { DashboardStatCard } from "./_components/DashboardStatCard";
 import { RecentOrdersCard } from "./_components/RecentOrdersCard";
 import { NAVIGATION_LABEL_BY_HREF } from "@/core/domain/navigation";
 import { ROUTES } from "@/core/domain/routes";
-import { ListPage } from "@/ui/components/templates/ListPage/ListPage";
+import { ListPage } from "@/ui/components/templates/ListPage";
 import { formatSignedPercent } from "./_utils/percent";
 import { formatPriceWithComma } from "@/core/utils/price";
 

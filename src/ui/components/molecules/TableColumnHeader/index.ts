@@ -1,1 +1,0 @@
-export { TableColumnHeader } from "./TableColumnHeader";

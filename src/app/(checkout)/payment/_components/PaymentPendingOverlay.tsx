@@ -1,8 +1,6 @@
 import { Spinner } from "@/ui/components/ui/spinner";
-import {
-  TypographyLarge,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyLarge } from "@/ui/components/atoms/TypographyLarge";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 interface PaymentPendingOverlayProps {
   visible: boolean;
 }

@@ -1,10 +1,8 @@
 import { format } from "date-fns";
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import {
-  TypographyH2,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
 import type { ReviewListPage, ReviewSortType } from "@/core/domain/review";
 import { REVIEW_SORT_KEYS, REVIEW_SORT_OPTIONS } from "@/core/domain/review";

@@ -7,10 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
