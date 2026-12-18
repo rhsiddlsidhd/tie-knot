@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { searchProductsService } from "@/services/product";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { searchProductsService } from "@/server/data/product";
 import type { ProductResponse } from "@/domain/schemas/product";
 import { productSearchRequestSchema } from "@/domain/schemas/product-search";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";

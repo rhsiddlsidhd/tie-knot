@@ -17,7 +17,7 @@
 //    (01_api_contract.md §3, §4의 계약을 실행으로 확인).
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
-import type * as ProductServiceModule from "@/services/product";
+import type * as ProductServiceModule from "@/server/data/product";
 import { dbConnect } from "@/server/db/connect";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
@@ -27,7 +27,7 @@ import { ProductModel } from "@/server/db/product";
 // 있게 하고, 기본 동작은 실제 구현(actual)을 그대로 위임한다 — 그 외
 // createProductService/updateProductLikeService/getProductService는 실제
 // 구현 그대로(spread) 둔다.
-vi.mock("@/services/product", async (importOriginal) => {
+vi.mock("@/server/data/product", async (importOriginal) => {
   const actual = await importOriginal<typeof ProductServiceModule>();
   return {
     ...actual,
@@ -39,7 +39,7 @@ import {
   createProductService,
   getPopularProductsService,
   updateProductLikeService,
-} from "@/services/product";
+} from "@/server/data/product";
 import page from "@/app/(public)/page";
 
 // product.integration.test.ts와 동일한 헬퍼.

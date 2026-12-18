@@ -7,10 +7,10 @@ const { verifySessionMock, getDashboardStatsServiceMock } = vi.hoisted(() => ({
   getDashboardStatsServiceMock: vi.fn(),
 }));
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
-vi.mock("@/services/dashboard", () => ({
+vi.mock("@/server/data/dashboard", () => ({
   getDashboardStatsService: getDashboardStatsServiceMock,
 }));
 

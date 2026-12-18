@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { DollarSign, Package, ShoppingCart, Users } from "lucide-react";
-import { verifySession } from "@/services/auth";
-import { getDashboardStatsService } from "@/services/dashboard";
+import { verifySession } from "@/server/data/auth";
+import { getDashboardStatsService } from "@/server/data/dashboard";
 import { DashboardStatCard } from "./_components/DashboardStatCard";
 import { RecentOrdersCard } from "./_components/RecentOrdersCard";
 import { NAVIGATION_LABEL_BY_HREF } from "@/domain/navigation";

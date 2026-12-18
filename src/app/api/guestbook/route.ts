@@ -1,9 +1,9 @@
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
 import type { GuestbookListPage } from "@/domain/guestbook";
 import { AppError } from "@/domain/error";
-import { getGuestbookService } from "@/services/guestbook";
-import { getAuth } from "@/services/auth";
+import { getGuestbookService } from "@/server/data/guestbook";
+import { getAuth } from "@/server/data/auth";
 import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
 import type { NextRequest } from "next/server";
 

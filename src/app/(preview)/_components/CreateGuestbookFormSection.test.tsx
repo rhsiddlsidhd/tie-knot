@@ -7,14 +7,14 @@ const { refreshMock } = vi.hoisted(() => ({ refreshMock: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
 }));
-vi.mock("@/actions/createGuestbook", () => ({
+vi.mock("@/server/actions/create-guestbook", () => ({
   createGuestbook: vi.fn(),
 }));
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { message: vi.fn(), error: vi.fn() }),
 }));
 
-import { createGuestbook } from "@/actions/createGuestbook";
+import { createGuestbook } from "@/server/actions/create-guestbook";
 import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";

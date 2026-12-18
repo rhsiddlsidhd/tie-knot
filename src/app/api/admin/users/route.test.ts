@@ -4,11 +4,11 @@ import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 import type { AdminUserListPage } from "@/domain/user";
 
-vi.mock("@/services/auth", () => ({ requireAdmin: vi.fn() }));
-vi.mock("@/services/user", () => ({ getAdminUsersPageService: vi.fn() }));
+vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
+vi.mock("@/server/data/user", () => ({ getAdminUsersPageService: vi.fn() }));
 
-import { requireAdmin } from "@/services/auth";
-import { getAdminUsersPageService } from "@/services/user";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminUsersPageService } from "@/server/data/user";
 import { GET } from "./route";
 
 const request = (query = "") =>

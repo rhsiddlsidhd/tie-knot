@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import {
   cancelExpiredAwaitingMobileInvitationOrdersForAllUsers,
   cancelExpiredPendingOrdersForAllUsers,
-} from "@/services/payment";
+} from "@/server/data/payment";
 
 // Vercel Cron이 시크릿을 담은 GET으로 배치를 실행하므로 스케줄러에 처리 결과를 직접 반환한다.
 

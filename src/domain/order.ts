@@ -43,7 +43,7 @@ const ORDER_STATUSES = [
 type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 /** 결제가 이미 반영된 주문 상태 — 매출/결제주문 집계의 모집단이다.
- *  services/payment.ts의 isPaymentAppliedStatus와 같은 정의를 공유한다. */
+ *  server/data/payment.ts의 isPaymentAppliedStatus와 같은 정의를 공유한다. */
 const PAID_ORDER_STATUSES = ["CONFIRMED", "COMPLETED"] as const;
 
 const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {

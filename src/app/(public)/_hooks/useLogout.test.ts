@@ -11,12 +11,12 @@ vi.mock("swr", () => ({ mutate: mutateMock }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock, refresh: refreshMock }),
 }));
-vi.mock("@/actions/logoutUser", () => ({
+vi.mock("@/server/actions/logout-user", () => ({
   logoutUser: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-import { logoutUser } from "@/actions/logoutUser";
+import { logoutUser } from "@/server/actions/logout-user";
 import { toast } from "sonner";
 import { useLogout } from "./useLogout";
 

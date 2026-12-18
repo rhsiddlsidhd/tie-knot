@@ -13,7 +13,7 @@ const {
   setPaymentStatusMock: vi.fn(),
 }));
 
-vi.mock("@/actions/completePayment", () => ({
+vi.mock("@/server/actions/complete-payment", () => ({
   completePayment: completePaymentMock,
 }));
 vi.mock("next/navigation", () => ({

@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 const { verifySessionMock } = vi.hoisted(() => ({
   verifySessionMock: vi.fn(),
 }));
-vi.mock("@/services/auth", () => ({ verifySession: verifySessionMock }));
+vi.mock("@/server/data/auth", () => ({ verifySession: verifySessionMock }));
 vi.mock("./_components/AdminOrdersTable", () => ({
   AdminOrdersTable: () => <div>주문 테이블</div>,
 }));

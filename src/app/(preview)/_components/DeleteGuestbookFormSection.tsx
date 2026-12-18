@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import { deleteGuestbook } from "@/actions/deleteGuestbook";
+import { deleteGuestbook } from "@/server/actions/delete-guestbook";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
 import { parseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";

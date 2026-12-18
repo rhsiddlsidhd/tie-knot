@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { useActionState, useEffect, useReducer } from "react";
-import { updateProduct } from "@/actions/updateProduct";
+import { updateProduct } from "@/server/actions/update-product";
 import type { Product } from "@/domain/product";
 import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/domain/product";
 import { Spinner } from "@/ui/components/ui/spinner";

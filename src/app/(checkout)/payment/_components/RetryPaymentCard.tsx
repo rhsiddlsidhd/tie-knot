@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle } from "lucide-react";
-import type { CreateOrderResult } from "@/actions/createOrder";
+import type { CreateOrderResult } from "@/server/actions/create-order";
 import type { PayStatus } from "@/domain/payment";
 import { Button } from "@/ui/components/ui/button";
 import { TypographyLarge } from "@/ui/components/atoms/TypographyLarge";

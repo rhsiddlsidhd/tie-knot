@@ -6,14 +6,14 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("?t=token-1"),
 }));
 
-vi.mock("@/actions/updateUserPassword", () => ({
+vi.mock("@/server/actions/update-user-password", () => ({
   updateUserPassword: vi.fn(),
 }));
-vi.mock("@/actions/clearUserEmailCookie", () => ({
+vi.mock("@/server/actions/clear-user-email-cookie", () => ({
   clearUserEmailCookie: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { clearUserEmailCookie } from "@/actions/clearUserEmailCookie";
+import { clearUserEmailCookie } from "@/server/actions/clear-user-email-cookie";
 import { UpdatePasswordFormSection } from "./UpdatePasswordFormSection";
 
 describe("UpdatePasswordFormSection", () => {

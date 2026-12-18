@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { saveMobileInvitation } from "@/actions/saveMobileInvitation";
+import { saveMobileInvitation } from "@/server/actions/save-mobile-invitation";
 
 import type { ApiResponse } from "@/domain/error";
 import { useImageUpload } from "./useImageUpload";

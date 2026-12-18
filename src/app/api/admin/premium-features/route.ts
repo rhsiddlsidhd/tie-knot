@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
+import type { ApiRouteResponse } from "@/server/http/response";
 import type { AdminPremiumFeatureListPage } from "@/domain/premium-feature";
-import { routeError, routeSuccess } from "@/boundary";
+import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
 import { adminPremiumFeatureListRequestSchema } from "@/domain/schemas/admin-premium-feature-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
-import { requireAdmin } from "@/services/auth";
-import { getAdminPremiumFeaturesPageService } from "@/services/premiumFeature";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminPremiumFeaturesPageService } from "@/server/data/premium-feature";
 
 const GET = async (
   request: NextRequest,

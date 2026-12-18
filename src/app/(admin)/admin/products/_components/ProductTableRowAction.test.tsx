@@ -9,19 +9,19 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
 }));
 
-vi.mock("@/actions/deleteProduct", () => ({
+vi.mock("@/server/actions/delete-product", () => ({
   deleteProduct: vi.fn(),
 }));
-vi.mock("@/actions/restoreProduct", () => ({
+vi.mock("@/server/actions/restore-product", () => ({
   restoreProduct: vi.fn(),
 }));
-vi.mock("@/actions/permanentlyDeleteProduct", () => ({
+vi.mock("@/server/actions/permanently-delete-product", () => ({
   permanentlyDeleteProduct: vi.fn(),
 }));
 
-import { deleteProduct } from "@/actions/deleteProduct";
-import { restoreProduct } from "@/actions/restoreProduct";
-import { permanentlyDeleteProduct } from "@/actions/permanentlyDeleteProduct";
+import { deleteProduct } from "@/server/actions/delete-product";
+import { restoreProduct } from "@/server/actions/restore-product";
+import { permanentlyDeleteProduct } from "@/server/actions/permanently-delete-product";
 import type { Product } from "@/domain/product";
 import { ProductTableRowAction } from "./ProductTableRowAction";
 import type { ProductTableRowProps } from "./ProductTableRow";

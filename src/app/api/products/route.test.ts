@@ -4,11 +4,11 @@ import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 import type { PublicProductListPage } from "@/domain/product";
 
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/product", () => ({
   getPublicProductsPageService: vi.fn(),
 }));
 
-import { getPublicProductsPageService } from "@/services/product";
+import { getPublicProductsPageService } from "@/server/data/product";
 import { GET } from "./route";
 
 const buildRequest = (query: string) =>

@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
-import { getOwnedOrderDetail } from "@/services/order";
-import { verifySession } from "@/services/auth";
+import { getOwnedOrderDetail } from "@/server/data/order";
+import { verifySession } from "@/server/data/auth";
 import { AppError } from "@/domain/error";
 import { OrderDetailTemplate } from "@/app/(account)/my-orders/[orderId]/_components/OrderDetailTemplate";
 

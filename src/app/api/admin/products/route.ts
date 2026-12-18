@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
+import type { ApiRouteResponse } from "@/server/http/response";
 import type { AdminProductListPage } from "@/domain/product";
-import { routeError, routeSuccess } from "@/boundary";
+import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
 import { adminProductListRequestSchema } from "@/domain/schemas/admin-product-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
-import { requireAdmin } from "@/services/auth";
-import { getAdminProductsPageService } from "@/services/product";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminProductsPageService } from "@/server/data/product";
 
 const GET = async (
   request: NextRequest,

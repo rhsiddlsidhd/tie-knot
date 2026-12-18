@@ -1,9 +1,12 @@
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { createUploadSignatureForCurrentUser } from "@/services/upload";
-import type { UploadSignature } from "@/server/integrations/cloudinary/sign-upload-request";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { createUploadSignatureForCurrentUser } from "@/server/data/upload";
 import { AppError } from "@/domain/error";
+
+type UploadSignature = Awaited<
+  ReturnType<typeof createUploadSignatureForCurrentUser>
+>;
 
 type UploadSignatureRequestBody = {
   folder?: string;

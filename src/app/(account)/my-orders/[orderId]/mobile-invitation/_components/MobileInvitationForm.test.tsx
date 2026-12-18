@@ -24,7 +24,7 @@ vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: toastErrorMock },
 }));
 
-vi.mock("@/actions/saveMobileInvitation", () => ({
+vi.mock("@/server/actions/save-mobile-invitation", () => ({
   saveMobileInvitation: saveMobileInvitationMock,
 }));
 

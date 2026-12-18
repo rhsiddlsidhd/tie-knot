@@ -1,8 +1,8 @@
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { getOrdersPageForUser } from "@/services/order";
-import { requireAuth } from "@/services/auth";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { getOrdersPageForUser } from "@/server/data/order";
+import { requireAuth } from "@/server/data/auth";
 import { orderListRequestSchema } from "@/domain/schemas/order-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import type { OrderListPage } from "@/domain/order";

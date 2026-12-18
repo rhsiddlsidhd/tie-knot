@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
-import type { CreateOrderResult } from "@/actions/createOrder";
+import type { CreateOrderResult } from "@/server/actions/create-order";
 
 const { requestPaymentMock } = vi.hoisted(() => ({
   requestPaymentMock: vi.fn(),
@@ -10,7 +10,7 @@ vi.mock("@/adapters/browser/portone/request-payment", () => ({
   requestPayment: requestPaymentMock,
 }));
 
-vi.mock("@/actions/completePayment", () => ({
+vi.mock("@/server/actions/complete-payment", () => ({
   completePayment: vi.fn(),
 }));
 
@@ -32,7 +32,7 @@ vi.mock("@/ui/stores/use-app-store", async () => {
   return { useOrderStore };
 });
 
-import { completePayment } from "@/actions/completePayment";
+import { completePayment } from "@/server/actions/complete-payment";
 import { useOrderStore } from "@/ui/stores/use-app-store";
 import { usePortOnePayment } from "./usePortOnePayment";
 

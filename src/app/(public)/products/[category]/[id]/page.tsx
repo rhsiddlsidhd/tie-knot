@@ -2,10 +2,10 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import { ProductDetailTemplate } from "@/app/(public)/products/[category]/[id]/_components/ProductDetailTemplate";
-import { getAuth } from "@/services/auth";
-import { getPremiumFeatureService } from "@/services/premiumFeature";
-import { getProductReviewsPageService } from "@/services/review";
-import { getProductService } from "@/services/product";
+import { getAuth } from "@/server/data/auth";
+import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { getProductReviewsPageService } from "@/server/data/review";
+import { getProductService } from "@/server/data/product";
 import { productReviewListRequestSchema } from "@/domain/schemas/product-review-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 

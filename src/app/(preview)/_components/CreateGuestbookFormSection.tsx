@@ -4,7 +4,7 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { createGuestbook } from "@/actions/createGuestbook";
+import { createGuestbook } from "@/server/actions/create-guestbook";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
 import { parseGuestbookFormData } from "@/domain/schemas/guestbook";

@@ -9,7 +9,7 @@ const { getPopularProductsServiceMock, getAvailableSubCategoriesServiceMock } =
     getAvailableSubCategoriesServiceMock: vi.fn(),
   }));
 
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/product", () => ({
   getPopularProductsService: getPopularProductsServiceMock,
   getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
 }));

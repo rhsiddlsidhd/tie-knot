@@ -4,16 +4,16 @@ import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 import type { OrderListPage } from "@/domain/order";
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   requireAuth: vi.fn(),
 }));
 
-vi.mock("@/services/order", () => ({
+vi.mock("@/server/data/order", () => ({
   getOrdersPageForUser: vi.fn(),
 }));
 
-import { requireAuth } from "@/services/auth";
-import { getOrdersPageForUser } from "@/services/order";
+import { requireAuth } from "@/server/data/auth";
+import { getOrdersPageForUser } from "@/server/data/order";
 import { GET } from "./route";
 
 const buildRequest = (query: string) =>

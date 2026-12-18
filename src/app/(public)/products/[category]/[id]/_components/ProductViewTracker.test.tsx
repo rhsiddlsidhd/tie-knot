@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 
-vi.mock("@/actions/incrementProductViews", () => ({
+vi.mock("@/server/actions/increment-product-views", () => ({
   incrementProductViews: vi.fn(),
 }));
 
-import { incrementProductViews } from "@/actions/incrementProductViews";
+import { incrementProductViews } from "@/server/actions/increment-product-views";
 import { ProductViewTracker } from "./ProductViewTracker";
 
 describe("ProductViewTracker", () => {

@@ -6,7 +6,7 @@ import type { AvailableSubCategory } from "@/domain/product-category";
 import {
   getAvailableSubCategoriesService,
   getPopularProductsService,
-} from "@/services/product";
+} from "@/server/data/product";
 
 const page = async () => {
   // 카테고리 둘러보기는 헤더 nav와 같은 조회를 쓴다 — 공개 상품이 없는

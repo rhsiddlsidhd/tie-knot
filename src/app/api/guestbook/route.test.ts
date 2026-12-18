@@ -3,11 +3,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 
-vi.mock("@/services/guestbook", () => ({ getGuestbookService: vi.fn() }));
-vi.mock("@/services/auth", () => ({ getAuth: vi.fn() }));
+vi.mock("@/server/data/guestbook", () => ({ getGuestbookService: vi.fn() }));
+vi.mock("@/server/data/auth", () => ({ getAuth: vi.fn() }));
 
-import { getGuestbookService } from "@/services/guestbook";
-import { getAuth } from "@/services/auth";
+import { getGuestbookService } from "@/server/data/guestbook";
+import { getAuth } from "@/server/data/auth";
 import { GET } from "./route";
 
 const buildRequest = (query: Record<string, string> = {}): NextRequest => {

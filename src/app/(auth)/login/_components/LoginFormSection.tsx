@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { mutate } from "swr";
 import { toast } from "sonner";
 
-import { loginUser } from "@/actions/loginUser";
+import { loginUser } from "@/server/actions/login-user";
 import type { ApiResponse } from "@/domain/error";
 import type { UserRole } from "@/domain/user";
 import { getFieldError, hasFieldErrors } from "@/domain/error";

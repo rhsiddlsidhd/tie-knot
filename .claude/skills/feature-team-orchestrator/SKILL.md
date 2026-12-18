@@ -173,7 +173,7 @@ Phase2("구현")와 Phase3("검증 루프")는 별도 팀 재구성 없이 **하
 
 ### 에러 흐름
 
-1. Phase2+3에서 `src/actions/createOrder.ts`의 `createOrder` Action에 배송 메모를 추가한다고 가정한다. 요청 계약에 필요한 메모 필드가 빠져 boundary-verifier가 REDO로 판정한다.
+1. Phase2+3에서 `src/server/actions/create-order.ts`의 `createOrder` Action에 배송 메모를 추가한다고 가정한다. 요청 계약에 필요한 메모 필드가 빠져 boundary-verifier가 REDO로 판정한다.
 2. 1차 수정 후에도 REDO(2회째) → `redoCount:2` 기록, 강제 PASS + `MANUAL_INTERVENTION_REQUIRED.md` 기록 + 커밋 메시지 표기, 리더에게 에스컬레이션
 3. 리더가 api-designer 단독 재스폰해 해당 필드 설계만 재검토 → 수정안을 리더가 backend-impl/frontend-impl 양쪽에 직접 SendMessage로 전달
 4. Phase4 통합 리포트에 "memo 필드 설계 1회 재검토됨" 명시, Phase5 PR 본문과 최종 보고에서도 강조

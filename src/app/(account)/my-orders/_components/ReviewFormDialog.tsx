@@ -23,9 +23,9 @@ import { useImageList } from "@/ui/hooks/useImageList";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import type { OrderReviewSummary } from "@/domain/order";
-import { createReview } from "@/actions/createReview";
-import { deleteReview } from "@/actions/deleteReview";
-import { updateReview } from "@/actions/updateReview";
+import { createReview } from "@/server/actions/create-review";
+import { deleteReview } from "@/server/actions/delete-review";
+import { updateReview } from "@/server/actions/update-review";
 
 interface ReviewFormDialogProps {
   orderId: string;

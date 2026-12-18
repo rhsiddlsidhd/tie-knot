@@ -7,11 +7,6 @@ const client = ["src/client/**/*", "src/app/**/{_components,_hooks}/**/*"];
 
 // 현재 폴더 — 소스 이관 후 이 블록과 아래의 current 참조를 함께 제거한다.
 const current = {
-  server: [
-    "src/{actions,services}/**/*",
-    "src/adapters/server/{bcrypt,cookies,jose}/**/*",
-  ],
-  pure: ["src/boundary"],
   client: [
     "src/ui/{hooks,stores,context,utils}/**/*",
     "src/ui/fetcher",
@@ -63,8 +58,6 @@ export default defineConfig({
             "src/{domain,lib}/**/*",
             "src/app/**/_utils/**/*",
             "src/proxy",
-            ...current.server,
-            ...current.pure,
           ]),
           exclude: unitExclude,
           setupFiles: [network, node, mongoGuard],
@@ -93,7 +86,7 @@ export default defineConfig({
           name: "integration-db",
           environment: "node",
           include: [
-            ...integration([...server, ...current.server, ...current.db]),
+            ...integration([...server, ...current.db]),
             "test/support/setup/network-guard.integration.test.ts",
           ],
           globalSetup: ["./test/support/setup/mongo-server.ts"],

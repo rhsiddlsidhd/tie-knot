@@ -3,11 +3,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/product", () => ({
   searchProductsService: vi.fn(),
 }));
 
-import { searchProductsService } from "@/services/product";
+import { searchProductsService } from "@/server/data/product";
 import { GET } from "./route";
 
 const buildRequest = (query: string) =>

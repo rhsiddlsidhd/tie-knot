@@ -5,7 +5,7 @@ import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/ui/components/ui/badge";
 import { cn } from "@/lib/cn";
-import { toggleProductLike } from "@/actions/toggleProductLike";
+import { toggleProductLike } from "@/server/actions/toggle-product-like";
 import { useAuth } from "@/ui/hooks/useAuth";
 interface ProductLikeBadgeProps {
   productId: string;

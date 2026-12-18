@@ -5,7 +5,7 @@ const { verifySessionMock } = vi.hoisted(() => ({
   verifySessionMock: vi.fn(),
 }));
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 

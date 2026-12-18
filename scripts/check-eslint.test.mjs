@@ -16,6 +16,9 @@ const probeFiles = [
   "src/domain/schemas/lint-probe.ts",
   "src/lib/lint-probe.ts",
   "src/server/actions/lint-probe.ts",
+  "src/server/data/lint-probe.ts",
+  "src/server/http/lint-probe.ts",
+  "src/client/lint-probe.ts",
   "src/ui/components/molecules/LintProbe.tsx",
 ];
 
@@ -101,7 +104,7 @@ for (const area of ["db", "integrations"]) {
     const other =
       area === "db" ? "integrations/portone/fetch-banks" : "db/order";
     for (const path of [
-      "@/services/auth",
+      "@/server/data/auth",
       `${src}/app/layout`,
       "@/ui/fetcher",
       `@/server/${other}`,
@@ -123,35 +126,97 @@ for (const area of ["db", "integrations"]) {
   });
 }
 
-test("UI와 Action에서 DB와 외부 연동을 직접 가져올 수 없다", async () => {
-  for (const file of ["src/ui/fetcher.ts", "src/actions/createOrder.ts"]) {
-    for (const path of [
-      "@/server/db/product",
-      "../server/integrations/portone/fetch-banks",
-    ]) {
-      await check(file, `import "${path}";`, ["import/no-restricted-paths"]);
-    }
-  }
+const restrictedPath = ["import/no-restricted-paths"];
+const bankIntegration = "@/server/integrations/portone/fetch-banks";
+
+for (const area of ["data", "http", "actions"]) {
+  test(`server/${area}의 허용 영역을 별칭과 상대 경로에 모두 적용한다`, async () => {
+    const file = `src/server/${area}/lint-probe.ts`;
+    const marker = area === "actions" ? '"use server";' : "";
+    const checkPath = (path, allowed) =>
+      check(
+        file,
+        `${marker} import "server-only"; import "${path}";`,
+        allowed ? [] : restrictedPath,
+      );
+    await checkPath("@/domain/product", true);
+    await checkPath("../../lib/cn", true);
+    await checkPath("../../app/layout", false);
+    await checkPath("@/ui/fetcher", false);
+    await checkPath("../db/order", area === "data");
+    await checkPath(bankIntegration, area === "data");
+    await checkPath("@/server/data/auth", area !== "http");
+    await checkPath("../http/response", area !== "data");
+    await checkPath("@/server/actions/create-order", area === "actions");
+    await check(file, marker, ["no-restricted-syntax"]);
+  });
+}
+
+test("app은 DB와 연동 모듈의 타입도 DAL을 거쳐야 한다", async () => {
+  const file = "src/app/api/banks/route.ts";
+  await check(file, 'import "../../../server/db/order";', restrictedPath);
+  await check(file, `import "${bankIntegration}";`, restrictedPath);
+  await check(
+    file,
+    'import type { UploadSignature } from "@/server/integrations/cloudinary/sign-upload-request"; type Signature = UploadSignature; export type { Signature };',
+    restrictedPath,
+  );
+  await check(
+    file,
+    'import "@/server/data/auth"; import "@/server/http/response"; import "@/server/actions/create-order";',
+  );
 });
 
-test("서버 Action은 UI와 DB, 외부 연동을 직접 가져올 수 없다", async () => {
-  for (const path of [
-    "@/ui/fetcher",
-    "@/server/db/order",
-    "@/server/integrations/portone/fetch-banks",
-  ]) {
-    await check(
-      "src/server/actions/lint-probe.ts",
-      `"use server"; import "server-only"; import "${path}";`,
-      ["import/no-restricted-paths"],
-    );
-  }
+test("app 단위 테스트는 외부 연동 대역을, DB 통합 테스트는 모델을 참조할 수 있다", async () => {
+  const unit = "src/app/api/upload/signature/route.test.ts";
+  await check(unit, `import "${bankIntegration}";`);
+  await check(unit, 'import "@/server/db/order";', restrictedPath);
+  await check(
+    "src/app/api/orders/route.integration.test.ts",
+    'import "@/server/db/order";',
+  );
+});
+
+test("client는 서버에서 공개 Action만 가져올 수 있다", async () => {
+  const file = "src/client/lint-probe.ts";
+  await check(file, `import "${bankIntegration}";`, restrictedPath);
+  await check(file, 'import "../server/db/order";', restrictedPath);
+  await check(file, 'import "@/server/data/auth";', restrictedPath);
+  await check(file, 'import "../server/http/response";', restrictedPath);
+  await check(file, 'import "@/server/actions/create-order";');
+});
+
+test("공용 UI는 Action을 포함한 모든 서버 모듈을 가져올 수 없다", async () => {
+  const file = `${atoms}/LintProbe.tsx`;
+  await check(file, 'import "../../../server/db/product";', restrictedPath);
+  await check(file, `import "${bankIntegration}";`, restrictedPath);
+  await check(file, 'import "@/server/actions/create-order";', restrictedPath);
+  await check(file, 'import "../../../server/data/product";', restrictedPath);
+  await check(file, 'import "@/server/http/response";', restrictedPath);
+  await check(
+    "src/ui/fetcher.ts",
+    'import "@/server/actions/create-order";',
+    restrictedPath,
+  );
 });
 
 test("서버 Action의 use server 지시문만으로 server-only를 대신할 수 없다", async () => {
   const file = "src/server/actions/lint-probe.ts";
   await check(file, '"use server";', ["no-restricted-syntax"]);
   await check(file, '"use server"; import "server-only";');
+});
+
+test("공개 Action은 파일 첫머리에 use server가 있어야 한다", async () => {
+  const file = "src/server/actions/lint-probe.ts";
+  await check(file, 'import "server-only";', ["no-restricted-syntax"]);
+  await check(file, 'import "server-only"; "use server";', [
+    "no-restricted-syntax",
+    "@typescript-eslint/no-unused-expressions",
+  ]);
+  await check(
+    "src/server/actions/create-order.test.ts",
+    'import "server-only";',
+  );
 });
 
 test("DB 모델 변수는 PascalCase로 쓴다", async () => {

@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/actions/deleteGuestbook", () => ({
+vi.mock("@/server/actions/delete-guestbook", () => ({
   deleteGuestbook: vi.fn(),
 }));
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { error: vi.fn() }),
 }));
 
-import { deleteGuestbook } from "@/actions/deleteGuestbook";
+import { deleteGuestbook } from "@/server/actions/delete-guestbook";
 import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";

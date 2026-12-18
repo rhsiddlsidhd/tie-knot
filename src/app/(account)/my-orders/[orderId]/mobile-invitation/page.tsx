@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
-import { getOwnedMobileInvitationByOrder } from "@/services/mobile-invitation";
-import { verifySession } from "@/services/auth";
+import { getOwnedMobileInvitationByOrder } from "@/server/data/mobile-invitation";
+import { verifySession } from "@/server/data/auth";
 import { MobileInvitationStatusControls } from "./_components/MobileInvitationStatusControls";
 import { MobileInvitationForm } from "./_components/MobileInvitationForm";
 

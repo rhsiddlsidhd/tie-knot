@@ -8,8 +8,8 @@ const { verifySessionMock, featureMock, notFoundMock } = vi.hoisted(() => ({
     throw new Error("NEXT_NOT_FOUND");
   }),
 }));
-vi.mock("@/services/auth", () => ({ verifySession: verifySessionMock }));
-vi.mock("@/services/premiumFeature", () => ({
+vi.mock("@/server/data/auth", () => ({ verifySession: verifySessionMock }));
+vi.mock("@/server/data/premium-feature", () => ({
   getPremiumFeatureService: featureMock,
 }));
 vi.mock("next/navigation", () => ({ notFound: notFoundMock }));

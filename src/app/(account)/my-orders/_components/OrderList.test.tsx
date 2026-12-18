@@ -12,7 +12,7 @@ vi.mock("@/ui/stores/use-app-store", () => ({
   ) => selector({ setOrder: vi.fn() }),
 }));
 
-vi.mock("@/actions/cancelOrder", () => ({
+vi.mock("@/server/actions/cancel-order", () => ({
   cancelOrder: vi.fn(),
 }));
 

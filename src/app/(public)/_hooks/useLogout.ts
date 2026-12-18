@@ -3,7 +3,7 @@
 import { mutate } from "swr";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { logoutUser } from "@/actions/logoutUser";
+import { logoutUser } from "@/server/actions/logout-user";
 import { ROUTES } from "@/domain/route";
 
 const useLogout = () => {

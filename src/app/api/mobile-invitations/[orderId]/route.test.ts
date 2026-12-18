@@ -2,16 +2,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AppError } from "@/domain/error";
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   requireAuth: vi.fn(),
 }));
 
-vi.mock("@/services/mobile-invitation", () => ({
+vi.mock("@/server/data/mobile-invitation", () => ({
   getOwnedMobileInvitationByOrder: vi.fn(),
 }));
 
-import { requireAuth } from "@/services/auth";
-import { getOwnedMobileInvitationByOrder } from "@/services/mobile-invitation";
+import { requireAuth } from "@/server/data/auth";
+import { getOwnedMobileInvitationByOrder } from "@/server/data/mobile-invitation";
 import { GET } from "./route";
 
 const buildParams = (orderId: string) => ({

@@ -1,7 +1,7 @@
 "use client";
-import { deleteProduct } from "@/actions/deleteProduct";
-import { permanentlyDeleteProduct } from "@/actions/permanentlyDeleteProduct";
-import { restoreProduct } from "@/actions/restoreProduct";
+import { deleteProduct } from "@/server/actions/delete-product";
+import { permanentlyDeleteProduct } from "@/server/actions/permanently-delete-product";
+import { restoreProduct } from "@/server/actions/restore-product";
 import type { ProductTableRowProps } from "./ProductTableRow";
 import { Button } from "@/ui/components/ui/button";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";

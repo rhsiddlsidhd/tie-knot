@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { decrypt } from "@/adapters/server/jose/decrypt";
+import { decrypt } from "@/server/data/jwt/decrypt";
 import { ROUTES } from "@/domain/route";
 
 /**

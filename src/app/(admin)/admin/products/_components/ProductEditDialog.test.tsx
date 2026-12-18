@@ -9,7 +9,7 @@ const { usePremiumFeatureMock, closeModalMock } = vi.hoisted(() => ({
   closeModalMock: vi.fn(),
 }));
 
-vi.mock("@/actions/updateProduct", () => ({
+vi.mock("@/server/actions/update-product", () => ({
   updateProduct: vi.fn(),
 }));
 vi.mock("@/ui/hooks/usePremiumFeatures", () => ({
@@ -42,7 +42,7 @@ vi.mock("@/adapters/browser/cloudinary/widget", () => ({
     }),
 }));
 
-import { updateProduct } from "@/actions/updateProduct";
+import { updateProduct } from "@/server/actions/update-product";
 import { toast } from "sonner";
 import { ProductEditDialog } from "./ProductEditDialog";
 

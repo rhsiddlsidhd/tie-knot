@@ -8,10 +8,10 @@ const { verifySessionMock, getOwnedMobileInvitationByOrderMock } = vi.hoisted(
   }),
 );
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
-vi.mock("@/services/mobile-invitation", () => ({
+vi.mock("@/server/data/mobile-invitation", () => ({
   getOwnedMobileInvitationByOrder: getOwnedMobileInvitationByOrderMock,
 }));
 

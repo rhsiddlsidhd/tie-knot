@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { setProductPremiumFeature } from "@/actions/setProductPremiumFeature";
+import { setProductPremiumFeature } from "@/server/actions/set-product-premium-feature";
 import { Badge } from "@/ui/components/ui/badge";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { TableCell, TableRow } from "@/ui/components/ui/table";

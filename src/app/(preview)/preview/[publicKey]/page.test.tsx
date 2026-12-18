@@ -5,7 +5,7 @@ const { getPublishedMobileInvitationMock } = vi.hoisted(() => ({
   getPublishedMobileInvitationMock: vi.fn(),
 }));
 
-vi.mock("@/services/mobile-invitation", () => ({
+vi.mock("@/server/data/mobile-invitation", () => ({
   getPublishedMobileInvitationByPublicKey: getPublishedMobileInvitationMock,
 }));
 

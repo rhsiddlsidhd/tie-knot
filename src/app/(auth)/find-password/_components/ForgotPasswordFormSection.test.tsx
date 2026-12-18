@@ -2,12 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/actions/requestPasswordReset", () => ({
+vi.mock("@/server/actions/request-password-reset", () => ({
   requestPasswordReset: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
-import { requestPasswordReset } from "@/actions/requestPasswordReset";
+import { requestPasswordReset } from "@/server/actions/request-password-reset";
 import { toast } from "sonner";
 import { ForgotPasswordFormSection } from "./ForgotPasswordFormSection";
 

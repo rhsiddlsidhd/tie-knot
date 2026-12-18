@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { FeatureProductBindingTable } from "./_components/FeatureProductBindingTable";
-import { getPremiumFeatureService } from "@/services/premiumFeature";
-import { verifySession } from "@/services/auth";
+import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { verifySession } from "@/server/data/auth";
 import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 import { ListPage } from "@/ui/components/templates/ListPage";

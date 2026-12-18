@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
+import type { ApiRouteResponse } from "@/server/http/response";
 import type { AdminReviewListPage } from "@/domain/review";
-import { routeError, routeSuccess } from "@/boundary";
+import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
 import { adminReviewListRequestSchema } from "@/domain/schemas/admin-review-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
-import { requireAdmin } from "@/services/auth";
-import { getAdminReviewsPageService } from "@/services/review";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminReviewsPageService } from "@/server/data/review";
 
 const GET = async (
   request: NextRequest,

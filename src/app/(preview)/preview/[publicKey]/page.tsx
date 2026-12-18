@@ -1,5 +1,5 @@
 import { isMobileInvitationExpired } from "@/domain/mobile-invitation";
-import { getPublishedMobileInvitationByPublicKey } from "@/services/mobile-invitation";
+import { getPublishedMobileInvitationByPublicKey } from "@/server/data/mobile-invitation";
 import { MobileInvitationTemplate } from "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate";
 import { MobileInvitationNotice } from "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationNotice";
 

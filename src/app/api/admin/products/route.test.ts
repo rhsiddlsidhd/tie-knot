@@ -4,13 +4,13 @@ import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 import type { AdminProductListPage } from "@/domain/product";
 
-vi.mock("@/services/auth", () => ({ requireAdmin: vi.fn() }));
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
+vi.mock("@/server/data/product", () => ({
   getAdminProductsPageService: vi.fn(),
 }));
 
-import { requireAdmin } from "@/services/auth";
-import { getAdminProductsPageService } from "@/services/product";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminProductsPageService } from "@/server/data/product";
 import { GET } from "./route";
 
 const buildRequest = (query = "") =>

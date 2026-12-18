@@ -9,11 +9,11 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
 }));
 
-vi.mock("@/actions/updateProductStatus", () => ({
+vi.mock("@/server/actions/update-product-status", () => ({
   updateProductStatus: vi.fn(),
 }));
 
-import { updateProductStatus } from "@/actions/updateProductStatus";
+import { updateProductStatus } from "@/server/actions/update-product-status";
 import type { Product } from "@/domain/product";
 import { ProductTableRowSelect } from "./ProductTableRowSelect";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
