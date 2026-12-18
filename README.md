@@ -72,14 +72,13 @@ npm run dev
 | `npm run test:smoke`                      | 배포된 운영 앱 응답 검사                             |
 | `npm run bench:admin-products`            | 관리자 상품 목록 정렬 속도 측정(로컬 전용)           |
 
-`npm run lint`는 ESLint만 실행한다. [검사별 실패 진단과 짝 테스트 기준 목록 관리](scripts/README.md)를 참고한다.
+`npm run lint`는 ESLint만 실행한다.
 
 ## Design Highlights
 
 ### 인증 흐름
 
-세션은 `token` httpOnly 쿠키 하나로 관리한다. 페이지와 API의 권한 검사 범위는
-[`docs/security/page-access-control.md`](docs/security/page-access-control.md) 참고.
+세션은 `token` httpOnly 쿠키 하나로 관리한다. 권한 검사 범위는 [아키텍처 문서](docs/architecture/README.md#권한-경계) 참고.
 
 **1. 로그인 발급**
 
@@ -129,10 +128,6 @@ getAdminOrdersPageService  ──▶  주문 목록 응답
 
 ## Documentation
 
-[프로젝트 문서](docs/README.md)는 설계 배경과 동작, 운영 지식을 다룬다.
-
-- [아키텍처](docs/architecture/README.md) — 데이터 조회, 캐시 갱신, 오류 전달
-- [결정 기록](docs/decisions/README.md) — 아키텍처 결정 기록(ADR)
-- [페이지 접근 제어](docs/security/page-access-control.md) — 인증/인가, 접근 제어
+- [아키텍처](docs/architecture/README.md) — 데이터 조회, 캐시 갱신, 권한 경계, 오류 전달
 
 코딩 컨벤션은 저장소 밖에서 관리한다.
