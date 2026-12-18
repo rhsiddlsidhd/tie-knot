@@ -82,6 +82,19 @@ test("로그인 페이지의 실제 브라우저 계약", async ({ page }) => {
   await expect(page.getByRole("button", { name: /로그인/ })).toBeVisible();
 });
 
+test("틀린 비밀번호로 로그인하면 오류 토스트가 보인다", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill("Wrong-e2e1!");
+  await page.getByRole("button", { name: "로그인" }).click();
+
+  await expect(
+    page
+      .getByRole("region", { name: /^Notifications/ })
+      .getByText("이메일 또는 비밀번호가 일치하지 않습니다.", { exact: true }),
+  ).toBeVisible();
+});
+
 test("비인증 관리자는 상품 등록 화면을 볼 수 없다", async ({ page }) => {
   await page.goto("/admin/products/new");
   await expect(page).toHaveURL(/\/login/);

@@ -18,13 +18,14 @@ const script = fileURLToPath(
   new URL("./check-app-structure.mjs", import.meta.url),
 );
 
-function check(t, status, paths) {
+function check(t, status, files) {
   const cwd = mkdtempSync(join(tmpdir(), "app-structure-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const paths = Array.isArray(files) ? files : Object.keys(files);
   for (const name of paths) {
     const file = join(cwd, "src", name);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, "");
+    writeFileSync(file, files[name] ?? "");
   }
   const log = join(cwd, "output.log");
   const fd = openSync(log, "w");
@@ -38,6 +39,28 @@ function check(t, status, paths) {
   assert.equal(result.status, status, output);
   return output;
 }
+
+test("루트 layout의 Toaster와 하위 layout의 주석은 허용한다", (t) => {
+  const files = {
+    "app/layout.tsx": "export default () => <Toaster />;",
+    "app/(shop)/layout.tsx": "export default () => <>{/* <Toaster /> */}</>;",
+  };
+  check(t, 0, files);
+});
+
+test("하위 layout에서 Toaster를 렌더링하는 파일을 모두 보고한다", (t) => {
+  const files = {
+    "app/(public)/layout.tsx": "export default () => <Toaster />;",
+    "app/(admin)/admin/layout.tsx":
+      'import { Toaster as Alerts } from "sonner"; export default () => <Alerts></Alerts>;',
+    "app/shop/layout.tsx": "export default () => <Sonner.Toaster />;",
+  };
+  const output = check(t, 1, files);
+  for (const file of Object.keys(files)) {
+    assert.ok(output.includes("src/" + file), output);
+  }
+  assert.match(output, /Toaster/);
+});
 
 test("허용된 private 폴더와 api 아래 route.ts를 허용한다", (t) => {
   check(t, 0, [
