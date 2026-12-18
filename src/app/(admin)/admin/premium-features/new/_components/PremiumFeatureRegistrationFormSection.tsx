@@ -2,14 +2,14 @@
 
 import { useActionState, useEffect } from "react";
 
-import { createPremiumFeature } from "@/server/actions/create-premium-feature";
+import { createPremiumFeatureAction } from "@/server/actions/create-premium-feature-action";
 import type { ApiResponse } from "@/domain/error";
 import { PremiumFeatureRegistrationForm } from "./PremiumFeatureRegistrationForm";
 const PremiumFeatureRegistrationFormSection = () => {
   const [state, action, pending] = useActionState<
     ApiResponse<{ message: string }>,
     FormData
-  >(createPremiumFeature, null);
+  >(createPremiumFeatureAction, null);
 
   useEffect(() => {
     if (state && state.success && state.data) alert(state.data.message);

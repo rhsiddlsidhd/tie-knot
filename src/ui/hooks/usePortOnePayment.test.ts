@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
-import type { CreateOrderResult } from "@/server/actions/create-order";
+import type { CreateOrderResult } from "@/server/actions/create-order-action";
 
 const { requestPaymentMock } = vi.hoisted(() => ({
   requestPaymentMock: vi.fn(),
@@ -10,8 +10,8 @@ vi.mock("@/adapters/browser/portone/request-payment", () => ({
   requestPayment: requestPaymentMock,
 }));
 
-vi.mock("@/server/actions/complete-payment", () => ({
-  completePayment: vi.fn(),
+vi.mock("@/server/actions/complete-payment-action", () => ({
+  completePaymentAction: vi.fn(),
 }));
 
 vi.mock("sonner", () => ({
@@ -32,7 +32,7 @@ vi.mock("@/ui/stores/use-app-store", async () => {
   return { useOrderStore };
 });
 
-import { completePayment } from "@/server/actions/complete-payment";
+import { completePaymentAction } from "@/server/actions/complete-payment-action";
 import { useOrderStore } from "@/ui/stores/use-app-store";
 import { usePortOnePayment } from "./usePortOnePayment";
 
@@ -71,7 +71,7 @@ describe("usePortOnePayment", () => {
 
   it("정상 경로: 결제/검증 성공 시 onSuccess를 merchantUid로 호출한다", async () => {
     requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
-    vi.mocked(completePayment).mockResolvedValue({
+    vi.mocked(completePaymentAction).mockResolvedValue({
       success: true,
       data: { status: "PAID" },
     });
@@ -83,7 +83,7 @@ describe("usePortOnePayment", () => {
       await result.current.triggerPayment(orderData);
     });
 
-    expect(completePayment).toHaveBeenCalledWith("merchant-1");
+    expect(completePaymentAction).toHaveBeenCalledWith("merchant-1");
     expect(requestPaymentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         redirectUrl: `${location.origin}/payment-result`,
@@ -97,7 +97,7 @@ describe("usePortOnePayment", () => {
 
   it("주문의 결제 식별자·금액·결제수단·상품 ID로 결제를 요청한다", async () => {
     requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
-    vi.mocked(completePayment).mockResolvedValue({
+    vi.mocked(completePaymentAction).mockResolvedValue({
       success: true,
       data: { status: "PAID" },
     });
@@ -122,7 +122,7 @@ describe("usePortOnePayment", () => {
 
   it("서버 검증 실패 시 실패 상태로 전환하고 onError를 호출한다", async () => {
     requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
-    vi.mocked(completePayment).mockResolvedValue({
+    vi.mocked(completePaymentAction).mockResolvedValue({
       success: false,
       error: { category: "VALIDATION", message: "결제 검증에 실패했습니다." },
     });
@@ -157,13 +157,13 @@ describe("usePortOnePayment", () => {
       await result.current.triggerPayment(orderData);
     });
 
-    expect(completePayment).not.toHaveBeenCalled();
+    expect(completePaymentAction).not.toHaveBeenCalled();
     expect(onError).toHaveBeenCalledWith("결제 정보가 올바르지 않습니다.");
   });
 
   it("검증은 성공했지만 상태가 PAID가 아니면 실패로 처리한다", async () => {
     requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
-    vi.mocked(completePayment).mockResolvedValue({
+    vi.mocked(completePaymentAction).mockResolvedValue({
       success: true,
       data: { status: "PENDING" },
     });
@@ -200,7 +200,7 @@ describe("usePortOnePayment", () => {
       await result.current.triggerPayment(orderData);
     });
 
-    expect(completePayment).not.toHaveBeenCalled();
+    expect(completePaymentAction).not.toHaveBeenCalled();
     expect(onError).toHaveBeenCalledWith("결제 중 오류가 발생했습니다.");
   });
 });

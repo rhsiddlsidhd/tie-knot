@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import { deleteGuestbook } from "@/server/actions/delete-guestbook";
+import { deleteGuestbookAction } from "@/server/actions/delete-guestbook-action";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
 import { parseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
@@ -41,7 +41,7 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   const closeModal = useGuestbookModalStore((state) => state.closeModal);
   const [{ entries }, dispatchDemo] = useGuestbookDemo();
 
-  // 데모 페이지에서는 실제 deleteGuestbook Server Action/DB를 호출하지 않는다 —
+  // 데모 페이지에서는 실제 deleteGuestbookAction Server Action/DB를 호출하지 않는다 —
   // 실제 Action과 같은 파싱+검증(parseDeleteGuestbookFormData)을 거친 뒤 Context가
   // 들고 있는 해당 항목의 비밀번호를 직접 대조해 제거한다.
   const deleteDemoGuestbook = async (
@@ -94,7 +94,7 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   const [state, action, pending] = useActionState<
     ApiResponse<{ message: string }>,
     FormData
-  >(isDemo ? deleteDemoGuestbook : deleteGuestbook, null);
+  >(isDemo ? deleteDemoGuestbook : deleteGuestbookAction, null);
 
   useEffect(() => {
     if (!state) return;

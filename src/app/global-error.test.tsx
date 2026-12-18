@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import GlobalError from "./global-error";
@@ -6,6 +6,26 @@ import GlobalError from "./global-error";
 const error = Object.assign(new Error("boom"), { digest: "abc123" });
 
 describe("GlobalError", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("개발 모드에서 오류 메시지와 digest를 표시한다", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    render(<GlobalError error={error} unstable_retry={vi.fn()} />);
+
+    expect(screen.getByText("boom")).toBeInTheDocument();
+    expect(screen.getByText(/abc123/)).toBeInTheDocument();
+  });
+
+  it("운영 모드에서 오류 상세를 숨긴다", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    render(<GlobalError error={error} unstable_retry={vi.fn()} />);
+
+    expect(screen.queryByText("boom")).not.toBeInTheDocument();
+    expect(screen.queryByText(/abc123/)).not.toBeInTheDocument();
+  });
+
   it("ErrorFallback 기본 문구를 렌더링한다", () => {
     render(<GlobalError error={error} unstable_retry={vi.fn()} />);
 

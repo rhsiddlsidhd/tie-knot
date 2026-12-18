@@ -4,7 +4,7 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { createGuestbook } from "@/server/actions/create-guestbook";
+import { createGuestbookAction } from "@/server/actions/create-guestbook-action";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
 import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
@@ -37,7 +37,7 @@ const CreateGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   const router = useRouter();
   const [, dispatchDemo] = useGuestbookDemo();
 
-  // 데모 페이지에서는 실제 createGuestbook Server Action/DB를 호출하지 않는다 —
+  // 데모 페이지에서는 실제 createGuestbookAction Server Action/DB를 호출하지 않는다 —
   // 실제 Action과 같은 파싱+검증(parseGuestbookFormData)을 거친 뒤 Context에만
   // 항목을 추가한다.
   const createDemoGuestbook = async (
@@ -74,7 +74,7 @@ const CreateGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   const [state, action, pending] = useActionState<
     ApiResponse<{ message: string }>,
     FormData
-  >(isDemo ? createDemoGuestbook : createGuestbook, null);
+  >(isDemo ? createDemoGuestbook : createGuestbookAction, null);
 
   useEffect(() => {
     if (!state) return;

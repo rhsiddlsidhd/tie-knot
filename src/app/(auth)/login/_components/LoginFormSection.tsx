@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { mutate } from "swr";
 import { toast } from "sonner";
 
-import { loginUser } from "@/server/actions/login-user";
+import { loginUserAction } from "@/server/actions/login-user-action";
 import type { ApiResponse } from "@/domain/error";
 import type { UserRole } from "@/domain/user";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
@@ -16,7 +16,7 @@ const LoginFormSection = () => {
   const [state, action, pending] = useActionState<
     ApiResponse<{ role: UserRole; email: string; userId: string }>,
     FormData
-  >(loginUser, null);
+  >(loginUserAction, null);
 
   useEffect(() => {
     if (!state) return;

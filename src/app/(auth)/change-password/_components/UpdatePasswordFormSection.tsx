@@ -4,8 +4,8 @@ import { useActionState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
-import { updateUserPassword } from "@/server/actions/update-user-password";
-import { clearUserEmailCookie } from "@/server/actions/clear-user-email-cookie";
+import { updateUserPasswordAction } from "@/server/actions/update-user-password-action";
+import { clearUserEmailCookieAction } from "@/server/actions/clear-user-email-cookie-action";
 import { hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { UpdatePasswordForm } from "./UpdatePasswordForm";
@@ -17,7 +17,7 @@ const UpdatePasswordFormSection = () => {
   const [state, action, pending] = useActionState<
     ApiResponse<{ message: string }>,
     FormData
-  >(updateUserPassword, null);
+  >(updateUserPasswordAction, null);
 
   useEffect(() => {
     if (!state) return;
@@ -34,7 +34,7 @@ const UpdatePasswordFormSection = () => {
 
   useEffect(() => {
     return () => {
-      clearUserEmailCookie().catch((error) => {
+      clearUserEmailCookieAction().catch((error) => {
         console.debug("Cookie deletion failed during cleanup:", error);
       });
     };

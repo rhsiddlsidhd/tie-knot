@@ -1,5 +1,6 @@
 "use client";
 
+import { isDevelopment } from "@/adapters/browser/is-development";
 import "./globals.css";
 import { ErrorFallback } from "@/ui/components/organisms/ErrorFallback";
 
@@ -16,7 +17,11 @@ export default function GlobalError({
   return (
     <html lang="en">
       <body>
-        <ErrorFallback error={error} retry={unstable_retry} />
+        <ErrorFallback
+          showDetails={isDevelopment()}
+          error={error}
+          retry={unstable_retry}
+        />
       </body>
     </html>
   );

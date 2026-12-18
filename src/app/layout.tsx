@@ -1,3 +1,4 @@
+import { getMetadataBaseUrl } from "@/server/data/environment";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Gowun_Batang, Noto_Sans_KR } from "next/font/google";
@@ -15,14 +16,7 @@ const gowunBatang = Gowun_Batang({
   variable: "--font-NotoSerif",
 });
 
-if (!process.env.BASE_URL || !process.env.DEPLOYMENT_BASE_URL) {
-  throw new Error("환경변수가 설정되지 않았습니다.");
-}
-
-const BASEURL =
-  process.env.NODE_ENV === "development"
-    ? process.env.BASE_URL
-    : process.env.DEPLOYMENT_BASE_URL;
+const BASEURL = getMetadataBaseUrl();
 
 const DESCRIPTION =
   "모바일 청첩장부터 답례품·웨딩 소품·방명록 굿즈·예식 용품까지, 결혼 준비에 필요한 웨딩 상품을 한곳에서 만나보세요.";

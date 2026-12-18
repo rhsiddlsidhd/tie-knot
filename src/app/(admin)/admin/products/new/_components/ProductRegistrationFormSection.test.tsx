@@ -7,8 +7,8 @@ const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
-vi.mock("@/server/actions/create-product", () => ({
-  createProduct: vi.fn(),
+vi.mock("@/server/actions/create-product-action", () => ({
+  createProductAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
 vi.mock("@/ui/hooks/usePremiumFeatures", () => ({

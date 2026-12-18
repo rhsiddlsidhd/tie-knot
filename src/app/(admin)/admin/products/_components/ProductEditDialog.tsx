@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { useActionState, useEffect, useReducer } from "react";
-import { updateProduct } from "@/server/actions/update-product";
+import { updateProductAction } from "@/server/actions/update-product-action";
 import type { Product } from "@/domain/product";
 import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/domain/product";
 import { Spinner } from "@/ui/components/ui/spinner";
@@ -47,7 +47,7 @@ const ProductEditDialog = ({
   onRefreshed,
 }: ProductEditDialogProps) => {
   const [state, action, pending] = useActionState(
-    updateProduct.bind(null, product._id),
+    updateProductAction.bind(null, product._id),
     null,
   );
   const closeModal = useAdminModalStore((state) => state.closeModal);

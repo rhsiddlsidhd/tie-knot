@@ -15,11 +15,11 @@ vi.mock("@/ui/stores/use-app-store", () => ({
   ) => selector({ setOrder: vi.fn() }),
 }));
 
-vi.mock("@/server/actions/cancel-order", () => ({
-  cancelOrder: vi.fn(),
+vi.mock("@/server/actions/cancel-order-action", () => ({
+  cancelOrderAction: vi.fn(),
 }));
 
-import { cancelOrder } from "@/server/actions/cancel-order";
+import { cancelOrderAction } from "@/server/actions/cancel-order-action";
 import { OrderCard } from "./OrderCard";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
@@ -151,7 +151,7 @@ describe("OrderCard", () => {
     const dialog = screen.getByRole("alertdialog");
     expect(dialog).toHaveTextContent("봄맞이 청첩장");
     expect(dialog).toHaveTextContent("복구할 수 없습니다");
-    expect(cancelOrder).not.toHaveBeenCalled();
+    expect(cancelOrderAction).not.toHaveBeenCalled();
   });
 
   it("확인창을 취소하면 주문을 취소하지 않고 주문 메뉴 버튼으로 포커스가 돌아온다", async () => {
@@ -164,12 +164,12 @@ describe("OrderCard", () => {
     );
 
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(cancelOrder).not.toHaveBeenCalled();
+    expect(cancelOrderAction).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "주문 메뉴" })).toHaveFocus();
   });
 
-  it("주문 취소를 확인하면 cancelOrder 후 목록 캐시와 라우터를 갱신하고 포커스를 되돌린다", async () => {
-    vi.mocked(cancelOrder).mockResolvedValue({
+  it("주문 취소를 확인하면 cancelOrderAction 후 목록 캐시와 라우터를 갱신하고 포커스를 되돌린다", async () => {
+    vi.mocked(cancelOrderAction).mockResolvedValue({
       success: true,
       data: { orderId: "order-1" },
     });
@@ -182,7 +182,7 @@ describe("OrderCard", () => {
       }),
     );
 
-    expect(cancelOrder).toHaveBeenCalledWith("order-1");
+    expect(cancelOrderAction).toHaveBeenCalledWith("order-1");
     expect(onOrderChanged).toHaveBeenCalledTimes(1);
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alertdialog")).toBeNull();
@@ -190,7 +190,7 @@ describe("OrderCard", () => {
   });
 
   it("주문 취소에 실패하면 확인창을 열어둔 채 재시도할 수 있다", async () => {
-    vi.mocked(cancelOrder).mockResolvedValue({
+    vi.mocked(cancelOrderAction).mockResolvedValue({
       success: false,
       error: { category: "INTERNAL", message: "취소에 실패했습니다." },
     });
@@ -211,7 +211,7 @@ describe("OrderCard", () => {
       success: true;
       data: { orderId: string };
     }>();
-    vi.mocked(cancelOrder).mockReturnValue(deferred.promise);
+    vi.mocked(cancelOrderAction).mockReturnValue(deferred.promise);
     const user = await openCancelConfirm();
 
     const dialog = screen.getByRole("alertdialog");
@@ -220,7 +220,7 @@ describe("OrderCard", () => {
       within(dialog).getByRole("button", { name: "취소 중..." }),
     );
 
-    expect(cancelOrder).toHaveBeenCalledTimes(1);
+    expect(cancelOrderAction).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       deferred.resolve({ success: true, data: { orderId: "order-1" } });

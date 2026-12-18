@@ -11,12 +11,12 @@ vi.mock("swr", () => ({ mutate: mutateMock }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
-vi.mock("@/server/actions/login-user", () => ({
-  loginUser: vi.fn(),
+vi.mock("@/server/actions/login-user-action", () => ({
+  loginUserAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
-import { loginUser } from "@/server/actions/login-user";
+import { loginUserAction } from "@/server/actions/login-user-action";
 import { LoginFormSection } from "./LoginFormSection";
 
 describe("LoginFormSection", () => {
@@ -25,7 +25,7 @@ describe("LoginFormSection", () => {
   });
 
   it("로그인 성공 시 세션 캐시를 낙관적으로 갱신하고 홈으로 이동한다", async () => {
-    vi.mocked(loginUser).mockResolvedValue({
+    vi.mocked(loginUserAction).mockResolvedValue({
       success: true,
       data: { role: "USER", email: "a@b.com", userId: "user-1" },
     });
@@ -47,7 +47,7 @@ describe("LoginFormSection", () => {
   });
 
   it("로그인 실패 시 세션 캐시를 갱신하지 않는다", async () => {
-    vi.mocked(loginUser).mockResolvedValue({
+    vi.mocked(loginUserAction).mockResolvedValue({
       success: false,
       error: {
         category: "VALIDATION",
@@ -62,7 +62,7 @@ describe("LoginFormSection", () => {
     await user.click(screen.getByRole("button", { name: /로그인/ }));
 
     await waitFor(() => {
-      expect(loginUser).toHaveBeenCalled();
+      expect(loginUserAction).toHaveBeenCalled();
     });
     expect(mutateMock).not.toHaveBeenCalled();
     expect(pushMock).not.toHaveBeenCalled();

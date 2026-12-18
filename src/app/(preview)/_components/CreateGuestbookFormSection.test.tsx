@@ -7,14 +7,14 @@ const { refreshMock } = vi.hoisted(() => ({ refreshMock: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
 }));
-vi.mock("@/server/actions/create-guestbook", () => ({
-  createGuestbook: vi.fn(),
+vi.mock("@/server/actions/create-guestbook-action", () => ({
+  createGuestbookAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), { message: vi.fn(), error: vi.fn() }),
 }));
 
-import { createGuestbook } from "@/server/actions/create-guestbook";
+import { createGuestbookAction } from "@/server/actions/create-guestbook-action";
 import { toast } from "sonner";
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import { createAppStore, type AppStoreApi } from "@/ui/stores/app.store";
@@ -69,7 +69,7 @@ describe("CreateGuestbookFormSection", () => {
 
   describe("live (일반 청첩장)", () => {
     it("성공 시 createGuestbook을 호출하고 모달을 닫은 뒤 새로고침한다", async () => {
-      vi.mocked(createGuestbook).mockResolvedValue({
+      vi.mocked(createGuestbookAction).mockResolvedValue({
         success: true,
         data: { message: "방명록 작성이 완료되었습니다." },
       });
@@ -82,7 +82,7 @@ describe("CreateGuestbookFormSection", () => {
       renderForm({ publicKey: "real-invitation" });
       await fillAndSubmit("하객1", "1234", "축하합니다");
 
-      await waitFor(() => expect(createGuestbook).toHaveBeenCalled());
+      await waitFor(() => expect(createGuestbookAction).toHaveBeenCalled());
       await waitFor(() =>
         expect(testStore.getState().guestbookModalIsOpen).toBe(false),
       );
@@ -103,7 +103,7 @@ describe("CreateGuestbookFormSection", () => {
       await waitFor(() =>
         expect(screen.getByText("최신항목:데모작성자")).toBeInTheDocument(),
       );
-      expect(createGuestbook).not.toHaveBeenCalled();
+      expect(createGuestbookAction).not.toHaveBeenCalled();
       expect(refreshMock).not.toHaveBeenCalled();
     });
 

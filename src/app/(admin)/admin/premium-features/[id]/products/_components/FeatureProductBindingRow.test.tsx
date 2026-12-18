@@ -14,11 +14,11 @@ vi.mock("next/navigation", () => ({
 vi.mock("sonner", () => ({
   toast: { error: toastErrorMock, success: toastSuccessMock },
 }));
-vi.mock("@/server/actions/set-product-premium-feature", () => ({
-  setProductPremiumFeature: vi.fn(),
+vi.mock("@/server/actions/set-product-premium-feature-action", () => ({
+  setProductPremiumFeatureAction: vi.fn(),
 }));
 
-import { setProductPremiumFeature } from "@/server/actions/set-product-premium-feature";
+import { setProductPremiumFeatureAction } from "@/server/actions/set-product-premium-feature-action";
 import { FeatureProductBindingRow } from "./FeatureProductBindingRow";
 
 const product: FeatureProductBinding = {
@@ -45,7 +45,7 @@ const renderRow = (overrides?: Partial<FeatureProductBinding>) =>
 describe("FeatureProductBindingRow", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(setProductPremiumFeature).mockResolvedValue({
+    vi.mocked(setProductPremiumFeatureAction).mockResolvedValue({
       success: true,
       data: { message: "상품에 기능을 연결했습니다." },
     });
@@ -76,7 +76,7 @@ describe("FeatureProductBindingRow", () => {
 
     await user.click(screen.getByRole("checkbox"));
 
-    expect(setProductPremiumFeature).toHaveBeenCalledWith({
+    expect(setProductPremiumFeatureAction).toHaveBeenCalledWith({
       productId: "product-1",
       featureId: "feature-1",
       attached: true,
@@ -91,7 +91,7 @@ describe("FeatureProductBindingRow", () => {
 
     await user.click(screen.getByRole("checkbox"));
 
-    expect(setProductPremiumFeature).toHaveBeenCalledWith({
+    expect(setProductPremiumFeatureAction).toHaveBeenCalledWith({
       productId: "product-1",
       featureId: "feature-1",
       attached: false,
@@ -101,7 +101,7 @@ describe("FeatureProductBindingRow", () => {
   // 서버가 진실이므로 실패하면 화면 상태를 원래대로 되돌려야 한다.
   it("마지막 기능이라 막히면 서버 메시지를 알리고 체크를 되돌린다", async () => {
     const user = userEvent.setup();
-    vi.mocked(setProductPremiumFeature).mockResolvedValue({
+    vi.mocked(setProductPremiumFeatureAction).mockResolvedValue({
       success: false,
       error: {
         category: "VALIDATION",

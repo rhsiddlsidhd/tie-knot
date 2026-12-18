@@ -1,3 +1,4 @@
+import { getCronSecret } from "@/server/data/environment";
 import { timingSafeEqual } from "node:crypto";
 import {
   cancelExpiredAwaitingMobileInvitationOrdersForAllUsers,
@@ -23,7 +24,7 @@ const runBatch = async <T>(
 };
 
 const GET = async (request: Request): Promise<Response> => {
-  const secret = process.env.CRON_SECRET;
+  const secret = getCronSecret();
   if (!secret) {
     return Response.json({ error: "Cron is not configured" }, { status: 503 });
   }

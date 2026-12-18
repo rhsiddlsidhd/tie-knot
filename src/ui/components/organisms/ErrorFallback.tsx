@@ -12,6 +12,7 @@ import React from "react";
 interface ErrorFallbackProps {
   error: Error & { digest?: string };
   retry: () => void;
+  showDetails?: boolean;
   title?: string;
   description?: string;
   backPath?: string;
@@ -21,6 +22,7 @@ interface ErrorFallbackProps {
 const ErrorFallback = ({
   error,
   retry,
+  showDetails = false,
   title = "오류가 발생했습니다",
   description = "요청을 처리하는 중 문제가 발생했습니다.",
   backPath = "/",
@@ -45,7 +47,7 @@ const ErrorFallback = ({
             </div>
           </div>
 
-          {process.env.NODE_ENV === "development" && (
+          {showDetails && (
             <div className="space-y-2">
               <p className="text-destructive text-xs font-semibold">
                 Development Error Details:

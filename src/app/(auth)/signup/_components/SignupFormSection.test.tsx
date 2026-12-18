@@ -7,15 +7,15 @@ const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
-vi.mock("@/server/actions/signup-user", () => ({
-  signupUser: vi.fn(),
+vi.mock("@/server/actions/signup-user-action", () => ({
+  signupUserAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
 const alertMock = vi.fn();
 vi.stubGlobal("alert", alertMock);
 
-import { signupUser } from "@/server/actions/signup-user";
+import { signupUserAction } from "@/server/actions/signup-user-action";
 import { SignupFormSection } from "./SignupFormSection";
 
 describe("SignupFormSection", () => {
@@ -24,7 +24,7 @@ describe("SignupFormSection", () => {
   });
 
   it("회원가입 성공 시 안내 후 /login으로 이동한다", async () => {
-    vi.mocked(signupUser).mockResolvedValue({
+    vi.mocked(signupUserAction).mockResolvedValue({
       success: true,
       data: { message: "회원가입이 완료되었습니다." },
     });

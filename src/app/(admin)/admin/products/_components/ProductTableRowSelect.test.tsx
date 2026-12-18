@@ -9,11 +9,11 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
 }));
 
-vi.mock("@/server/actions/update-product-status", () => ({
-  updateProductStatus: vi.fn(),
+vi.mock("@/server/actions/update-product-status-action", () => ({
+  updateProductStatusAction: vi.fn(),
 }));
 
-import { updateProductStatus } from "@/server/actions/update-product-status";
+import { updateProductStatusAction } from "@/server/actions/update-product-status-action";
 import type { Product } from "@/domain/product";
 import { ProductTableRowSelect } from "./ProductTableRowSelect";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
@@ -68,7 +68,7 @@ describe("ProductTableRowSelect", () => {
 
   it("status 변경 성공 시 서버 액션을 호출하고 목록을 갱신한다", async () => {
     const user = userEvent.setup();
-    vi.mocked(updateProductStatus).mockResolvedValue({
+    vi.mocked(updateProductStatusAction).mockResolvedValue({
       success: true,
       data: { message: "상태가 변경되었습니다." },
     });
@@ -83,7 +83,7 @@ describe("ProductTableRowSelect", () => {
     await user.click(screen.getByRole("combobox"));
     await user.click(await screen.findByRole("option", { name: "비활성" }));
 
-    expect(updateProductStatus).toHaveBeenCalledWith(
+    expect(updateProductStatusAction).toHaveBeenCalledWith(
       "507f1f77bcf86cd799439011",
       "inactive",
     );
@@ -93,7 +93,7 @@ describe("ProductTableRowSelect", () => {
 
   it("status 변경 실패 시 이전 status로 되돌린다", async () => {
     const user = userEvent.setup();
-    vi.mocked(updateProductStatus).mockResolvedValue({
+    vi.mocked(updateProductStatusAction).mockResolvedValue({
       success: false,
       error: { category: "INTERNAL", message: "상태 변경에 실패했습니다." },
     });

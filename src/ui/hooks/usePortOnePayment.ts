@@ -1,11 +1,15 @@
 "use client";
 
+import {
+  getPortOneStoreId,
+  getPortOneChannelKey,
+} from "@/adapters/browser/portone/public-config";
 import { useCallback } from "react";
 import { requestPayment } from "@/adapters/browser/portone/request-payment";
 import { ROUTES } from "@/domain/route";
 import { type PayStatus } from "@/domain/payment";
-import type { CreateOrderResult } from "@/server/actions/create-order";
-import { completePayment } from "@/server/actions/complete-payment";
+import type { CreateOrderResult } from "@/server/actions/create-order-action";
+import { completePaymentAction } from "@/server/actions/complete-payment-action";
 import { useOrderStore } from "@/ui/stores/use-app-store";
 import { toast } from "sonner";
 
@@ -31,8 +35,8 @@ const usePortOnePayment = ({
 
   const triggerPayment = useCallback(
     async (orderData: CreateOrderResult) => {
-      const storeId = process.env.NEXT_PUBLIC_PORTONE_STORE_ID;
-      const channelKey = process.env.NEXT_PUBLIC_PORTONE_CHANNEL_KEY;
+      const storeId = getPortOneStoreId();
+      const channelKey = getPortOneChannelKey();
       if (!storeId || !channelKey) {
         fail("결제 설정이 올바르지 않습니다.");
         return;
@@ -90,7 +94,7 @@ const usePortOnePayment = ({
           return;
         }
 
-        const result = await completePayment(payment.paymentId);
+        const result = await completePaymentAction(payment.paymentId);
 
         if (result.success === false) {
           fail(result.error.message);

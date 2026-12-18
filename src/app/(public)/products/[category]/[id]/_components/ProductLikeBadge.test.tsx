@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 
 const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
 
-vi.mock("@/server/actions/toggle-product-like", () => ({
-  toggleProductLike: vi.fn(),
+vi.mock("@/server/actions/toggle-product-like-action", () => ({
+  toggleProductLikeAction: vi.fn(),
 }));
 
 vi.mock("sonner", () => ({
@@ -17,7 +17,7 @@ vi.mock("@/ui/hooks/useAuth", () => ({
 }));
 
 import { toast } from "sonner";
-import { toggleProductLike } from "@/server/actions/toggle-product-like";
+import { toggleProductLikeAction } from "@/server/actions/toggle-product-like-action";
 import { ProductLikeBadge } from "./ProductLikeBadge";
 
 describe("ProductLikeBadge", () => {
@@ -37,7 +37,7 @@ describe("ProductLikeBadge", () => {
     expect(toast.error).toHaveBeenCalledWith(
       "좋아요를 누르려면 로그인이 필요합니다.",
     );
-    expect(toggleProductLike).not.toHaveBeenCalled();
+    expect(toggleProductLikeAction).not.toHaveBeenCalled();
   });
 
   it("로그인 상태에서 클릭하면 낙관적으로 카운트를 올리고 서버 액션을 호출한다", async () => {
@@ -45,7 +45,7 @@ describe("ProductLikeBadge", () => {
       session: { role: "USER", email: "a@b.com", userId: "user-1" },
       isLoading: false,
     });
-    vi.mocked(toggleProductLike).mockResolvedValue({
+    vi.mocked(toggleProductLikeAction).mockResolvedValue({
       success: true,
       data: { message: "좋아요 업데이트에 성공하였습니다." },
     });
@@ -59,7 +59,7 @@ describe("ProductLikeBadge", () => {
 
     expect(await screen.findByText("1")).toBeInTheDocument();
     await waitFor(() => {
-      expect(toggleProductLike).toHaveBeenCalledWith("product-1");
+      expect(toggleProductLikeAction).toHaveBeenCalledWith("product-1");
     });
   });
 
@@ -68,7 +68,7 @@ describe("ProductLikeBadge", () => {
       session: { role: "USER", email: "a@b.com", userId: "user-1" },
       isLoading: false,
     });
-    vi.mocked(toggleProductLike).mockResolvedValue({
+    vi.mocked(toggleProductLikeAction).mockResolvedValue({
       success: false,
       error: { category: "NOT_FOUND", message: "상품을 찾을 수 없습니다." },
     });

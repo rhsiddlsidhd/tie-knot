@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import { requestPasswordReset } from "@/server/actions/request-password-reset";
+import { requestPasswordResetAction } from "@/server/actions/request-password-reset-action";
 import { hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
@@ -11,7 +11,7 @@ const ForgotPasswordFormSection = () => {
   const [state, action, pending] = useActionState<
     ApiResponse<{ message: string; email: string }>,
     FormData
-  >(requestPasswordReset, null);
+  >(requestPasswordResetAction, null);
 
   useEffect(() => {
     if (!state || state.success === true) return;

@@ -147,7 +147,7 @@ for (const area of ["data", "http", "actions"]) {
     await checkPath(bankIntegration, area === "data");
     await checkPath("@/server/data/auth", area !== "http");
     await checkPath("../http/response", area !== "data");
-    await checkPath("@/server/actions/create-order", area === "actions");
+    await checkPath("@/server/actions/create-order-action", area === "actions");
     await check(file, marker, ["no-restricted-syntax"]);
   });
 }
@@ -163,7 +163,7 @@ test("app은 DB와 연동 모듈의 타입도 DAL을 거쳐야 한다", async ()
   );
   await check(
     file,
-    'import "@/server/data/auth"; import "@/server/http/response"; import "@/server/actions/create-order";',
+    'import "@/server/data/auth"; import "@/server/http/response"; import "@/server/actions/create-order-action";',
   );
 });
 
@@ -183,19 +183,23 @@ test("client는 서버에서 공개 Action만 가져올 수 있다", async () =>
   await check(file, 'import "../server/db/order";', restrictedPath);
   await check(file, 'import "@/server/data/auth";', restrictedPath);
   await check(file, 'import "../server/http/response";', restrictedPath);
-  await check(file, 'import "@/server/actions/create-order";');
+  await check(file, 'import "@/server/actions/create-order-action";');
 });
 
 test("공용 UI는 Action을 포함한 모든 서버 모듈을 가져올 수 없다", async () => {
   const file = `${atoms}/LintProbe.tsx`;
   await check(file, 'import "../../../server/db/product";', restrictedPath);
   await check(file, `import "${bankIntegration}";`, restrictedPath);
-  await check(file, 'import "@/server/actions/create-order";', restrictedPath);
+  await check(
+    file,
+    'import "@/server/actions/create-order-action";',
+    restrictedPath,
+  );
   await check(file, 'import "../../../server/data/product";', restrictedPath);
   await check(file, 'import "@/server/http/response";', restrictedPath);
   await check(
     "src/ui/fetcher.ts",
-    'import "@/server/actions/create-order";',
+    'import "@/server/actions/create-order-action";',
     restrictedPath,
   );
 });
@@ -214,7 +218,7 @@ test("공개 Action은 파일 첫머리에 use server가 있어야 한다", asyn
     "@typescript-eslint/no-unused-expressions",
   ]);
   await check(
-    "src/server/actions/create-order.test.ts",
+    "src/server/actions/create-order-action.test.ts",
     'import "server-only";',
   );
 });
@@ -472,4 +476,70 @@ test("지원 파일에서 배럴 역할을 하는 재수출을 금지한다", as
     'export * from "./build-product-input";',
     ["support/file-name"],
   );
+});
+
+test("공개 Server Action에만 Action 접미사를 요구한다", async () => {
+  const file = "src/server/actions/lint-probe.ts";
+  const header = '"use server"; import "server-only";';
+  for (const declaration of [
+    "async function save() {}",
+    "const save = async () => {};",
+  ]) {
+    await check(file, header + declaration + "export { save };", [
+      "@typescript-eslint/naming-convention",
+    ]);
+  }
+  await check(
+    file,
+    header +
+      "const parse = () => 1; async function saveAction() { return parse(); } export { saveAction };",
+  );
+  await check(
+    "src/server/data/lint-probe.ts",
+    'import "server-only"; const save = async () => {}; export { save };',
+  );
+});
+
+test("허용 영역 밖에서는 NODE_ENV와 공개 값도 직접 읽을 수 없다", async () => {
+  for (const file of [
+    "src/app/layout.tsx",
+    "src/ui/fetcher.ts",
+    "src/lib/lint-probe.ts",
+    "src/proxy.ts",
+  ]) {
+    await check(
+      file,
+      'console.log(process.env.NODE_ENV, process["env"].NEXT_PUBLIC_KEY);',
+      ["no-restricted-properties", "no-restricted-properties"],
+    );
+  }
+  await check(
+    "src/server/actions/lint-probe.ts",
+    '"use server"; import "server-only"; console.log(process.env.SECRET);',
+    ["no-restricted-properties"],
+  );
+  await check(
+    "src/server/http/lint-probe.ts",
+    'import "server-only"; console.log(process.env.SECRET);',
+    ["no-restricted-properties"],
+  );
+  await check("src/ui/fetcher.test.ts", "console.log(process.env.SECRET);");
+});
+
+test("서버는 비공개 설정을 읽고 브라우저 어댑터는 공개 설정과 빌드 모드만 읽는다", async () => {
+  const server = "src/server/data/lint-probe.ts";
+  const browser = "src/adapters/browser/portone/request-payment.ts";
+  await check(server, 'import "server-only"; console.log(process.env.SECRET);');
+  await check(
+    server,
+    'import "server-only"; console.log(process.env.NEXT_PUBLIC_KEY);',
+    ["no-restricted-syntax"],
+  );
+  await check(
+    browser,
+    "console.log(process.env.NEXT_PUBLIC_KEY, process.env.NODE_ENV);",
+  );
+  await check(browser, "console.log(process.env.SECRET);", [
+    "no-restricted-syntax",
+  ]);
 });

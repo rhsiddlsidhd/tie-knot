@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import {
-  createOrder,
+  createOrderAction,
   type CreateOrderResult,
-} from "@/server/actions/create-order";
+} from "@/server/actions/create-order-action";
 import type { ApiResponse } from "@/domain/error";
 import { useOrderStore } from "@/ui/stores/use-app-store";
 import { usePortOnePayment } from "@/ui/hooks/usePortOnePayment";
@@ -23,7 +23,7 @@ const CheckoutFormSection = () => {
   const [state, action, pending] = useActionState<
     ApiResponse<CreateOrderResult>,
     FormData
-  >(createOrder, null);
+  >(createOrderAction, null);
   const [agreed, setAgreed] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -77,7 +77,7 @@ const CheckoutFormSection = () => {
     handleSubmit(e);
   };
 
-  // PaymentButton이 PG 조회 결과 진짜 미결제로 판정한 기존 주문 — 새 주문(createOrder)
+  // PaymentButton이 PG 조회 결과 진짜 미결제로 판정한 기존 주문 — 새 주문(createOrderAction)
   // 대신 같은 merchantUid로 재결제한다(GH #78). 훅 전부(위)를 거친 뒤 마지막에
   // 분기해야 훅 호출 순서가 매 렌더 동일하게 유지된다.
   const resumePayment = useOrderStore((s) => s.resumePayment);

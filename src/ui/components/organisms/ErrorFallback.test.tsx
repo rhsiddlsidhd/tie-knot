@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ErrorFallback } from "@/ui/components/organisms/ErrorFallback";
@@ -6,10 +6,6 @@ import { ErrorFallback } from "@/ui/components/organisms/ErrorFallback";
 const error = Object.assign(new Error("boom"), { digest: "abc123" });
 
 describe("ErrorFallback", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("title/description을 렌더링한다", () => {
     render(
       <ErrorFallback
@@ -49,18 +45,14 @@ describe("ErrorFallback", () => {
     expect(link).toHaveAttribute("href", "/admin");
   });
 
-  it("개발 모드에서는 에러 메시지와 digest를 보여준다", () => {
-    vi.stubEnv("NODE_ENV", "development");
-
-    render(<ErrorFallback error={error} retry={vi.fn()} />);
+  it("상세 표시를 켜면 에러 메시지와 digest를 보여준다", () => {
+    render(<ErrorFallback showDetails error={error} retry={vi.fn()} />);
 
     expect(screen.getByText("boom")).toBeInTheDocument();
     expect(screen.getByText(/abc123/)).toBeInTheDocument();
   });
 
-  it("프로덕션 모드에서는 에러 상세를 보여주지 않는다", () => {
-    vi.stubEnv("NODE_ENV", "production");
-
+  it("기본적으로 에러 상세를 보여주지 않는다", () => {
     render(<ErrorFallback error={error} retry={vi.fn()} />);
 
     expect(screen.queryByText("boom")).not.toBeInTheDocument();

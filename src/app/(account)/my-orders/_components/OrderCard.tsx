@@ -25,7 +25,7 @@ import { CreditCard, Edit, EllipsisVertical, Link2 } from "lucide-react";
 import type { OrderListItem, OrderStatus } from "@/domain/order";
 import { CUSTOMER_INPUT_ROUTES } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
-import { cancelOrder } from "@/server/actions/cancel-order";
+import { cancelOrderAction } from "@/server/actions/cancel-order-action";
 import { PAY_METHOD_LABEL } from "../_constants/labels";
 import { resolveOrderStatusLabel } from "../_utils/orderStatusLabel";
 import { getMobileInvitationInputDaysLeft } from "../_utils/orderDeadline";
@@ -84,7 +84,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
 
   const handleCancel = () => {
     startCancelling(async () => {
-      const result = await cancelOrder(order._id);
+      const result = await cancelOrderAction(order._id);
       if (result.success === false) {
         // 실패하면 확인창을 열어둔 채 재시도할 수 있게 남긴다.
         toast.error(result.error.message);

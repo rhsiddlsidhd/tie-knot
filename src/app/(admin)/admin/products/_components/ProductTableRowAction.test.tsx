@@ -9,19 +9,19 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
 }));
 
-vi.mock("@/server/actions/delete-product", () => ({
-  deleteProduct: vi.fn(),
+vi.mock("@/server/actions/delete-product-action", () => ({
+  deleteProductAction: vi.fn(),
 }));
-vi.mock("@/server/actions/restore-product", () => ({
-  restoreProduct: vi.fn(),
+vi.mock("@/server/actions/restore-product-action", () => ({
+  restoreProductAction: vi.fn(),
 }));
-vi.mock("@/server/actions/permanently-delete-product", () => ({
-  permanentlyDeleteProduct: vi.fn(),
+vi.mock("@/server/actions/permanently-delete-product-action", () => ({
+  permanentlyDeleteProductAction: vi.fn(),
 }));
 
-import { deleteProduct } from "@/server/actions/delete-product";
-import { restoreProduct } from "@/server/actions/restore-product";
-import { permanentlyDeleteProduct } from "@/server/actions/permanently-delete-product";
+import { deleteProductAction } from "@/server/actions/delete-product-action";
+import { restoreProductAction } from "@/server/actions/restore-product-action";
+import { permanentlyDeleteProductAction } from "@/server/actions/permanently-delete-product-action";
 import type { Product } from "@/domain/product";
 import { ProductTableRowAction } from "./ProductTableRowAction";
 import type { ProductTableRowProps } from "./ProductTableRow";
@@ -118,7 +118,7 @@ describe("ProductTableRowAction", () => {
 
   it("복구 확인창은 되돌릴 수 있는 동작임을 알리고, 확인하면 restoreProduct를 호출한다", async () => {
     const user = userEvent.setup();
-    vi.mocked(restoreProduct).mockResolvedValue({
+    vi.mocked(restoreProductAction).mockResolvedValue({
       success: true,
       data: { message: "상품이 성공적으로 복구되었습니다." },
     });
@@ -133,7 +133,9 @@ describe("ProductTableRowAction", () => {
 
     await user.click(dialogButton("복구"));
 
-    expect(restoreProduct).toHaveBeenCalledWith("507f1f77bcf86cd799439011");
+    expect(restoreProductAction).toHaveBeenCalledWith(
+      "507f1f77bcf86cd799439011",
+    );
     expect(onRefreshed).toHaveBeenCalledOnce();
     expect(refreshMock).not.toHaveBeenCalled();
     expect(screen.queryByRole("alertdialog")).toBeNull();
@@ -141,7 +143,7 @@ describe("ProductTableRowAction", () => {
 
   it("삭제 확인창은 휴지통 복구 가능을 알리고, 확인하면 deleteProduct를 호출한다", async () => {
     const user = userEvent.setup();
-    vi.mocked(deleteProduct).mockResolvedValue({
+    vi.mocked(deleteProductAction).mockResolvedValue({
       success: true,
       data: { message: "상품이 성공적으로 삭제되었습니다." },
     });
@@ -156,7 +158,9 @@ describe("ProductTableRowAction", () => {
 
     await user.click(dialogButton("삭제"));
 
-    expect(deleteProduct).toHaveBeenCalledWith("507f1f77bcf86cd799439011");
+    expect(deleteProductAction).toHaveBeenCalledWith(
+      "507f1f77bcf86cd799439011",
+    );
     expect(onRefreshed).toHaveBeenCalledOnce();
     expect(refreshMock).not.toHaveBeenCalled();
   });
@@ -169,12 +173,12 @@ describe("ProductTableRowAction", () => {
     await user.click(dialogButton("취소"));
 
     expect(screen.queryByRole("alertdialog")).toBeNull();
-    expect(deleteProduct).not.toHaveBeenCalled();
+    expect(deleteProductAction).not.toHaveBeenCalled();
   });
 
   it("삭제에 실패하면 확인창을 열어둔 채 다시 시도할 수 있다", async () => {
     const user = userEvent.setup();
-    vi.mocked(deleteProduct).mockResolvedValue({
+    vi.mocked(deleteProductAction).mockResolvedValue({
       success: false,
       error: { category: "INTERNAL", message: "삭제에 실패했습니다." },
     });
@@ -188,7 +192,7 @@ describe("ProductTableRowAction", () => {
     expect(onRefreshed).not.toHaveBeenCalled();
 
     await user.click(dialogButton("삭제"));
-    expect(deleteProduct).toHaveBeenCalledTimes(2);
+    expect(deleteProductAction).toHaveBeenCalledTimes(2);
   });
 
   it("삭제가 진행되는 동안 확인 버튼을 다시 눌러도 deleteProduct를 중복 호출하지 않는다", async () => {
@@ -196,7 +200,7 @@ describe("ProductTableRowAction", () => {
       success: true;
       data: { message: string };
     }>();
-    vi.mocked(deleteProduct).mockReturnValue(deferred.promise);
+    vi.mocked(deleteProductAction).mockReturnValue(deferred.promise);
     const user = userEvent.setup();
 
     renderAction({ product: buildProduct(), softDeleted: false });
@@ -205,7 +209,7 @@ describe("ProductTableRowAction", () => {
     await user.click(dialogButton("삭제"));
     await user.click(dialogButton("삭제 중..."));
 
-    expect(deleteProduct).toHaveBeenCalledTimes(1);
+    expect(deleteProductAction).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       deferred.resolve({ success: true, data: { message: "삭제되었습니다." } });
@@ -214,7 +218,7 @@ describe("ProductTableRowAction", () => {
 
   it("영구 삭제는 상품명을 정확히 입력해야 permanentlyDeleteProduct를 호출한다", async () => {
     const user = userEvent.setup();
-    vi.mocked(permanentlyDeleteProduct).mockResolvedValue({
+    vi.mocked(permanentlyDeleteProductAction).mockResolvedValue({
       success: true,
       data: { message: "상품이 영구적으로 삭제되었습니다." },
     });
@@ -234,7 +238,7 @@ describe("ProductTableRowAction", () => {
     );
     await user.click(dialogButton("영구 삭제"));
 
-    expect(permanentlyDeleteProduct).toHaveBeenCalledWith(
+    expect(permanentlyDeleteProductAction).toHaveBeenCalledWith(
       "507f1f77bcf86cd799439011",
     );
     expect(onRefreshed).toHaveBeenCalledOnce();

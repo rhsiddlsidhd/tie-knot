@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { setMobileInvitationStatus } from "@/server/actions/set-mobile-invitation-status";
+import { setMobileInvitationStatusAction } from "@/server/actions/set-mobile-invitation-status-action";
 import { ROUTES } from "@/domain/route";
 import { Button } from "@/ui/components/ui/button";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
@@ -32,7 +32,10 @@ const MobileInvitationStatusControls = ({
         disabled={isPending}
         onClick={() =>
           startTransition(async () => {
-            const result = await setMobileInvitationStatus(orderId, nextStatus);
+            const result = await setMobileInvitationStatusAction(
+              orderId,
+              nextStatus,
+            );
             if (result?.success) setCurrentStatus(result.data.status);
           })
         }
