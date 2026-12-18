@@ -4,7 +4,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import { TypographyH3 } from "@/ui/components/atoms/typography";
+import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 
 import { BankField } from "@/ui/components/organisms/BankField";
 import { InputField } from "@/ui/components/organisms/InputField";

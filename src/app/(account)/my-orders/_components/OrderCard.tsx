@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import { Badge } from "@/ui/components/ui/badge";
 import { Button } from "@/ui/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/ui/components/ui/card";
@@ -15,10 +15,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/ui/components/ui/dropdown-menu";
-import {
-  TypographyH3,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Alert, AlertTitle, AlertDescription } from "@/ui/components/ui/alert";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";

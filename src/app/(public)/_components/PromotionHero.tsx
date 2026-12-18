@@ -2,11 +2,11 @@
 
 import { Fragment } from "react";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import { TypographyH1 } from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import promotionsData from "@/core/content/promotions.json";
 import type { Promotion } from "@/core/domain/promotion";
 import { IndicatorCarousel } from "./IndicatorCarousel";
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 
 const promotions = (promotionsData as Promotion[]).filter((p) => p.isActive);
 const AUTOPLAY_INTERVAL = 5000;

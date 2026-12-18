@@ -11,7 +11,7 @@ import {
   SheetTrigger,
 } from "@/ui/components/ui/sheet";
 import { Button } from "@/ui/components/ui/button";
-import { Logo } from "@/ui/components/atoms/logo";
+import { Logo } from "@/ui/components/atoms/Logo";
 
 type Breakpoint = "sm" | "md" | "lg" | "xl" | "2xl";
 

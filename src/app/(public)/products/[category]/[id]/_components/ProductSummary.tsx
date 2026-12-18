@@ -3,7 +3,7 @@
 import { Eye, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import { Badge } from "@/ui/components/ui/badge";
 import {
   Card,
@@ -11,10 +11,8 @@ import {
   CardContent,
   CardHeader,
 } from "@/ui/components/ui/card";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import type { Product } from "@/core/domain/product";
 import type { PremiumFeature } from "@/core/domain/premium-feature";
 import { isProductCategory } from "@/core/utils/category";

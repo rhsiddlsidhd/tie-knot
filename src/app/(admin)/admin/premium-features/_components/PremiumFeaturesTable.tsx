@@ -2,7 +2,7 @@
 
 import { Badge } from "@/ui/components/ui/badge";
 import { TableCell, TableRow } from "@/ui/components/ui/table";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { FilterSelect } from "@/ui/components/molecules/FilterSelect";
 import { DataTable } from "@/ui/components/organisms/DataTable";
 import { useOffsetList } from "@/ui/hooks/useOffsetList";

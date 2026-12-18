@@ -5,11 +5,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import {
-  TypographyH1,
-  TypographyMuted,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import Link from "next/link";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 import { ROUTES } from "@/core/domain/routes";

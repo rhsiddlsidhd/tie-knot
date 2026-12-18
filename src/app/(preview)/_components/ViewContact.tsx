@@ -5,7 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/components/ui/dialog";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import React from "react";
 
 import { PersonValueCard } from "@/ui/components/organisms/PersonValueCard";

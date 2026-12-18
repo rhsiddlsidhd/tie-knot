@@ -1,6 +1,6 @@
 "use client";
 
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import {
   Card,
   CardContent,
@@ -8,12 +8,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import {
-  TypographyH3,
-  TypographyMuted,
-  TypographyP,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographyP } from "@/ui/components/atoms/TypographyP";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { DELIVERY_FEE } from "@/core/domain/price";
 import { formatPriceWithComma } from "@/core/utils/price";
 import { useCheckoutData } from "@/ui/hooks/useCheckoutData";

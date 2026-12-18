@@ -13,10 +13,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
-test("test 아래 배럴은 기존 컴포넌트 예외와 같은 모양이어도 거부한다", (t) => {
+test("src와 test에서 컴포넌트 하나만 재수출하는 배럴도 거부한다", (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "barrels-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  const component = "ui/components/molecules/Card/index.ts";
+  const component = join("ui/components/molecules", "Card", "index.ts");
   for (const file of [
     `src/${component}`,
     `test/${component}`,
@@ -40,5 +40,5 @@ test("test 아래 배럴은 기존 컴포넌트 예외와 같은 모양이어도
   assert.match(output, /test\/support\/factories\/index\.tsx/);
   assert.match(output, /test\/support\/index\.mjs/);
   assert.ok(output.includes(`test/${component}`));
-  assert.ok(!output.includes(`src/${component}`));
+  assert.ok(output.includes(`src/${component}`));
 });

@@ -1,5 +1,5 @@
 import type { AdminUserSortKey } from "@/core/domain/user";
-import type { DataTableColumn } from "@/ui/components/organisms/DataTable/DataTable";
+import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
 type Column = DataTableColumn<AdminUserSortKey>;
 

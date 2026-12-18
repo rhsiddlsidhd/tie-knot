@@ -1,6 +1,6 @@
 "use client";
 
-import { TypographyH2 } from "@/ui/components/atoms/typography";
+import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { CarouselList } from "@/ui/components/molecules/CarouselList";
 import { ProductCard } from "@/ui/components/molecules/ProductCard";
 import type { Product } from "@/core/domain/product";

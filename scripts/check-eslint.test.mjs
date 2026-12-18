@@ -9,8 +9,9 @@ const probeFiles = [
   `${atoms}/LintProbe.test.tsx`,
   `${atoms}/lint-probe.test.tsx`,
   `${atoms}/lintProbe.tsx`,
-  `${templates}/LintProbe/LintProbe.tsx`,
-  `${templates}/LintProbe/LintProbe.test.tsx`,
+  `${templates}/LintProbe.tsx`,
+  `${templates}/LintProbe.test.tsx`,
+  `${templates}/LintProbe/index.ts`,
   "src/core/domain/lint-probe.ts",
   "src/ui/components/molecules/LintProbe.tsx",
 ];
@@ -19,7 +20,13 @@ const probeFiles = [
 const eslint = new ESLint({
   overrideConfig: {
     languageOptions: {
-      parserOptions: { projectService: { allowDefaultProject: probeFiles } },
+      parserOptions: {
+        projectService: {
+          allowDefaultProject: probeFiles,
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING:
+            probeFiles.length,
+        },
+      },
     },
   },
 });
@@ -36,21 +43,23 @@ async function check(filePath, code, expected = []) {
   );
 }
 
-test("atom의 PascalCase와 형제 테스트는 허용하고 camelCase는 거부한다", async () => {
+test("atom의 PascalCase와 형제 테스트는 허용하고 kebab-case와 camelCase는 거부한다", async () => {
   await check(`${atoms}/LintProbe.tsx`, "");
   await check(`${atoms}/LintProbe.test.tsx`, 'import "./LintProbe";');
-  await check(`${atoms}/lint-probe.test.tsx`, 'import "./lint-probe";');
+  await check(`${atoms}/lint-probe.test.tsx`, 'import "./lint-probe";', [
+    "check-file/filename-naming-convention",
+  ]);
   await check(`${atoms}/lintProbe.tsx`, "", [
     "check-file/filename-naming-convention",
   ]);
 });
 
 test("atom과 template은 같은 계층을 가져올 수 없고 테스트는 자기 대상만 가져온다", async () => {
-  for (const dir of [atoms, `${templates}/LintProbe`]) {
+  for (const dir of [atoms, templates]) {
     const source = `${dir}/LintProbe.tsx`;
     const testFile = `${dir}/LintProbe.test.tsx`;
     await check(testFile, 'import "./LintProbe";');
-    const other = dir === atoms ? "./Other" : "../Other";
+    const other = "./Other";
     const alias =
       dir === atoms
         ? "@/ui/components/atoms/Other"
@@ -61,12 +70,20 @@ test("atom과 template은 같은 계층을 가져올 수 없고 테스트는 자
     ]);
   }
   await check(
-    `${templates}/LintProbe/LintProbe.test.tsx`,
-    'import "@/ui/components/templates/LintProbe/LintProbe";',
+    `${templates}/LintProbe.test.tsx`,
+    'import "@/ui/components/templates/LintProbe";',
   );
   await check(
-    `${templates}/LintProbe/LintProbe.tsx`,
+    `${templates}/LintProbe.tsx`,
     'import "@/ui/components/atoms/Other";',
+  );
+});
+
+test("template 폴더의 index에서도 같은 계층 재수출을 거부한다", async () => {
+  await check(
+    `${templates}/LintProbe/index.ts`,
+    'export { LintProbe } from "./LintProbe";',
+    ["project/no-same-tier-import"],
   );
 });
 

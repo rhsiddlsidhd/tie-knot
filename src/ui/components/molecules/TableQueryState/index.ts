@@ -1,1 +1,0 @@
-export { TableQueryState } from "./TableQueryState";

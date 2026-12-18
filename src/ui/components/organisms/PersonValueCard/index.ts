@@ -1,1 +1,0 @@
-export { PersonValueCard } from "./PersonValueCard";

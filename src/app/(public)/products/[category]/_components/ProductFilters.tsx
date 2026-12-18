@@ -13,10 +13,8 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/components/ui/dropdown-menu";
 import { Badge } from "@/ui/components/ui/badge";
-import {
-  TypographyMuted,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
 import { useSuggestProducts } from "@/ui/hooks/useSuggestProducts";
 

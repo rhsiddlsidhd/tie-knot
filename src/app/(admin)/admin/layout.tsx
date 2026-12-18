@@ -5,7 +5,7 @@ import { SidebarToggle } from "@/ui/components/organisms/SidebarToggle";
 import type React from "react";
 import { usePathname } from "next/navigation";
 import { AdminModal } from "@/app/(admin)/admin/_components/AdminModal";
-import { AppSidebar } from "@/ui/components/organisms/AppSidebar/AppSidebar";
+import { AppSidebar } from "@/ui/components/organisms/AppSidebar";
 export default function AdminLayout({
   children,
 }: {

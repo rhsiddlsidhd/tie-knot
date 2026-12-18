@@ -3,7 +3,7 @@ import type {
   EditableProductStatus,
 } from "@/core/domain/product";
 import { PRODUCT_STATUS_LABELS } from "@/core/domain/product";
-import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect/FilterSelect";
+import type { FilterSelectOption } from "@/ui/components/molecules/FilterSelect";
 
 const STATUS_FILTER_OPTIONS: ReadonlyArray<
   FilterSelectOption<EditableProductStatus>

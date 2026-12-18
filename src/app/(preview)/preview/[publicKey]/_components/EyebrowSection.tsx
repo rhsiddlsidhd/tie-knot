@@ -1,7 +1,5 @@
-import {
-  TypographyEyebrow,
-  TypographyLead,
-} from "@/ui/components/atoms/typography";
+import { TypographyEyebrow } from "@/ui/components/atoms/TypographyEyebrow";
+import { TypographyLead } from "@/ui/components/atoms/TypographyLead";
 import React from "react";
 
 interface EyebrowSectionProps {

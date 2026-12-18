@@ -11,11 +11,9 @@ import {
 import { Input } from "@/ui/components/ui/input";
 import { Field, FieldGroup, FieldLabel } from "@/ui/components/ui/field";
 import { TextareaField } from "@/ui/components/organisms/TextareaField";
-import {
-  TypographyH1,
-  TypographyH2,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { MOCK_FAQS } from "../_constants/faqs";
 
 const SupportTemplate = () => {

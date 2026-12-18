@@ -8,10 +8,8 @@ import { Globe } from "lucide-react";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Button } from "@/ui/components/ui/button";
 import { Field, FieldLabel } from "@/ui/components/ui/field";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
 import { InputField } from "@/ui/components/organisms/InputField";
 import { getFieldError } from "@/core/utils/error";

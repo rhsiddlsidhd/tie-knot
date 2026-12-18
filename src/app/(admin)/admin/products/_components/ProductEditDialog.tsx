@@ -18,7 +18,7 @@ import { Input } from "@/ui/components/ui/input";
 import { Button } from "@/ui/components/ui/button";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldLabel, FieldError } from "@/ui/components/ui/field";
-import { TypographyH4 } from "@/ui/components/atoms/typography";
+import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
 
 import { usePremiumFeature } from "@/ui/hooks/usePremiumFeatures";
 import { useImageList } from "@/ui/hooks/useImageList";

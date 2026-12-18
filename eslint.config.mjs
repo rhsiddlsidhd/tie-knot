@@ -568,7 +568,6 @@ const eslintConfig = [
     rules: { "project/no-same-tier-import": "error" },
   },
   {
-    // 전환기에는 atom의 두 표기법을 허용하고 기존 컴포넌트 폴더와 파일명 대응은 유지한다.
     files: ["src/ui/components/**/*.{ts,tsx}"],
     plugins: {
       "check-file": checkFile,
@@ -578,21 +577,11 @@ const eslintConfig = [
         "error",
         {
           "src/ui/components/ui/*.{ts,tsx}": "KEBAB_CASE",
-          "src/ui/components/atoms/[A-Z]*.{ts,tsx}": "PASCAL_CASE",
-          "src/ui/components/atoms/!([A-Z]*).{ts,tsx}": "KEBAB_CASE",
-          "src/ui/components/{molecules,organisms,templates}/*/!(index).{ts,tsx}":
-            "<1>",
+          "src/ui/components/{atoms,molecules,organisms,templates}/*.{ts,tsx}":
+            "PASCAL_CASE",
         },
         {
           ignoreMiddleExtensions: true,
-        },
-      ],
-      "check-file/folder-naming-convention": [
-        "error",
-        {
-          "src/ui/components/molecules/*/": "PASCAL_CASE",
-          "src/ui/components/organisms/*/": "PASCAL_CASE",
-          "src/ui/components/templates/*/": "PASCAL_CASE",
         },
       ],
     },

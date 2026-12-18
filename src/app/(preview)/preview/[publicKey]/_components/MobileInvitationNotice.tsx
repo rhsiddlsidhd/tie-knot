@@ -1,5 +1,5 @@
 import { Empty, EmptyHeader, EmptyDescription } from "@/ui/components/ui/empty";
-import { TypographyH1 } from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 
 interface MobileInvitationNoticeProps {
   title: string;

@@ -1,1 +1,0 @@
-export { PortraitImageCard } from "./PortraitImageCard";

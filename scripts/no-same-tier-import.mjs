@@ -24,13 +24,6 @@ const noSameTierImport = {
       if (!target.startsWith(tierRoot)) return;
       if (file !== testTarget && target.replace(/\.tsx?$/, "") === testTarget)
         return;
-      // 배럴 제거 PR까지의 전환기 예외. 재수출 문법은 check-no-barrels에서 검사한다.
-      if (
-        node.type === "ExportNamedDeclaration" &&
-        /^index\.tsx?$/.test(path.basename(file)) &&
-        source === "./" + path.basename(dir)
-      )
-        return;
 
       context.report({
         node: node.source,

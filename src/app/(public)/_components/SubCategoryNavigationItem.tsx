@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TypographySmall } from "@/ui/components/atoms/typography";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { ROUTES } from "@/core/domain/routes";
 import {
   SUB_CATEGORY_LABELS,

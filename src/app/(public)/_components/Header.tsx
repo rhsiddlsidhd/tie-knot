@@ -13,7 +13,7 @@ import {
 import { buildCategoryNavigationItems } from "@/core/utils/navigation";
 import { getAvailableSubCategoriesService } from "@/services/product";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import { Logo } from "@/ui/components/atoms/logo";
+import { Logo } from "@/ui/components/atoms/Logo";
 
 const Header = async () => {
   // 조회가 실패하면 nav를 비우는 대신 정적 전체 목록으로 폴백한다(홈의 인기 상품
