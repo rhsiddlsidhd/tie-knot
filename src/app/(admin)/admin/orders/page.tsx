@@ -10,7 +10,10 @@ const OrdersPage = async () => {
   await verifySession("ADMIN");
 
   return (
-    <ListPage title={NAVIGATION_LABEL_BY_HREF[ROUTES.admin.orders]}>
+    <ListPage
+      title={NAVIGATION_LABEL_BY_HREF[ROUTES.admin.orders]}
+      description="주문 상태를 확인하고 관리합니다."
+    >
       <AdminOrdersTable />
     </ListPage>
   );

@@ -109,10 +109,10 @@ describe("DataTable", () => {
     expect(screen.getByText("등록된 항목이 없습니다")).toBeVisible();
   });
 
-  it("검색어가 있는데 항목이 없으면 검색 결과 없음 문구를 보여준다", () => {
+  it("검색어가 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
     renderTable({ list: buildList({ items: [], q: "없는 이름" }) });
 
-    expect(screen.getByText("검색 결과가 없습니다")).toBeVisible();
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
   });
 
   it("필터와 현재 검색어가 채워진 검색 입력을 툴바에 보여준다", () => {
@@ -198,12 +198,12 @@ describe("DataTable", () => {
     expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
   });
 
-  it("검색어와 필터가 함께 있으면 검색 결과 없음 문구를 우선한다", () => {
+  it("검색어와 필터가 함께 있으면 조건 결과 없음 문구를 보여준다", () => {
     renderTable({
       list: buildList({ items: [], q: "없는 이름" }),
       isFiltered: true,
     });
 
-    expect(screen.getByText("검색 결과가 없습니다")).toBeVisible();
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
   });
 });

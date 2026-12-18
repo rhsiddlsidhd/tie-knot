@@ -60,6 +60,17 @@ describe("관리자 홈 /admin", () => {
     });
   });
 
+  it("사이드바 메뉴 이름을 제목으로 표시하고 환영 문구를 보여준다", async () => {
+    await renderPage();
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "대시보드" }),
+    ).toBeVisible();
+    expect(
+      screen.getByText("모바일 청첩장 관리자 대시보드에 오신 것을 환영합니다."),
+    ).toBeVisible();
+  });
+
   it("ADMIN 권한으로 verifySession을 호출한다", async () => {
     await renderPage();
 

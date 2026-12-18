@@ -5,7 +5,9 @@ import { verifySession } from "@/services/auth";
 import { getDashboardStatsService } from "@/services/dashboard";
 import { DashboardStatCard } from "./_components/DashboardStatCard";
 import { RecentOrdersCard } from "./_components/RecentOrdersCard";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
+import { NAVIGATION_LABEL_BY_HREF } from "@/core/domain/navigation";
+import { ROUTES } from "@/core/domain/routes";
+import { ListPage } from "@/ui/components/templates/ListPage/ListPage";
 import { formatSignedPercent } from "./_utils/percent";
 import { formatPriceWithComma } from "@/core/utils/price";
 
@@ -23,11 +25,10 @@ export default async function AdminDashboard() {
   );
 
   return (
-    <div className="space-y-8">
-      <TypographyMuted>
-        모바일 청첩장 관리자 대시보드에 오신 것을 환영합니다.
-      </TypographyMuted>
-
+    <ListPage
+      title={NAVIGATION_LABEL_BY_HREF[ROUTES.admin.dashboard]}
+      description="모바일 청첩장 관리자 대시보드에 오신 것을 환영합니다."
+    >
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <DashboardStatCard
           title="등록 상품"
@@ -84,6 +85,6 @@ export default async function AdminDashboard() {
       </section>
 
       <RecentOrdersCard orders={stats.recentOrders} />
-    </div>
+    </ListPage>
   );
 }
