@@ -266,7 +266,7 @@ const verifyPayment = async (payment: PaidPayment): Promise<boolean> => {
 /**
  * PortOne 에러의 로그용 컨텍스트 문자열 — AppError.message에 실려 boundary.ts의
  * toErrorPayload가 서버 로그에만 찍고, 클라이언트로는 EXTERNAL_SERVICE 안전문구로
- * 치환돼 나간다(docs/architecture/error-handling.md 민감분류 규칙).
+ * 치환돼 나간다.
  *
  * SDK 제약: RestError에는 HTTP status 필드가 없다(constructor가 data만 wrap).
  * data.type("UNAUTHORIZED"/"PAYMENT_NOT_FOUND" 등)이 사실상 그 식별자 역할을 한다.
@@ -316,9 +316,7 @@ const syncPayment = async (paymentId: string) => {
         );
       }
 
-      // 4~6. Payment 저장 + Order 상태 전이 + Product salesCount 증가는 하나의
-      // 논리적 단위라 트랜잭션으로 묶는다 — 중간에 하나라도 실패하면 전부
-      // 롤백된다(services/AGENTS.md "트랜잭션" 섹션 참고).
+      // 결제 저장, 주문 상태 변경, 판매량 증가가 함께 커밋되거나 롤백돼야 한다.
       let payment!: mongoose.HydratedDocument<PaymentDocument>;
 
       await mongoose.connection.transaction(async (session) => {
@@ -575,7 +573,7 @@ const syncPayment = async (paymentId: string) => {
       throw e;
     }
     // mongoose 자체 에러(ValidationError 등)를 포함해 분류 안 된 예외는 전부 AppError로 감싼다
-    // — services는 AppError 하나로 통일한다(docs/architecture/error-handling.md 에러 표현 규칙).
+    // src/boundary.ts의 toErrorPayload가 INTERNAL 메시지를 일반화한다.
     throw new AppError(
       "INTERNAL",
       `결제 동기화 실패: merchantUid=${paymentId} message=${
@@ -832,12 +830,7 @@ const completePaymentService = async (
     throw new AppError("VALIDATION", "올바르지 않은 요청입니다.");
   }
 
-  // completePayment 액션은 이제 방금 자신이 만든 merchantUid뿐 아니라
-  // PaymentButton(다른 세션에서 만들어진 주문 목록)에서 넘어온 merchantUid로도
-  // 호출된다 — 소유권을 세션에서 다시 조회해 대조한다(src/actions/AGENTS.md).
-  // syncPayment 자체에는 이 체크를 넣지 않는다 — webhook(세션 없음)과
-  // cancelPendingOrderCandidates(/api/cron/expired-orders 스케줄러 배치, 스케줄러
-  // 시크릿으로 인증된 서버 내부 호출이라 사용자 소유권 개념이 없다)가 세션 없이 직접 호출한다.
+  // 웹훅·Cron도 세션 없이 syncPayment를 호출하므로 사용자 주문의 소유권은 여기서 확인한다.
   const order = await getOrderSeviceByMerchantUid(paymentId);
   if (!order) {
     throw new AppError("NOT_FOUND", "주문을 찾을 수 없습니다.");

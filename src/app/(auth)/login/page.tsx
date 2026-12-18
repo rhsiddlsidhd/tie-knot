@@ -1,8 +1,8 @@
-import { LoginForm } from "@/app/(auth)/login/_containers/LoginForm";
+import { LoginFormSection } from "./_components/LoginFormSection";
 import React from "react";
 
 const LoginPage = () => {
-  return <LoginForm />;
+  return <LoginFormSection />;
 };
 
 export default LoginPage;

@@ -1,6 +1,12 @@
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 import checkFile from "eslint-plugin-check-file";
+import { noSameTierImport } from "./scripts/no-same-tier-import.mjs";
+
+const NO_ENUM = {
+  selector: "TSEnumDeclaration",
+  message: "enum 대신 리터럴 유니온이나 as const 배열·객체를 사용하세요.",
+};
 
 const TYPE_NAMING_CONVENTIONS = [
   {
@@ -15,20 +21,20 @@ const TYPE_NAMING_CONVENTIONS = [
 ];
 
 const CAMEL_CASE_FUNCTION = {
-  selector: "variable",
+  selector: ["variable", "function"],
   types: ["function"],
   format: ["camelCase"],
 };
 
 const PASCAL_CASE_EXPORTED_FUNCTION = {
-  selector: "variable",
+  selector: ["variable", "function"],
   modifiers: ["exported"],
   types: ["function"],
   format: ["PascalCase"],
 };
 
 const HOOK_FUNCTION = {
-  selector: "variable",
+  selector: ["variable", "function"],
   modifiers: ["exported"],
   types: ["function"],
   format: ["camelCase"],
@@ -47,10 +53,31 @@ const eslintConfig = [
       ],
       "no-restricted-syntax": [
         "error",
+        NO_ENUM,
         {
           selector: "ExportNamedDeclaration[declaration!=null]",
           message:
-            "선언과 export를 분리하라 — 파일 끝에 export { X } 형태로 모아라. docs/decisions/0009-project-wide-list-style-named-exports.md",
+            "선언과 export를 분리하라 — 파일 끝에 export { X } 형태로 모아라.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["test/e2e/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
+    ignores: ["test/e2e/fixtures.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              importNames: ["test", "default"],
+              allowTypeImports: true,
+              message:
+                "E2E 상태 초기화가 실행되도록 test/e2e/fixtures.ts에서 test를 가져오세요.",
+            },
+          ],
         },
       ],
     },
@@ -169,6 +196,67 @@ const eslintConfig = [
               from: "./src/actions",
               message: "서비스는 action을 모른다",
             },
+            // Atomic 계층은 아래 방향으로만 의존한다. ui는 shadcn 원본이라 어떤 계층도 모른다.
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/ui/components/atoms",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/ui/components/molecules",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/ui/components/organisms",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/ui",
+              from: "./src/ui/components/templates",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/atoms",
+              from: "./src/ui/components/molecules",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/atoms",
+              from: "./src/ui/components/organisms",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/atoms",
+              from: "./src/ui/components/templates",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/molecules",
+              from: "./src/ui/components/organisms",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/molecules",
+              from: "./src/ui/components/templates",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
+            {
+              target: "./src/ui/components/organisms",
+              from: "./src/ui/components/templates",
+              message:
+                "컴포넌트는 아래 계층만 조합한다(molecule·organism은 같은 계층 조합 허용)",
+            },
           ],
         },
       ],
@@ -181,6 +269,19 @@ const eslintConfig = [
       "@typescript-eslint/naming-convention": [
         "error",
         ...TYPE_NAMING_CONVENTIONS,
+        {
+          selector: ["variable", "function"],
+          modifiers: ["exported"],
+          types: ["function"],
+          format: ["camelCase", "UPPER_CASE"],
+        },
+        {
+          selector: "variable",
+          modifiers: ["exported"],
+          types: ["boolean"],
+          filter: { regex: "^(is|has|can|should)[A-Z]", match: true },
+          format: ["camelCase"],
+        },
         {
           selector: "variable",
           modifiers: ["exported"],
@@ -232,7 +333,6 @@ const eslintConfig = [
     files: [
       "src/ui/components/{molecules,organisms,templates}/**/*.{ts,tsx}",
       "src/app/**/_components/**/*.{ts,tsx}",
-      "src/app/**/_containers/**/*.{ts,tsx}",
       "src/adapters/browser/cloudinary/widget.tsx",
     ],
     ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
@@ -242,7 +342,7 @@ const eslintConfig = [
         ...TYPE_NAMING_CONVENTIONS,
         PASCAL_CASE_EXPORTED_FUNCTION,
         {
-          selector: "variable",
+          selector: ["variable", "function"],
           types: ["function"],
           format: ["camelCase", "PascalCase"],
         },
@@ -270,7 +370,7 @@ const eslintConfig = [
         "error",
         ...TYPE_NAMING_CONVENTIONS,
         {
-          selector: "variable",
+          selector: ["variable", "function"],
           types: ["function"],
           format: ["camelCase", "PascalCase"],
         },
@@ -284,7 +384,7 @@ const eslintConfig = [
         "error",
         ...TYPE_NAMING_CONVENTIONS,
         {
-          selector: "variable",
+          selector: ["variable", "function"],
           modifiers: ["exported"],
           types: ["function"],
           format: ["camelCase", "PascalCase"],
@@ -302,7 +402,7 @@ const eslintConfig = [
         {
           selector: "variable",
           filter: { regex: "[Ss]chema$", match: true },
-          format: ["PascalCase"],
+          format: ["PascalCase", "camelCase"],
         },
         {
           selector: "variable",
@@ -315,7 +415,7 @@ const eslintConfig = [
   },
   {
     files: ["src/core/**/*.{ts,tsx}"],
-    ignores: ["src/core/**/*.unit.test.ts", "src/core/**/*.unit.test.tsx"],
+    ignores: ["src/core/**/*.test.ts", "src/core/**/*.test.tsx"],
     rules: {
       "import/no-nodejs-modules": "error",
       "no-restricted-imports": [
@@ -346,19 +446,12 @@ const eslintConfig = [
   },
   {
     files: ["src/actions/**/*.{ts,tsx}"],
-    ignores: [
-      "src/actions/**/*.unit.test.ts",
-      "src/actions/**/*.unit.test.tsx",
-    ],
+    ignores: ["src/actions/**/*.test.ts", "src/actions/**/*.test.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           paths: [
-            {
-              name: "server-only",
-              message: "action은 server-only marker를 사용하지 않는다",
-            },
             {
               name: "client-only",
               message: "action은 client-only marker를 사용하지 않는다",
@@ -369,36 +462,74 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/app/**/_components/**/*.{ts,tsx}"],
-    ignores: [
-      "src/app/**/_components/**/*.test.ts",
-      "src/app/**/_components/**/*.test.tsx",
-    ],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@/actions/*"],
-              allowTypeImports: true,
-              message:
-                "Server Action을 결합하는 컴포넌트는 _components가 아니라 동급 _containers에 둔다 — src/app/AGENTS.md §Structure",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    files: ["src/actions/**/*.unit.test.ts"],
+    files: ["src/actions/**/*.test.{ts,tsx}"],
     rules: {
       "import/no-restricted-paths": "off",
     },
   },
   {
-    // ui와 atoms는 flat 구조라 kebab-case 파일명, molecules/organisms/templates는
-    // 컴포넌트별 디렉토리(PascalCase)와 파일명이 일치해야 한다 — src/ui/components/AGENTS.md
+    // 공용 컴포넌트는 데이터 조회·Server Action·라우터 훅·전역 스토어에 묶이지 않는다.
+    // 값은 props, 동작은 callback으로 받고, 이런 결합은 라우트(page.tsx·_components)나 layout이 맡는다.
+    files: [
+      "src/ui/components/{atoms,molecules,organisms,templates}/**/*.{ts,tsx}",
+    ],
+    ignores: [
+      "src/ui/components/**/*.test.ts",
+      "src/ui/components/**/*.test.tsx",
+    ],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/navigation",
+              importNames: [
+                "useRouter",
+                "usePathname",
+                "useSearchParams",
+                "useParams",
+                "useSelectedLayoutSegment",
+                "useSelectedLayoutSegments",
+              ],
+              message:
+                "공용 컴포넌트는 라우터 훅을 쓰지 않는다 — 경로·이동은 props와 callback으로 받는다",
+            },
+            {
+              name: "swr",
+              message:
+                "공용 컴포넌트는 데이터를 조회하지 않는다 — 값은 props로 받는다",
+            },
+          ],
+          patterns: [
+            {
+              group: [
+                "swr/*",
+                "@/actions/*",
+                "@/services/*",
+                "@/ui/stores",
+                "@/ui/stores/*",
+              ],
+              allowTypeImports: true,
+              message:
+                "공용 컴포넌트는 데이터 조회·Server Action·서비스·전역 스토어에 묶이지 않는다",
+            },
+          ],
+        },
+      ],
+      // 같은 계층 조합을 허용하는 대신 순환은 막는다.
+      "import/no-cycle": "error",
+    },
+  },
+  {
+    files: ["src/ui/components/{atoms,templates}/**/*.{ts,tsx}"],
+    plugins: {
+      project: { rules: { "no-same-tier-import": noSameTierImport } },
+    },
+    rules: { "project/no-same-tier-import": "error" },
+  },
+  {
+    // 전환기에는 atom의 두 표기법을 허용하고 기존 컴포넌트 폴더와 파일명 대응은 유지한다.
     files: ["src/ui/components/**/*.{ts,tsx}"],
     plugins: {
       "check-file": checkFile,
@@ -408,7 +539,8 @@ const eslintConfig = [
         "error",
         {
           "src/ui/components/ui/*.{ts,tsx}": "KEBAB_CASE",
-          "src/ui/components/atoms/*.{ts,tsx}": "KEBAB_CASE",
+          "src/ui/components/atoms/[A-Z]*.{ts,tsx}": "PASCAL_CASE",
+          "src/ui/components/atoms/!([A-Z]*).{ts,tsx}": "KEBAB_CASE",
           "src/ui/components/{molecules,organisms,templates}/*/!(index).{ts,tsx}":
             "<1>",
         },
@@ -427,7 +559,7 @@ const eslintConfig = [
     },
   },
   {
-    // Next.js 파일 컨벤션이 요구하는 export default만 허용한다 — src/app/AGENTS.md, docs/decisions/0006-named-exports-over-default.md
+    // Next.js 파일 컨벤션이 요구하는 export default만 허용한다 — src/app/AGENTS.md
     files: [
       "src/app/**/page.tsx",
       "src/app/**/layout.tsx",
@@ -466,11 +598,12 @@ const eslintConfig = [
     rules: {
       "no-restricted-syntax": [
         "error",
+        NO_ENUM,
         {
           selector:
             "ExportNamedDeclaration[declaration!=null]:not(:has(VariableDeclarator[id.name=/^(dynamic|dynamicParams|fetchCache|maxDuration|preferredRegion|revalidate|runtime|unstable_instant)$/]))",
           message:
-            "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 route segment config만 inline export가 허용된다. docs/decisions/0009-project-wide-list-style-named-exports.md",
+            "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 route segment config만 inline export가 허용된다.",
         },
       ],
     },
@@ -481,20 +614,14 @@ const eslintConfig = [
     rules: {
       "no-restricted-syntax": [
         "error",
+        NO_ENUM,
         {
           selector:
             "ExportNamedDeclaration[declaration!=null]:not(:has(VariableDeclarator[id.name='config']))",
           message:
-            "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 proxy config만 inline export가 허용된다. docs/decisions/0009-project-wide-list-style-named-exports.md",
+            "선언과 export를 분리하라 — Next.js가 정적으로 분석하는 proxy config만 inline export가 허용된다.",
         },
       ],
-    },
-  },
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/ui/components/ui/**", "src/ui/components/atoms/**"],
-    rules: {
-      "func-style": ["error", "expression"],
     },
   },
   {
@@ -508,7 +635,6 @@ const eslintConfig = [
       ".claude/hooks/**",
       ".claude/worktrees/**",
       "coverage/**",
-      "docs/design/**",
     ],
   },
 ];

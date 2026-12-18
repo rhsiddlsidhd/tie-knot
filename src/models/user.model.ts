@@ -48,6 +48,7 @@ UserSchema.index({ role: 1, createdAt: -1, _id: -1 });
 UserSchema.index({ deletedAt: 1, createdAt: -1, _id: -1 });
 UserSchema.index({ role: 1, deletedAt: 1, createdAt: -1, _id: -1 });
 
+// HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const UserModel =
   (mongoose.models.User as Model<UserDocument>) ||
   mongoose.model<UserDocument>("User", UserSchema);

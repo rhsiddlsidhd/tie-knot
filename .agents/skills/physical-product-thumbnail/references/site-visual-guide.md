@@ -14,9 +14,9 @@
 |---|---|---|
 | 상품 목록 카드 | `src/ui/components/molecules/ProductCard/ProductCard.tsx` | `1:1.618`, 상단 배지, 하단 정보·그라데이션, 확대 |
 | 이미지 표시 | `src/ui/components/atoms/app-image.tsx` | `object-cover`, `fill`, `group-hover:scale-[1.06]` |
-| 상품 상세 대표 이미지 | `src/app/(main)/(products)/products/[category]/[id]/_components/ProductSummary.tsx` | 정사각형 표시, 상단 배지, 확대 |
-| 주문 내역 | `src/app/(main)/(my-order)/my-orders/_containers/OrderCard.tsx` | `96 × 96px` 정사각형 축소 표시 |
-| 결제 요약 | `src/app/(main)/(checkout)/_components/OrderSummary.tsx` | `80 × 96px` 축소 표시 |
+| 상품 상세 대표 이미지 | `src/app/(public)/products/[category]/[id]/_components/ProductSummary.tsx` | 정사각형 표시, 상단 배지, 확대 |
+| 주문 내역 | `src/app/(account)/my-orders/_components/OrderCard.tsx` | `96 × 96px` 정사각형 축소 표시 |
+| 결제 요약 | `src/app/(checkout)/_components/OrderSummary.tsx` | `80 × 96px` 축소 표시 |
 | 쇼핑몰 색상 | `src/app/globals.css`의 `:root` | 기본 쇼핑몰 색상 토큰 |
 
 청첩장 미리보기의 `[data-theme]` 값은 청첩장 상품 내부 테마다. 쇼핑몰 상품 카드의

@@ -27,6 +27,7 @@ interface CloudinaryWidgetProps {
   onUpload: (url: string) => void;
 }
 
+// SDK가 서명을 요청하는 시점에 전달한 매개변수로 서명하고 결과를 콜백으로 돌려줘야 한다.
 const requestSignature = async (
   body: object,
 ): Promise<SignatureResponse["data"]> => {

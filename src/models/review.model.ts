@@ -52,6 +52,7 @@ ReviewSchema.index({ rating: 1, createdAt: -1, _id: -1 });
 // 주문 하나당 리뷰 1개만 허용 — 중복 작성 방지 + "이 주문 이미 리뷰 썼는지" 조회도 겸한다.
 ReviewSchema.index({ orderId: 1 }, { unique: true });
 
+// HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const ReviewModel =
   (mongoose.models.Review as Model<ReviewDocument>) ||
   mongoose.model<ReviewDocument>("Review", ReviewSchema);

@@ -1,3 +1,4 @@
+# job 이름을 바꾸거나 job을 추가·삭제하면 dev·main 브랜치 보호의 required status checks도 같은 변경에서 맞춘다.
 name: Static Validation
 
 on:
@@ -15,6 +16,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          # PR의 기준 브랜치와 비교할 때 이벤트 시점의 base SHA를 사용한다.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -25,6 +29,14 @@ jobs:
       - run: npm run lint
       - run: npm run lint:barrels
       - run: npm run lint:component-shape
+      - run: npm run lint:app-structure
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npm run check:test-pairs -- --base "$BASE_SHA"
+      - if: github.event_name != 'pull_request'
+        run: npm run check:test-pairs
+      - run: npm run test:scripts
 
   tsc:
     runs-on: ubuntu-latest
@@ -40,6 +52,7 @@ jobs:
       - run: npm run tsc
 
   build:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -72,20 +85,3 @@ jobs:
           NEXT_PUBLIC_KAKAO_MAP_API_KEY: kakao-map-ci
           BASE_URL: http://127.0.0.1:3100
           DEPLOYMENT_BASE_URL: http://127.0.0.1:3100
-
-  # lint/tsc/build를 병렬로 돌리는 대신, 브랜치 보호가 요구하는 required status check
-  # 이름("static" 하나, docs/validation/ci-gates.md)은 이 취합 job으로 고정한다 — job을
-  # 여러 개로 쪼개도 GitHub 브랜치 보호 설정을 매번 동기화할 필요가 없다.
-  static:
-    needs: [lint, tsc, build]
-    runs-on: ubuntu-latest
-    if: always()
-    steps:
-      - name: Check parallel job results
-        run: |
-          if [ "${{ needs.lint.result }}" != "success" ] || \
-             [ "${{ needs.tsc.result }}" != "success" ] || \
-             [ "${{ needs.build.result }}" != "success" ]; then
-            echo "lint=${{ needs.lint.result }} tsc=${{ needs.tsc.result }} build=${{ needs.build.result }}"
-            exit 1
-          fi

@@ -142,17 +142,7 @@ const OrderSchema = new Schema<OrderDocument>(
 
     // 상품정보
     product: { type: ProductSnapShotSchema, required: true },
-    // 실물 카테고리 주문의 최후 방어선 — createOrderService가 1차로 사용자에게
-    // 보이는 VALIDATION 에러를 던지고, 여기는 그 체크를 우회하는 미래의 다른
-    // 코드 경로까지 막는 안전망이다(도달하면 버그이므로 mongoose 에러 그대로
-    // AppError(INTERNAL)로 감싸지는 게 맞다 — services/AGENTS.md 컨벤션).
-    //
-    // discriminator로 안 뺀 이유(AGENTS.md 하위타입 전용 필드 규칙 검토 결과):
-    // (1) 판별 필드(product.category)가 base 스키마의 root path가 아니라 product
-    // 서브도큐먼트 안에 있어 mongoose discriminatorKey로 재사용할 수 없다.
-    // (2) 5개 카테고리 중 4개가 이 필드를 요구해 "하위 타입 전용 필드"라기보다
-    // "한 카테고리만 예외인 필드"에 가깝다 — discriminator로 쪼개도 예외 카테고리
-    // (mobile-invitation) 하나만 shipping 없는 서브타입이 되어 얻는 이득이 적다.
+    // 서비스 검증을 거치지 않은 주문도 상품 카테고리에 따라 배송지 누락을 막는다.
     shipping: {
       type: ShippingInfoSchema,
       required: function (this: OrderDocument) {
@@ -216,6 +206,7 @@ OrderSchema.index({ createdAt: -1, _id: -1 });
 // 인덱스는 선두가 userId라 소유자 스코프 없는 전역 상태 필터 조회엔 못 쓴다.
 OrderSchema.index({ orderStatus: 1, createdAt: -1, _id: -1 });
 
+// HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const OrderModel =
   (mongoose.models.Order as Model<OrderDocument>) ||
   mongoose.model<OrderDocument>("Order", OrderSchema);

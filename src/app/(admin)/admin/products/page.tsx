@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { verifySession } from "@/services/auth";
 import { ROUTES } from "@/core/domain/routes";
-import { AdminProductsTable } from "@/app/(admin)/admin/products/_containers/AdminProductsTable";
+import { AdminProductsTable } from "./_components/AdminProductsTable";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 

@@ -1,5 +1,5 @@
-import { FindIdForm } from "@/app/(auth)/find-id/_containers/FindIdForm";
+import { FindIdFormSection } from "./_components/FindIdFormSection";
 
 export default function FindIdPage() {
-  return <FindIdForm />;
+  return <FindIdFormSection />;
 }

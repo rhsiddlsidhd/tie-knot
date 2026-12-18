@@ -11,7 +11,6 @@ import { Alert, AlertDescription } from "@/ui/components/ui/alert";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
 import { initialFilterState } from "@/ui/context/productFilter/reducer";
 
-// 값이 끝까지 리터럴 → SCREAMING_SNAKE_CASE (src/AGENTS.md)
 const SEARCH_DEBOUNCE_MS = 300;
 
 const ProductSearch = () => {

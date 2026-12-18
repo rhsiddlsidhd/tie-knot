@@ -1,5 +1,5 @@
-// ADR-0004: src/ 안에 배럴(index.ts/index.tsx)을 두지 않는다.
-// ADR-0007: 단, src/ui/components/{molecules,organisms,templates}/{Component}/index.ts는
+// src/ 안에 배럴(index.ts/index.tsx)을 두지 않는다.
+// 배럴 제거 PR까지의 전환기 예외 — src/ui/components/{molecules,organisms,templates}/{Component}/index.ts는
 // 같은 이름의 컴포넌트 파일 하나만 재수출하면 예외로 허용한다.
 //
 // 배럴 파일이 없으면 `@/services` 같은 디렉터리 지정 import는 모듈 해석 단계에서
@@ -20,8 +20,7 @@ const walk = (dir, out = []) => {
   return out;
 };
 
-// ADR-0007 불변식: `export { X, type Y } from "./{dirName}";` 형태의 문 정확히 하나만
-// 존재해야 한다 — 값/타입을 같은 파일에서 재수출하더라도 한 문장으로 묶는다(ADR-0008).
+// 전환기에도 `export { X, type Y } from "./{dirName}";` 형태의 문 하나만 허용한다.
 // `export *`나 다른 경로로의 재수출, 그 밖의 문(import, 로직), 여러 문장은 허용하지 않는다.
 const isValidComponentBarrel = (file) => {
   const dir = path.dirname(file);
@@ -53,13 +52,11 @@ const found = walk(SRC)
 if (found.length > 0) {
   console.error(
     `배럴 파일 ${found.length}개를 찾았다. src/ 안에는 index.ts/index.tsx를 두지 않는다.\n` +
-      `심볼이 정의된 파일을 직접 지정해 import한다 — docs/decisions/0004-explicit-module-paths-over-barrels.md\n` +
-      `단, 컴포넌트 디렉토리는 동일 이름 파일 하나만 재수출하는 배럴을 예외로 허용한다 — docs/decisions/0007-per-component-directory-barrel.md\n`,
+      `심볼이 정의된 파일을 직접 지정해 import한다.\n` +
+      `배럴 제거 PR까지의 전환기 예외로 컴포넌트 폴더의 동일 이름 파일 하나만 재수출할 수 있다.\n`,
   );
   found.forEach((f) => console.error(`  ${path.relative(process.cwd(), f)}`));
   process.exit(1);
 }
 
-console.log(
-  "배럴 없음 — src/ 안에 index.ts/index.tsx가 없거나 ADR-0007 예외만 존재한다.",
-);
+console.log("배럴 검사 통과 — 배럴 제거 PR까지의 전환기 예외만 허용합니다.");

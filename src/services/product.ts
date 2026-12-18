@@ -427,8 +427,7 @@ const getFeatureProductBindingsPageService = async ({
   };
 };
 
-// 연결/해제는 상품 문서 하나만 쓴다 — MongoDB가 문서 단위 원자성을 보장하므로
-// 트랜잭션이 필요 없다(src/services/AGENTS.md 트랜잭션 절).
+// 연결과 해제는 상품 문서 하나만 갱신하므로 MongoDB의 문서 단위 원자성으로 충분하다.
 const findBindableProduct = async (productId: string) => {
   if (!mongoose.isObjectIdOrHexString(productId)) {
     throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");

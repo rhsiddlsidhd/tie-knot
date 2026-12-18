@@ -66,6 +66,7 @@ const useOffsetList = <
     [cleanupKey, pathname, searchParams],
   );
 
+  // 뒤로 가기로 이전 페이지를 복원하되 검색·정렬·필터 변경은 이력에 쌓지 않는다.
   const setPage = useCallback(
     (nextPage: number) => {
       const href = createHref((nextParams) => {

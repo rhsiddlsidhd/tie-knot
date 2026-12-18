@@ -1,9 +1,7 @@
 name: Deployment Smoke
 
 on:
-  schedule:
-    # 매일 03:30 KST
-    - cron: "30 18 * * *"
+  deployment_status:
   workflow_dispatch:
 
 permissions:
@@ -11,6 +9,10 @@ permissions:
 
 jobs:
   smoke:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,3 +24,20 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run test:smoke
+        env:
+          SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL }}
+
+  notify:
+    needs: smoke
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: 검사 실패 이슈 생성
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "운영 배포 스모크 검사 실패" \
+            --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

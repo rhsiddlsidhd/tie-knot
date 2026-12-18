@@ -128,6 +128,8 @@ const loginUserService = async ({
     );
   }
 
+  // 매번 DB에서 사용자를 확인하므로 access 토큰을 추가해도 DB 왕복은 줄지 않는다.
+  // 단일 쿠키로 발급·검증을 단순화하는 대신 짧은 access 토큰 만료로 탈취 피해 시간을 제한하는 이점은 포기했다.
   const refreshJWT = await encrypt({
     id: user._id.toString(),
     role: user.role,
@@ -141,8 +143,8 @@ const loginUserService = async ({
 // page.tsx(Server Component render) 전용 라우팅 게이트 — requireAuth()(throw)와 달리
 // 실패를 곧바로 redirect로 처리한다. 인증 확인이 role 확인보다 먼저 와야 한다 — 순서를
 // 바꾸면 미인증 유저가 role-mismatch(/)로 오분류돼 재로그인 유도(/login)를 못 받는다.
-// cache()로 감싸 같은 렌더 패스 안 반복 호출(page 게이트 + service 재확인)이 세션을
-// 중복 조회하지 않게 한다(docs/security/page-access-control.md 참고).
+// 같은 렌더 패스에서 인자가 같은 verifySession 호출끼리만 결과를 공유한다.
+// requireAuth가 직접 호출하는 getAuth는 캐시되지 않는다.
 const verifySession = cache(
   async (requiredRole?: UserRole): Promise<AuthSession> => {
     const session = await getAuth();

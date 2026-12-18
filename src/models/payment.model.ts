@@ -248,6 +248,7 @@ const PaymentSchema = new Schema<PaymentDocument>(
   },
 );
 
+// HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const PaymentModel =
   (mongoose.models.Payment as Model<PaymentDocument>) ||
   mongoose.model<PaymentDocument>("Payment", PaymentSchema);

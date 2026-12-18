@@ -8,7 +8,7 @@ import {
   TypographyMuted,
 } from "@/ui/components/atoms/typography";
 
-import { ProductCatalog } from "@/app/(public)/products/[category]/_containers/ProductCatalog";
+import { ProductCatalogSection } from "./ProductCatalogSection";
 
 interface ProductCatalogTemplateProps {
   firstPage: PublicProductListPage;
@@ -36,7 +36,7 @@ const ProductCatalogTemplate = ({
             당신의 스타일에 맞는 완벽한 {categoryLabel} 상품을 찾아보세요
           </TypographyMuted>
         </div>
-        <ProductCatalog
+        <ProductCatalogSection
           firstPage={firstPage}
           category={category}
           availableSubCategories={availableSubCategories}

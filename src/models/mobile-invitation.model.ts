@@ -107,6 +107,7 @@ const MobileInvitationSchema = new Schema<MobileInvitationDocument>(
   { timestamps: true },
 );
 
+// HMR 시 중복 등록을 막고 쿼리 오버로드가 충돌하지 않도록 기존 모델의 타입을 명시한다.
 const MobileInvitationModel =
   (mongoose.models.MobileInvitation as Model<MobileInvitationDocument>) ||
   mongoose.model<MobileInvitationDocument>(

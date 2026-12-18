@@ -25,7 +25,7 @@ Tie Knot 홈의 실제 프로모션 데이터와 히어로 소비 규격을 바�
 
 작업을 시작할 때 다음 순서로 현재 상태를 확인한다.
 
-1. `src/app/(main)/_components/HomeTemplate.tsx`에서 실제로 import하는 히어로
+1. `src/app/(public)/_components/HomeTemplate.tsx`에서 실제로 import하는 히어로
    컴포넌트를 찾는다. 파일명을 추정하지 않는다.
 2. 해당 컴포넌트에서 이미지 비율, `object-fit`, 오버레이 위치, 카피 영역과 반응형
    클래스를 확인한다.

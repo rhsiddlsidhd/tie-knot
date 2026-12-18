@@ -13,7 +13,7 @@ interface OrderSlice {
   _hasHydrated: boolean;
   setHasHydrated: (state: boolean) => void;
   // PENDING 주문 재결제(GH #78) — PG상 진짜 미결제로 확인된 기존 주문을 같은
-  // merchantUid로 재시도할 때 PaymentButton이 채우고, CheckoutForm이 이 값이
+  // merchantUid로 재시도할 때 PaymentButton이 채우고, CheckoutFormSection이 이 값이
   // 있으면 buyer info 폼 대신 재결제 확인 뷰를 렌더한다.
   resumePayment: CreateOrderResult | null;
   setResumePayment: (data: CreateOrderResult) => void;
