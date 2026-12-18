@@ -79,7 +79,7 @@ describe("dbConnect", () => {
   });
 });
 
-describe("트랜잭션 지원 여부 (replSet)", () => {
+describe("트랜잭션과 업데이트 검증 (replSet)", () => {
   afterEach(async () => {
     await mongoose.disconnect();
     global.mongooseCache.conn = null;
@@ -90,12 +90,33 @@ describe("트랜잭션 지원 여부 (replSet)", () => {
     (mongoose.models.TxnTest as mongoose.Model<{ value: string }>) ||
     mongoose.model<{ value: string }>(
       "TxnTest",
-      new mongoose.Schema({ value: String }),
+      new mongoose.Schema({ value: { type: String, required: true } }),
     );
 
   beforeEach(async () => {
     await dbConnect();
     await TxnTestModel.deleteMany({});
+  });
+
+  it("connection.transaction에서 에러가 나면 session을 넘기지 않은 쓰기도 롤백된다", async () => {
+    await expect(
+      mongoose.connection.transaction(async () => {
+        await TxnTestModel.create({ value: "implicit-session" });
+        throw new Error("의도적 실패");
+      }),
+    ).rejects.toThrow("의도적 실패");
+
+    expect(await TxnTestModel.exists({ value: "implicit-session" })).toBeNull();
+  });
+
+  it("runValidators를 생략한 updateOne도 필수 문자열을 빈 값으로 바꾸면 거부한다", async () => {
+    const { _id } = await TxnTestModel.create({ value: "original" });
+
+    await expect(
+      TxnTestModel.updateOne({ _id }, { $set: { value: "" } }),
+    ).rejects.toBeInstanceOf(mongoose.Error.ValidationError);
+
+    expect((await TxnTestModel.findById(_id).lean())?.value).toBe("original");
   });
 
   it("session.withTransaction으로 커밋하면 변경사항이 실제로 저장된다", async () => {
