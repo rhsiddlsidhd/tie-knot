@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/ui/components/ui/button";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
-import { deleteReviewByAdmin } from "@/actions/deleteReviewByAdmin";
+import { deleteReviewByAdmin } from "@/server/actions/delete-review-by-admin";
 
 interface ReviewDeleteButtonProps {
   reviewId: string;

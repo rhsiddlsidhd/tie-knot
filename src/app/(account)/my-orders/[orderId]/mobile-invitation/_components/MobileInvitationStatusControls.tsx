@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { setMobileInvitationStatus } from "@/actions/setMobileInvitationStatus";
+import { setMobileInvitationStatus } from "@/server/actions/set-mobile-invitation-status";
 import { ROUTES } from "@/domain/route";
 import { Button } from "@/ui/components/ui/button";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";

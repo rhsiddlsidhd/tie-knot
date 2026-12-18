@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
-import { verifySession } from "@/services/auth";
-import { getOrdersPageForUser } from "@/services/order";
+import { verifySession } from "@/server/data/auth";
+import { getOrdersPageForUser } from "@/server/data/order";
 import { orderListRequestSchema } from "@/domain/schemas/order-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { MyOrdersTemplate } from "@/app/(account)/my-orders/_components/MyOrdersTemplate";

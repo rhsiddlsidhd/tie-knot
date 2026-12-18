@@ -3,14 +3,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PremiumFeature } from "@/domain/premium-feature";
 
-vi.mock("@/actions/updatePremiumFeature", () => ({
+vi.mock("@/server/actions/update-premium-feature", () => ({
   updatePremiumFeature: vi.fn(),
 }));
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
 
-import { updatePremiumFeature } from "@/actions/updatePremiumFeature";
+import { updatePremiumFeature } from "@/server/actions/update-premium-feature";
 import { toast } from "sonner";
 import { PremiumFeatureDialogSection } from "./PremiumFeatureDialogSection";
 

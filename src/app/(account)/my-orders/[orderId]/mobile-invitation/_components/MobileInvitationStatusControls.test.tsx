@@ -6,7 +6,7 @@ const { setMobileInvitationStatusMock } = vi.hoisted(() => ({
   setMobileInvitationStatusMock: vi.fn(),
 }));
 
-vi.mock("@/actions/setMobileInvitationStatus", () => ({
+vi.mock("@/server/actions/set-mobile-invitation-status", () => ({
   setMobileInvitationStatus: setMobileInvitationStatusMock,
 }));
 

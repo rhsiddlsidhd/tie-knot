@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Edit, Link2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { deletePremiumFeature } from "@/actions/deletePremiumFeature";
+import { deletePremiumFeature } from "@/server/actions/delete-premium-feature";
 import { Button } from "@/ui/components/ui/button";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";

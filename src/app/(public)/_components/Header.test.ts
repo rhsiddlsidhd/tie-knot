@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/product", () => ({
   getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
 }));
 

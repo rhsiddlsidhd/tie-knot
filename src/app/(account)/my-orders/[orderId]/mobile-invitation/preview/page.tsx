@@ -1,9 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
-import { getOwnedMobileInvitationPreviewByOrder } from "@/services/mobile-invitation";
-import { getProductService } from "@/services/product";
-import { verifySession } from "@/services/auth";
+import { getOwnedMobileInvitationPreviewByOrder } from "@/server/data/mobile-invitation";
+import { getProductService } from "@/server/data/product";
+import { verifySession } from "@/server/data/auth";
 import { MobileInvitationTemplate } from "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate";
 
 export default async function Page({

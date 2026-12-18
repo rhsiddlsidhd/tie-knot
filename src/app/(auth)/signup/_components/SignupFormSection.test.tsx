@@ -7,7 +7,7 @@ const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
-vi.mock("@/actions/signupUser", () => ({
+vi.mock("@/server/actions/signup-user", () => ({
   signupUser: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
@@ -15,7 +15,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 const alertMock = vi.fn();
 vi.stubGlobal("alert", alertMock);
 
-import { signupUser } from "@/actions/signupUser";
+import { signupUser } from "@/server/actions/signup-user";
 import { SignupFormSection } from "./SignupFormSection";
 
 describe("SignupFormSection", () => {

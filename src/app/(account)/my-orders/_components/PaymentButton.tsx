@@ -9,7 +9,7 @@ import type { OrderJson } from "@/domain/order";
 import type { CheckoutItem } from "@/domain/checkout";
 import { ROUTES } from "@/domain/route";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
-import { completePayment } from "@/actions/completePayment";
+import { completePayment } from "@/server/actions/complete-payment";
 
 const PaymentButton = ({ order }: { order: OrderJson }) => {
   const router = useRouter();

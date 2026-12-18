@@ -11,12 +11,12 @@ vi.mock("swr", () => ({ mutate: mutateMock }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
-vi.mock("@/actions/loginUser", () => ({
+vi.mock("@/server/actions/login-user", () => ({
   loginUser: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
-import { loginUser } from "@/actions/loginUser";
+import { loginUser } from "@/server/actions/login-user";
 import { LoginFormSection } from "./LoginFormSection";
 
 describe("LoginFormSection", () => {

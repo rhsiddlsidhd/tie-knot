@@ -28,7 +28,7 @@ vi.mock("@/ui/stores/use-app-store", () => ({
     }),
 }));
 
-vi.mock("@/actions/completePayment", () => ({
+vi.mock("@/server/actions/complete-payment", () => ({
   completePayment: completePaymentMock,
 }));
 

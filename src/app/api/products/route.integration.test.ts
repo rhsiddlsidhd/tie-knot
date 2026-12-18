@@ -10,7 +10,7 @@ import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { createProductService } from "@/services/product";
+import { createProductService } from "@/server/data/product";
 import { GET } from "@/app/api/products/route";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 

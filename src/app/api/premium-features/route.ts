@@ -1,6 +1,6 @@
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { getAllPremiumFeatureService } from "@/services/premiumFeature";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { getAllPremiumFeatureService } from "@/server/data/premium-feature";
 import type { PremiumFeaturesResponse } from "@/domain/schemas/premium-feature";
 
 const GET = async (): Promise<ApiRouteResponse<PremiumFeaturesResponse>> => {

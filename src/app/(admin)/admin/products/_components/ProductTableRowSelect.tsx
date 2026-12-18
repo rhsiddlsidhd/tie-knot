@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { updateProductStatus } from "@/actions/updateProductStatus";
+import { updateProductStatus } from "@/server/actions/update-product-status";
 import { toast } from "sonner";
 import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
 import type { Product } from "@/domain/product";

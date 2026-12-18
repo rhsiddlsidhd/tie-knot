@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { createProduct } from "@/actions/createProduct";
+import { createProduct } from "@/server/actions/create-product";
 import type { ApiResponse } from "@/domain/error";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import { ProductRegistrationForm } from "./ProductRegistrationForm";

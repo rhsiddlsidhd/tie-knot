@@ -1,7 +1,7 @@
 import type { StateCreator } from "zustand";
 import type { CheckoutItem } from "@/domain/checkout";
 import type { PayStatus } from "@/domain/payment";
-import type { CreateOrderResult } from "@/actions/createOrder";
+import type { CreateOrderResult } from "@/server/actions/create-order";
 import type { AppStore } from "../app.store";
 
 interface OrderSlice {

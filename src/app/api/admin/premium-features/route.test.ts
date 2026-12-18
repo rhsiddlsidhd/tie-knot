@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 import type { AdminPremiumFeatureListPage } from "@/domain/premium-feature";
-vi.mock("@/services/auth", () => ({ requireAdmin: vi.fn() }));
-vi.mock("@/services/premiumFeature", () => ({
+vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
+vi.mock("@/server/data/premium-feature", () => ({
   getAdminPremiumFeaturesPageService: vi.fn(),
 }));
-import { requireAdmin } from "@/services/auth";
-import { getAdminPremiumFeaturesPageService } from "@/services/premiumFeature";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminPremiumFeaturesPageService } from "@/server/data/premium-feature";
 import { GET } from "./route";
 
 const request = (query = "") =>

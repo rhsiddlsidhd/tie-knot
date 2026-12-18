@@ -11,7 +11,7 @@ import {
   GENERAL_NAVIGATION_ITEMS,
   buildCategoryNavigationItems,
 } from "@/domain/navigation";
-import { getAvailableSubCategoriesService } from "@/services/product";
+import { getAvailableSubCategoriesService } from "@/server/data/product";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";
 import { Logo } from "@/ui/components/atoms/Logo";
 

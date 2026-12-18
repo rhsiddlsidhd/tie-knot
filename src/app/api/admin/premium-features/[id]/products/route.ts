@@ -1,14 +1,14 @@
 import mongoose from "mongoose";
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
+import type { ApiRouteResponse } from "@/server/http/response";
 import type { FeatureProductBindingPage } from "@/domain/premium-feature";
-import { routeError, routeSuccess } from "@/boundary";
+import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
 import { featureProductBindingListRequestSchema } from "@/domain/schemas/feature-product-binding-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
-import { requireAdmin } from "@/services/auth";
-import { getPremiumFeatureService } from "@/services/premiumFeature";
-import { getFeatureProductBindingsPageService } from "@/services/product";
+import { requireAdmin } from "@/server/data/auth";
+import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { getFeatureProductBindingsPageService } from "@/server/data/product";
 
 const GET = async (
   request: NextRequest,

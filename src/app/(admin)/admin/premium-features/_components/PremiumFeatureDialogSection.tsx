@@ -4,7 +4,7 @@ import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
 import type { PremiumFeature } from "@/domain/premium-feature";
-import { updatePremiumFeature } from "@/actions/updatePremiumFeature";
+import { updatePremiumFeature } from "@/server/actions/update-premium-feature";
 import type { ApiResponse } from "@/domain/error";
 import { hasFieldErrors } from "@/domain/error";
 import { PremiumFeatureDialog } from "./PremiumFeatureDialog";

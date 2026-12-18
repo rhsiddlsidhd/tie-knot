@@ -1,6 +1,6 @@
 // src/와 test/ 안에 배럴(index 모듈)을 두지 않는다.
 //
-// 배럴 파일이 없으면 `@/services` 같은 디렉터리 지정 import는 모듈 해석 단계에서
+// 배럴 파일이 없으면 `@/server/data` 같은 디렉터리 지정 import는 모듈 해석 단계에서
 // 실패하므로 `npm run tsc`가 잡는다. 따라서 이 검사 하나로 두 규칙이 함께 강제된다.
 import fs from "node:fs";
 import path from "node:path";

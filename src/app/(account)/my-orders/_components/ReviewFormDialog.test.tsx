@@ -9,13 +9,13 @@ const actions = vi.hoisted(() => ({
 }));
 const refresh = vi.hoisted(() => vi.fn());
 
-vi.mock("@/actions/createReview", () => ({
+vi.mock("@/server/actions/create-review", () => ({
   createReview: actions.createReview,
 }));
-vi.mock("@/actions/updateReview", () => ({
+vi.mock("@/server/actions/update-review", () => ({
   updateReview: actions.updateReview,
 }));
-vi.mock("@/actions/deleteReview", () => ({
+vi.mock("@/server/actions/delete-review", () => ({
   deleteReview: actions.deleteReview,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));

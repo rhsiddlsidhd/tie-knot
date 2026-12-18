@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { Plus } from "lucide-react";
 
-import { verifySession } from "@/services/auth";
+import { verifySession } from "@/server/data/auth";
 import { NAVIGATION_LABEL_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/molecules/LinkButton";

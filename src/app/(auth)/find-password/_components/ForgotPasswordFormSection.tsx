@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import { requestPasswordReset } from "@/actions/requestPasswordReset";
+import { requestPasswordReset } from "@/server/actions/request-password-reset";
 import { hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";

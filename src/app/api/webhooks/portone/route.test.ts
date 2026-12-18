@@ -9,7 +9,7 @@ const { verify, isUnrecognizedWebhook, syncPayment } = vi.hoisted(() => ({
 vi.mock("@portone/server-sdk", () => ({
   Webhook: { verify, isUnrecognizedWebhook },
 }));
-vi.mock("@/services/payment", () => ({ syncPayment }));
+vi.mock("@/server/data/payment", () => ({ syncPayment }));
 
 import { POST } from "./route";
 

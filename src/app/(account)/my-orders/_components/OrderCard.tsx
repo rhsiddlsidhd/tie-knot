@@ -25,7 +25,7 @@ import { CreditCard, Edit, EllipsisVertical, Link2 } from "lucide-react";
 import type { OrderListItem, OrderStatus } from "@/domain/order";
 import { CUSTOMER_INPUT_ROUTES } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
-import { cancelOrder } from "@/actions/cancelOrder";
+import { cancelOrder } from "@/server/actions/cancel-order";
 import { PAY_METHOD_LABEL } from "../_constants/labels";
 import { resolveOrderStatusLabel } from "../_utils/orderStatusLabel";
 import { getMobileInvitationInputDaysLeft } from "../_utils/orderDeadline";

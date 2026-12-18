@@ -2,12 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/actions/findUserEmail", () => ({
+vi.mock("@/server/actions/find-user-email", () => ({
   findUserEmail: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 
-import { findUserEmail } from "@/actions/findUserEmail";
+import { findUserEmail } from "@/server/actions/find-user-email";
 import { toast } from "sonner";
 import { FindIdFormSection } from "./FindIdFormSection";
 

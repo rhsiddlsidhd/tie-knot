@@ -6,7 +6,7 @@ const { verifySessionMock, searchParams } = vi.hoisted(() => ({
   searchParams: new URLSearchParams(),
 }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => searchParams }));
-vi.mock("@/services/auth", () => ({ verifySession: verifySessionMock }));
+vi.mock("@/server/data/auth", () => ({ verifySession: verifySessionMock }));
 vi.mock("./_components/AdminProductsTable", () => ({
   AdminProductsTable: () => <div>상품 테이블</div>,
 }));

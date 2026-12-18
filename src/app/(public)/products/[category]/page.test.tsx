@@ -23,7 +23,7 @@ const {
   }),
 }));
 
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/product", () => ({
   getPublicProductsPageService: getPublicProductsPageServiceMock,
   getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
 }));

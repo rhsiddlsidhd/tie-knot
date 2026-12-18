@@ -15,11 +15,11 @@ vi.mock("@/ui/stores/use-app-store", () => ({
   ) => selector({ setOrder: vi.fn() }),
 }));
 
-vi.mock("@/actions/cancelOrder", () => ({
+vi.mock("@/server/actions/cancel-order", () => ({
   cancelOrder: vi.fn(),
 }));
 
-import { cancelOrder } from "@/actions/cancelOrder";
+import { cancelOrder } from "@/server/actions/cancel-order";
 import { OrderCard } from "./OrderCard";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 

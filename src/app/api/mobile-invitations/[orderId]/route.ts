@@ -1,8 +1,8 @@
-import type { ApiRouteResponse } from "@/boundary";
-import { routeError, routeSuccess } from "@/boundary";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeError, routeSuccess } from "@/server/http/response";
 import type { MobileInvitationEditor } from "@/domain/mobile-invitation";
-import { getOwnedMobileInvitationByOrder } from "@/services/mobile-invitation";
-import { requireAuth } from "@/services/auth";
+import { getOwnedMobileInvitationByOrder } from "@/server/data/mobile-invitation";
+import { requireAuth } from "@/server/data/auth";
 
 const GET = async (
   _request: Request,

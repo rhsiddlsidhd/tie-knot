@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { getPublicProductsPageService } from "@/services/product";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { getPublicProductsPageService } from "@/server/data/product";
 import { productListRequestSchema } from "@/domain/schemas/product-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { AppError } from "@/domain/error";

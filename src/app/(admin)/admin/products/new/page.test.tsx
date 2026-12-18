@@ -12,10 +12,10 @@ const {
   getSelectablePremiumFeatureServiceMock: vi.fn(),
 }));
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
-vi.mock("@/services/premiumFeature", () => ({
+vi.mock("@/server/data/premium-feature", () => ({
   getAllPremiumFeatureService: getAllPremiumFeatureServiceMock,
   getSelectablePremiumFeatureService: getSelectablePremiumFeatureServiceMock,
 }));

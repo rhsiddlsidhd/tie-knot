@@ -2,11 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/actions/createPremiumFeature", () => ({
+vi.mock("@/server/actions/create-premium-feature", () => ({
   createPremiumFeature: vi.fn(),
 }));
 
-import { createPremiumFeature } from "@/actions/createPremiumFeature";
+import { createPremiumFeature } from "@/server/actions/create-premium-feature";
 import { PremiumFeatureRegistrationFormSection } from "./PremiumFeatureRegistrationFormSection";
 
 const fillAndSubmit = async () => {

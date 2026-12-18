@@ -20,7 +20,7 @@ permissionMode: auto
 ## 작업 원칙
 
 - 메인 세션(오케스트레이터)이 작업 지시와 함께 전달한 프로젝트 컨벤션을 따른다.
-- `docs/architecture/README.md`와 `src/boundary.ts`를 먼저 읽는다. 서버 조회는 서비스를 직접 호출하고, 폼 변경은 Server Action으로 처리한다. 입력 오류는 직접 반환할 수 있고 예외는 `actionError`로 변환한다.
+- `docs/architecture/README.md`와 `src/server/http/response.ts`를 먼저 읽는다. 서버 조회는 DAL을 직접 호출하고, 폼 변경은 Server Action으로 처리한다. 입력 오류는 직접 반환할 수 있고 예외는 `actionError`로 변환한다.
 - 브라우저가 호출하는 앱 HTTP API는 `routeSuccess`·`routeError`를 사용한다. 웹훅·Cron은 외부 호출자의 인증 방식과 응답 계약을 명시한다.
 - 페이지네이션/목록 응답은 반드시 wrapping 여부(`{ items, total }`인지 배열 그대로인지)를 명시 — 이게 boundary-verifier의 1번 체크 대상
 - 프로젝트 소유 필드는 용어집과 식별자 규칙을 따른다. 외부 계약의 이름은 경계에서 보존하고 내부 필드로의 매핑을 명시한다.

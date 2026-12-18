@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { MyProfileTemplate } from "@/app/(account)/my-profile/_components/MyProfileTemplate";
-import { verifySession, getUser } from "@/services/auth";
+import { verifySession, getUser } from "@/server/data/auth";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/domain/route";
 

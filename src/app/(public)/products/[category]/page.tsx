@@ -5,7 +5,7 @@ import { ProductCatalogTemplate } from "@/app/(public)/products/[category]/_comp
 import {
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
-} from "@/services/product";
+} from "@/server/data/product";
 import {
   isProductCategory,
   PRODUCT_CATEGORY_LABELS,

@@ -4,7 +4,7 @@ import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import { signupUser } from "@/actions/signupUser";
+import { signupUser } from "@/server/actions/signup-user";
 import { hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { SignupForm } from "./SignupForm";

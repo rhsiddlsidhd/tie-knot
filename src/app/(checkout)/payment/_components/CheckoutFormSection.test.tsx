@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
 }));
 
-vi.mock("@/actions/createOrder", () => ({
+vi.mock("@/server/actions/create-order", () => ({
   createOrder: vi.fn(),
 }));
 

@@ -8,7 +8,7 @@ const {
   cancelExpiredAwaitingMobileInvitationOrdersForAllUsers: vi.fn(),
 }));
 
-vi.mock("@/services/payment", () => ({
+vi.mock("@/server/data/payment", () => ({
   cancelExpiredPendingOrdersForAllUsers,
   cancelExpiredAwaitingMobileInvitationOrdersForAllUsers,
 }));

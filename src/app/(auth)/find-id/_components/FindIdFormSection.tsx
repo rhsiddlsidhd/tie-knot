@@ -3,7 +3,7 @@
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 
-import { findUserEmail } from "@/actions/findUserEmail";
+import { findUserEmail } from "@/server/actions/find-user-email";
 import { hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { FindIdForm } from "./FindIdForm";

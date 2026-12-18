@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
 
-vi.mock("@/actions/toggleProductLike", () => ({
+vi.mock("@/server/actions/toggle-product-like", () => ({
   toggleProductLike: vi.fn(),
 }));
 
@@ -17,7 +17,7 @@ vi.mock("@/ui/hooks/useAuth", () => ({
 }));
 
 import { toast } from "sonner";
-import { toggleProductLike } from "@/actions/toggleProductLike";
+import { toggleProductLike } from "@/server/actions/toggle-product-like";
 import { ProductLikeBadge } from "./ProductLikeBadge";
 
 describe("ProductLikeBadge", () => {

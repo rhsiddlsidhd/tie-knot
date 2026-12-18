@@ -1,7 +1,7 @@
 // @vitest-environment node
 //
 // route.ts 고유 계약(HTTP status + 응답 envelope + 세션 요구)을 실제 DB까지 관통시켜
-// 검증한다. 필터·커서 자체의 동작은 서비스 integration(src/services/order.integration.test.ts)이
+// 검증한다. 필터·커서 자체의 동작은 서비스 integration(src/server/data/order.integration.test.ts)이
 // 담당하므로 여기서 다시 나열하지 않는다.
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import { NextRequest } from "next/server";
@@ -12,9 +12,9 @@ import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { ProductModel } from "@/server/db/product";
-import type * as AuthServiceModule from "@/services/auth";
-import { createOrderService } from "@/services/order";
-import { createProductService } from "@/services/product";
+import type * as AuthServiceModule from "@/server/data/auth";
+import { createOrderService } from "@/server/data/order";
+import { createProductService } from "@/server/data/product";
 import { GET } from "@/app/api/orders/route";
 
 const { authState } = vi.hoisted(() => ({
@@ -22,7 +22,7 @@ const { authState } = vi.hoisted(() => ({
 }));
 
 // 세션만 대체한다 — 쿠키/JWT 발급은 이 라우트의 검증 대상이 아니다(partial mock).
-vi.mock("@/services/auth", async (importOriginal) => {
+vi.mock("@/server/data/auth", async (importOriginal) => {
   const actual = await importOriginal<typeof AuthServiceModule>();
   return {
     ...actual,

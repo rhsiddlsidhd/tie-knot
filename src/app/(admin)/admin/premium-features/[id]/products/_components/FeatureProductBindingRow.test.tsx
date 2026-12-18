@@ -14,11 +14,11 @@ vi.mock("next/navigation", () => ({
 vi.mock("sonner", () => ({
   toast: { error: toastErrorMock, success: toastSuccessMock },
 }));
-vi.mock("@/actions/setProductPremiumFeature", () => ({
+vi.mock("@/server/actions/set-product-premium-feature", () => ({
   setProductPremiumFeature: vi.fn(),
 }));
 
-import { setProductPremiumFeature } from "@/actions/setProductPremiumFeature";
+import { setProductPremiumFeature } from "@/server/actions/set-product-premium-feature";
 import { FeatureProductBindingRow } from "./FeatureProductBindingRow";
 
 const product: FeatureProductBinding = {

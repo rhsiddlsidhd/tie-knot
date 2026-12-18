@@ -4,8 +4,8 @@ import { useActionState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
-import { updateUserPassword } from "@/actions/updateUserPassword";
-import { clearUserEmailCookie } from "@/actions/clearUserEmailCookie";
+import { updateUserPassword } from "@/server/actions/update-user-password";
+import { clearUserEmailCookie } from "@/server/actions/clear-user-email-cookie";
 import { hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { UpdatePasswordForm } from "./UpdatePasswordForm";

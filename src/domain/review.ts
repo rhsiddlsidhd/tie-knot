@@ -21,7 +21,7 @@ const REVIEW_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 interface ReviewJson {
   _id: string;
   productId: string;
-  // 실명이 아니라 마스킹된 표시용 이름("김*준") — services/review.ts가 채운다.
+  // 실명이 아니라 마스킹된 표시용 이름("김*준") — server/data/review.ts가 채운다.
   authorName: string;
   rating: number;
   content: string;

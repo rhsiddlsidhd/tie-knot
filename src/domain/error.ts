@@ -31,7 +31,7 @@ const ERROR_CATEGORIES = [
 type ErrorCategory = (typeof ERROR_CATEGORIES)[number];
 
 /**
- * services가 던지는 앱 고유 에러. HTTP status는 모른다 — route.ts 경계에서만 번역한다.
+ * DAL이 던지는 앱 고유 에러. HTTP status는 모른다 — route.ts 경계에서만 번역한다.
  */
 class AppError extends Error {
   category: ErrorCategory;

@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from "react";
 
-import { createPremiumFeature } from "@/actions/createPremiumFeature";
+import { createPremiumFeature } from "@/server/actions/create-premium-feature";
 import type { ApiResponse } from "@/domain/error";
 import { PremiumFeatureRegistrationForm } from "./PremiumFeatureRegistrationForm";
 const PremiumFeatureRegistrationFormSection = () => {

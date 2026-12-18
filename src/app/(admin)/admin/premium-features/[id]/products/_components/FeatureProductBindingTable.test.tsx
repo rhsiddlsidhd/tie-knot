@@ -10,7 +10,7 @@ const { useOffsetListMock, setProductPremiumFeatureMock } = vi.hoisted(() => ({
 vi.mock("@/ui/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
-vi.mock("@/actions/setProductPremiumFeature", () => ({
+vi.mock("@/server/actions/set-product-premium-feature", () => ({
   setProductPremiumFeature: setProductPremiumFeatureMock,
 }));
 

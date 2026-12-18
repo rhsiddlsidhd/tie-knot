@@ -15,14 +15,14 @@ const {
   }),
 }));
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
-vi.mock("@/services/mobile-invitation", () => ({
+vi.mock("@/server/data/mobile-invitation", () => ({
   getOwnedMobileInvitationPreviewByOrder:
     getOwnedMobileInvitationPreviewByOrderMock,
 }));
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/product", () => ({
   getProductService: getProductServiceMock,
 }));
 vi.mock("next/navigation", () => ({

@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
   redirect: redirectMock,
 }));
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 

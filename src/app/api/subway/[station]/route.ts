@@ -1,6 +1,6 @@
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { getSubwayStationLines } from "@/services/subway";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { getSubwayStationLines } from "@/server/data/subway";
 import type { SubwayStationLineInfoResponse } from "@/domain/schemas/subway";
 import type { NextRequest } from "next/server";
 

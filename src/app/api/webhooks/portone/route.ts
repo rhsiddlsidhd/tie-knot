@@ -1,5 +1,5 @@
 import { Webhook } from "@portone/server-sdk";
-import { syncPayment } from "@/services/payment";
+import { syncPayment } from "@/server/data/payment";
 
 const POST = async (request: Request): Promise<Response> => {
   const secret = process.env.PORTONE_WEBHOOK_SECRET;

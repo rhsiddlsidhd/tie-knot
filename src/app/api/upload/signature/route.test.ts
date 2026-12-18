@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   requireAuth: vi.fn(),
 }));
 
@@ -18,7 +18,7 @@ vi.mock("@/server/integrations/cloudinary/sign-upload-request", () => ({
   }),
 }));
 
-import { requireAuth } from "@/services/auth";
+import { requireAuth } from "@/server/data/auth";
 import { signUploadRequest } from "@/server/integrations/cloudinary/sign-upload-request";
 import { POST } from "./route";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useTransition } from "react";
-import { incrementProductViews } from "@/actions/incrementProductViews";
+import { incrementProductViews } from "@/server/actions/increment-product-views";
 
 interface ProductViewTrackerProps {
   productId: string;

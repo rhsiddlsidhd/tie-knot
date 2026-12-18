@@ -10,14 +10,16 @@ const { useOffsetListMock, deleteProductMock } = vi.hoisted(() => ({
 vi.mock("@/ui/hooks/useOffsetList", () => ({
   useOffsetList: useOffsetListMock,
 }));
-vi.mock("@/actions/deleteProduct", () => ({
+vi.mock("@/server/actions/delete-product", () => ({
   deleteProduct: deleteProductMock,
 }));
-vi.mock("@/actions/restoreProduct", () => ({ restoreProduct: vi.fn() }));
-vi.mock("@/actions/permanentlyDeleteProduct", () => ({
+vi.mock("@/server/actions/restore-product", () => ({
+  restoreProduct: vi.fn(),
+}));
+vi.mock("@/server/actions/permanently-delete-product", () => ({
   permanentlyDeleteProduct: vi.fn(),
 }));
-vi.mock("@/actions/updateProductStatus", () => ({
+vi.mock("@/server/actions/update-product-status", () => ({
   updateProductStatus: vi.fn(),
 }));
 

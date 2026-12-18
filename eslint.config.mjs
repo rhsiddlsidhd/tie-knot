@@ -67,6 +67,37 @@ const PLAYWRIGHT_IMPORTS = [
   },
 ];
 
+const SERVER_ONLY = {
+  selector:
+    "Program:not(:has(ImportDeclaration[source.value='server-only'][importKind!='type'][specifiers.length=0]))",
+  message: '서버 모듈 상단에 import "server-only";를 추가하세요.',
+};
+
+const MODULE_DEPENDENCIES = {
+  "server/db": [],
+  "server/integrations": [],
+  "server/http": [],
+  "server/data": ["server/db", "server/integrations"],
+  "server/actions": ["server/data", "server/http"],
+  client: ["server/actions"],
+};
+
+function moduleZones(isTest = false) {
+  return Object.entries(MODULE_DEPENDENCIES).map(([area, dependencies]) => ({
+    target: `./src/${area}`,
+    from: ".",
+    except: [
+      `src/${area}`,
+      ...dependencies.map((dependency) => `src/${dependency}`),
+      "src/domain",
+      "src/lib",
+      "node_modules",
+      ...(isTest ? ["test/support"] : []),
+    ],
+    message: `${area}에서 허용되지 않은 의존 경로다`,
+  }));
+}
+
 const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
@@ -157,46 +188,16 @@ const eslintConfig = [
               except: ["src/lib", "node_modules"],
               message: "lib는 다른 프로젝트 영역에 의존할 수 없다",
             },
-            ...["db", "integrations"].map((area) => ({
-              target: `./src/server/${area}`,
-              from: ".",
-              except: [
-                `src/server/${area}`,
-                "src/domain",
-                "src/lib",
-                "node_modules",
-              ],
-              message: `server/${area}는 다른 프로젝트 영역 중 domain과 lib만 참조할 수 있다`,
-            })),
-            {
-              target: [
-                "./src/services",
-                "./src/server/actions",
-                "./src/server/data",
-                "./src/server/http",
-              ],
-              from: "./src/ui",
-              message: "서버는 UI를 참조할 수 없다",
-            },
+            ...moduleZones(),
             {
               target: "./src/ui",
-              from: "./src/services",
-              message: "UI는 service를 직접 못 만진다",
+              from: "./src/server",
+              message: "공용 UI는 서버 모듈을 가져올 수 없다",
             },
             {
-              target: ["./src/ui", "./src/actions", "./src/server/actions"],
+              target: "./src/app",
               from: ["./src/server/db", "./src/server/integrations"],
-              message: "UI와 Action은 DB와 외부 연동을 직접 참조할 수 없다",
-            },
-            {
-              target: "./src/actions",
-              from: ["./src/adapters/browser", "./src/adapters/server"],
-              message: "action은 adapter를 직접 못 만진다",
-            },
-            {
-              target: "./src/services",
-              from: "./src/actions",
-              message: "서비스는 action을 모른다",
+              message: "app은 server/data를 통해 DB와 외부 서비스를 사용한다",
             },
             // Atomic 계층은 아래 방향으로만 의존한다. ui는 shadcn 원본이라 어떤 계층도 모른다.
             {
@@ -267,12 +268,51 @@ const eslintConfig = [
   {
     files: ["src/server/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     rules: {
-      "no-restricted-syntax": [
-        ...RESTRICTED_SYNTAX,
+      "no-restricted-syntax": [...RESTRICTED_SYNTAX, SERVER_ONLY],
+    },
+  },
+  {
+    files: ["src/{server,client}/**/*.test.{ts,tsx}"],
+    rules: {
+      "import/no-restricted-paths": ["error", { zones: moduleZones(true) }],
+    },
+  },
+  {
+    // DB 통합 테스트의 모델·시드와 API 단위 테스트의 외부 연동 대역만 허용한다.
+    files: ["src/app/api/**/route.test.ts"],
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        { zones: [{ target: "./src/app", from: "./src/server/db" }] },
+      ],
+    },
+  },
+  {
+    files: [
+      "src/app/api/**/*.integration.test.ts",
+      "src/app/**/page.integration.test.ts",
+    ],
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        { zones: [{ target: "./src/app", from: "./src/server/integrations" }] },
+      ],
+    },
+  },
+  {
+    // client 이관 전까지 기존 훅과 스토어의 Action 참조만 유지한다.
+    files: [
+      "src/ui/hooks/useMobileInvitationForm{,.test}.ts",
+      "src/ui/hooks/usePortOnePayment{,.test}.ts",
+      "src/ui/stores/slices/order.slice.ts",
+    ],
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
         {
-          selector:
-            "Program:not(:has(ImportDeclaration[source.value='server-only'][importKind!='type'][specifiers.length=0]))",
-          message: '서버 모듈 상단에 import "server-only";를 추가하세요.',
+          zones: [
+            { target: "./src/ui", from: "./src/server", except: ["actions"] },
+          ],
         },
       ],
     },
@@ -307,11 +347,8 @@ const eslintConfig = [
   },
   {
     files: [
-      "src/actions/**/*.{ts,tsx}",
-      "src/services/**/*.{ts,tsx}",
+      "src/server/{actions,data,http,integrations}/**/*.{ts,tsx}",
       "src/lib/**/*.{ts,tsx}",
-      "src/server/integrations/**/*.{ts,tsx}",
-      "src/adapters/server/**/*.{ts,tsx}",
       "src/adapters/browser/{clipboard,deeplink,geolocation,portone}/**/*.{ts,tsx}",
       "src/ui/stores/app.store.ts",
       "src/ui/stores/slices/**/*.{ts,tsx}",
@@ -444,26 +481,18 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/actions/**/*.{ts,tsx}"],
-    ignores: ["src/actions/**/*.test.ts", "src/actions/**/*.test.tsx"],
+    files: ["src/server/actions/**/*.{ts,tsx}"],
+    ignores: ["src/server/actions/**/*.test.{ts,tsx}"],
     rules: {
-      "no-restricted-imports": [
-        "error",
+      "no-restricted-syntax": [
+        ...RESTRICTED_SYNTAX,
+        SERVER_ONLY,
         {
-          paths: [
-            {
-              name: "client-only",
-              message: "action은 client-only marker를 사용하지 않는다",
-            },
-          ],
+          selector: "Program:not([body.0.directive='use server'])",
+          message: '공개 Action 파일은 "use server"로 시작하세요.',
         },
       ],
-    },
-  },
-  {
-    files: ["src/actions/**/*.test.{ts,tsx}"],
-    rules: {
-      "import/no-restricted-paths": "off",
+      "no-restricted-imports": ["error", "client-only"],
     },
   },
   {
@@ -502,13 +531,7 @@ const eslintConfig = [
           ],
           patterns: [
             {
-              group: [
-                "swr/*",
-                "@/actions/*",
-                "@/services/*",
-                "@/ui/stores",
-                "@/ui/stores/*",
-              ],
+              group: ["swr/*", "@/ui/stores", "@/ui/stores/*"],
               allowTypeImports: true,
               message:
                 "공용 컴포넌트는 데이터 조회·Server Action·서비스·전역 스토어에 묶이지 않는다",

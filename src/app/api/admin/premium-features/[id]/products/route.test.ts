@@ -2,16 +2,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
-vi.mock("@/services/auth", () => ({ requireAdmin: vi.fn() }));
-vi.mock("@/services/premiumFeature", () => ({
+vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
+vi.mock("@/server/data/premium-feature", () => ({
   getPremiumFeatureService: vi.fn(),
 }));
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/product", () => ({
   getFeatureProductBindingsPageService: vi.fn(),
 }));
-import { requireAdmin } from "@/services/auth";
-import { getPremiumFeatureService } from "@/services/premiumFeature";
-import { getFeatureProductBindingsPageService } from "@/services/product";
+import { requireAdmin } from "@/server/data/auth";
+import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { getFeatureProductBindingsPageService } from "@/server/data/product";
 import { GET } from "./route";
 
 const id = "507f1f77bcf86cd799439011";

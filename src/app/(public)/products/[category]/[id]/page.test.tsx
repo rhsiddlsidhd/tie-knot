@@ -20,16 +20,16 @@ const {
   }),
 }));
 
-vi.mock("@/services/auth", () => ({
+vi.mock("@/server/data/auth", () => ({
   getAuth: getAuthMock,
 }));
-vi.mock("@/services/premiumFeature", () => ({
+vi.mock("@/server/data/premium-feature", () => ({
   getPremiumFeatureService: getPremiumFeatureServiceMock,
 }));
-vi.mock("@/services/review", () => ({
+vi.mock("@/server/data/review", () => ({
   getProductReviewsPageService: getProductReviewsPageServiceMock,
 }));
-vi.mock("@/services/product", () => ({
+vi.mock("@/server/data/product", () => ({
   getProductService: getProductServiceMock,
 }));
 vi.mock("next/navigation", () => ({

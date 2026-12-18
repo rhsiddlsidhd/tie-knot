@@ -1,6 +1,6 @@
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { geocodeAddress } from "@/server/integrations/kakao/geocode-address";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { resolveAddress } from "@/server/data/address";
 import { AppError } from "@/domain/error";
 import type { KakaoMapResponse } from "@/domain/schemas/kakao-map";
 import type { NextRequest } from "next/server";
@@ -16,7 +16,7 @@ const GET = async (
       throw new AppError("VALIDATION", "주소를 입력해주세요.");
     }
 
-    return routeSuccess(await geocodeAddress(address));
+    return routeSuccess(await resolveAddress(address));
   } catch (error) {
     return routeError(error);
   }

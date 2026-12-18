@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { completePayment } from "@/actions/completePayment";
+import { completePayment } from "@/server/actions/complete-payment";
 import { ROUTES } from "@/domain/route";
 import { useOrderStore } from "@/ui/stores/use-app-store";
 import { PaymentResultTemplate } from "./PaymentResultTemplate";

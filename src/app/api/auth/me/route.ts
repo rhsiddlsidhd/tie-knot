@@ -1,6 +1,6 @@
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { getAuth } from "@/services/auth";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { getAuth } from "@/server/data/auth";
 import type { AuthSessionResponse } from "@/domain/schemas/auth";
 
 const GET = async (): Promise<ApiRouteResponse<AuthSessionResponse>> => {

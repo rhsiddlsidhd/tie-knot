@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const deleteReviewByAdmin = vi.fn();
-vi.mock("@/actions/deleteReviewByAdmin", () => ({
+vi.mock("@/server/actions/delete-review-by-admin", () => ({
   deleteReviewByAdmin: (...args: unknown[]) => deleteReviewByAdmin(...args),
 }));
 

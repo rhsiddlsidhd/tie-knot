@@ -22,11 +22,11 @@ vi.mock("sonner", () => ({
   toast: { error: toastErrorMock, success: toastSuccessMock },
 }));
 
-vi.mock("@/actions/deletePremiumFeature", () => ({
+vi.mock("@/server/actions/delete-premium-feature", () => ({
   deletePremiumFeature: vi.fn(),
 }));
 
-import { deletePremiumFeature } from "@/actions/deletePremiumFeature";
+import { deletePremiumFeature } from "@/server/actions/delete-premium-feature";
 import { PremiumFeatureRowAction } from "./PremiumFeatureRowAction";
 
 const feature: PremiumFeature = {

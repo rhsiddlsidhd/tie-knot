@@ -2,7 +2,7 @@
 //
 // page.tsx가 verifySession → getDashboardStatsService → 통계 카드·최근 주문으로
 // 이어지는 배선을 실제로 올바르게 연결하는지 검증한다. 서비스 내부 집계 로직
-// 자체는 src/services/dashboard.integration.test.ts가, 화면에 보이는
+// 자체는 src/server/data/dashboard.integration.test.ts가, 화면에 보이는
 // 결과는 page.test.tsx가 이미 담당하므로 여기서 다시 검증하지 않는다.
 // JSX는 함수 호출이 아니라 엘리먼트 서술자라, `await page()`가 반환한 트리에서
 // 카드 엘리먼트의 props만 검사하고 렌더링은 하지 않는다(jsdom 불필요).
@@ -18,8 +18,8 @@ import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import { Children, isValidElement } from "react";
 import type { ComponentType, ReactNode } from "react";
 import mongoose from "mongoose";
-import type * as AuthServiceModule from "@/services/auth";
-import type * as DashboardServiceModule from "@/services/dashboard";
+import type * as AuthServiceModule from "@/server/data/auth";
+import type * as DashboardServiceModule from "@/server/data/dashboard";
 import { dbConnect } from "@/server/db/connect";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
@@ -32,7 +32,7 @@ const { authState } = vi.hoisted(() => ({
   authState: { role: "ADMIN" as "ADMIN" | "USER" | null },
 }));
 
-vi.mock("@/services/dashboard", async (importOriginal) => {
+vi.mock("@/server/data/dashboard", async (importOriginal) => {
   const actual = await importOriginal<typeof DashboardServiceModule>();
   return {
     ...actual,
@@ -40,7 +40,7 @@ vi.mock("@/services/dashboard", async (importOriginal) => {
   };
 });
 
-vi.mock("@/services/auth", async (importOriginal) => {
+vi.mock("@/server/data/auth", async (importOriginal) => {
   const actual = await importOriginal<typeof AuthServiceModule>();
   return {
     ...actual,
@@ -60,10 +60,10 @@ vi.mock("@/services/auth", async (importOriginal) => {
   };
 });
 
-import { createOrderService } from "@/services/order";
-import { createProductService } from "@/services/product";
-import { getDashboardStatsService } from "@/services/dashboard";
-import { verifySession } from "@/services/auth";
+import { createOrderService } from "@/server/data/order";
+import { createProductService } from "@/server/data/product";
+import { getDashboardStatsService } from "@/server/data/dashboard";
+import { verifySession } from "@/server/data/auth";
 import { UserModel } from "@/server/db/user";
 import page from "./page";
 import { DashboardStatCard } from "./_components/DashboardStatCard";
