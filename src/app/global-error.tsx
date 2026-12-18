@@ -12,6 +12,7 @@ export default function GlobalError({
   error,
   unstable_retry,
 }: GlobalErrorProps) {
+  // 루트 레이아웃을 대체하지만 오류와 복구 동작을 화면에 직접 표시하므로 Toaster가 필요 없다.
   return (
     <html lang="en">
       <body>

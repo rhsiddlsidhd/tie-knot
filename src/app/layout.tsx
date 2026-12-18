@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Gowun_Batang, Noto_Sans_KR } from "next/font/google";
+import { Toaster } from "sonner";
 import { StoreProvider } from "@/ui/stores/provider";
 
 const notoSansKR = Noto_Sans_KR({
@@ -79,6 +80,7 @@ export default function RootLayout({
     >
       <body>
         <StoreProvider>{children}</StoreProvider>
+        <Toaster />
       </body>
     </html>
   );

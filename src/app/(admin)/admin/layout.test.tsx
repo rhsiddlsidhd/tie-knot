@@ -11,6 +11,14 @@ vi.mock("@/app/(admin)/admin/_components/AdminModal", () => ({
 import AdminLayout from "./layout";
 
 describe("(admin) AdminLayout", () => {
+  it("관리자 레이아웃은 토스트 알림 영역을 추가하지 않는다", () => {
+    render(<AdminLayout>관리자 페이지</AdminLayout>);
+
+    expect(
+      screen.queryByRole("region", { name: /^Notifications/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("공통 사이드바에 관리자 메뉴와 페이지 내용을 표시한다", () => {
     render(<AdminLayout>관리자 페이지</AdminLayout>);
 
