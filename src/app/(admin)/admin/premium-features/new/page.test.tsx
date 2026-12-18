@@ -9,12 +9,9 @@ vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 
-vi.mock(
-  "@/app/(admin)/admin/premium-features/new/_components/NewPremiumFeatureTemplate",
-  () => ({
-    NewPremiumFeatureTemplate: () => <div>새-프리미엄-기능-템플릿</div>,
-  }),
-);
+vi.mock("./_components/PremiumFeatureRegistrationForm", () => ({
+  PremiumFeatureRegistrationForm: () => <div>새-프리미엄-기능-폼</div>,
+}));
 
 import NewPremiumFeaturePage from "./page";
 
@@ -34,10 +31,10 @@ describe("프리미엄 기능 등록 페이지", () => {
     expect(verifySessionMock).toHaveBeenCalledWith("ADMIN");
   });
 
-  it("인증에 성공하면 등록 Template을 렌더링한다", async () => {
+  it("인증에 성공하면 등록 폼을 렌더링한다", async () => {
     render(await NewPremiumFeaturePage());
 
-    expect(screen.getByText("새-프리미엄-기능-템플릿")).toBeInTheDocument();
+    expect(screen.getByText("새-프리미엄-기능-폼")).toBeInTheDocument();
   });
 
   it("인증에 실패하면(verifySession이 throw) 렌더링하지 않고 그대로 전파한다", async () => {

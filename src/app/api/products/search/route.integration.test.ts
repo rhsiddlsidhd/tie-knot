@@ -15,7 +15,7 @@ import { dbConnect } from "@/server/db/connect";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { createProductService } from "@/server/data/product";
-import { GET } from "@/app/api/products/search/route";
+import { GET } from "./route";
 
 const buildRequest = (query: string) =>
   new NextRequest(`http://localhost/api/products/search${query}`);

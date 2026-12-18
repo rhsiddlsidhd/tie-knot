@@ -5,12 +5,7 @@ import react from "@vitejs/plugin-react";
 const server = ["src/server/**/*", "src/app/api/**/*"];
 const client = ["src/client/**/*", "src/app/**/{_components,_hooks}/**/*"];
 
-// 현재 폴더 — 소스 이관 후 이 블록과 아래의 current 참조를 함께 제거한다.
-const current = {
-  // 기존 진입점 테스트도 보존한다. page의 DB 배선은 렌더링 없이 검사한다.
-  screens: ["src/app/**/{page,layout,error,global-error}"],
-  db: ["src/app/**/page"],
-};
+const screens = ["src/app/**/{page,layout,error,global-error}"];
 
 const unit = (targets: string[]) =>
   targets.map((path) => path + ".test.{ts,tsx}");
@@ -64,11 +59,7 @@ export default defineConfig({
         test: {
           name: "unit-jsdom",
           environment: "jsdom",
-          include: unit([
-            ...client,
-            "src/ui/components/**/*",
-            ...current.screens,
-          ]),
+          include: unit([...client, "src/ui/components/**/*", ...screens]),
           exclude: [...unitExclude, "src/app/api/**", "src/app/**/_utils/**"],
           setupFiles: [network, jsdom, mongoGuard],
           maxWorkers: 2,
@@ -80,7 +71,7 @@ export default defineConfig({
           name: "integration-db",
           environment: "node",
           include: [
-            ...integration([...server, ...current.db]),
+            ...integration([...server, "src/app/**/page"]),
             "test/support/setup/network-guard.integration.test.ts",
           ],
           globalSetup: ["./test/support/setup/mongo-server.ts"],

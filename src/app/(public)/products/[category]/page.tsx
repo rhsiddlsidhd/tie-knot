@@ -1,7 +1,9 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import { ProductCatalogTemplate } from "@/app/(public)/products/[category]/_components/ProductCatalogTemplate";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { ProductCatalog } from "./_components/ProductCatalog";
 import {
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
@@ -12,7 +14,7 @@ import {
 } from "@/domain/product-category";
 import { notFound, redirect } from "next/navigation";
 import { ROUTES } from "@/domain/route";
-import { resolveInitialSubCategory } from "@/app/(public)/products/[category]/_utils/resolveInitialSubCategory";
+import { resolveInitialSubCategory } from "./_utils/resolveInitialSubCategory";
 
 const generateMetadata = async ({
   params,
@@ -73,13 +75,27 @@ export default async function ProductsPage({
   const currentCategoryLabel = PRODUCT_CATEGORY_LABELS[category];
 
   return (
-    <ProductCatalogTemplate
-      firstPage={firstPage}
-      category={category}
-      categoryLabel={currentCategoryLabel}
-      availableSubCategories={availableSubCategories}
-      initialSubCategory={initialSubCategory}
-    />
+    <main className="bg-background min-h-screen">
+      <div className="container mx-auto px-4 pt-24 pb-16">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-12 text-center">
+            <TypographyH1 className="mb-4 text-4xl font-bold text-balance md:text-5xl">
+              {currentCategoryLabel}
+            </TypographyH1>
+            <TypographyMuted>
+              당신의 스타일에 맞는 완벽한 {currentCategoryLabel} 상품을
+              찾아보세요
+            </TypographyMuted>
+          </div>
+          <ProductCatalog
+            firstPage={firstPage}
+            category={category}
+            availableSubCategories={availableSubCategories}
+            initialSubCategory={initialSubCategory}
+          />
+        </div>
+      </div>
+    </main>
   );
 }
 

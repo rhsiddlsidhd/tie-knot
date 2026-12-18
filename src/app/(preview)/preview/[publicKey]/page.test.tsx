@@ -9,22 +9,19 @@ vi.mock("@/server/data/mobile-invitation", () => ({
   getPublishedMobileInvitationByPublicKey: getPublishedMobileInvitationMock,
 }));
 
-vi.mock(
-  "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate",
-  () => ({
-    MobileInvitationTemplate: ({
-      publicKey,
-      theme,
-    }: {
-      publicKey: string;
-      theme: string;
-    }) => (
-      <div>
-        청첩장:{publicKey}:{theme}
-      </div>
-    ),
-  }),
-);
+vi.mock("../../../_components/MobileInvitation", () => ({
+  MobileInvitation: ({
+    publicKey,
+    theme,
+  }: {
+    publicKey: string;
+    theme: string;
+  }) => (
+    <div>
+      청첩장:{publicKey}:{theme}
+    </div>
+  ),
+}));
 
 import Page from "./page";
 

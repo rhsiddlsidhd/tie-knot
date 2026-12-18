@@ -2,11 +2,12 @@
 
 import { useIsMobile } from "@/client/hooks/useIsMobile";
 import { SidebarProvider } from "@/ui/components/ui/sidebar";
-import { SidebarToggle } from "@/ui/components/organisms/SidebarToggle";
+import { AdminBreadcrumbProvider } from "./_components/AdminBreadcrumbProvider";
 import type React from "react";
 import { usePathname } from "next/navigation";
-import { AdminModal } from "@/app/(admin)/admin/_components/AdminModal";
+import { AdminModal } from "./_components/AdminModal";
 import { AppSidebar } from "@/ui/components/organisms/AppSidebar";
+
 export default function AdminLayout({
   children,
 }: {
@@ -21,8 +22,9 @@ export default function AdminLayout({
         <AppSidebar navigationType="ADMIN" pathname={pathname} />
         <main className="min-w-0 flex-1">
           <div className="container mx-auto p-4">
-            <SidebarToggle pathname={pathname} />
-            <div className="pt-4">{children}</div>
+            <AdminBreadcrumbProvider pathname={pathname}>
+              <div className="pt-4">{children}</div>
+            </AdminBreadcrumbProvider>
           </div>
           <AdminModal />
         </main>

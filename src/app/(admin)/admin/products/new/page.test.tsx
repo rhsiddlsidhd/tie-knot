@@ -20,16 +20,13 @@ vi.mock("@/server/data/premium-feature", () => ({
   getSelectablePremiumFeatureService: getSelectablePremiumFeatureServiceMock,
 }));
 
-vi.mock(
-  "@/app/(admin)/admin/products/new/_components/NewProductTemplate",
-  () => ({
-    NewProductTemplate: ({
-      premiumFeatures,
-    }: {
-      premiumFeatures: PremiumFeature[];
-    }) => <div>템플릿:premiumFeatures={premiumFeatures.length}</div>,
-  }),
-);
+vi.mock("./_components/ProductRegistrationForm", () => ({
+  ProductRegistrationForm: ({
+    premiumFeatures,
+  }: {
+    premiumFeatures: PremiumFeature[];
+  }) => <div>폼:premiumFeatures={premiumFeatures.length}</div>,
+}));
 
 import NewProductPage from "./page";
 
@@ -69,12 +66,12 @@ describe("상품 등록 페이지", () => {
     expect(getSelectablePremiumFeatureServiceMock).not.toHaveBeenCalled();
   });
 
-  it("service가 반환한 프리미엄 기능 목록을 Template props로 전달한다", async () => {
+  it("service가 반환한 프리미엄 기능 목록을 등록 폼에 전달한다", async () => {
     getSelectablePremiumFeatureServiceMock.mockResolvedValue([feature]);
 
     render(await NewProductPage());
 
-    expect(screen.getByText("템플릿:premiumFeatures=1")).toBeInTheDocument();
+    expect(screen.getByText("폼:premiumFeatures=1")).toBeInTheDocument();
   });
 
   // 등록 중단(isActive: false)된 기능이 신규 상품 선택지에 남지 않게 하는 지점이다.

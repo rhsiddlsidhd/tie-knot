@@ -15,7 +15,7 @@ import { ProductModel } from "@/server/db/product";
 import type * as AuthServiceModule from "@/server/data/auth";
 import { createOrderService } from "@/server/data/order";
 import { createProductService } from "@/server/data/product";
-import { GET } from "@/app/api/orders/route";
+import { GET } from "./route";
 
 const { authState } = vi.hoisted(() => ({
   authState: { userId: "" as string | null },

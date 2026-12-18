@@ -17,8 +17,8 @@ import {
   PRODUCT_CATEGORY_LABELS,
 } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
-import { ORDER_STATUS_TAB_LABELS } from "@/app/(account)/my-orders/_constants/labels";
-import { resolveOrderStatusLabel } from "@/app/(account)/my-orders/_utils/orderStatusLabel";
+import { ORDER_STATUS_TAB_LABELS } from "../_constants/labels";
+import { resolveOrderStatusLabel } from "../_utils/orderStatusLabel";
 
 const ALL_VALUE = "ALL";
 

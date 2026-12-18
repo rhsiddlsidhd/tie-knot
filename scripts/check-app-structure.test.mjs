@@ -94,3 +94,57 @@ test("src/app/api 경계를 벗어난 route.ts를 모두 보고한다", (t) => {
   const output = check(t, 1, files);
   for (const file of files) assert.ok(output.includes("src/" + file), output);
 });
+
+test("app 내부 alias import와 mock을 모두 거부한다", (t) => {
+  const files = {
+    "app/page.tsx": 'import "@/app";',
+    "app/layout.tsx": 'export { A } from "@/app/_components/A";',
+    "app/page.test.tsx": 'vi.mock("@/app/page");',
+    "app/_utils/load.ts": 'const load = () => import("@/app/page");',
+    "app/_types/page.ts": 'type Page = typeof import("@/app/page");',
+  };
+  const output = check(t, 1, files);
+  for (const file of Object.keys(files))
+    assert.ok(output.includes(file), output);
+  assert.match(output, /@\/app/);
+});
+
+test("자식·형제·다른 그룹의 private 참조를 모두 거부한다", (t) => {
+  const files = {
+    "app/shop/layout.tsx": 'import "./products/_components/List";',
+    "app/shop/products/page.tsx": 'import "../orders/_hooks/useOrders";',
+    "app/shop/products/page.test.tsx":
+      'vi.mock("../../(account)/_utils/order");',
+    "app/shop/products/_utils/list.ts":
+      'export * from "../../orders/_constants/options";',
+    "app/shops/page.tsx": 'import type { A } from "../shop/_types/a";',
+  };
+  const output = check(t, 1, files);
+  for (const file of Object.keys(files))
+    assert.ok(output.includes(file), output);
+  assert.match(output, /private/);
+});
+
+test("자기·조상 private, 외부 alias와 경로처럼 보이는 일반 문자열은 허용한다", (t) => {
+  check(t, 0, {
+    "app/shop/[id]/_components/Card.tsx": `
+      import "../_utils/name";
+      import "../../_components/Price";
+      import "../../../_constants/options";
+      import "@/domain/product";
+      const example = "@/app/page";
+      // import "../../other/_hooks/useList";
+    `,
+    "app/shop/template.tsx": "",
+  });
+});
+
+test("app 어디서든 Template 이름 소스와 형제 테스트를 거부한다", (t) => {
+  const files = [
+    "app/HomeTemplate.tsx",
+    "app/shop/ArticleTemplate.mdx",
+    "app/shop/_components/ListTemplate.test.tsx",
+  ];
+  const output = check(t, 1, files);
+  for (const file of files) assert.ok(output.includes(file), output);
+});

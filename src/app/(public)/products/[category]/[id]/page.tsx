@@ -1,7 +1,10 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import { ProductDetailTemplate } from "@/app/(public)/products/[category]/[id]/_components/ProductDetailTemplate";
+import { ProductSummarySection } from "./_components/ProductSummarySection";
+import { ProductFeatures } from "./_components/ProductFeatures";
+import { ProductViewTracker } from "./_components/ProductViewTracker";
+import { ReviewsSection } from "./_components/ReviewsSection";
 import { getAuth } from "@/server/data/auth";
 import { getPremiumFeatureService } from "@/server/data/premium-feature";
 import { getProductReviewsPageService } from "@/server/data/review";
@@ -85,12 +88,16 @@ export default async function ProductDetailPage({
   });
 
   return (
-    <ProductDetailTemplate
-      product={product}
-      options={options}
-      reviews={reviews}
-      sort={sort}
-    />
+    <main className="bg-background min-h-screen">
+      <ProductViewTracker productId={product._id} />
+      <div className="container mx-auto px-4 pt-24 pb-16">
+        <div className="mx-auto max-w-4xl">
+          <ProductSummarySection product={product} options={options} />
+          <ProductFeatures options={options} images={product.images} />
+          <ReviewsSection reviews={reviews} sort={sort} />
+        </div>
+      </div>
+    </main>
   );
 }
 

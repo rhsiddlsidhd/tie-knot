@@ -1,6 +1,6 @@
-import { AnnouncementBar } from "@/app/(public)/_components/AnnouncementBar";
-import { Footer } from "@/app/(public)/_components/Footer";
-import { Header } from "@/app/(public)/_components/Header";
+import { AnnouncementBar } from "./_components/AnnouncementBar";
+import { Footer } from "./_components/Footer";
+import { Header } from "./_components/Header";
 import React from "react";
 import announcementData from "./_constants/announcement.json";
 

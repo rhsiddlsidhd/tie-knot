@@ -6,6 +6,7 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
+  BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/ui/components/ui/breadcrumb";
 import { SidebarTrigger } from "@/ui/components/ui/sidebar";
@@ -18,9 +19,13 @@ const HIDDEN_SEGMENTS = ["admin"] as const;
 // 현재 경로는 라우트 쪽(layout)이 읽어 넘긴다 — 공용 컴포넌트는 라우터 훅을 쓰지 않는다.
 interface SidebarToggleProps {
   pathname: string;
+  currentLabel?: string | null;
 }
 
-const SidebarToggle = ({ pathname: pathName }: SidebarToggleProps) => {
+const SidebarToggle = ({
+  pathname: pathName,
+  currentLabel,
+}: SidebarToggleProps) => {
   const breadcrumbs = useMemo(() => {
     const segments = pathName.split("/").filter(Boolean);
 
@@ -52,9 +57,16 @@ const SidebarToggle = ({ pathname: pathName }: SidebarToggleProps) => {
                   <Link href={value.href}>{value.label}</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
-              {breadcrumbs.length - 1 !== idx && <BreadcrumbSeparator />}
+              {(idx < breadcrumbs.length - 1 || currentLabel) && (
+                <BreadcrumbSeparator />
+              )}
             </Fragment>
           ))}
+          {currentLabel && (
+            <BreadcrumbItem>
+              <BreadcrumbPage>{currentLabel}</BreadcrumbPage>
+            </BreadcrumbItem>
+          )}
         </BreadcrumbList>
       </Breadcrumb>
     </header>
