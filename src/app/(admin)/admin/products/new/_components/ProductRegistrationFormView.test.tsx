@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { assert, describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ProductRegistrationFormView } from "./ProductRegistrationFormView";
@@ -33,6 +33,12 @@ const buildFeature = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
   createdAt: new Date().toISOString(),
   ...overrides,
 });
+
+const getUploadButton = (id: string) => {
+  const button = document.getElementById(id);
+  assert.exists(button, id);
+  return button;
+};
 
 const renderForm = (premiumFeatures: PremiumFeature[] = []) =>
   render(
@@ -87,7 +93,7 @@ describe("ProductRegistrationFormView", () => {
 
   const goToPreview = async (user: TestUser) => {
     await goToThumbnail(user);
-    await user.click(document.getElementById("thumbnail-input")!);
+    await user.click(getUploadButton("thumbnail-input"));
     await user.click(
       screen.getByRole("button", { name: "다음: 미리보기 이미지" }),
     );
@@ -107,7 +113,7 @@ describe("ProductRegistrationFormView", () => {
     await user.click(
       screen.getByRole("button", { name: "다음: 썸네일 이미지" }),
     );
-    await user.click(document.getElementById("thumbnail-input")!);
+    await user.click(getUploadButton("thumbnail-input"));
     await user.click(
       screen.getByRole("button", { name: "다음: 미리보기 이미지" }),
     );
@@ -165,15 +171,13 @@ describe("ProductRegistrationFormView", () => {
     const user = userEvent.setup();
     renderForm();
 
-    const themeTrigger = screen
-      .getAllByRole("combobox")
-      .find((el) => el.textContent?.includes("기본"));
+    const themeTrigger = screen.getByRole("combobox", { name: "테마" });
     expect(themeTrigger).toBeDefined();
 
-    await user.click(themeTrigger!);
+    await user.click(themeTrigger);
     await user.click(await screen.findByRole("option", { name: "벚꽃" }));
 
-    expect(themeTrigger!.textContent).toContain("벚꽃");
+    expect(themeTrigger.textContent).toContain("벚꽃");
   });
 
   it("썸네일 위젯 업로드 후 미리보기를 표시하고 삭제할 수 있다", async () => {
@@ -181,12 +185,14 @@ describe("ProductRegistrationFormView", () => {
     renderForm();
     await goToThumbnail(user);
 
-    await user.click(document.getElementById("thumbnail-input")!);
+    await user.click(getUploadButton("thumbnail-input"));
 
     const image = await screen.findByAltText(/Preview/);
     expect(image).toBeInTheDocument();
 
-    const removeButton = within(image.closest("div")!).getByRole("button");
+    const preview = image.closest("div");
+    assert.exists(preview);
+    const removeButton = within(preview).getByRole("button");
     await user.click(removeButton);
 
     expect(screen.queryByAltText(/Preview/)).not.toBeInTheDocument();
@@ -200,15 +206,18 @@ describe("ProductRegistrationFormView", () => {
     renderForm();
     await goToPreview(user);
 
-    await user.click(document.getElementById("preview-input")!);
+    await user.click(getUploadButton("preview-input"));
 
     const previewStep = document.querySelector<HTMLElement>(
       '[data-product-form-step="preview"]',
-    )!;
+    );
+    assert.exists(previewStep);
     const image = await within(previewStep).findByAltText(/Preview/);
     expect(image).toBeInTheDocument();
 
-    const removeButton = within(image.closest("div")!).getByRole("button");
+    const preview = image.closest("div");
+    assert.exists(preview);
+    const removeButton = within(preview).getByRole("button");
     await user.click(removeButton);
 
     expect(
@@ -399,17 +408,17 @@ describe("ProductRegistrationFormView", () => {
     const user = userEvent.setup();
     renderForm();
 
-    const categoryTrigger = screen
-      .getAllByRole("combobox")
-      .find((el) => el.textContent?.includes("모바일초대장"));
+    const categoryTrigger = screen.getByRole("combobox", {
+      name: "카테고리(대분류)",
+    });
     expect(categoryTrigger).toBeDefined();
 
-    await user.click(categoryTrigger!);
+    await user.click(categoryTrigger);
     await user.click(
       await screen.findByRole("option", { name: "모바일초대장" }),
     );
 
-    expect(categoryTrigger!.textContent).toContain("모바일초대장");
+    expect(categoryTrigger.textContent).toContain("모바일초대장");
   });
   describe("ProductRegistrationFormView — 연속 등록(계속 작성)", () => {
     it("마지막 단계에 도달하면 상품 등록/등록 후 계속 작성 버튼을 렌더링한다", async () => {
@@ -496,16 +505,14 @@ describe("ProductRegistrationFormView", () => {
         />,
       );
 
-      const subCategoryTrigger = screen
-        .getAllByRole("combobox")
-        .find((el) => el.textContent?.includes("서브 카테고리를 선택하세요"));
-      await user.click(subCategoryTrigger!);
+      const subCategoryTrigger = screen.getByRole("combobox", {
+        name: "서브 카테고리",
+      });
+      await user.click(subCategoryTrigger);
       await user.click(await screen.findByRole("option", { name: "청첩장" }));
 
-      const themeTrigger = screen
-        .getAllByRole("combobox")
-        .find((el) => el.textContent?.includes("기본"));
-      await user.click(themeTrigger!);
+      const themeTrigger = screen.getByRole("combobox", { name: "테마" });
+      await user.click(themeTrigger);
       await user.click(await screen.findByRole("option", { name: "벚꽃" }));
 
       await user.type(screen.getByLabelText(/상품명/), "임시 상품명");
@@ -597,14 +604,10 @@ describe("ProductRegistrationFormView — REQ-6 invitation 전용 필드 조건�
     const user = userEvent.setup();
     renderForm();
 
-    const categoryTrigger = screen
-      .getAllByRole("combobox")
-      .find(
-        (el) =>
-          el.textContent?.includes("카테고리를 선택하세요") ||
-          el.textContent?.includes("모바일초대장"),
-      );
-    await user.click(categoryTrigger!);
+    const categoryTrigger = screen.getByRole("combobox", {
+      name: "카테고리(대분류)",
+    });
+    await user.click(categoryTrigger);
     await user.click(await screen.findByRole("option", { name: "답례품" }));
 
     expect(screen.queryByText("테마")).not.toBeInTheDocument();
@@ -617,14 +620,10 @@ describe("ProductRegistrationFormView — REQ-6 invitation 전용 필드 조건�
 
     expect(screen.getByText("상세 이미지").querySelector("svg")).toBeNull();
 
-    const categoryTrigger = screen
-      .getAllByRole("combobox")
-      .find(
-        (el) =>
-          el.textContent?.includes("카테고리를 선택하세요") ||
-          el.textContent?.includes("모바일초대장"),
-      );
-    await user.click(categoryTrigger!);
+    const categoryTrigger = screen.getByRole("combobox", {
+      name: "카테고리(대분류)",
+    });
+    await user.click(categoryTrigger);
     await user.click(await screen.findByRole("option", { name: "답례품" }));
 
     expect(
@@ -638,7 +637,7 @@ describe("ProductRegistrationFormView — 상세 이미지 갤러리(REQ-2/3)", 
     const user = userEvent.setup();
     renderForm();
 
-    await user.click(document.getElementById("images-upload")!);
+    await user.click(getUploadButton("images-upload"));
 
     expect(await screen.findByAltText(/Preview/)).toBeInTheDocument();
   });
@@ -689,7 +688,7 @@ describe("ProductRegistrationFormView — 구매 수량(REQ-2/3, §3-4 무제한
 
     await user.click(screen.getByLabelText("무제한"));
 
-    const active = screen.getByLabelText("최대 구매 수량") as HTMLInputElement;
+    const active = screen.getByLabelText<HTMLInputElement>("최대 구매 수량");
     expect(active).not.toBeDisabled();
     expect(active.value).toBe("1");
     expect(container.querySelectorAll('[name="maxQuantity"]')).toHaveLength(1);

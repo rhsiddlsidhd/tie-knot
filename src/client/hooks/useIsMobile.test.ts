@@ -29,7 +29,7 @@ describe("useIsMobile", () => {
       removeEventListener: (_event: string, listener: Listener) => {
         listeners = listeners.filter((registered) => registered !== listener);
       },
-    })) as unknown as typeof window.matchMedia;
+    }));
   });
 
   afterEach(() => {

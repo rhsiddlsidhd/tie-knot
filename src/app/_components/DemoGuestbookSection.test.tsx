@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  assert,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GuestbookDemoProvider } from "@/client/context/guestbook-demo/GuestbookDemoProvider";
@@ -36,9 +44,10 @@ class CapturingIntersectionObserverMock {
 }
 
 const intersect = async () => {
-  expect(latestIntersectionCallback).not.toBeNull();
+  const callback = latestIntersectionCallback;
+  assert.exists(callback);
   await act(async () => {
-    latestIntersectionCallback!(
+    callback(
       [{ isIntersecting: true } as IntersectionObserverEntry],
       {} as IntersectionObserver,
     );

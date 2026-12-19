@@ -14,9 +14,7 @@ import { restoreProductAction } from "./restore-product-action";
 describe("restoreProductAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(restoreProductAsAdminService).mockResolvedValue(
-      undefined as Awaited<ReturnType<typeof restoreProductAsAdminService>>,
-    );
+    vi.mocked(restoreProductAsAdminService).mockResolvedValue(undefined);
   });
 
   it("복구 성공 시 관리자·공개 목록과 홈을 재검증한다", async () => {

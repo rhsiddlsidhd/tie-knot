@@ -1,5 +1,5 @@
 import "server-only";
-type CloudinaryResource = {
+interface CloudinaryResource {
   asset_folder: string;
   asset_id: string;
   bytes: number;
@@ -20,11 +20,11 @@ type CloudinaryResource = {
   version: number;
   version_id: string;
   width: number;
-};
+}
 
-type UploadedCloudinaryAsset = {
+interface UploadedCloudinaryAsset {
   publicId: string;
   url: string;
-};
+}
 
 export { type CloudinaryResource, type UploadedCloudinaryAsset };

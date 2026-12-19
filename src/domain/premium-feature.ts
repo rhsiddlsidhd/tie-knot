@@ -17,7 +17,7 @@ const IMPLEMENTED_PREMIUM_FEATURE_CODES = ["GALLERY_LIGHTBOX"] as const;
 type ImplementedPremiumFeatureCode =
   (typeof IMPLEMENTED_PREMIUM_FEATURE_CODES)[number];
 
-type PremiumFeature = {
+interface PremiumFeature {
   _id: string;
   code: string;
   label: string;
@@ -25,7 +25,7 @@ type PremiumFeature = {
   additionalPrice: number;
   isActive: boolean;
   createdAt: string;
-};
+}
 
 const ADMIN_PREMIUM_FEATURE_SORT_KEYS = [
   "createdAt",
@@ -45,13 +45,13 @@ type AdminPremiumFeatureStatusFilter =
  * 기능 하나를 어떤 상품에 붙일지 고르는 화면의 행. 상품 전체(ProductJson)를 내리지
  * 않는다 — 이 화면이 쓰는 건 식별·표시용 네 값과 현재 연결 여부뿐이다.
  */
-type FeatureProductBinding = {
+interface FeatureProductBinding {
   _id: string;
   title: string;
   price: number;
   status: ProductStatus;
   attached: boolean;
-};
+}
 
 const FEATURE_PRODUCT_BINDING_SORT_KEYS = [
   "createdAt",

@@ -79,7 +79,7 @@ const productSchema = z
       // .includes()가 "Argument of type X is not assignable to parameter of type
       // 'never'"로 막히지 않는다(TS가 union 전체에 공통되는 오버로드를 못 찾음).
       const allowed: readonly string[] | undefined =
-        SUB_CATEGORY_MAP[data.category as keyof typeof SUB_CATEGORY_MAP];
+        SUB_CATEGORY_MAP[data.category];
       return allowed?.includes(data.subCategory) ?? false;
     },
     {

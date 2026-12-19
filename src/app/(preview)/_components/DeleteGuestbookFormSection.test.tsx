@@ -77,8 +77,7 @@ describe("DeleteGuestbookFormSection", () => {
       await submitPassword("1234");
 
       await waitFor(() => expect(deleteGuestbookAction).toHaveBeenCalled());
-      const formData = vi.mocked(deleteGuestbookAction).mock
-        .calls[0][1] as FormData;
+      const formData = vi.mocked(deleteGuestbookAction).mock.calls[0][1];
       expect(formData.get("guestbookId")).toBe("entry-1");
       expect(formData.get("publicKey")).toBe("real-invitation");
 

@@ -14,9 +14,7 @@ const createMotionValue = (initial: number) => {
 };
 
 const getGlow = (container: HTMLElement) => {
-  return container.querySelector(
-    '[style*="radial-gradient"]',
-  ) as HTMLElement | null;
+  return container.querySelector<HTMLElement>('[style*="radial-gradient"]');
 };
 
 describe("DefaultInteraction", () => {

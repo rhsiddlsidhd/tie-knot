@@ -82,6 +82,7 @@ const formatDate = (date: string | Date, type: DateFormat) => {
       return weekdaysKr[day];
     case "weekdayEng":
       return weekdaysEng[day];
+    case "default":
     default:
       return `${year}-${month}-${dayDate}`;
   }

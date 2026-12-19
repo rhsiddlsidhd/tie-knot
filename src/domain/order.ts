@@ -17,21 +17,21 @@ const PENDING_ORDER_EXPIRE_HOURS = 24;
 // "아직 처리 안 된 것만" 걸러내는 멱등 구조라 상한을 넘긴 잔여분은 다음 실행이 이어받는다.
 const EXPIRED_ORDER_BATCH_LIMIT = 50;
 
-type ExpiredPendingOrderBatchResult = {
+interface ExpiredPendingOrderBatchResult {
   scanned: number;
   cancelled: number;
   // PG상 PAID로 확인돼 취소 대신 CONFIRMED로 동기화된 건.
   syncedToConfirmed: number;
   // EXTERNAL_SERVICE 외 사유로 동기화가 실패해 취소를 보류한 건(수동 검토 대상).
   heldForReview: number;
-};
+}
 
-type ExpiredAwaitingMobileInvitationBatchResult = {
+interface ExpiredAwaitingMobileInvitationBatchResult {
   scanned: number;
   cancelled: number;
   // PortOne 환불 호출이 실패한 건 — 다음 실행에서 다시 후보로 잡혀 재시도된다.
   failed: number;
-};
+}
 
 const ORDER_STATUSES = [
   "PENDING",
@@ -63,7 +63,7 @@ const ORDER_STATUS_BADGE_VARIANTS: Record<
   CANCELLED: "destructive",
 };
 
-type OrderJson = {
+interface OrderJson {
   _id: string;
   merchantUid: string;
   mobileInvitationStatus?: "draft" | "published";
@@ -96,26 +96,26 @@ type OrderJson = {
   cancelReason?: string;
   createdAt: Date;
   updatedAt: Date;
-};
+}
 
 // 가상계좌 발급 주문의 입금 안내 — Payment.methodDetail.virtualAccount에서 목록 표시에
 // 필요한 필드만 추린 것이다.
-type OrderVirtualAccount = {
+interface OrderVirtualAccount {
   bank?: string;
   accountNumber: string;
   remitteeName?: string;
   expiredAt?: Date;
-};
+}
 
 // my-orders 카드가 "리뷰 작성"/"리뷰 보기·수정" 버튼을 렌더+수정 폼을 미리 채우는 데
 // 필요한 최소 필드만 담는다 — 목록 조회 시점에 이미 join하므로 편집 다이얼로그를 열 때
 // 별도 조회(route handler 등)가 필요 없다.
-type OrderReviewSummary = {
+interface OrderReviewSummary {
   id: string;
   rating: number;
   content: string;
   images: string[];
-};
+}
 
 // 목록 한 행이 실제로 그리는 데 필요한 것까지 합친 형태 — 주문 문서 자체에는 없고
 // 다른 컬렉션(MobileInvitation/Payment/Review)에서 채워지는 값이 붙는다.
@@ -134,7 +134,7 @@ const ORDER_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 // 관리자 전역 주문 목록 한 행 — my-orders(OrderListItem)와 달리 소유자 스코프가 없고
 // MobileInvitation/Payment 조인 없이 주문 스냅샷만으로 표시 가능한 필드만 추린다.
-type AdminOrderListItem = {
+interface AdminOrderListItem {
   id: string;
   merchantUid: string;
   buyerName: string;
@@ -142,14 +142,14 @@ type AdminOrderListItem = {
   orderStatus: OrderStatus;
   finalPrice: number;
   createdAt: Date;
-};
+}
 
 const ADMIN_ORDER_SORT_KEYS = ["createdAt", "finalPrice"] as const;
 type AdminOrderSortKey = (typeof ADMIN_ORDER_SORT_KEYS)[number];
 type AdminOrderListPage = OffsetPage<AdminOrderListItem>;
 
 // 주문 상세의 결제 내역 — Payment 문서에서 화면이 실제로 그리는 필드만 추린다.
-type OrderPaymentSummary = {
+interface OrderPaymentSummary {
   status: PayStatus;
   payMethod?: PayMethod;
   requestAmount: number;
@@ -162,12 +162,12 @@ type OrderPaymentSummary = {
   cancelReason?: string;
   receiptUrl?: string;
   virtualAccount?: OrderVirtualAccount;
-};
+}
 
-type OrderDetail = {
+interface OrderDetail {
   order: OrderListItem;
   payment: OrderPaymentSummary | null;
-};
+}
 
 export {
   MOBILE_INVITATION_INPUT_DEADLINE_DAYS,

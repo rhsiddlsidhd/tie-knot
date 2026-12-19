@@ -1,7 +1,7 @@
-type SignedPercentTrend = {
+interface SignedPercentTrend {
   label: string;
   direction: "up" | "down" | "flat";
-};
+}
 
 /**
  * 전월 대비 증감률을 계산한다. `previous`가 0이면 0 나눗셈(→ "+∞%")을 피하기 위해

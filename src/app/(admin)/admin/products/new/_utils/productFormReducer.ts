@@ -85,6 +85,10 @@ const productFormReducer = (
         theme: state.theme,
       };
 
+    case "CHANGE_THEME":
+    case "TOGGLE_FEATURED":
+    case "CHANGE_MIN_QUANTITY":
+    case "TOGGLE_UNLIMITED_MAX":
     default:
       return productFormFieldsReducer(state, action);
   }

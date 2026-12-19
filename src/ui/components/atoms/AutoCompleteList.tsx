@@ -6,11 +6,11 @@ import {
 import clsx from "clsx";
 import React from "react";
 
-type SuggestionListProps = {
+interface SuggestionListProps {
   suggestions: string[];
   isOpen: boolean;
   onSelect: (name: string) => void;
-};
+}
 
 const AutoCompleteList = ({
   suggestions,

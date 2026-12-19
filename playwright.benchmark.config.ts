@@ -1,8 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import baseConfig from "./playwright.config";
-
-const baseURL = baseConfig.use.baseURL;
+import baseConfig, { baseURL } from "./playwright.config";
 
 export default defineConfig({
   testDir: "./test/benchmarks",

@@ -21,6 +21,19 @@ const probeFiles = [
   "src/client/lint-probe.ts",
   "src/client/integrations/lint-probe.ts",
   "src/ui/components/molecules/LintProbe.tsx",
+  "test/e2e/fixtures.ts",
+  "test/contract/example.contract.test.ts",
+  "test/support/db.ts",
+  "test/support/misc/data.ts",
+  "test/support/factories/order.factory.ts",
+  "test/support/setup/mongoServer.ts",
+  "test/support/factories/product.ts",
+  "test/support/setup/db.ts",
+  "test/support/factories/feature.ts",
+  "test/support/factories/make-order.ts",
+  "test/support/factories/build-user-input.ts",
+  "test/support/factories/data.ts",
+  "test/support/playwright/base.ts",
 ];
 
 // 가상 파일에만 기본 TypeScript 프로젝트를 사용한다.
@@ -38,10 +51,10 @@ const eslint = new ESLint({
   },
 });
 
-const testLint = new ESLint();
+const scriptLint = new ESLint();
 
 async function check(filePath, code, expected = []) {
-  const linter = filePath.startsWith("src/") ? eslint : testLint;
+  const linter = filePath.endsWith(".mjs") ? scriptLint : eslint;
   const [result] = await linter.lintText(code, { filePath });
   assert.deepEqual(
     result.messages.map((message) => message.ruleId),
@@ -170,7 +183,10 @@ test("app은 DB와 연동 모듈의 타입도 DAL을 거쳐야 한다", async ()
 
 test("app 단위 테스트는 외부 연동 대역을, DB 통합 테스트는 모델을 참조할 수 있다", async () => {
   const unit = "src/app/api/upload/signature/route.test.ts";
-  await check(unit, `import "${bankIntegration}";`);
+  await check(
+    unit,
+    'import "@/server/integrations/cloudinary/sign-upload-request";',
+  );
   await check(unit, 'import "@/server/db/order";', restrictedPath);
   await check(
     "src/app/api/orders/route.integration.test.ts",
@@ -199,6 +215,26 @@ test("client는 같은 영역과 domain, lib, 공개 Action만 가져온다", as
     file,
     'import "client-only"; import "@/domain/product"; import "../lib/cn"; import "@/client/fetcher"; import "@/server/actions/create-order-action"; import "../server/actions/complete-payment-action";',
   );
+});
+
+test("client는 공개 Action을 호출할 수 있지만 타입만 가져올 수 없다", async () => {
+  for (const [file, prefix] of [
+    ["src/client/lint-probe.ts", "@/"],
+    ["src/client/integrations/lint-probe.ts", "../../"],
+  ]) {
+    const path = prefix + "server/actions/create-order-action";
+    await check(
+      file,
+      `"use client"; import type { createOrderAction } from "${path}";
+       type CreateOrder = typeof createOrderAction; export type { CreateOrder };`,
+      ["no-restricted-syntax"],
+    );
+    await check(
+      file,
+      `"use client"; import { createOrderAction } from "${path}";
+       createOrderAction(null, new FormData());`,
+    );
+  }
 });
 
 test("client와 브라우저 연동 모듈은 client-only 또는 use client를 명시한다", async () => {
@@ -298,14 +334,25 @@ for (const area of ["domain", "lib"]) {
       "client-only",
       "@portone/server-sdk",
     ]) {
-      await check(file, `import "${path}";`, ["no-restricted-imports"]);
+      await check(file, `import "${path}";`, restrictedPath);
     }
     await check(
       file,
       'import type { ReactNode } from "react"; export type { ReactNode };',
-      ["no-restricted-imports"],
+      restrictedPath,
     );
     await check(file, 'import "node:fs";', ["import/no-nodejs-modules"]);
+  });
+
+  test(`${area}의 동적 import에도 순수 라이브러리 제한을 적용한다`, async () => {
+    await check(file, 'import("swr");', restrictedPath);
+    await check(file, 'import("react");', restrictedPath);
+    await check(file, 'import("date-fns");');
+    await check(file, 'import "vitest";', restrictedPath);
+    const unit =
+      area === "lib" ? "src/lib/date.test.ts" : "src/domain/price.test.ts";
+    await check(unit, 'import "vitest";');
+    await check(unit, 'import "swr";', restrictedPath);
   });
 }
 
@@ -580,10 +627,6 @@ test("서버는 비공개 설정을 읽고 브라우저 어댑터는 공개 설�
 });
 
 test("공용 UI와 primitive는 별칭과 상대 경로로도 브라우저 상태나 어댑터를 참조하지 않는다", async () => {
-  const restrictedClient = [
-    "@typescript-eslint/no-restricted-imports",
-    ...restrictedPath,
-  ];
   for (const file of [
     `${atoms}/LintProbe.tsx`,
     "src/ui/components/ui/sidebar.tsx",
@@ -596,13 +639,13 @@ test("공용 UI와 primitive는 별칭과 상대 경로로도 브라우저 상�
       "client/integrations/cloudinary/CloudinaryWidget",
     ]) {
       for (const prefix of ["@/", "../../../"]) {
-        await check(file, `import "${prefix}${path}";`, restrictedClient);
+        await check(file, `import "${prefix}${path}";`, restrictedPath);
       }
     }
     await check(
       file,
       'import type { ProductFilterState } from "../../../client/context/product-filter/type"; export type { ProductFilterState };',
-      restrictedClient,
+      restrictedPath,
     );
     await check(file, 'import "@/app/layout";', restrictedPath);
     await check(file, 'import "../../../app/layout";', restrictedPath);
@@ -615,9 +658,6 @@ test("공용 UI는 조회와 라우팅 및 도메인 계산을 호출부에 맡�
   for (const code of [
     'import "swr";',
     'import "swr/infinite";',
-    'import "@/services/product";',
-    'import "../../../services/product";',
-    'import "@/client/hooks/useProducts";',
     'import { usePathname } from "next/navigation"; export { usePathname };',
     'import { calculatePrice } from "@/domain/price"; calculatePrice();',
     'import { calculatePrice } from "../../../domain/price"; calculatePrice();',
@@ -649,8 +689,6 @@ test("공용 UI는 전역 스토어와 런타임 표식을 직접 가져오지 �
     "zustand/react",
     "client-only",
     "server-only",
-    "@/ui/services/product",
-    "../../services/product",
   ]) {
     await check(file, `import "${path}";`, [
       "@typescript-eslint/no-restricted-imports",
@@ -683,4 +721,98 @@ test("동적 import에도 공용 UI의 조회·라우터·스토어 경계를 �
   }
   await check(file, 'import("@/client/hooks/useIsMobile");', restrictedPath);
   await check(file, 'import("next/image");');
+});
+
+test("공용 UI는 도메인 모듈을 통째로 로드해 계산 함수를 가져올 수 없다", async () => {
+  for (const path of ["@/domain/price", "../../../domain/price"]) {
+    await check(
+      "src/ui/components/molecules/ProductCard.tsx",
+      `import("${path}").then(({ calculatePrice }) => calculatePrice());`,
+      ["no-restricted-syntax"],
+    );
+  }
+});
+
+test("앱과 공용 UI의 구현은 프로젝트 도구 설정을 가져올 수 없다", async () => {
+  await check(
+    "src/app/layout.tsx",
+    'import "../../next.config";',
+    restrictedPath,
+  );
+  await check(
+    `${atoms}/LintProbe.tsx`,
+    'import "../../../../vitest.config";',
+    restrictedPath,
+  );
+});
+
+test("앱과 공용 UI의 구현은 테스트 지원 모듈을 가져올 수 없다", async () => {
+  for (const [file, prefix] of [
+    ["src/app/layout.tsx", "../../"],
+    [`${atoms}/LintProbe.tsx`, "../../../../"],
+  ]) {
+    for (const path of ["@test/support", prefix + "test/support"]) {
+      await check(
+        file,
+        `import "${path}/factories/build-order-input";`,
+        restrictedPath,
+      );
+    }
+  }
+  await check(
+    `${atoms}/LintProbe.test.tsx`,
+    'import "@test/support/factories/build-order-input";',
+  );
+});
+
+test("client와 app에서 Action의 테스트 모듈은 공개 Action으로 취급하지 않는다", async () => {
+  for (const file of ["src/client/lint-probe.ts", "src/app/layout.tsx"]) {
+    const marker = file.startsWith("src/client") ? '"use client";' : "";
+    for (const prefix of ["@/", "../"]) {
+      const path = prefix + "server/actions/create-order-action";
+      await check(file, marker + `import "${path}.test";`, restrictedPath);
+      await check(file, marker + `import "${path}";`);
+    }
+  }
+});
+
+test("API 단위 테스트에서 직접 대체하지 않는 외부 연동은 DAL을 거친다", async () => {
+  await check(
+    "src/app/api/upload/signature/route.test.ts",
+    `import "${bankIntegration}";`,
+    restrictedPath,
+  );
+  await check(
+    "src/app/api/upload/signature/route.test.ts",
+    'import "@/server/integrations/cloudinary/sign-upload-request";',
+  );
+});
+
+test("일반 객체 타입, 명시적 any, 미사용 인자와 단언을 테스트에서도 검사한다", async () => {
+  const file = "src/client/fetcher.test.ts";
+  for (const [code, rule] of [
+    [
+      "type Input = { id: string }; export type { Input };",
+      "consistent-type-definitions",
+    ],
+    ["type Input = any; export type { Input };", "no-explicit-any"],
+    [
+      "function f(prev: unknown, id: string) { return id; } export { f };",
+      "no-unused-vars",
+    ],
+    [
+      "function f(id?: string) { return id!; } export { f };",
+      "no-non-null-assertion",
+    ],
+    [
+      "function f(id: string) { return id as string; } export { f };",
+      "no-unnecessary-type-assertion",
+    ],
+    [
+      'function f(id: "a" | "b") { switch (id) { case "a": return 1; default: return 2; } } export { f };',
+      "switch-exhaustiveness-check",
+    ],
+  ]) {
+    await check(file, code, [`@typescript-eslint/${rule}`]);
+  }
 });

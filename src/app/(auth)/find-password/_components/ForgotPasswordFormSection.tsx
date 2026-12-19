@@ -5,13 +5,12 @@ import { toast } from "sonner";
 
 import { requestPasswordResetAction } from "@/server/actions/request-password-reset-action";
 import { hasFieldErrors } from "@/domain/error";
-import type { ApiResponse } from "@/domain/error";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 const ForgotPasswordFormSection = () => {
-  const [state, action, pending] = useActionState<
-    ApiResponse<{ message: string; email: string }>,
-    FormData
-  >(requestPasswordResetAction, null);
+  const [state, action, pending] = useActionState(
+    requestPasswordResetAction,
+    null,
+  );
 
   useEffect(() => {
     if (!state || state.success === true) return;

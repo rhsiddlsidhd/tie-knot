@@ -17,9 +17,7 @@ import { createOrderService } from "@/server/data/order";
 import { createProductService } from "@/server/data/product";
 import { GET } from "./route";
 
-const { authState } = vi.hoisted(() => ({
-  authState: { userId: "" as string | null },
-}));
+const authState = vi.hoisted((): { userId: string | null } => ({ userId: "" }));
 
 // 세션만 대체한다 — 쿠키/JWT 발급은 이 라우트의 검증 대상이 아니다(partial mock).
 vi.mock("@/server/data/auth", async (importOriginal) => {
@@ -53,8 +51,10 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     await createProductService(productInput);
     const product = await ProductModel.findOne({
       title: productInput.title,
-    }).lean();
-    productId = product!._id.toString();
+    })
+      .lean()
+      .orFail();
+    productId = product._id.toString();
   });
 
   afterAll(async () => {

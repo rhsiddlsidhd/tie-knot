@@ -68,7 +68,7 @@ describe("ProductOptions (상품 상세) — 수량 모드 파생(REQ-4)", () =>
       />,
     );
 
-    const input = screen.getByLabelText("수량") as HTMLInputElement;
+    const input = screen.getByLabelText<HTMLInputElement>("수량");
     expect(input).not.toBeDisabled();
     expect(input.max).toBe("");
   });
@@ -82,7 +82,7 @@ describe("ProductOptions (상품 상세) — 수량 모드 파생(REQ-4)", () =>
       />,
     );
 
-    const input = screen.getByLabelText("수량") as HTMLInputElement;
+    const input = screen.getByLabelText<HTMLInputElement>("수량");
     expect(input).toHaveValue(2);
     expect(input.min).toBe("2");
     expect(input.max).toBe("5");

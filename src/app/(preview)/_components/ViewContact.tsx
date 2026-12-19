@@ -33,8 +33,18 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
   );
 };
 
-const ViewContact = ({ payload }: { payload: Contact[] }) => {
-  if (!payload || payload.length === 0) {
+const isContact = (value: unknown): value is Contact =>
+  typeof value === "object" &&
+  value !== null &&
+  "relation" in value &&
+  typeof value.relation === "string" &&
+  "name" in value &&
+  typeof value.name === "string" &&
+  "phone" in value &&
+  typeof value.phone === "string";
+
+const ViewContact = ({ payload }: { payload: unknown }) => {
+  if (!Array.isArray(payload) || !payload.length || !payload.every(isContact)) {
     return (
       <div className="p-6 text-center">
         <DialogHeader>

@@ -15,9 +15,7 @@ describe("permanentlyDeleteProductAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(permanentlyDeleteProductAsAdminService).mockResolvedValue(
-      undefined as Awaited<
-        ReturnType<typeof permanentlyDeleteProductAsAdminService>
-      >,
+      undefined,
     );
   });
 

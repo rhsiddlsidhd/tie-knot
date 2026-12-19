@@ -7,17 +7,16 @@ import { toast } from "sonner";
 import { updateUserPasswordAction } from "@/server/actions/update-user-password-action";
 import { clearUserEmailCookieAction } from "@/server/actions/clear-user-email-cookie-action";
 import { hasFieldErrors } from "@/domain/error";
-import type { ApiResponse } from "@/domain/error";
 import { UpdatePasswordForm } from "./UpdatePasswordForm";
 import { ROUTES } from "@/domain/route";
 
 const UpdatePasswordFormSection = () => {
   const router = useRouter();
   const token = useSearchParams().get("t") ?? "";
-  const [state, action, pending] = useActionState<
-    ApiResponse<{ message: string }>,
-    FormData
-  >(updateUserPasswordAction, null);
+  const [state, action, pending] = useActionState(
+    updateUserPasswordAction,
+    null,
+  );
 
   useEffect(() => {
     if (!state) return;

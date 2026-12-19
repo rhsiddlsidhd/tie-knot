@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { createOrderAction } from "@/server/actions/create-order-action";
-import type { CreateOrderResult } from "@/domain/checkout";
-import type { ApiResponse } from "@/domain/error";
 import { useOrderStore } from "@/client/stores/useOrderStore";
 import { usePortOnePayment } from "../_hooks/usePortOnePayment";
 import { useCheckoutData } from "@/client/hooks/useCheckoutData";
@@ -18,10 +16,7 @@ const CheckoutFormSection = () => {
   const router = useRouter();
   const clearOrder = useOrderStore((state) => state.clearOrder);
 
-  const [state, action, pending] = useActionState<
-    ApiResponse<CreateOrderResult>,
-    FormData
-  >(createOrderAction, null);
+  const [state, action, pending] = useActionState(createOrderAction, null);
   const [agreed, setAgreed] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 

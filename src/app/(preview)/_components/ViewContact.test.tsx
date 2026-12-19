@@ -7,6 +7,18 @@ import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import { ViewContact } from "./ViewContact";
 
 describe("ViewContact", () => {
+  it("모달에 연락처 목록이 아닌 값이 오면 비공개 안내를 표시한다", () => {
+    render(
+      <Dialog open>
+        <DialogContent>
+          <ViewContact payload="신부" />
+        </DialogContent>
+      </Dialog>,
+    );
+
+    expect(screen.getByText("연락처가 비공개 되었습니다.")).toBeInTheDocument();
+  });
+
   it("복사한 연락처 카드에만 복사 완료 상태를 표시한다", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText");

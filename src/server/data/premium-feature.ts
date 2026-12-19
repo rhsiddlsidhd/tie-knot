@@ -59,14 +59,14 @@ const getSelectablePremiumFeatureService = async (): Promise<
   return features.map(mapToPremiumFeature);
 };
 
-type AdminPremiumFeatureListQuery = {
+interface AdminPremiumFeatureListQuery {
   q?: string;
   status?: AdminPremiumFeatureStatusFilter;
   page?: number;
   limit?: number;
   sort?: AdminPremiumFeatureSortKey;
   direction?: "asc" | "desc";
-};
+}
 
 /**
  * 관리자 프리미엄 기능 목록 한 페이지. 전체 목록이 필요한 소비처(상품 등록 폼,

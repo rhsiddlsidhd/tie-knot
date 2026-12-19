@@ -31,7 +31,9 @@ const resolveUri = () => {
     );
   }
 
-  if (!testUri && (!process.env.DB_USER || !process.env.DB_PASSWORD)) {
+  const { DB_USER, DB_PASSWORD } = process.env;
+  if (!DB_USER || !DB_PASSWORD) {
+    if (testUri) return testUri;
     throw new Error(
       "MongoDB 연결 정보(DB_USER/DB_PASSWORD 또는 MONGO_TEST_URI)가 없습니다.",
     );
@@ -39,7 +41,7 @@ const resolveUri = () => {
 
   return (
     testUri ??
-    `mongodb+srv://${encodeURIComponent(process.env.DB_USER!)}:${encodeURIComponent(process.env.DB_PASSWORD!)}@new-invitation-cluster.8umdvcl.mongodb.net/new_invitation?retryWrites=true&w=majority&appName=new-invitation-cluster`
+    `mongodb+srv://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@new-invitation-cluster.8umdvcl.mongodb.net/new_invitation?retryWrites=true&w=majority&appName=new-invitation-cluster`
   );
 };
 

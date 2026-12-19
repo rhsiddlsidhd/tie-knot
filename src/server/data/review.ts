@@ -32,7 +32,11 @@ const REVIEW_SORT_SPEC: Record<ReviewSortType, Record<string, 1 | -1>> = {
   RATING_LOW: { rating: 1, createdAt: -1, _id: -1 },
 };
 
-type DecodedCursor = { createdAt: Date; id: string; secondary?: number };
+interface DecodedCursor {
+  createdAt: Date;
+  id: string;
+  secondary?: number;
+}
 
 // LATEST는 (createdAt, _id) 2단, RATING_HIGH/LOW는 (rating, createdAt, _id) 3단
 // 튜플 비교를 $or로 펼친다 — 프로젝트 커서 페이징 관례(admin 목록들)와 동일한 형태.
@@ -65,7 +69,7 @@ const buildReviewCursorOr = (
   ];
 };
 
-type ReviewCore = {
+interface ReviewCore {
   _id: mongoose.Types.ObjectId | string;
   productId: mongoose.Types.ObjectId | string;
   userId: mongoose.Types.ObjectId | string;
@@ -74,7 +78,7 @@ type ReviewCore = {
   images: string[];
   createdAt: Date;
   updatedAt: Date;
-};
+}
 
 // authorName은 이미 표시용으로 확정된 문자열을 받는다 — 마스킹 여부(사용자용 마스킹 vs
 // 어드민용 실명)는 호출자가 맥락에 맞게 결정해서 넘긴다.
@@ -132,13 +136,13 @@ type LeanReviewWithAuthor = Omit<ReviewDocument, "userId"> & {
   userId: PopulatedAuthor;
 };
 
-type ProductReviewsQuery = {
+interface ProductReviewsQuery {
   productId: string;
   sort?: ReviewSortType;
   cursor?: string;
   limit?: number;
   viewerUserId?: string;
-};
+}
 
 const getProductReviewsPageService = async ({
   productId,
@@ -203,13 +207,13 @@ const getProductReviewsPageService = async ({
   };
 };
 
-type CreateReviewInput = {
+interface CreateReviewInput {
   orderId: string;
   userId: string;
   rating: number;
   content: string;
   images: string[];
-};
+}
 
 const createReviewService = async ({
   orderId,
@@ -276,13 +280,13 @@ const createReviewForCurrentUserService = async (
   return createReviewService({ ...data, userId });
 };
 
-type UpdateReviewInput = {
+interface UpdateReviewInput {
   reviewId: string;
   userId: string;
   rating?: number;
   content?: string;
   images?: string[];
-};
+}
 
 const updateReviewService = async ({
   reviewId,
@@ -409,14 +413,14 @@ type LeanAdminReview = Omit<ReviewDocument, "userId" | "productId"> & {
   productId: { title: string } | null;
 };
 
-type AdminReviewsQuery = {
+interface AdminReviewsQuery {
   q?: string;
   rating?: number;
   page?: number;
   limit?: number;
   sort?: AdminReviewSortKey;
   direction?: "asc" | "desc";
-};
+}
 
 const getAdminReviewsPageService = async ({
   q,

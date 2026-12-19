@@ -12,13 +12,13 @@ import {
 } from "@/ui/components/ui/field";
 import type { FieldBase } from "@/domain/field";
 
-type RadioFieldOption<T = string> = {
+interface RadioFieldOption<T = string> {
   id: string;
   value: T;
   title: string;
   description?: string;
   icon?: LucideIcon;
-};
+}
 
 type RadioFieldProps<T = string> = FieldBase & {
   options: RadioFieldOption<T>[];

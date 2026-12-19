@@ -32,10 +32,10 @@ const PARENTS: { id: ParentRole; title: string }[] = [
   { id: "mother", title: "어머님" },
 ];
 
-type ParentsInfoSectionProps = {
-  data?: Pick<MobileInvitationContent, "groom" | "bride">;
+interface ParentsInfoSectionProps {
+  data?: Pick<MobileInvitationContent, "groom" | "bride"> | null;
   banks?: BanksResponse;
-};
+}
 
 const ParentsInfoSection = ({ data, banks }: ParentsInfoSectionProps) => {
   const bankOptions = getBankOptions(banks);

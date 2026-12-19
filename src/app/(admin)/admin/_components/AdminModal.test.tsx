@@ -17,12 +17,12 @@ vi.mock("./PremiumFeatureEditDialog", () => ({
 
 import { AdminModal } from "./AdminModal";
 
-type State = {
+interface State {
   isOpen: boolean;
   type: "EDIT-PRODUCT" | "EDIT-PREMIUMFEATURE" | null;
   props: unknown;
   closeModal: () => void;
-};
+}
 
 const mockState = (state: Partial<State>) => {
   const full: State = {

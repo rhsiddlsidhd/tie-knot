@@ -13,7 +13,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/domain/route";
 
-type LeanUser = {
+interface LeanUser {
   email: string;
   name: string;
   phone: string;
@@ -21,15 +21,18 @@ type LeanUser = {
   role: UserRole;
   deletedAt: Date | null;
   _id: string; // MongoDB id
-};
+}
 
-type UserQuery = { email?: string; id?: string };
+interface UserQuery {
+  email?: string;
+  id?: string;
+}
 
-type UserFilter = {
+interface UserFilter {
   deletedAt: null;
   email?: string;
   _id?: mongoose.Types.ObjectId;
-};
+}
 
 const getUser = async (query: UserQuery): Promise<LeanUser | null> => {
   await dbConnect();

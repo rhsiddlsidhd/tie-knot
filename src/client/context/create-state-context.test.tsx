@@ -6,10 +6,10 @@ import userEvent from "@testing-library/user-event";
 import { useContextState } from "./useContextState";
 import { createStateContext } from "./create-state-context";
 
-type CounterState = {
+interface CounterState {
   count: number;
   increment: () => void;
-};
+}
 
 const useCounterValue = (initialValue: number): CounterState => {
   const [count, setCount] = useState(initialValue);

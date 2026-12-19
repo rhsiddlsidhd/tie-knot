@@ -8,14 +8,14 @@ const ADMIN_USER_STATUS_FILTERS = ["active", "withdrawn"] as const;
 type AdminUserStatusFilter = (typeof ADMIN_USER_STATUS_FILTERS)[number];
 
 // 관리자 전역 사용자 목록 한 행 — 비밀번호/전화번호/인증 관련 필드는 담지 않는다.
-type AdminUserListItem = {
+interface AdminUserListItem {
   id: string;
   name: string;
   email: string;
   createdAt: Date;
   role: UserRole;
   deletedAt: Date | null;
-};
+}
 
 const ADMIN_USER_SORT_KEYS = ["createdAt", "name"] as const;
 type AdminUserSortKey = (typeof ADMIN_USER_SORT_KEYS)[number];

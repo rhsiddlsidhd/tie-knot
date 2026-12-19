@@ -158,11 +158,11 @@ describe("guestbook", () => {
     });
   });
 
-  it("필수 필드 누락으로 저장에 실패하면 INTERNAL을 던진다", async () => {
+  it("작성자가 빈 문자열이라 저장에 실패하면 INTERNAL을 던진다", async () => {
     const { invitation } = await createInvitation();
     const input: ReturnType<typeof buildGuestbookInput> = {
       ...buildGuestbookInput(invitation.publicKey),
-      author: undefined,
+      author: "",
     };
 
     await expect(

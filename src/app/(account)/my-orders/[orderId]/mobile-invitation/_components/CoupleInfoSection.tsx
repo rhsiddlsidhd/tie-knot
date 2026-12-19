@@ -13,10 +13,10 @@ import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 import { getBankOptions } from "@/domain/get-bank-options";
 import type { BanksResponse } from "@/domain/schemas/bank";
 
-type CoupleInfoSectionProps = {
-  data?: Pick<MobileInvitationContent, "groom" | "bride">;
+interface CoupleInfoSectionProps {
+  data?: Pick<MobileInvitationContent, "groom" | "bride"> | null;
   banks?: BanksResponse;
-};
+}
 
 const CoupleInfoSection = ({ data, banks }: CoupleInfoSectionProps) => {
   const bankOptions = getBankOptions(banks);

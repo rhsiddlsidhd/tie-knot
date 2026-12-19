@@ -23,9 +23,11 @@ describe("featureProductBindingListRequestSchema", () => {
 
   // URL은 "값 없음"을 빈 문자열로도 표현한다(`?q=`) — 검색 해제와 같은 의미다.
   it("빈 검색어는 조건 없음으로 정규화한다", () => {
-    expect(parse({ q: "" }).success && parse({ q: "" }).data.q).toBeUndefined();
     expect(
-      parse({ q: "   " }).success && parse({ q: "   " }).data.q,
+      featureProductBindingListRequestSchema.parse({ q: "" }).q,
+    ).toBeUndefined();
+    expect(
+      featureProductBindingListRequestSchema.parse({ q: "   " }).q,
     ).toBeUndefined();
   });
 

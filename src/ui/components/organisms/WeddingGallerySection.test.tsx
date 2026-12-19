@@ -74,7 +74,7 @@ describe("WeddingGallerySection", () => {
       />,
     );
 
-    await user.click(screen.getByAltText("Gallery image 2").closest("button")!);
+    await user.click(screen.getByRole("button", { name: "Gallery image 2" }));
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("2 / 3")).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe("WeddingGallerySection", () => {
       />,
     );
 
-    await user.click(screen.getByAltText("Gallery image 1").closest("button")!);
+    await user.click(screen.getByRole("button", { name: "Gallery image 1" }));
     const dialog = screen.getByRole("dialog");
     // 이전/다음 버튼은 아이콘만 있고 접근성 이름이 없다 — DialogContent 안에서
     // 실제 children 순서(이전 → 다음 → 커스텀 닫기 → Radix 기본 닫기)로 구분한다.
@@ -111,7 +111,7 @@ describe("WeddingGallerySection", () => {
       />,
     );
 
-    await user.click(screen.getByAltText("Gallery image 1").closest("button")!);
+    await user.click(screen.getByRole("button", { name: "Gallery image 1" }));
     const dialog = screen.getByRole("dialog");
 
     await user.click(within(dialog).getByRole("button", { name: "Close" }));

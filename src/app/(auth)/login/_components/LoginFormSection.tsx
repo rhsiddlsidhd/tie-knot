@@ -6,17 +6,12 @@ import { mutate } from "swr";
 import { toast } from "sonner";
 
 import { loginUserAction } from "@/server/actions/login-user-action";
-import type { ApiResponse } from "@/domain/error";
-import type { UserRole } from "@/domain/user";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
 import { LoginForm } from "./LoginForm";
 import { ROUTES } from "@/domain/route";
 const LoginFormSection = () => {
   const router = useRouter();
-  const [state, action, pending] = useActionState<
-    ApiResponse<{ role: UserRole; email: string; userId: string }>,
-    FormData
-  >(loginUserAction, null);
+  const [state, action, pending] = useActionState(loginUserAction, null);
 
   useEffect(() => {
     if (!state) return;

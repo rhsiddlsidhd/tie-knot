@@ -42,8 +42,10 @@ describe("getDashboardStatsService", () => {
     await createProductService(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
-    }).lean();
-    defaultProductId = savedProduct!._id.toString();
+    })
+      .lean()
+      .orFail();
+    defaultProductId = savedProduct._id.toString();
   });
 
   afterAll(async () => {

@@ -1,5 +1,5 @@
 import "server-only";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { jwtVerify } from "jose";
 import { encrypt } from "./encrypt";
 import { ENTRY_ENCODED_KEY, JWT_ENCODED_KEY } from "./config";
@@ -25,9 +25,9 @@ describe("encrypt", () => {
     expect(protectedHeader.alg).toBe("HS256");
     expect(payload.id).toBe("user-1");
     expect(payload.role).toBe("USER");
-    expect(payload.exp).toBeDefined();
-    expect(payload.iat).toBeDefined();
-    expect(payload.exp! - payload.iat!).toBeCloseTo(7 * 24 * 60 * 60, -1);
+    assert.isDefined(payload.exp);
+    assert.isDefined(payload.iat);
+    expect(payload.exp - payload.iat).toBeCloseTo(7 * 24 * 60 * 60, -1);
   });
 
   it("ENTRY 토큰에 id가 있으면 그대로 사용하고 role은 담지 않으며 10분 만료로 서명한다", async () => {
@@ -39,7 +39,9 @@ describe("encrypt", () => {
 
     expect(payload.id).toBe("guest-1");
     expect(payload.role).toBeUndefined();
-    expect(payload.exp! - payload.iat!).toBeCloseTo(10 * ONE_MINUTE, -1);
+    assert.isDefined(payload.exp);
+    assert.isDefined(payload.iat);
+    expect(payload.exp - payload.iat).toBeCloseTo(10 * ONE_MINUTE, -1);
   });
 
   it("ENTRY 토큰에 jti가 주어지면 페이로드에 그대로 담긴다", async () => {

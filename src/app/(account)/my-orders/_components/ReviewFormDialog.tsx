@@ -50,7 +50,7 @@ const ReviewFormDialog = ({
   review,
   onOrderChanged,
 }: ReviewFormDialogProps) => {
-  const isEdit = Boolean(review);
+  const isEdit = !!review;
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(review?.rating ?? 0);
   const [result, setResult] = useState<ReviewActionResult | null>(null);
@@ -125,7 +125,7 @@ const ReviewFormDialog = ({
           </DialogHeader>
 
           {isEdit ? (
-            <input type="hidden" name="reviewId" value={review!.id} />
+            <input type="hidden" name="reviewId" value={review.id} />
           ) : (
             <input type="hidden" name="orderId" value={orderId} />
           )}

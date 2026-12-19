@@ -14,9 +14,7 @@ import { deleteProductAction } from "./delete-product-action";
 describe("deleteProductAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(deleteProductAsAdminService).mockResolvedValue(
-      undefined as Awaited<ReturnType<typeof deleteProductAsAdminService>>,
-    );
+    vi.mocked(deleteProductAsAdminService).mockResolvedValue(undefined);
   });
 
   it("삭제 성공 시 관리자·공개 목록과 홈을 재검증한다", async () => {

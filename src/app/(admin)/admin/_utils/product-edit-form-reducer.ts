@@ -42,6 +42,13 @@ const productEditFormReducer = (
       };
     }
 
+    case "CHANGE_CATEGORY":
+    case "CHANGE_SUB_CATEGORY":
+    case "CHANGE_THEME":
+    case "TOGGLE_PREMIUM":
+    case "TOGGLE_FEATURED":
+    case "TOGGLE_PREMIUM_FEATURE":
+    case "CHANGE_MIN_QUANTITY":
     default:
       return productFormFieldsReducer(state, action);
   }

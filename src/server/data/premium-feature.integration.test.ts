@@ -476,8 +476,10 @@ describe("premiumFeature", () => {
       await createReferencingProduct(String(created._id), "휴지통 청첩장");
       const product = await ProductModel.findOne({
         title: "휴지통 청첩장",
-      }).lean<{ _id: mongoose.Types.ObjectId }>();
-      await deleteProductService(String(product!._id));
+      })
+        .lean()
+        .orFail();
+      await deleteProductService(String(product._id));
 
       await expect(
         deletePremiumFeatureService(String(created._id)),
@@ -495,13 +497,15 @@ describe("premiumFeature", () => {
       await createReferencingProduct(String(feature._id), "주문된 청첩장");
       const product = await ProductModel.findOne({
         title: "주문된 청첩장",
-      }).lean<{ _id: mongoose.Types.ObjectId }>();
+      })
+        .lean()
+        .orFail();
       const baseInput = buildOrderInput();
       const order = await createOrderService({
         ...baseInput,
         product: {
           ...baseInput.product,
-          productId: String(product!._id),
+          productId: String(product._id),
           selectedFeatures: [
             {
               featureId: String(feature._id),
@@ -515,7 +519,7 @@ describe("premiumFeature", () => {
 
       // 주문 뒤 상품에서 기능을 떼어, 과거 주문만 이 기능을 참조하게 만든다.
       await ProductModel.updateOne(
-        { _id: product!._id },
+        { _id: product._id },
         { $set: { isPremium: false, featureIds: [] } },
       );
 

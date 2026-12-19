@@ -12,7 +12,7 @@ import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { mobileInvitationContentSchema } from "@/domain/schemas/mobile-invitation-content";
 
 const saveMobileInvitationAction = async (
-  _prev: null,
+  _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string; publicKey: string }>> => {
   const thumbnailRaw = formData.get("thumbnailSource") as string;

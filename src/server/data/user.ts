@@ -206,7 +206,7 @@ const resetUserPasswordService = async ({
   await deleteCookie("userEmail");
 };
 
-type AdminUserListQuery = {
+interface AdminUserListQuery {
   q?: string;
   role?: UserRole;
   status?: AdminUserStatusFilter;
@@ -214,16 +214,16 @@ type AdminUserListQuery = {
   limit?: number;
   sort?: AdminUserSortKey;
   direction?: "asc" | "desc";
-};
+}
 
-type AdminUserListRow = {
+interface AdminUserListRow {
   _id: Types.ObjectId;
   name: string;
   email: string;
   createdAt: Date;
   role: UserRole;
   deletedAt: Date | null;
-};
+}
 
 /**
  * 관리자 전역 사용자 목록 한 페이지 — 활동/탈퇴 여부와 무관하게 전체 사용자를

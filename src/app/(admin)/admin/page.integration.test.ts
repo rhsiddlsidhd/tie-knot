@@ -28,8 +28,8 @@ import { clearCollections } from "@test/support/setup/clear-collections";
 import { OrderModel } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 
-const { authState } = vi.hoisted(() => ({
-  authState: { role: "ADMIN" as "ADMIN" | "USER" | null },
+const authState = vi.hoisted((): { role: "ADMIN" | "USER" | null } => ({
+  role: "ADMIN",
 }));
 
 vi.mock("@/server/data/dashboard", async (importOriginal) => {
@@ -107,12 +107,14 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
     await createProductService(productInput);
     const product = await ProductModel.findOne({
       title: productInput.title,
-    }).lean();
+    })
+      .lean()
+      .orFail();
 
     const orderInput = buildOrderInput();
     const order = await createOrderService({
       ...orderInput,
-      product: { ...orderInput.product, productId: product!._id.toString() },
+      product: { ...orderInput.product, productId: product._id.toString() },
     });
     // createdAt/confirmedAt은 timestamps 옵션으로 채워지고 immutable로 잠기므로
     // 두 보호를 모두 풀어야 한다(dashboard.integration.test.ts와 동일 패턴).

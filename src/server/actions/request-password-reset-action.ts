@@ -8,7 +8,7 @@ import { requestPasswordResetService } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
 
 const requestPasswordResetAction = async (
-  prev: unknown,
+  _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string; email: string }>> => {
   // 이메일 비밀번호 재설정 링크 전송

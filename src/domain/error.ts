@@ -1,18 +1,18 @@
 /**
  * Success response structure.
  */
-type SuccessResponse<T> = {
+interface SuccessResponse<T> {
   success: true;
   data: T;
-};
+}
 
 /**
  * Unified error response structure — `error`는 `ErrorPayload`(아래 정의)를 그대로 싣는다.
  */
-type ErrorResponse = {
+interface ErrorResponse {
   success: false;
   error: ErrorPayload;
-};
+}
 
 /**
  * Generic API response (success or error).
@@ -53,11 +53,11 @@ class AppError extends Error {
 /**
  * 클라이언트-facing 에러 표현. 채널 A 리턴과 채널 B Response body가 공유한다.
  */
-type ErrorPayload = {
+interface ErrorPayload {
   category: ErrorCategory;
   message: string;
   fieldErrors?: Record<string, string[]>;
-};
+}
 
 const ERROR_SAFE_MESSAGES = {
   INTERNAL: "서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",

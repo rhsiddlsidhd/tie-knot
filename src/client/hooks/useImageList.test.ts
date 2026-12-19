@@ -52,7 +52,7 @@ describe("useImageList", () => {
     act(() => result.current.add(["url-a", "url-b"]));
     const [first, second] = result.current.items;
 
-    act(() => result.current.remove(first!.id));
+    act(() => result.current.remove(first.id));
 
     expect(result.current.items).toEqual([second]);
     expect(result.current.getUrls()).toEqual(["url-b"]);

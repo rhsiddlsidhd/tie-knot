@@ -10,7 +10,7 @@ import type { UserRole } from "@/domain/user";
 import { actionError } from "@/server/http/response";
 
 const loginUserAction = async (
-  _prev: null,
+  _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ role: UserRole; email: string; userId: string }>> => {
   const data = {

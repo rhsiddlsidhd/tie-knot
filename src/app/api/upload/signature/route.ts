@@ -8,10 +8,10 @@ type UploadSignature = Awaited<
   ReturnType<typeof createUploadSignatureForCurrentUser>
 >;
 
-type UploadSignatureRequestBody = {
+interface UploadSignatureRequestBody {
   folder?: string;
   paramsToSign?: Record<string, unknown>;
-};
+}
 
 const POST = async (
   request: NextRequest,
