@@ -1,12 +1,13 @@
+import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { getOrdersPageForUser } from "@/services/order";
-import { requireAuth } from "@/services/auth";
-import { OrderListRequestSchema } from "@/core/schemas/request/orderList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import type { OrderListPage } from "@/core/domain/order";
-import { AppError } from "@/core/domain/error";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { getOrdersPageForUser } from "@/server/data/order";
+import { requireAuth } from "@/server/data/auth";
+import { orderListRequestSchema } from "@/domain/schemas/order-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import type { OrderListPage } from "@/domain/order";
+import { AppError } from "@/domain/error";
 
 /**
  * my-orders 목록의 "더보기" 전용.
@@ -21,7 +22,7 @@ const GET = async (
     const { userId } = await requireAuth();
 
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(OrderListRequestSchema, {
+    const parsed = validateAndFlatten(orderListRequestSchema, {
       status: searchParams.get("status"),
       category: searchParams.get("category"),
       cursor: searchParams.get("cursor"),
@@ -31,7 +32,10 @@ const GET = async (
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }
 
-    const page = await getOrdersPageForUser({ userId, ...parsed.data });
+    const page = await getOrdersPageForUser({
+      userId,
+      ...definedFields(parsed.data),
+    });
 
     return routeSuccess(page);
   } catch (error) {

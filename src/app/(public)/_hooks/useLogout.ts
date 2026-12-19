@@ -3,14 +3,14 @@
 import { mutate } from "swr";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { logoutUser } from "@/actions/logoutUser";
-import { ROUTES } from "@/core/domain/routes";
+import { logoutUserAction } from "@/server/actions/logout-user-action";
+import { ROUTES } from "@/domain/route";
 
 const useLogout = () => {
   const router = useRouter();
 
   const logout = async () => {
-    const result = await logoutUser();
+    const result = await logoutUserAction();
 
     if (result.success === false) {
       toast.error(

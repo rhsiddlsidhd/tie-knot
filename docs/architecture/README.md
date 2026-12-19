@@ -1,16 +1,28 @@
-# 아키텍처
+# 데이터 흐름과 접근 제어
 
-레이어의 책임과 레이어 사이의 호출·처리 흐름을 다룬다. 아래 표에서 지금 하려는 일에 맞는 문서를 골라 끝까지 읽는다. 여기에 없는 주제는 `../README.md`의 분류표로 돌아간다.
+## 조회 경로
 
-## 문서
+서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 페이지 이동·검색·정렬·필터에 따라 바뀌는 관리자 목록은 첫 조회부터 브라우저에서 불러온다.
+[useOffsetList](../../src/client/hooks/useOffsetList.ts)가 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/client/fetcher.ts)가 목록 API를 호출한다.
 
-| 이럴 때 읽는다                                                                                                                                                                      | 문서                                                      |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| 서버에 있는 데이터를 브라우저가 읽거나 바꾸는 코드를 만들거나 고칠 때 — Server Component 직접 조회, Server Action, `route.ts`, 클라이언트 훅, 폼 제출 중 무엇으로 할지 정해야 할 때 | [서버-클라이언트 데이터 흐름](server-client-data-flow.md) |
-| 가져온 데이터를 언제까지 재사용할지 정할 때 — 페이지 캐시·ISR·외부 API 응답 캐시·mutation 직후 갱신                                                                                 | [캐싱과 재검증](caching-and-revalidation.md)              |
-| services에서 난 에러가 사용자 화면까지 가는 경로를 만들거나 바꿀 때 — 에러 분류 추가, 응답 envelope 변경, 필드 에러 노출 방식 변경                                                  | [에러 처리](error-handling.md)                            |
+## DB와 외부 연동
 
-## 작성 예정
+[DB 연결](../../src/server/db/connect.ts)과 [주문 모델](../../src/server/db/order.ts) 등 저장 모델은 `src/server/db/`에 둔다.
+페이지와 Route Handler는 `src/server/data/`를 거쳐 DB와 외부 서비스에 접근한다. 예를 들어 [은행 목록 API](../../src/app/api/banks/route.ts)는 [listBanks](../../src/server/data/bank.ts)를 호출한다.
+외부 서비스 호출은 `src/server/integrations/`에서 서비스별로 관리한다. 예를 들어 [업로드 DAL](../../src/server/data/upload.ts)이 로그인과 입력을 확인한 뒤 [Cloudinary 서명](../../src/server/integrations/cloudinary/sign-upload-request.ts)을 요청한다.
 
-- 렌더 스트리밍: `loading.tsx`·`<Suspense>`로 화면을 나누는 기준 (현재 결정 사항 없음 — `loading.tsx` 2곳, `Suspense` 1곳이 규칙 없이 존재)
-- 시스템 개요: `src/` 역할별 디렉터리의 분할 배경과 주요 의존 방향
+## 변경 후 캐시 갱신
+
+서버 렌더링 결과와 브라우저 목록이 모두 바뀌면 Server Action은 관련 경로를 재검증하고 목록은 성공 후 현재 SWR 키의 `mutate()`를 호출한다. 서버 재검증만으로는 SWR 캐시가 갱신되지 않는다.
+[공개 초대장 조회](../../src/server/data/mobile-invitation.ts)는 공개 키별로 캐시하므로 [저장](../../src/server/actions/save-mobile-invitation-action.ts)과 [발행 상태 변경](../../src/server/actions/set-mobile-invitation-status-action.ts) 양쪽에서 해당 키의 태그를 만료시킨다.
+
+## 권한 경계
+
+[Proxy](../../src/proxy.ts)는 토큰 발급 후의 사용자 삭제나 역할 변경을 알 수 없다. 보호된 페이지는 [인증 DAL](../../src/server/data/auth.ts)을 통해 DB의 현재 사용자와 역할을 확인한다.
+API와 Server Action은 페이지를 거치지 않고 호출할 수 있으므로 각 요청에서 독립적으로 권한을 확인해야 한다. 데이터 접근 계층(DAL)에서는 호출 경로와 관계없이 해당 데이터에 대한 권한을 확인해야 한다.
+예를 들어 관리자 주문 페이지가 `verifySession("ADMIN")`으로 표를 표시해도 표가 따로 호출하는 [주문 목록 API](../../src/app/api/admin/orders/route.ts)는 `requireAdmin()`으로 다시 검사한다.
+
+## 오류가 화면에 도달하는 경로
+
+- Server Action에서 [actionError](../../src/server/http/response.ts)가 반환한 실패 결과를 폼이 `useActionState`로 받아 메시지와 필드 오류를 표시한다.
+- HTTP API에서 [routeError](../../src/server/http/response.ts)가 반환한 JSON 응답의 `error`를 `fetcher`가 던지면 목록이 SWR의 `error`로 받는다.

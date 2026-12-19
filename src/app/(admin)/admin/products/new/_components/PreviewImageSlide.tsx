@@ -1,8 +1,9 @@
 "use client";
 
 import { memo } from "react";
-import { ImageField } from "@/ui/components/organisms/ImageField";
-import type { ImageItem } from "@/ui/hooks/useImageList";
+import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
+import { ImageField } from "@/ui/components/molecules/ImageField";
+import type { ImageItem } from "@/client/hooks/useImageList";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 
 interface PreviewImageSlideProps {
@@ -28,6 +29,7 @@ const PreviewImageSlide = memo(
       >
         <div className="space-y-2">
           <ImageField
+            UploadWidget={CloudinaryWidget}
             id="preview-input"
             folder="products/previews"
             items={items}

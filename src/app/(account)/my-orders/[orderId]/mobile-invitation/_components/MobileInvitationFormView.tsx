@@ -1,3 +1,4 @@
+import { definedFields } from "@/lib/defined-fields";
 import { BasicInfoSection } from "./BasicInfoSection";
 import { CoupleInfoSection } from "./CoupleInfoSection";
 import { ParentsInfoSection } from "./ParentsInfoSection";
@@ -6,7 +7,7 @@ import { BottomActionBar } from "@/ui/components/organisms/BottomActionBar";
 import { Progress } from "@/ui/components/ui/progress";
 import { Skeleton } from "@/ui/components/ui/skeleton";
 import { Save } from "lucide-react";
-import type { useMobileInvitationForm } from "@/ui/hooks/useMobileInvitationForm";
+import type { useMobileInvitationForm } from "../_hooks/useMobileInvitationForm";
 
 type MobileInvitationFormViewProps = ReturnType<
   typeof useMobileInvitationForm
@@ -43,13 +44,14 @@ const MobileInvitationFormView = ({
       </div>
     );
 
+  const accountProps = definedFields({ data, banks });
   return (
     <form className="space-y-6" onSubmit={handleSubmit}>
       {orderId && <input type="hidden" name="orderId" value={orderId} />}
 
-      <BasicInfoSection data={data} subwayStations={subwayStations} />
-      <CoupleInfoSection data={data} banks={banks} />
-      <ParentsInfoSection data={data} banks={banks} />
+      <BasicInfoSection {...definedFields({ data, subwayStations })} />
+      <CoupleInfoSection {...accountProps} />
+      <ParentsInfoSection {...accountProps} />
       <ImagesSection thumbnail={thumbnail} gallery={gallery} />
 
       {isUploading && <Progress value={uploadProgress} />}

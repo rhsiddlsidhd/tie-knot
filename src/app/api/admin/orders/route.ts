@@ -1,12 +1,13 @@
+import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import type { AdminOrderListPage } from "@/core/domain/order";
-import { routeError, routeSuccess } from "@/boundary";
-import { AppError } from "@/core/domain/error";
-import { AdminOrderListRequestSchema } from "@/core/schemas/request/adminOrderList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { requireAdmin } from "@/services/auth";
-import { getAdminOrdersPageService } from "@/services/order";
+import type { ApiRouteResponse } from "@/server/http/response";
+import type { AdminOrderListPage } from "@/domain/order";
+import { routeError, routeSuccess } from "@/server/http/response";
+import { AppError } from "@/domain/error";
+import { adminOrderListRequestSchema } from "@/domain/schemas/admin-order-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminOrdersPageService } from "@/server/data/order";
 
 const GET = async (
   request: NextRequest,
@@ -14,7 +15,7 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(AdminOrderListRequestSchema, {
+    const parsed = validateAndFlatten(adminOrderListRequestSchema, {
       page: searchParams.get("page"),
       limit: searchParams.get("limit"),
       q: searchParams.get("q"),
@@ -25,7 +26,9 @@ const GET = async (
     if (!parsed.success) {
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }
-    return routeSuccess(await getAdminOrdersPageService(parsed.data));
+    return routeSuccess(
+      await getAdminOrdersPageService(definedFields(parsed.data)),
+    );
   } catch (error) {
     return routeError(error);
   }

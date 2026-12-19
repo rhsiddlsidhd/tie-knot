@@ -1,7 +1,7 @@
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { getAllSubwayStationNames } from "@/services/subway";
-import type { SubwayStationsResponse } from "@/core/schemas/response/subway.schema";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { getAllSubwayStationNames } from "@/server/data/subway";
+import type { SubwayStationsResponse } from "@/domain/schemas/subway";
 
 const GET = async (): Promise<ApiRouteResponse<SubwayStationsResponse>> => {
   try {

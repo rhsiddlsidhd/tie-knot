@@ -3,9 +3,9 @@
 import type React from "react";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { CarouselApi } from "@/ui/components/ui/carousel";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
-import type { ApiResponse } from "@/core/domain/error";
-import { useImageList } from "@/ui/hooks/useImageList";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import type { ApiResponse } from "@/domain/error";
+import { useImageList } from "@/client/hooks/useImageList";
 import {
   MOBILE_PRODUCT_FORM_STEPS,
   PHYSICAL_PRODUCT_FORM_STEPS,

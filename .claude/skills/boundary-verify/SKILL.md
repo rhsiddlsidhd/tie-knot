@@ -1,41 +1,40 @@
 ---
 name: boundary-verify
-description: "API↔프론트 훅, 라우팅, 상태 전이, DB↔API↔UI 필드명 같은 경계면 정합성을 교차 검증할 때 사용. 두 컴포넌트가 각자는 멀쩡한데 연결부에서만 어긋나는 버그를 잡는다. 코드 리뷰나 존재 확인만으로는 못 잡는 결함을 대상으로 하며, PASS/FIX/REDO 판정과 REDO 재시도 상한 관리가 필요할 때 반드시 이 스킬을 로드할 것."
+description: "API, Server Action, 서버 조회와 외부 연동의 실제 소비 경로, DTO 매핑, 라우팅과 상태 전이를 교차 검증한다. PASS/FIX/REDO 판정과 REDO 재시도 상한 관리에 사용한다."
 ---
 
 # Boundary Verify
 
-경계면 불일치는 양쪽을 각각 봐서는 안 잡힌다 — 반드시 생산자(API route/action)와 소비자(hook/컴포넌트)를 **동시에 Read**해서 교차 비교해야 한다. TypeScript 제네릭 캐스팅이나 `npm run build` 통과는 이 결함을 못 잡는다(런타임 shape 불일치는 컴파일러가 안 봄).
+> Claude Code 전용(Codex 미지원)
 
 ## 0. 생산자와 소비자 교차 검증
 
-대상 API route/action과 이를 호출하는 hook/component를 함께 읽고 route, method,
-request/response schema를 직접 대조한다. 정적 검색 결과만으로 연결 여부를 판정하지 않고,
-아래 7기준에 따라 라우팅 매핑, 상태 전이, Server Action/채널 A, 옵셔널 필드 처리를
-끝까지 확인한다.
+메인 세션(오케스트레이터)이 작업 지시와 함께 전달한 프로젝트 컨벤션을 따른다. 생산자와 실제 소비자를 함께 읽고 입력부터 응답 처리까지 추적한다. 서버 조회는 Server Component, Action은 호출 컴포넌트, 앱 API는 훅이나 위젯과 대조한다. 웹훅·Cron은 공급자 계약이나 스케줄 설정에서 메서드·인증·응답을 확인한다.
+
+저장 문서와 DTO를 대조할 때는 `src/server/db/<subject>.ts`의 모델을 확인한다. 외부 API의 요청과 응답은 `src/server/integrations/<service>/`의 클라이언트와 대조한다.
 
 ## 1. 7가지 판정 기준
 
-| # | 기준 | 왼쪽(생산자) | 오른쪽(소비자) | 놓치는 이유 |
-|---|------|-------------|---------------|-----------|
-| 1 | API 응답 래핑 불일치 | `routeSuccess(data)`/`NextResponse.json()`의 실제 shape | 훅의 `fetchJson<T>` 제네릭 | 래핑(`{items,total}`) vs 배열 기대를 캐스팅으로 우회하면 컴파일은 통과 |
-| 2 | 케이스 변환 불일치 | Mongoose 모델 필드명(camelCase 기준) | API 응답/프론트 타입 필드명 | snake_case 유입 시 조용히 undefined |
-| 3 | 파일 경로 ↔ 링크 경로 | `src/app/` 하위 실제 page 경로((group) 제거, [param] 반영) | 코드 내 `href`/`router.push`/`redirect` 값 | 파일 구조와 링크를 따로 검증하면 둘 다 "정상"으로 보임 |
-| 4 | 상태 전이 맵 ↔ update 코드 | 설계 문서의 상태 전이표(`01_ui_flow.md`) | 실제 `.update({status:...})`/상태 세터 코드 | 맵 존재 확인만 하고 모든 업데이트 코드를 추적 안 하면 누락 놓침 |
-| 5 | API ↔ 프론트 훅 매핑 누락 | `src/app/api/`의 엔드포인트 전체 목록 | `src/ui/hooks/`의 fetch 호출 URL 전체 목록 | 1:1 매핑을 안 하면 "만들었는데 아무도 안 씀"이 안 보임 |
-| 6 | 즉시 응답 ↔ 비동기 결과 혼동 | route가 즉시 반환하는 shape | 프론트가 접근하는 필드(비동기 결과 필드를 즉시 응답에서 읽는지) | 동기/비동기 구분 없이 타입만 보면 놓침 |
-| 7 | 옵셔널 필드 처리 | 스키마의 optional/nullable 정의 | 양쪽의 null/undefined 처리 코드 | 한쪽만 옵셔널 처리하면 다른 쪽에서 크래시 |
+| #   | 기준                         | 왼쪽(생산자)                             | 오른쪽(소비자)                                                  | 놓치는 이유                                                     |
+| --- | ---------------------------- | ---------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1   | 앱 API 응답 래핑             | `routeSuccess(data)`의 실제 `data`       | `fetcher<T>`가 반환하는 `T`와 사용 코드                         | 목록 객체와 배열, 정상 부재를 타입 단언으로 숨길 수 있음        |
+| 2   | 저장 문서 → DTO → 소비자     | Document에서 DTO로 변환한 이름·타입·값   | 소비자가 읽는 필드와 외부 계약                                  | 필드명이 달라도 매핑이 정확하면 유효함                          |
+| 3   | 공개 URL ↔ 링크 경로         | 동적 값을 반영한 실제 페이지의 공개 URL  | 코드 내 `href`/`router.push`/`redirect` 값                      | 링크가 의도한 페이지에 도달하는지 확인                          |
+| 4   | 상태 전이 맵 ↔ update 코드   | 설계 문서의 상태 전이표(`01_ui_flow.md`) | 실제 `.update({status:...})`/상태 세터 코드                     | 맵 존재 확인만 하고 모든 업데이트 코드를 추적 안 하면 누락 놓침 |
+| 5   | 호출 경로 누락               | 계약별 진입점과 인증 조건                | 실제 호출 코드 또는 외부 호출 설정·계약                         | 웹훅·Cron·Action에 프론트 조회 훅을 요구하면 오판함             |
+| 6   | 즉시 응답 ↔ 비동기 결과 혼동 | route가 즉시 반환하는 shape              | 프론트가 접근하는 필드(비동기 결과 필드를 즉시 응답에서 읽는지) | 동기/비동기 구분 없이 타입만 보면 놓침                          |
+| 7   | 옵셔널 필드 처리             | 스키마의 optional/nullable 정의          | 양쪽의 null/undefined 처리 코드                                 | 한쪽만 옵셔널 처리하면 다른 쪽에서 크래시                       |
 
 ## 2. 판정 절차
 
-1. **선례를 먼저 찾는다** — 저장소에 같은 패턴의 기존 구현이 있는지 확인한다(커서 페이지네이션, 목록 응답 래핑, 폼 제출, 상태 전이 등). 있으면 그 구현이 기준선이고, 대상이 선례와 다르게 돼 있으면 그 차이를 첫 번째 근거로 삼는다. 선례를 안 보고 판정하면 이미 저장소에 정답이 있는 사안을 "새 설계가 필요하다"로 오판해 REDO를 낭비한다
+1. **확정된 프로젝트 컨벤션과 기능 계약을 우선한다.** `01_api_contract.md`, `01_db_schema.md`, `01_ui_flow.md`에서 적용할 조건을 확인한다. 기존 구현은 참고 사례로만 사용한다.
 2. **재검증 라운드(round ≥ 2)에서는 7기준보다 먼저 이전 라운드의 지시 항목을 하나씩 대조한다.** 미반영 항목이 있으면 그것을 첫 번째 근거로 기록한다 — 설계 문서에 옮겨지지 않은 지시는 구현에 절대 도달하지 않으므로, 같은 결함이 다음 라운드로 그대로 전파된다
-3. 대상 엔드포인트의 생산자 파일과 소비자 파일을 **같은 턴에** Read
-4. 7기준을 순서대로 대조. 위반 발견 시 파일:라인 단위로 근거 기록
+3. 생산자와 소비자 코드 또는 외부 호출 계약을 같은 턴에 읽는다.
+4. 일곱 기준을 순서대로 대조하고 적용되지 않는 항목은 이유를 남긴다. 위반 근거는 파일과 줄 번호로 기록한다.
 5. 판정:
-   - **PASS** — 7기준 전부 정합. 다음 엔드포인트로.
+   - **PASS** — 적용되는 기준을 모두 충족한다.
    - **FIX** — 부분 수정으로 해결 가능(필드명 하나 틀림, null 처리 누락 등). 담당 구현자에게 구체 수정 지시.
-   - **REDO** — 설계 자체가 잘못됨(계약과 실제 필요가 근본적으로 다름). 설계 문서 수정 필요 → 담당자 + 리더에게 알림. **선례가 존재하고 그 선례를 따르기만 하면 닫히는 사안은 REDO가 아니라 FIX다** — 1번에서 찾은 선례 파일:라인을 수정 지시에 그대로 적는다
+   - **REDO** — 설계 자체가 실제 요구를 충족하지 못해 계약 수정이 필요하다. 담당자와 리더에게 근거를 알린다. 확정된 계약 안에서 구현만 고칠 수 있으면 FIX로 판정한다.
 6. 판정 결과를 `_workspace/{domain}/{name}/03_boundary/{endpoint-slug}.json`에 기록 (형식은 아래 3절)
 
 ## 3. REDO 카운터 — 파일 기반 영속
@@ -48,8 +47,18 @@ request/response schema를 직접 대조한다. 정적 검색 결과만으로 �
 {
   "endpoint": "/api/mobile-invitations",
   "rounds": [
-    { "round": 1, "verdict": "REDO", "reason": "...", "at": "2026-07-31T10:00:00Z" },
-    { "round": 2, "verdict": "REDO", "reason": "...", "at": "2026-07-31T10:20:00Z" }
+    {
+      "round": 1,
+      "verdict": "REDO",
+      "reason": "...",
+      "at": "2026-07-31T10:00:00Z"
+    },
+    {
+      "round": 2,
+      "verdict": "REDO",
+      "reason": "...",
+      "at": "2026-07-31T10:20:00Z"
+    }
   ],
   "redoCount": 2,
   "forcedPass": false
@@ -69,16 +78,13 @@ request/response schema를 직접 대조한다. 정적 검색 결과만으로 �
 
 ## 4. 판정 리포트 형식
 
-담당 구현자에게 보내는 SendMessage는 반드시 파일:라인 + 구체적 수정 방향을 포함한다:
+담당 구현자에게 보내는 SendMessage에는 판정 근거가 되는 파일과 줄 번호를 적는다. FIX·REDO는 수정 방향도 포함한다. 다음은 초대장 조회에서 두 기준을 확인한 예다.
 
+```text
+판정: PASS (기준 1·7)
+경계면: GET /api/mobile-invitations/[orderId] ↔ useFetchMobileInvitation
+기준: #1 응답 래핑, #7 nullable 처리
+생산자: src/app/api/mobile-invitations/[orderId]/route.ts:15에서 초대장이 없으면 routeSuccess(null)을 반환한다.
+소비자: src/app/(account)/my-orders/[orderId]/mobile-invitation/_hooks/useFetchMobileInvitation.ts:11에서 fetcher<MobileInvitationEditor | null>(url)로 data를 받는다.
+결과: 두 기준 모두 일치한다. 정상 응답의 null은 SWR이 아직 데이터를 받지 못한 undefined와 구별한다.
 ```
-판정: FIX
-경계면: /api/mobile-invitations ↔ useFetchMobileInvitation
-기준: #1 API 응답 래핑 불일치
-문제: route.ts:42 에서 { invitation: {...} }로 래핑해서 반환하는데
-      useFetchMobileInvitation.ts:18 의 fetchJson<MobileInvitation>()는 언래핑된 객체를 기대함
-수정: useFetchMobileInvitation.ts:18을 fetchJson<{invitation: MobileInvitation}>()로 바꾸고
-      .invitation으로 언래핑하거나, route.ts:42의 래핑을 제거
-```
-
-"존재하는가"가 아니라 "일치하는가"로 항상 문장을 맺는다.

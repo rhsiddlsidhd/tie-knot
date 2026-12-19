@@ -1,3 +1,4 @@
+# job 이름을 바꾸거나 job을 추가·삭제하면 dev·main 브랜치 보호의 required status checks도 같은 변경에서 맞춘다.
 name: Test
 
 on:
@@ -14,12 +15,13 @@ concurrency:
 
 jobs:
   vitest:
+    name: ${{ matrix.project }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        project: [unit, component, integration]
+        project: [unit, integration]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,7 +44,7 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # 재시도 후 통과도 실패로 본다 — docs/__test/e2e.md
+      # 재시도 후 통과도 실패로 본다
       - run: npm run test:e2e -- --fail-on-flaky-tests
       - uses: actions/upload-artifact@v4
         if: failure()

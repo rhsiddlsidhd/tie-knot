@@ -1,1 +1,0 @@
-export { SearchInputBar } from "./SearchInputBar";

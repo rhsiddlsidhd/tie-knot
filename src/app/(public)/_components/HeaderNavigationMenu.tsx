@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import {
   GENERAL_NAVIGATION_ITEMS,
   type NavigationGroup,
-} from "@/core/domain/navigation";
+} from "@/domain/navigation";
 import { CategoryNavigationGroup } from "./CategoryNavigationGroup";
 import { GeneralNavigationLinks } from "./GeneralNavigationLinks";
 import {

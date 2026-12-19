@@ -4,8 +4,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
 
-import { useIsMobile } from "@/ui/hooks/useMobile";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import {
   Sheet,
@@ -49,6 +48,7 @@ function useSidebar() {
 }
 
 function SidebarProvider({
+  isMobile,
   defaultOpen = false,
   open: openProp,
   onOpenChange: setOpenProp,
@@ -57,11 +57,11 @@ function SidebarProvider({
   children,
   ...props
 }: React.ComponentProps<"div"> & {
+  isMobile: boolean;
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
-  const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);
 
   // This is the internal state of the sidebar.

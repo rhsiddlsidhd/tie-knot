@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { ROUTES } from "@/core/domain/routes";
-import { MOBILE_INVITATION_THEMES } from "@/core/domain/theme";
-import { MobileInvitationTemplate } from "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate";
+import { ROUTES } from "@/domain/route";
+import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
+import { MobileInvitation } from "../../../../_components/MobileInvitation";
 import {
   SAMPLE_FEATURES,
   sampleInvitation,
-} from "@/app/(preview)/preview/sample/_constants/sampleInvitation";
+} from "../_constants/sampleInvitation";
 import { isMobileInvitationTheme } from "./_utils/isMobileInvitationTheme";
 
 const generateStaticParams = () => {
@@ -21,7 +21,7 @@ export default async function Page({
   if (!isMobileInvitationTheme(theme)) notFound();
 
   return (
-    <MobileInvitationTemplate
+    <MobileInvitation
       content={sampleInvitation}
       publicKey={ROUTES.preview.samplePublicKey}
       features={[...SAMPLE_FEATURES]}

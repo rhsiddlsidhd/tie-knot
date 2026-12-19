@@ -2,7 +2,7 @@ import { afterEach, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-// services/actions 등 DOM 없는 파일(`// @vitest-environment node`)은 이 아래
+// server/data와 server/actions 등 DOM 없는 파일(`// @vitest-environment node`)은 이 아래
 // jsdom 전용 폴리필을 전부 건너뛴다 — jsdom 환경에서만 Element/window가 존재한다.
 if (typeof window !== "undefined") {
   await import("@testing-library/jest-dom/vitest");
@@ -33,8 +33,7 @@ if (typeof window !== "undefined") {
       unobserve() {}
       disconnect() {}
     }
-    globalThis.ResizeObserver =
-      ResizeObserverMock as unknown as typeof ResizeObserver;
+    globalThis.ResizeObserver = ResizeObserverMock;
   }
 
   // jsdom이 DataTransfer를 구현하지 않아, 파일 input을 프로그래밍적으로 채우는
@@ -77,17 +76,16 @@ if (typeof window !== "undefined") {
   // breakpoint 옵션 병합)이 마운트 즉시 "undefined is not a function"으로 던진다 —
   // atoms/carousel.tsx(Carousel)를 렌더하는 컴포넌트를 테스트할 때 처음 드러남.
   if (typeof window.matchMedia === "undefined") {
-    window.matchMedia = (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => {},
-        removeListener: () => {},
-        addEventListener: () => {},
-        removeEventListener: () => {},
-        dispatchEvent: () => false,
-      }) as unknown as MediaQueryList;
+    window.matchMedia = (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    });
   }
 
   // jsdom의 HTMLInputElement.files setter는 진짜 FileList 브랜드 체크를 하기 때문에
@@ -99,11 +97,12 @@ if (typeof window !== "undefined") {
     HTMLInputElement.prototype,
     "files",
   );
-  if (nativeFilesDescriptor?.get) {
+  const getFiles = nativeFilesDescriptor?.get;
+  if (getFiles) {
     Object.defineProperty(HTMLInputElement.prototype, "files", {
       configurable: true,
       get(this: HTMLInputElement & { __filesOverride?: FileList }) {
-        return this.__filesOverride ?? nativeFilesDescriptor.get!.call(this);
+        return this.__filesOverride ?? getFiles.call(this);
       },
       set(
         this: HTMLInputElement & { __filesOverride?: FileList },

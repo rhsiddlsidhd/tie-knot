@@ -1,14 +1,12 @@
 "use client";
 
 import { AlertCircle } from "lucide-react";
-import type { CreateOrderResult } from "@/actions/createOrder";
-import type { PayStatus } from "@/core/domain/payment";
+import type { CreateOrderResult } from "@/domain/checkout";
+import type { PayStatus } from "@/domain/payment";
 import { Button } from "@/ui/components/ui/button";
-import {
-  TypographyLarge,
-  TypographyMuted,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyLarge } from "@/ui/components/atoms/TypographyLarge";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { PaymentPendingOverlay } from "./PaymentPendingOverlay";
 
 interface RetryPaymentCardProps {

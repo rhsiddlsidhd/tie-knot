@@ -1,8 +1,8 @@
-import type { ApiRouteResponse } from "@/boundary";
-import { routeError, routeSuccess } from "@/boundary";
-import type { MobileInvitationEditor } from "@/core/domain/mobile-invitation";
-import { getOwnedMobileInvitationByOrder } from "@/services/mobile-invitation";
-import { requireAuth } from "@/services/auth";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeError, routeSuccess } from "@/server/http/response";
+import type { MobileInvitationEditor } from "@/domain/mobile-invitation";
+import { getOwnedMobileInvitationByOrder } from "@/server/data/mobile-invitation";
+import { requireAuth } from "@/server/data/auth";
 
 const GET = async (
   _request: Request,
@@ -22,7 +22,9 @@ const GET = async (
       venue: invitation.venue,
       address: invitation.address,
       addressDetail: invitation.addressDetail,
-      subwayStation: invitation.subwayStation,
+      ...(invitation.subwayStation !== undefined
+        ? { subwayStation: invitation.subwayStation }
+        : {}),
       guestbookEnabled: invitation.guestbookEnabled,
       thumbnailImages: invitation.thumbnailImages,
       galleryImages: invitation.galleryImages,

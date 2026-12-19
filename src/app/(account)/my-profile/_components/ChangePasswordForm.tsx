@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/ui/components/ui/card";
 
-import { InputField } from "@/ui/components/organisms/InputField";
+import { InputField } from "@/ui/components/molecules/InputField";
 import clsx from "clsx";
 import { Save } from "lucide-react";
 import React, { useState } from "react";

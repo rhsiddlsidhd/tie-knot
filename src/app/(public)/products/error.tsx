@@ -1,16 +1,15 @@
 "use client";
 
+import { isDevelopment } from "@/client/integrations/next/is-development";
 import { Button } from "@/ui/components/ui/button";
 import { Card } from "@/ui/components/ui/card";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -43,7 +42,7 @@ export default function ProductError({ error, unstable_retry }: ErrorProps) {
             </div>
           </div>
 
-          {process.env.NODE_ENV === "development" && (
+          {isDevelopment() && (
             <div className="space-y-2">
               <p className="text-destructive text-xs font-semibold">
                 Development Error Details:

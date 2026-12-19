@@ -1,13 +1,11 @@
 import Link from "next/link";
-import {
-  TypographyH4,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
-import { ROUTES } from "@/core/domain/routes";
+import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
+import { ROUTES } from "@/domain/route";
 import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
-} from "@/core/domain/product-category";
+} from "@/domain/product-category";
 
 const Footer = () => {
   return (

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { TypographySmall } from "@/ui/components/atoms/typography";
-import { ROUTES } from "@/core/domain/routes";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
+import { ROUTES } from "@/domain/route";
 import {
   SUB_CATEGORY_LABELS,
   type ProductCategory,
   type SubCategory,
-} from "@/core/domain/product-category";
+} from "@/domain/product-category";
 
 interface SubCategoryNavigationItemProps {
   category: ProductCategory;

@@ -5,9 +5,10 @@ import {
   CardTitle,
 } from "@/ui/components/ui/card";
 import { Input } from "@/ui/components/ui/input";
-import { AddressField } from "@/ui/components/organisms/AddressField";
-import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
-import type { ShippingInfo } from "@/core/schemas/request/order.schema";
+import { useDaumPopup } from "@/client/integrations/daum/useDaumPopup";
+import { AddressField } from "@/ui/components/molecules/AddressField";
+import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
+import type { ShippingInfo } from "@/domain/schemas/order";
 
 interface ShippingInfoCardProps {
   step: number;
@@ -18,6 +19,8 @@ interface ShippingInfoCardProps {
 // 주문은 배송이 필요 없어 이 카드 자체가 트리에서 빠진다(CheckoutForm organism 참고).
 // 그래서 여기 렌더되면 모든 필드가 항상 필수다.
 const ShippingInfoCard = ({ step, errors }: ShippingInfoCardProps) => {
+  const { address, handleDaumAddressPopup } = useDaumPopup();
+
   return (
     <Card className="border-border">
       <CardHeader>
@@ -60,6 +63,8 @@ const ShippingInfoCard = ({ step, errors }: ShippingInfoCardProps) => {
           </FieldFrame>
         </div>
         <AddressField
+          address={address}
+          onSearch={handleDaumAddressPopup}
           name="ship"
           required
           error={errors.address?.[0]}

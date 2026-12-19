@@ -1,12 +1,13 @@
+import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import type { AdminUserListPage } from "@/core/domain/user";
-import { routeError, routeSuccess } from "@/boundary";
-import { AppError } from "@/core/domain/error";
-import { AdminUserListRequestSchema } from "@/core/schemas/request/adminUserList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { requireAdmin } from "@/services/auth";
-import { getAdminUsersPageService } from "@/services/user";
+import type { ApiRouteResponse } from "@/server/http/response";
+import type { AdminUserListPage } from "@/domain/user";
+import { routeError, routeSuccess } from "@/server/http/response";
+import { AppError } from "@/domain/error";
+import { adminUserListRequestSchema } from "@/domain/schemas/admin-user-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminUsersPageService } from "@/server/data/user";
 
 const GET = async (
   request: NextRequest,
@@ -14,7 +15,7 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(AdminUserListRequestSchema, {
+    const parsed = validateAndFlatten(adminUserListRequestSchema, {
       page: searchParams.get("page"),
       limit: searchParams.get("limit"),
       q: searchParams.get("q"),
@@ -26,7 +27,9 @@ const GET = async (
     if (!parsed.success) {
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }
-    return routeSuccess(await getAdminUsersPageService(parsed.data));
+    return routeSuccess(
+      await getAdminUsersPageService(definedFields(parsed.data)),
+    );
   } catch (error) {
     return routeError(error);
   }

@@ -1,5 +1,5 @@
-import { SignupForm } from "@/app/(auth)/signup/_containers/SignupForm";
+import { SignupFormSection } from "./_components/SignupFormSection";
 
 export default function SignupPage() {
-  return <SignupForm />;
+  return <SignupFormSection />;
 }

@@ -1,4 +1,4 @@
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 
 const sampleInvitation = {
   groom: {

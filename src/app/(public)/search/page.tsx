@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProductSearch } from "@/app/(public)/search/_components/ProductSearch";
+import { ProductSearch } from "./_components/ProductSearch";
 
 const metadata: Metadata = { title: "검색" };
 

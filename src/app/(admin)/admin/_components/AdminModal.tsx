@@ -1,11 +1,11 @@
 "use client";
 
-import { ProductEditDialog } from "@/app/(admin)/admin/products/_containers/ProductEditDialog";
+import { ProductEditDialog } from "./ProductEditDialog";
 import type {
   AdminModalPropsMap,
   AdminModalType,
-} from "@/ui/stores/use-app-store";
-import { useAdminModalStore } from "@/ui/stores/use-app-store";
+} from "@/client/stores/slices/create-admin-modal-slice";
+import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
 
 import {
   Dialog,
@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/components/ui/dialog";
-import { PremiumFeatureDialog } from "@/app/(admin)/admin/premium-features/_containers/PremiumFeatureDialog";
+import { PremiumFeatureEditDialog } from "./PremiumFeatureEditDialog";
 
 const modalCopy: Record<AdminModalType, { title: string; des: string }> = {
   "EDIT-PRODUCT": {
@@ -50,7 +50,7 @@ const AdminModal = () => {
           />
         )}
         {type === "EDIT-PREMIUMFEATURE" && (
-          <PremiumFeatureDialog
+          <PremiumFeatureEditDialog
             {...(props as AdminModalPropsMap["EDIT-PREMIUMFEATURE"])}
           />
         )}

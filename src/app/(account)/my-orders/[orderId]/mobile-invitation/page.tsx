@@ -1,9 +1,9 @@
 export const dynamic = "force-dynamic";
 
-import { getOwnedMobileInvitationByOrder } from "@/services/mobile-invitation";
-import { verifySession } from "@/services/auth";
-import { MobileInvitationStatusControls } from "@/app/(account)/my-orders/[orderId]/mobile-invitation/_containers/MobileInvitationStatusControls";
-import { MobileInvitationForm } from "@/app/(account)/my-orders/[orderId]/mobile-invitation/_containers/MobileInvitationForm";
+import { getOwnedMobileInvitationByOrder } from "@/server/data/mobile-invitation";
+import { verifySession } from "@/server/data/auth";
+import { MobileInvitationStatusControls } from "./_components/MobileInvitationStatusControls";
+import { MobileInvitationForm } from "./_components/MobileInvitationForm";
 
 export default async function Page({
   params,
@@ -20,7 +20,7 @@ export default async function Page({
     <main>
       <MobileInvitationStatusControls
         orderId={orderId}
-        status={invitation?.status}
+        {...(invitation ? { status: invitation.status } : {})}
       />
       <MobileInvitationForm />
     </main>

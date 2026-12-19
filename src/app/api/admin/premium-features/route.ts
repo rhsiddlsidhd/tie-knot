@@ -1,12 +1,13 @@
+import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import type { AdminPremiumFeatureListPage } from "@/core/domain/premium-feature";
-import { routeError, routeSuccess } from "@/boundary";
-import { AppError } from "@/core/domain/error";
-import { AdminPremiumFeatureListRequestSchema } from "@/core/schemas/request/adminPremiumFeatureList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { requireAdmin } from "@/services/auth";
-import { getAdminPremiumFeaturesPageService } from "@/services/premiumFeature";
+import type { ApiRouteResponse } from "@/server/http/response";
+import type { AdminPremiumFeatureListPage } from "@/domain/premium-feature";
+import { routeError, routeSuccess } from "@/server/http/response";
+import { AppError } from "@/domain/error";
+import { adminPremiumFeatureListRequestSchema } from "@/domain/schemas/admin-premium-feature-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { requireAdmin } from "@/server/data/auth";
+import { getAdminPremiumFeaturesPageService } from "@/server/data/premium-feature";
 
 const GET = async (
   request: NextRequest,
@@ -14,7 +15,7 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(AdminPremiumFeatureListRequestSchema, {
+    const parsed = validateAndFlatten(adminPremiumFeatureListRequestSchema, {
       page: searchParams.get("page"),
       limit: searchParams.get("limit"),
       q: searchParams.get("q"),
@@ -25,7 +26,9 @@ const GET = async (
     if (!parsed.success) {
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }
-    return routeSuccess(await getAdminPremiumFeaturesPageService(parsed.data));
+    return routeSuccess(
+      await getAdminPremiumFeaturesPageService(definedFields(parsed.data)),
+    );
   } catch (error) {
     return routeError(error);
   }

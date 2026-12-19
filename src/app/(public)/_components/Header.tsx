@@ -4,16 +4,16 @@ import { HeaderNavigationMenu } from "./HeaderNavigationMenu";
 import { SheetPanel } from "./SheetPanel";
 import { SheetNavigationList } from "./SheetNavigationList";
 import { Search } from "lucide-react";
-import { ROUTES } from "@/core/domain/routes";
-import type { AvailableSubCategory } from "@/core/domain/product-category";
+import { ROUTES } from "@/domain/route";
+import type { AvailableSubCategory } from "@/domain/product-category";
 import {
   CATEGORY_NAVIGATION_ITEMS,
   GENERAL_NAVIGATION_ITEMS,
-} from "@/core/domain/navigation";
-import { buildCategoryNavigationItems } from "@/core/utils/navigation";
-import { getAvailableSubCategoriesService } from "@/services/product";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import { Logo } from "@/ui/components/atoms/logo";
+  buildCategoryNavigationItems,
+} from "@/domain/navigation";
+import { getAvailableSubCategoriesService } from "@/server/data/product";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
+import { Logo } from "@/ui/components/atoms/Logo";
 
 const Header = async () => {
   // 조회가 실패하면 nav를 비우는 대신 정적 전체 목록으로 폴백한다(홈의 인기 상품

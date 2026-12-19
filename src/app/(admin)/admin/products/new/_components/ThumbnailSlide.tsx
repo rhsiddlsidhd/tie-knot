@@ -1,17 +1,19 @@
 "use client";
 
 import { memo } from "react";
-import type { ApiResponse } from "@/core/domain/error";
-import { getFieldError } from "@/core/utils/error";
+import type { ApiResponse } from "@/domain/error";
+import { getFieldError } from "@/domain/error";
 import { FieldError } from "@/ui/components/ui/field";
-import { ImageField } from "@/ui/components/organisms/ImageField";
-import type { ImageItem } from "@/ui/hooks/useImageList";
+import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
+import { ImageField } from "@/ui/components/molecules/ImageField";
+import type { ImageItem } from "@/client/hooks/useImageList";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 
 interface ThumbnailSlideProps {
   state: ApiResponse<{ message: string }> | null;
   items: ImageItem[];
-  stepError?: string;
+  // 폼에서 현재 단계의 오류가 없으면 undefined를 전달한다.
+  stepError?: string | undefined;
   isMobileInvitation: boolean;
   onAdd: (urls: string[]) => void;
   onRemove: (id: string) => void;
@@ -43,6 +45,7 @@ const ThumbnailSlide = memo(
       >
         <div className="space-y-2">
           <ImageField
+            UploadWidget={CloudinaryWidget}
             id="thumbnail-input"
             folder="products/thumbnails"
             items={items}

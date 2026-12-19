@@ -1,4 +1,4 @@
-import { MOBILE_INVITATION_INPUT_DEADLINE_DAYS } from "@/core/domain/order";
+import { MOBILE_INVITATION_INPUT_DEADLINE_DAYS } from "@/domain/order";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 

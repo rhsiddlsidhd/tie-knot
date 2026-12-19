@@ -1,5 +1,5 @@
-import type { FeatureProductBindingSortKey } from "@/core/domain/premium-feature";
-import type { DataTableColumn } from "@/ui/components/organisms/DataTable/DataTable";
+import type { FeatureProductBindingSortKey } from "@/domain/premium-feature";
+import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
 type Column = DataTableColumn<FeatureProductBindingSortKey>;
 

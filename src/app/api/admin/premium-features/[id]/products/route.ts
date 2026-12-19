@@ -1,14 +1,15 @@
+import { definedFields } from "@/lib/defined-fields";
 import mongoose from "mongoose";
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import type { FeatureProductBindingPage } from "@/core/domain/premium-feature";
-import { routeError, routeSuccess } from "@/boundary";
-import { AppError } from "@/core/domain/error";
-import { FeatureProductBindingListRequestSchema } from "@/core/schemas/request/featureProductBindingList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { requireAdmin } from "@/services/auth";
-import { getPremiumFeatureService } from "@/services/premiumFeature";
-import { getFeatureProductBindingsPageService } from "@/services/product";
+import type { ApiRouteResponse } from "@/server/http/response";
+import type { FeatureProductBindingPage } from "@/domain/premium-feature";
+import { routeError, routeSuccess } from "@/server/http/response";
+import { AppError } from "@/domain/error";
+import { featureProductBindingListRequestSchema } from "@/domain/schemas/feature-product-binding-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { requireAdmin } from "@/server/data/auth";
+import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { getFeatureProductBindingsPageService } from "@/server/data/product";
 
 const GET = async (
   request: NextRequest,
@@ -27,7 +28,7 @@ const GET = async (
     }
 
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(FeatureProductBindingListRequestSchema, {
+    const parsed = validateAndFlatten(featureProductBindingListRequestSchema, {
       page: searchParams.get("page"),
       limit: searchParams.get("limit"),
       q: searchParams.get("q"),
@@ -42,7 +43,7 @@ const GET = async (
     return routeSuccess(
       await getFeatureProductBindingsPageService({
         featureId: id,
-        ...parsed.data,
+        ...definedFields(parsed.data),
       }),
     );
   } catch (error) {

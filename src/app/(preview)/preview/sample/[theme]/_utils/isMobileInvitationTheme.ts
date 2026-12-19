@@ -1,7 +1,7 @@
 import {
   MOBILE_INVITATION_THEMES,
   type MobileInvitationTheme,
-} from "@/core/domain/theme";
+} from "@/domain/theme";
 
 const isMobileInvitationTheme = (
   theme: string,

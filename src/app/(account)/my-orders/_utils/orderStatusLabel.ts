@@ -1,6 +1,6 @@
-import type { OrderStatus } from "@/core/domain/order";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import type { OrderStatus } from "@/domain/order";
+import type { ProductCategory } from "@/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 // 행 배지 기본값 — 배송이 실체인 물리 상품(답례품/웨딩소품/방명록 굿즈/예식 용품) 기준.
 const DEFAULT_ORDER_STATUS_LABELS: Record<OrderStatus, string> = {

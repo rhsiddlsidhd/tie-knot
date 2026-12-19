@@ -7,14 +7,15 @@ import {
 import { format } from "date-fns";
 import { ComboboxField } from "./ComboboxField";
 import { DateField } from "./DateField";
-import { AddressField } from "@/ui/components/organisms/AddressField";
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
-import { InputField } from "@/ui/components/organisms/InputField";
+import { useDaumPopup } from "@/client/integrations/daum/useDaumPopup";
+import { AddressField } from "@/ui/components/molecules/AddressField";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
+import { InputField } from "@/ui/components/molecules/InputField";
 
-import type { MobileInvitationContent } from "@/core/domain/mobile-invitation";
-import type { SubwayStationsResponse } from "@/core/schemas/response/subway.schema";
+import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import type { SubwayStationsResponse } from "@/domain/schemas/subway";
 
-type BasicInfoSectionProps = {
+interface BasicInfoSectionProps {
   data?: Pick<
     MobileInvitationContent,
     | "weddingDate"
@@ -23,11 +24,13 @@ type BasicInfoSectionProps = {
     | "addressDetail"
     | "subwayStation"
     | "guestbookEnabled"
-  >;
+  > | null;
   subwayStations?: SubwayStationsResponse;
-};
+}
 
 const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
+  const { address, handleDaumAddressPopup } = useDaumPopup();
+
   return (
     <Card>
       <CardHeader>
@@ -39,9 +42,9 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
           <DateField
             id="weddingDate"
             name="wedding_date"
-            defaultValue={
-              data?.weddingDate ? new Date(data.weddingDate) : undefined
-            }
+            {...(data?.weddingDate
+              ? { defaultValue: new Date(data.weddingDate) }
+              : {})}
             required
           >
             결혼식 날짜
@@ -75,10 +78,16 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
 
         {/* Address (+ 상세 주소는 AddressField 내부에서 함께 렌더) */}
         <AddressField
+          address={address}
+          onSearch={handleDaumAddressPopup}
           required
           name="venue"
-          defaultValue={data?.address}
-          addressDetailDefaultValue={data?.addressDetail}
+          {...(data
+            ? {
+                defaultValue: data.address,
+                addressDetailDefaultValue: data.addressDetail,
+              }
+            : {})}
         />
 
         {/* 인근 지하철 역 */}
@@ -86,7 +95,9 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
           id="subwayStation"
           name="subway_station"
           placeholder="지하철역 검색"
-          defaultValue={data && data.subwayStation}
+          {...(data?.subwayStation !== undefined
+            ? { defaultValue: data.subwayStation }
+            : {})}
           options={subwayStations ?? []}
         >
           인근 지하철 역
@@ -98,7 +109,7 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
           name={"guestbook_enabled"}
           label="방명록 사용"
           description="하객들이 축하 메시지를 남길 수 있습니다."
-          defaultChecked={data?.guestbookEnabled}
+          {...(data ? { defaultChecked: data.guestbookEnabled } : {})}
         />
       </CardContent>
     </Card>

@@ -1,39 +1,41 @@
 ---
 name: feature-team-orchestrator
-description: "이 프로젝트(tie-knot)에서 새 엔드포인트·새 화면·새 데이터모델이 동시에 얽히는 풀스택 신규 기능을 처음부터 끝까지(API 설계→UI 설계→DB 설계→구현→경계면 검증→통합 테스트→PR) 구현할 때 반드시 사용. '~기능 만들어줘/추가해줘/구현해줘' 같은 신규 기능 요청뿐 아니라, 이미 이 스킬로 진행 중이던 기능의 재실행·부분 수정·보완·설계 변경·다시 시작·이전 결과 개선 요청에도 사용한다. `feat` 성격 작업 전용이다 — 단순 버그 수정(`fix`), 성능 개선, 프레젠테이션만 바꾸는 UI 수정에는 쓰지 않는다(설계 팬아웃 자체가 무의미해서 오버킬)."
+description: "이 프로젝트(tie-knot)에서 새 엔드포인트·새 화면·새 데이터모델이 동시에 얽히는 풀스택 신규 기능을 처음부터 끝까지(API 설계→UI 설계→DB 설계→구현→경계면 검증→테스트→PR) 구현할 때 반드시 사용. '~기능 만들어줘/추가해줘/구현해줘' 같은 신규 기능 요청뿐 아니라, 이미 이 스킬로 진행 중이던 기능의 재실행·부분 수정·보완·설계 변경·다시 시작·이전 결과 개선 요청에도 사용한다. `feat` 성격 작업 전용이다 — 단순 버그 수정(`fix`), 성능 개선, 프레젠테이션만 바꾸는 UI 수정에는 쓰지 않는다(설계 팬아웃 자체가 무의미해서 오버킬)."
 ---
 
 # Feature Team Orchestrator
 
-풀스택 신규 기능(`feat`) 구현을 위해 API/UI/DB 설계자 팀 → 백엔드/프론트 구현자+경계면 검증자 팀 → 통합 테스트 → PR로 이어지는 5-Phase 파이프라인을 조율한다. 이 스킬 자체가 PM 역할이다 — 별도 PM 에이전트를 스폰하지 않고, 이 스킬을 실행하는 주체(리더)가 요구사항 분해·브랜치/워크트리 관리·Phase 게이트·통합 리포트·PR 생성을 직접 담당한다.
+> Claude Code 전용(Codex 미지원)
+
+리더가 풀스택 신규 기능(`feat`)의 요구사항 분해부터 설계, 구현과 경계 검증, 테스트, PR 생성까지 Phase 0~5를 조율한다. 브랜치·워크트리 관리, 단계별 승인과 통합 리포트 작성도 리더가 담당한다.
 
 **스코프:** `feat` prefix 작업만. `{domain}`은 `~/.codex/docs/GIT.md` 브랜치 prefix(사실상 `feat` 고정), `{name}`은 브랜치 슬러그다 — `_workspace/{domain}/{name}/`은 브랜치명 `{domain}/{name}`을 그대로 미러한다(비즈니스 영역 그룹핑 아님).
 
 **진행 방식:** 기본은 순차 — 한 번의 실행은 피처 하나(`{domain}/{name}`)를 Phase 0부터 Phase 5(또는 사람 개입이 필요한 블로킹 지점)까지 완주하고 종료한다. 완료 후 다음 피처로 자동 이어가지 않는다.
 
-**선행 조건:** 구현 뒤 `lint`, `tsc`, `build` 정적 검증과 관련 테스트를 실행한다.
+**공통 절차** — 리더는 kickoff 때 작업 지시와 함께 프로젝트 컨벤션 파일 경로를 각 역할에 전달한다. 재개·재호출 시에도 동일하게 전달한다. 구현 뒤에는 관련 테스트와 `.github/workflows/static.yml`의 검사, `npm run build` 결과를 확인한다.
 
 ## 실행 모드: 하이브리드
 
-| Phase | 모드 | 이유 |
-|-------|------|------|
-| Phase 0 | 리더 단독 | 요구사항 분해·브랜치 확정은 조율 대상이 없음 |
-| Phase 1 (설계 팬아웃) | 에이전트 팀 | api-designer의 응답 shape이 ui-designer의 상태설계·db-migrator의 필드명에 직접 영향 |
+| Phase                      | 모드                         | 이유                                                                                                                            |
+| -------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 0                    | 리더 단독                    | 요구사항 분해·브랜치 확정은 조율 대상이 없음                                                                                    |
+| Phase 1 (설계 팬아웃)      | 에이전트 팀                  | api-designer의 응답 shape이 ui-designer의 상태설계·db-migrator의 필드명에 직접 영향                                             |
 | Phase 2+3 (구현+검증 루프) | 에이전트 팀 (+워크트리 격리) | backend-impl/frontend-impl이 동시에 파일을 쓴다 — git 레이스(같은 index/워킹트리 공유) 방지가 비용보다 중요해서 워크트리로 격리 |
-| Phase 4 (통합+테스트) | 서브 에이전트 | test-suite 1명, 이미 Phase2/3에서 교차검증 끝난 상태라 팀 통신 불필요 |
+| Phase 4 (통합+테스트)      | 서브 에이전트                | test-suite 1명, 이미 Phase2/3에서 교차검증 끝난 상태라 팀 통신 불필요                                                           |
 
 ## 에이전트 구성
 
-| 팀원 | 활성 Phase | model | 스킬 |
-|------|-----------|-------|------|
-| api-designer | 1 | opus | — (docs 직접 참조) |
-| ui-designer | 1 | opus | — |
-| db-migrator | 1 | opus | — |
-| backend-impl | 2+3 | sonnet | — |
-| frontend-impl | 2+3 | sonnet | — |
-| boundary-verifier | 2+3 (상주) | opus | boundary-verify |
-| test-suite | 4 | sonnet | — |
-| (리더 = 이 스킬 실행 주체) | 0~5 | — | 이 스킬 자체 |
+| 팀원                       | 활성 Phase | model  | 스킬               |
+| -------------------------- | ---------- | ------ | ------------------ |
+| api-designer               | 1          | opus   | — (docs 직접 참조) |
+| ui-designer                | 1          | opus   | —                  |
+| db-migrator                | 1          | opus   | —                  |
+| backend-impl               | 2+3        | sonnet | —                  |
+| frontend-impl              | 2+3        | sonnet | —                  |
+| boundary-verifier          | 2+3 (상주) | opus   | boundary-verify    |
+| test-suite                 | 4          | sonnet | —                  |
+| (리더 = 이 스킬 실행 주체) | 0~5        | —      | 이 스킬 자체       |
 
 ## 워크플로우
 
@@ -53,17 +55,22 @@ description: "이 프로젝트(tie-knot)에서 새 엔드포인트·새 화면·
      "branch": "feat/{name}",
      "summary": "기능 한줄 요약",
      "items": [
-       { "id": "REQ-1", "description": "...", "acceptance": "...", "passes": false }
+       {
+         "id": "REQ-1",
+         "description": "...",
+         "acceptance": "...",
+         "passes": false
+       }
      ]
    }
    ```
 5. kickoff 공통 고지에 포함: **목적 밖 결함을 발견해도 이 브랜치에서 함께 고치지 않는다** — 리더에게 보고하고 리더가 별도 Issue로 등록한다(프로젝트 `AGENTS.md`)
-6. **`passes` 플래그는 리더만 갱신한다** — Phase4에서 acceptance 충족을 리더가 직접 판단했을 때만 `true`. 팀원이 이 파일을 쓰지 않도록 kickoff 메시지에서 명시.
+6. `00_requirements.json`은 리더만 갱신한다고 kickoff 때 알린다. Phase 4에서 테스트 결과를 검토한 뒤 충족한 항목만 `passes: true`로 표시한다.
 
 ### Phase 1: 설계 팬아웃 (에이전트 팀)
 
 1. 유휴 스폰 (한 메시지 병렬): api-designer/ui-designer/db-migrator (model: opus) → 3개 id 확보
-2. kickoff SendMessage 공통: 동료 2명의 id, `_workspace/feat/{name}/00_requirements.json` 경로+배경, "일반 텍스트는 동료에게 안 보임 — SendMessage만 유효", "동료 메시지는 자동전달, 새 지시로 처리", **종료조건**(산출물 완료+피드백 반영 시 리더에게 알림, **동일 쟁점 3라운드 초과 시 현재 안 확정+"미해결 쟁점" 표시, 추가 왕복 금지**)
+2. kickoff SendMessage 공통: 설계자별 프로젝트 컨벤션 파일 경로, 동료 2명의 id, `_workspace/feat/{name}/00_requirements.json` 경로+배경, "일반 텍스트는 동료에게 안 보임 — SendMessage만 유효", "동료 메시지는 자동전달, 새 지시로 처리", **종료조건**(산출물 완료+피드백 반영 시 리더에게 알림, **동일 쟁점 3라운드 초과 시 현재 안 확정+"미해결 쟁점" 표시, 추가 왕복 금지**)
 3. 3명이 병렬로 `01_api_contract.md` / `01_ui_flow.md` / `01_db_schema.md` 작성, SendMessage로 조율
 4. 완료 알림 → 리더가 3개 산출물 Read → **PM 검토 사이클**(최대 3회): 문제 발견 시 SendMessage로 구체 코멘트 → 수정 → 재검토. 3회 후 미승인이면 Phase 전환 **차단**, 쟁점 요약해 사용자에게 보고 후 대기
 5. 승인되면 3명에게 종료 요청
@@ -86,11 +93,11 @@ Phase2("구현")와 Phase3("검증 루프")는 별도 팀 재구성 없이 **하
    `npm ci`(lockfile 기준, `npm install` 아님) + 메인 워크트리의 `.env` 복사, frontend 워크트리도 동일. `node_modules` 심볼릭 링크 금지(`~/.codex/docs/GIT.md`)
 2. 유휴 스폰 (한 메시지 병렬): backend-impl(sonnet), frontend-impl(sonnet), boundary-verifier(opus, `boundary-verify` 스킬 사용 지시 포함) → id 확보. backend-impl/frontend-impl에게 각자 워크트리 절대경로를 작업 위치로 명시
 3. kickoff SendMessage 공통:
-   - 동료 2명의 id
+   - 구현자와 검증자 각 역할에 해당하는 프로젝트 컨벤션 파일 경로와 동료 2명의 id
    - `01_api_contract.md`/`01_ui_flow.md`/`01_db_schema.md` 경로(표준 브랜치 쪽 `_workspace/`, 워크트리 안이 아님)
    - "표준 브랜치는 `~/.codex/docs/GIT.md`의 '작업 1개=브랜치 1개' 그 자체다. 지금 워크트리는 병렬 쓰기 충돌을 막는 내부 메커니즘이고 이 Phase 끝나면 사라진다"
-   - backend-impl/frontend-impl에게: "이 저장소는 PreToolUse TDD gate가 걸려 있다 — 형제 테스트 없는 `src/` 편집은 차단된다. 구현 전에 대응 테스트로 red를 먼저 만들어라. `tooling/tdd-gate/policy.json`의 exclude를 임의로 늘리지 말고 필요하면 리더에게 요청하라"
-   - frontend-impl에게: "backend 완성 기다리지 말고 계약 shape 그대로 mock부터 만들어 전부 연결하라(mock-first)"
+   - 양쪽 구현자는 테스트를 먼저 작성하고 예상한 이유로 실패하는지 확인한 뒤(red) 구현한다. 대응 테스트를 모두 다시 실행해 통과를 확인한다(green). 리더는 두 출력을 받아 실패 원인과 통과 결과를 검토한다.
+   - 프론트엔드는 계약에 따라 조회는 stub, 상태를 유지할 때는 fake, 호출 기록 확인에는 spy를 쓴다. 관찰할 상태가 없는 외부 명령 자체가 결과일 때만 mock을 쓴다. SWR 통합 테스트는 HTTP 응답만 MSW로 대체한다.
    - backend-impl/frontend-impl에게: "유닛(엔드포인트/화면) 하나 끝나면 자기 워크트리 브랜치에 `~/.codex/docs/GIT.md` 포맷(`feat: ...`)으로 커밋 → boundary-verifier에게 검증 요청 → PASS 받으면 그 즉시 리더에게 병합 요청 SendMessage(브랜치명+커밋 확인 포함) — 다 끝날 때까지 몰아두지 말 것"
    - boundary-verifier에게: "완성 알림마다 즉시 판정, 두 워크트리 절대경로를 동시에 Read해서 교차비교, REDO 카운터는 `_workspace/feat/{name}/03_boundary/{endpoint-slug}.json`에 기록"
    - 종료조건: 모든 유닛이 PASS(또는 강제 PASS) 되면 각자 리더에게 완료 알림
@@ -108,9 +115,9 @@ Phase2("구현")와 Phase3("검증 루프")는 별도 팀 재구성 없이 **하
 
 워크트리가 이미 정리됐으므로 표준 브랜치(리더의 메인 작업 디렉토리) 위에서 진행한다.
 
-1. 리더가 `_workspace/feat/{name}/04_integration_report.md` 작성: Phase1~3 산출물 요약, `03_boundary/MANUAL_INTERVENTION_REQUIRED.md`에 남은 항목(있다면) 명시, `00_requirements.json`의 각 item acceptance 충족 여부 판단 → 충족된 item만 `passes:true`
-2. `Agent(subagent_type:"test-suite", model:"sonnet", ...)` 단독 호출 — `04_integration_report.md` 경로 + 전체 `_workspace/feat/{name}/` 경로 전달, 골든패스/에러흐름 통합 테스트 작성 지시
-3. 반환값 + `04_test_report.md` 수집. 최종 커밋(테스트 추가분)도 표준 브랜치에 직접
+1. 리더가 `_workspace/feat/{name}/04_integration_report.md`에 Phase 1~3 산출물과 `03_boundary/MANUAL_INTERVENTION_REQUIRED.md`의 남은 항목을 정리한다.
+2. `Agent(subagent_type:"test-suite", model:"sonnet", ...)`를 단독 호출한다. kickoff에 프로젝트 컨벤션 파일 경로, `04_integration_report.md`와 `_workspace/feat/{name}/` 경로를 전달하고 핵심 사용자 흐름의 e2e와 필요한 unit·integration 회귀 테스트를 요청한다.
+3. 리더가 반환값과 `04_test_report.md`의 실행 결과를 확인한 뒤 각 요구사항의 acceptance를 판정한다. 근거가 충분한 항목만 `00_requirements.json`에서 `passes: true`로 갱신하고 나머지는 `false`로 둔다. 최종 판정을 통합 리포트에 반영하고 테스트 추가분은 표준 브랜치에 커밋한다.
 
 ### Phase 5: 정리 + PR
 
@@ -118,7 +125,7 @@ Phase2("구현")와 Phase3("검증 루프")는 별도 팀 재구성 없이 **하
 1. `_workspace/feat/{name}/` 보존(삭제하지 않음 — 브랜치는 나중에 머지되면 삭제돼도 이 디렉토리는 남는다. 재실행 시 Phase0 3번 분기가 처리)
 2. **모든 REQ의 acceptance가 충족됐다면(Phase4 통과), 확인질문 없이 `gh pr create --base dev`로 PR을 생성한다.** PR 본문에 `04_integration_report.md` 요약과 `MANUAL_INTERVENTION_REQUIRED` 항목(있다면 반드시)을 포함시킨다. **Merge는 항상 사람이 직접 한다** — 하네스는 merge를 실행하지 않고, auto-merge 설정도 걸지 않는다.
    - **PR 제목은 프로젝트 `AGENTS.md`의 한국어 규칙을 따른다**: `feat: {한국어 서술형}` 또는 `feat({scope}): {한국어 서술형}`, 72자 이내, 마침표 없음, squash merge 결과로 써도 의미가 완전할 것. 로컬 커밋 메시지는 영문 그대로다
-   - **CI required check는 `static`(lint/tsc/build) 하나뿐이고 vitest·playwright 검사는 실패해도 merge를 막지 않는다**(`docs/validation/ci-gates.md`). PR 본문의 test plan에 `04_test_report.md`가 기록한 실행 명령과 결과를 그대로 옮긴다
+   - PR 본문의 test plan에 `04_test_report.md`가 기록한 실행 명령과 결과를 그대로 옮긴다
 3. 시작점이 된 GitHub Issue 번호가 있으면 PR 본문에 `Closes #번호`를 남긴다. 직접 해결하지 않고 관련만 있으면 `Related to #번호`를 사용한다.
 4. 사용자에게 요약 보고: 완료된 REQ 항목, 남은 `MANUAL_INTERVENTION_REQUIRED` 항목(있다면 강조), PR 링크와 Issue 연결 상태, 생성/수정된 주요 파일 목록
 
@@ -132,37 +139,41 @@ Phase2("구현")와 Phase3("검증 루프")는 별도 팀 재구성 없이 **하
   │ (리더 검토 최대 3회, 승인 후 팀 종료)
   ▼ (표준 브랜치에서 서브 워크트리 2개 분기 + 팀 재구성)
 [backend-impl @ worktree--backend] ⇄ [frontend-impl @ worktree--frontend] ⇄ [boundary-verifier(상주, 양쪽 교차Read)]
-  │  유닛 PASS마다: 서브브랜치 커밋 → 구현자가 리더에게 병합요청 → 리더가 표준 브랜치로 merge → 03_boundary/{endpoint}.json 갱신
-  ▼ (전체 PASS → 워크트리 제거 → 팀 종료 → 서브 호출)
-[test-suite] → 04_test_report.md + 실제 테스트 코드 (표준 브랜치에 직접 커밋)
+  │  유닛별 커밋 → 03_boundary/{endpoint-slug}.json 판정 기록 → PASS 시 병합 요청 → 리더가 표준 브랜치로 병합
+  ▼ (전체 PASS → 팀 종료 → 워크트리 제거)
+[리더] 04_integration_report.md 작성
   ▼
-[리더] 04_integration_report.md, 00_requirements.json passes 갱신 → PR 생성(`gh pr create --base dev`) → 사용자 보고
+[test-suite] 테스트 작성·실행 → 04_test_report.md
+  ▼
+[리더] 테스트 결과 검토 → acceptance 판정 → 통합 리포트와 passes 갱신 → 전부 충족 시 PR 생성 → 사용자 보고
 ```
 
 ## 에러 핸들링
 
-| 상황 | 전략 |
-|------|------|
-| Phase1 팀원 1명 실패/중지 | SendMessage 상태 확인 → 재시작. 재실패 시 해당 역할만 재스폰(산출물은 파일로 존재, 새 스폰이 Read해서 이어감) |
-| Phase1 3회 검토 후 미승인 | Phase 전환 차단, 쟁점 요약해 사용자에게 보고 후 대기 |
-| Phase2+3 팀원 1명 실패/중지 | SendMessage 상태 확인 → 재시작. 실제 코드가 워크트리에 파일로 존재하므로 새 스폰이 같은 워크트리 경로를 이어받기 쉬움 |
-| lint·tsc·build 정적 검증 실패 | boundary-verifier PASS와 별개로 원인을 해결한다. 같은 유닛에서 연속 3회 실패하면 리더에게 에스컬레이션 |
-| 표준 브랜치 로컬 merge 충돌 | 강제 해결 금지. 리더가 양쪽 diff 확인 후 자명하면 직접 resolve+재검증 요청, 애매하면 사용자 에스컬레이션 |
+| 상황                                     | 전략                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Phase1 팀원 1명 실패/중지                | SendMessage 상태 확인 → 재시작. 재실패 시 해당 역할만 재스폰(산출물은 파일로 존재, 새 스폰이 Read해서 이어감)                  |
+| Phase1 3회 검토 후 미승인                | Phase 전환 차단, 쟁점 요약해 사용자에게 보고 후 대기                                                                           |
+| Phase2+3 팀원 1명 실패/중지              | SendMessage 상태 확인 → 재시작. 실제 코드가 워크트리에 파일로 존재하므로 새 스폰이 같은 워크트리 경로를 이어받기 쉬움          |
+| lint·tsc·build 정적 검증 실패            | boundary-verifier PASS와 별개로 원인을 해결한다. 같은 유닛에서 연속 3회 실패하면 리더에게 에스컬레이션                         |
+| 표준 브랜치 로컬 merge 충돌              | 강제 해결 금지. 리더가 양쪽 diff 확인 후 자명하면 직접 resolve+재검증 요청, 애매하면 사용자 에스컬레이션                       |
 | boundary-verifier가 같은 경계면 2회 REDO | 강제 PASS + `MANUAL_INTERVENTION_REQUIRED` 플래그(커밋 메시지에도 표기), 리더에게 즉시 에스컬레이션. 최종 보고서에 반드시 명시 |
-| Phase2+3 응답 없음 장기화 | SendMessage 상태 확인 시도 → 무응답 지속 시 현재까지 파일 산출물로 부분 진행, 미완료 항목은 보고서에 명시 |
+| Phase2+3 응답 없음 장기화                | SendMessage 상태 확인 시도 → 무응답 지속 시 현재까지 파일 산출물로 부분 진행, 미완료 항목은 보고서에 명시                      |
 
 ## 테스트 시나리오
 
 ### 정상 흐름
+
 1. 사용자: "답례품 주문에 배송지 메모 기능 추가해줘" 요청
 2. Phase0: `name="delivery-memo"` → `dev`에서 `feat/delivery-memo` 분기 → `_workspace/feat/delivery-memo/00_requirements.json` 작성
 3. Phase1: 3명 팀 구성 → 3개 설계 산출물 → 리더 1회 검토 후 승인
 4. Phase2+3: 워크트리 2개 분기 → backend가 필드 추가+API 반영 → PASS → 커밋 → 리더에게 병합요청 → 리더가 표준 브랜치로 merge → frontend가 폼에 입력란 추가+연동 → PASS → 커밋 → 병합요청 → merge → 전체 PASS → 워크트리 제거
-5. Phase4: test-suite가 주문 생성 골든패스 테스트 작성, 통과, 표준 브랜치에 커밋
+5. Phase4: 리더가 통합 리포트를 작성하고 test-suite가 주문 생성 e2e를 실행한다. 리더가 테스트 결과를 확인해 acceptance를 판정하고 테스트 추가분을 커밋한다.
 6. Phase5: `00_requirements.json` REQ 전부 `passes:true` → `gh pr create --base dev` 자동 생성 → 사용자에게 PR 링크와 Issue 연결 상태를 함께 보고
 
 ### 에러 흐름
-1. Phase2+3에서 `/api/order/create` 응답 shape을 boundary-verifier가 REDO 판정 (설계상 memo 필드 위치가 요청 스키마와 실제 필요가 어긋남)
+
+1. Phase2+3에서 `src/server/actions/create-order-action.ts`의 `createOrderAction` Action에 배송 메모를 추가한다고 가정한다. 요청 계약에 필요한 메모 필드가 빠져 boundary-verifier가 REDO로 판정한다.
 2. 1차 수정 후에도 REDO(2회째) → `redoCount:2` 기록, 강제 PASS + `MANUAL_INTERVENTION_REQUIRED.md` 기록 + 커밋 메시지 표기, 리더에게 에스컬레이션
 3. 리더가 api-designer 단독 재스폰해 해당 필드 설계만 재검토 → 수정안을 리더가 backend-impl/frontend-impl 양쪽에 직접 SendMessage로 전달
 4. Phase4 통합 리포트에 "memo 필드 설계 1회 재검토됨" 명시, Phase5 PR 본문과 최종 보고에서도 강조

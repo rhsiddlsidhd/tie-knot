@@ -1,5 +1,5 @@
-import { PageTitle } from "@/app/(checkout)/_components/PageTitle";
-import { OrderSummary } from "@/app/(checkout)/_containers/OrderSummary";
+import { PageTitle } from "./_components/PageTitle";
+import { OrderSummary } from "./_components/OrderSummary";
 import React from "react";
 
 const CheckoutLayout = async ({ children }: { children: React.ReactNode }) => {

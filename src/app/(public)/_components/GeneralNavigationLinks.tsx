@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { NavigationLinkItem } from "@/core/domain/navigation";
+import type { NavigationItem } from "@/domain/navigation";
 import {
   NavigationMenuItem,
   NavigationMenuLink,
@@ -7,7 +7,7 @@ import {
 } from "@/ui/components/ui/navigation-menu";
 
 interface GeneralNavigationLinksProps {
-  items: NavigationLinkItem[];
+  items: NavigationItem[];
   pathname: string;
 }
 

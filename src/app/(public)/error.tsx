@@ -1,5 +1,6 @@
 "use client";
 
+import { isDevelopment } from "@/client/integrations/next/is-development";
 import { ErrorFallback } from "@/ui/components/organisms/ErrorFallback";
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -9,6 +10,7 @@ interface ErrorProps {
 export default function MainError({ error, unstable_retry }: ErrorProps) {
   return (
     <ErrorFallback
+      showDetails={isDevelopment()}
       error={error}
       retry={unstable_retry}
       title="오류가 발생했습니다"

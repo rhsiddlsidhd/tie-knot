@@ -1,7 +1,7 @@
-import { isMobileInvitationExpired } from "@/core/utils/mobile-invitation";
-import { getPublishedMobileInvitationByPublicKey } from "@/services/mobile-invitation";
-import { MobileInvitationTemplate } from "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationTemplate";
-import { MobileInvitationNotice } from "@/app/(preview)/preview/[publicKey]/_components/MobileInvitationNotice";
+import { isMobileInvitationExpired } from "@/domain/mobile-invitation";
+import { getPublishedMobileInvitationByPublicKey } from "@/server/data/mobile-invitation";
+import { MobileInvitation } from "../../../_components/MobileInvitation";
+import { MobileInvitationNotice } from "./_components/MobileInvitationNotice";
 
 export const revalidate = 300;
 
@@ -33,7 +33,7 @@ export default async function Page({
   // 라이브 조회하지 않는다, 관리자가 나중에 상품 theme을 바꿔도 이미 발행된
   // 청첩장은 조용히 안 바뀐다.
   return (
-    <MobileInvitationTemplate
+    <MobileInvitation
       content={invitation.content}
       publicKey={publicKey}
       features={invitation.features}

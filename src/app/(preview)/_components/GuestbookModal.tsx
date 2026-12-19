@@ -1,22 +1,22 @@
 "use client";
 
-import type { GuestbookModalType } from "@/ui/stores/use-app-store";
-import { useGuestbookModalStore } from "@/ui/stores/use-app-store";
+import type { GuestbookModalType } from "@/client/stores/slices/create-guestbook-modal-slice";
+import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
 import { AnimatePresence, motion } from "motion/react";
 import React, { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import { ViewContact } from "./ViewContact";
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 import clsx from "clsx";
-import { CreateGuestbookForm } from "../_containers/CreateGuestbookForm";
-import { DeleteGuestbookForm } from "../_containers/DeleteGuestbookForm";
+import { CreateGuestbookFormSection } from "./CreateGuestbookFormSection";
+import { DeleteGuestbookFormSection } from "./DeleteGuestbookFormSection";
 
 const GUESTBOOK: Record<
   GuestbookModalType,
   React.ComponentType<{ payload: unknown }>
 > = {
-  WRITE_GUESTBOOK: CreateGuestbookForm,
-  DELETE_GUESTBOOK: DeleteGuestbookForm,
+  WRITE_GUESTBOOK: CreateGuestbookFormSection,
+  DELETE_GUESTBOOK: DeleteGuestbookFormSection,
   VIEW_CONTACT: ViewContact,
 };
 

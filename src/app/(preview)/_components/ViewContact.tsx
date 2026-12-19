@@ -5,11 +5,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/ui/components/ui/dialog";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import React from "react";
 
-import { PersonValueCard } from "@/ui/components/organisms/PersonValueCard";
-import { useCopy } from "@/ui/hooks/useCopy";
+import { PersonValueCard } from "@/ui/components/molecules/PersonValueCard";
+import { useCopy } from "@/client/hooks/useCopy";
 
 // Contact 타입을 컴포넌트 내에서 직접 정의하여 의존성 제거
 interface Contact {
@@ -33,8 +33,18 @@ const ContactCard = ({ contact }: { contact: Contact }) => {
   );
 };
 
-const ViewContact = ({ payload }: { payload: Contact[] }) => {
-  if (!payload || payload.length === 0) {
+const isContact = (value: unknown): value is Contact =>
+  typeof value === "object" &&
+  value !== null &&
+  "relation" in value &&
+  typeof value.relation === "string" &&
+  "name" in value &&
+  typeof value.name === "string" &&
+  "phone" in value &&
+  typeof value.phone === "string";
+
+const ViewContact = ({ payload }: { payload: unknown }) => {
+  if (!Array.isArray(payload) || !payload.length || !payload.every(isContact)) {
     return (
       <div className="p-6 text-center">
         <DialogHeader>

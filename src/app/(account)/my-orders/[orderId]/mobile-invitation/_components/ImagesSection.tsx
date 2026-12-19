@@ -6,11 +6,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
-import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
-import { ImageField } from "@/ui/components/organisms/ImageField";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
+import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
+import { ImageField } from "@/ui/components/molecules/ImageField";
 
-import type { useImageList } from "@/ui/hooks/useImageList";
+import type { useImageList } from "@/client/hooks/useImageList";
 
 interface ImagesSectionProps {
   thumbnail: ReturnType<typeof useImageList>;
@@ -29,6 +30,7 @@ const ImagesSection = ({ thumbnail, gallery }: ImagesSectionProps) => {
             청첩장에 표시될 메인 이미지를 업로드하세요. (3장)
           </TypographyMuted>
           <ImageField
+            UploadWidget={CloudinaryWidget}
             id="thumbnail-upload"
             folder="thumbnailImg"
             items={thumbnail.items}
@@ -43,6 +45,7 @@ const ImagesSection = ({ thumbnail, gallery }: ImagesSectionProps) => {
             청첩장 갤러리에 표시될 이미지를 업로드하세요.
           </TypographyMuted>
           <ImageField
+            UploadWidget={CloudinaryWidget}
             id="gallery-upload"
             folder="galleryImg"
             items={gallery.items}

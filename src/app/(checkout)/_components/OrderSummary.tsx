@@ -1,4 +1,6 @@
-import { AppImage } from "@/ui/components/atoms/app-image";
+"use client";
+
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import {
   Card,
   CardContent,
@@ -6,22 +8,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import {
-  TypographyH3,
-  TypographyMuted,
-  TypographyP,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
-import { DELIVERY_FEE } from "@/core/domain/price";
-import type { CheckoutItem } from "@/core/domain/checkout";
-import { formatPriceWithComma } from "@/core/utils/price";
+import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographyP } from "@/ui/components/atoms/TypographyP";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
+import { DELIVERY_FEE, formatPriceWithComma } from "@/domain/price";
+import { useCheckoutData } from "@/client/hooks/useCheckoutData";
 
-interface OrderSummaryProps {
-  data: CheckoutItem | null;
-  loading: boolean;
-}
+const OrderSummary = () => {
+  const { data, loading } = useCheckoutData();
 
-const OrderSummary = ({ data, loading }: OrderSummaryProps) => {
   if (loading) {
     return (
       <main className="bg-background flex min-h-screen items-center justify-center">

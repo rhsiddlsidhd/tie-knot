@@ -1,9 +1,9 @@
 "use client";
 
-import { useAuth } from "@/ui/hooks/useAuth";
+import { useAuth } from "@/client/hooks/useAuth";
 import { AccountMenu } from "./AccountMenu";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import { ROUTES } from "@/core/domain/routes";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
+import { ROUTES } from "@/domain/route";
 import { Skeleton } from "@/ui/components/ui/skeleton";
 
 const AuthStatus = () => {

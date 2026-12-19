@@ -1,10 +1,10 @@
-import { UpdatePasswordForm } from "@/app/(auth)/change-password/_containers/UpdatePasswordForm";
+import { UpdatePasswordFormSection } from "./_components/UpdatePasswordFormSection";
 import React, { Suspense } from "react";
 
 const ResetPassword = () => {
   return (
     <Suspense>
-      <UpdatePasswordForm />
+      <UpdatePasswordFormSection />
     </Suspense>
   );
 };

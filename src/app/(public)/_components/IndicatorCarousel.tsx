@@ -1,7 +1,7 @@
 "use client";
 
-import { CarouselList } from "@/ui/components/molecules/CarouselList";
-import { cn } from "@/core/utils/cn";
+import { CarouselList } from "./CarouselList";
+import { cn } from "@/lib/cn";
 import type { ComponentProps } from "react";
 import { useAutoplayCarousel } from "../_hooks/useAutoplayCarousel";
 
@@ -20,7 +20,9 @@ const IndicatorCarousel = ({
 }: IndicatorCarouselProps) => {
   const { api, setApi, selectedIndex } = useAutoplayCarousel({
     itemCount: labels.length,
-    intervalMs: autoplayIntervalMs,
+    ...(autoplayIntervalMs !== undefined
+      ? { intervalMs: autoplayIntervalMs }
+      : {}),
   });
 
   return (

@@ -42,7 +42,7 @@ Tie Knot의 로컬 상품 이미지에서 검수 가능한 `title` 후보와 `de
 ### 1. 분류 후보 확인
 
 1. 전달받은 경로와 파일 구성을 검사한다.
-2. `src/core/domain/product-category.ts`를 끝까지 읽어 현재 유효한 `category`,
+2. `src/domain/product-category.ts`를 끝까지 읽어 현재 유효한 `category`,
    `subCategory`, 한글 라벨을 확인한다. 스킬에 적힌 카테고리 예시를 enum의
    원본으로 사용하지 않는다.
 3. 경로 세그먼트에서 `category`, `subCategory`, 변형 식별자를 추론한다. 경로만으로

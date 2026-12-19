@@ -1,14 +1,12 @@
 import { Button } from "@/ui/components/ui/button";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
-import { InputField } from "@/ui/components/organisms/InputField";
+import { InputField } from "@/ui/components/molecules/InputField";
 import Link from "next/link";
-import { getFieldError } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
-import { ROUTES } from "@/core/domain/routes";
+import { getFieldError } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
+import { ROUTES } from "@/domain/route";
 
 interface UpdatePasswordFormProps {
   action: (formData: FormData) => void;
