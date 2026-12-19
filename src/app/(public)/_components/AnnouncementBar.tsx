@@ -24,9 +24,8 @@ const AnnouncementBar = ({
     isPaused: activeIndex !== undefined,
   });
 
-  if (items.length === 0) return null;
-
   const currentAnnouncement = items[activeIndex ?? currentIndex];
+  if (!currentAnnouncement) return null;
 
   return (
     <div className="bg-foreground text-background relative flex min-h-9 items-center justify-center overflow-hidden text-xs font-medium tracking-tight">

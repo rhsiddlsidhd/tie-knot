@@ -1,7 +1,7 @@
 import { useRef, type ComponentProps, type RefObject } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { GuestbookList } from "./GuestbookList";
 
 type GuestbookListProps = ComponentProps<typeof GuestbookList>;
@@ -88,7 +88,10 @@ describe("GuestbookList", () => {
       onDeleteClick,
     });
 
-    const [firstDeleteButton] = screen.getAllByRole("button");
+    const deleteButtons = screen.getAllByRole("button");
+    expect(deleteButtons).toHaveLength(2);
+    const [firstDeleteButton] = deleteButtons;
+    assert.isDefined(firstDeleteButton);
     await user.click(firstDeleteButton);
 
     expect(onDeleteClick).toHaveBeenCalledWith("1");

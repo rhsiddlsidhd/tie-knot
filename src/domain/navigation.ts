@@ -97,6 +97,15 @@ const GENERAL_NAVIGATION_ITEMS: NavigationItem[] = [
   },
 ];
 
+const ADMIN_PAGE_TITLE_BY_HREF = {
+  [ROUTES.admin.dashboard]: "대시보드",
+  [ROUTES.admin.orders]: "주문 관리",
+  [ROUTES.admin.reviews]: "리뷰 관리",
+  [ROUTES.admin.users]: "회원 관리",
+  [ROUTES.admin.products.root]: "상품 목록",
+  [ROUTES.admin.premiumFeatures.root]: "프리미엄 기능 목록",
+} as const;
+
 const adminNavigationGroups: NavigationGroup[] = [
   {
     id: "products",
@@ -105,7 +114,7 @@ const adminNavigationGroups: NavigationGroup[] = [
     submenu: [
       {
         id: "products-list",
-        label: "상품 목록",
+        label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.products.root],
         href: ROUTES.admin.products.root,
       },
       {
@@ -122,7 +131,7 @@ const adminNavigationGroups: NavigationGroup[] = [
     submenu: [
       {
         id: "premium-features-list",
-        label: "프리미엄 기능 목록",
+        label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.premiumFeatures.root],
         href: ROUTES.admin.premiumFeatures.root,
       },
       {
@@ -137,25 +146,25 @@ const adminNavigationGroups: NavigationGroup[] = [
 const adminNavigationLinks: NavigationItem[] = [
   {
     id: "dashboard",
-    label: "대시보드",
+    label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.dashboard],
     href: ROUTES.admin.dashboard,
     order: 0,
   },
   {
     id: "orders",
-    label: "주문 관리",
+    label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.orders],
     href: ROUTES.admin.orders,
     order: 3,
   },
   {
     id: "reviews",
-    label: "리뷰 관리",
+    label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.reviews],
     href: ROUTES.admin.reviews,
     order: 4,
   },
   {
     id: "users",
-    label: "회원 관리",
+    label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.users],
     href: ROUTES.admin.users,
     order: 5,
   },
@@ -218,7 +227,7 @@ const NAVIGATION_LABEL_BY_HREF: Readonly<Record<string, string>> =
 const ADMIN_NAVIGATION_ITEMS: NavigationItem[] = [
   {
     id: "dashboard",
-    label: "대시보드",
+    label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.dashboard],
     href: ROUTES.admin.dashboard,
   },
 ];
@@ -242,6 +251,7 @@ export {
   USER_NAVIGATION_ITEMS,
   NAVIGATION_BY_TYPE,
   NAVIGATION_LABEL_BY_HREF,
+  ADMIN_PAGE_TITLE_BY_HREF,
   type NavigationSection,
   type NavigationItem,
   type NavigationGroup,

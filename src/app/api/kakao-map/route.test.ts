@@ -1,5 +1,13 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  assert,
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+} from "vitest";
 import { NextRequest } from "next/server";
 import { GET } from "./route";
 
@@ -105,12 +113,11 @@ describe("GET /api/kakao-map", () => {
 
     expect(res.status).toBe(200);
     expect(json.success).toBe(true);
-    expect(vi.mocked(fetch).mock.calls[0][0]).toContain(
-      encodeURIComponent("강남구"),
-    );
-    expect(vi.mocked(fetch).mock.calls[0][0]).not.toContain(
-      encodeURIComponent("  강남구  "),
-    );
+    const [call] = vi.mocked(fetch).mock.calls;
+    assert.isDefined(call);
+    const [url] = call;
+    expect(url).toContain(encodeURIComponent("강남구"));
+    expect(url).not.toContain(encodeURIComponent("  강남구  "));
   });
 
   it("ok:true이지만 비-JSON(HTML 에러 페이지) 본문이면 502 EXTERNAL_SERVICE로 분류한다", async () => {

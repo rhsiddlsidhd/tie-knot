@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from "react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useContextState } from "./useContextState";
@@ -62,7 +62,12 @@ describe("createStateContext", () => {
       </CounterProvider>,
     );
 
-    const [firstButton] = screen.getAllByRole("button", { name: "increment" });
+    const incrementButtons = screen.getAllByRole("button", {
+      name: "increment",
+    });
+    expect(incrementButtons).toHaveLength(2);
+    const [firstButton] = incrementButtons;
+    assert.isDefined(firstButton);
     await user.click(firstButton);
 
     const counts = screen.getAllByText("count: 1");

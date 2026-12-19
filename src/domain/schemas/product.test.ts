@@ -76,7 +76,8 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe("상품명을 입력해주세요.");
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({ message: "상품명을 입력해주세요." });
     }
   });
 
@@ -87,9 +88,10 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
-        "상품 설명은 최소 10자 이상이어야 합니다.",
-      );
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({
+        message: "상품 설명은 최소 10자 이상이어야 합니다.",
+      });
     }
   });
 
@@ -100,9 +102,8 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
-        "서브 카테고리를 선택해주세요.",
-      );
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({ message: "서브 카테고리를 선택해주세요." });
     }
   });
 
@@ -113,10 +114,11 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
-        "해당 카테고리에서 허용되지 않는 서브 카테고리입니다.",
-      );
-      expect(result.error.issues[0].path).toEqual(["subCategory"]);
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({
+        message: "해당 카테고리에서 허용되지 않는 서브 카테고리입니다.",
+        path: ["subCategory"],
+      });
     }
   });
 
@@ -125,9 +127,8 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
-        "가격은 0 이상이어야 합니다.",
-      );
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({ message: "가격은 0 이상이어야 합니다." });
     }
   });
 
@@ -142,9 +143,10 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
-        "가격은 원 단위 정수로 입력해주세요.",
-      );
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({
+        message: "가격은 원 단위 정수로 입력해주세요.",
+      });
     }
   });
 
@@ -167,9 +169,10 @@ describe("productSchema", () => {
     );
     expect(overLimit.success).toBe(false);
     if (!overLimit.success) {
-      expect(overLimit.error.issues[0].message).toBe(
-        "할인율은 100% 이하여야 합니다.",
-      );
+      const [issue] = overLimit.error.issues;
+      expect(issue).toMatchObject({
+        message: "할인율은 100% 이하여야 합니다.",
+      });
     }
   });
 
@@ -188,9 +191,10 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
-        "할인액은 원 단위 정수로 입력해주세요.",
-      );
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({
+        message: "할인액은 원 단위 정수로 입력해주세요.",
+      });
     }
   });
 
@@ -237,9 +241,10 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe(
-        "유효한 썸네일 URL이어야 합니다.",
-      );
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({
+        message: "유효한 썸네일 URL이어야 합니다.",
+      });
     }
   });
 
@@ -262,8 +267,11 @@ describe("productSchema", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues[0].message).toBe("옵션을 선택해주세요.");
-      expect(result.error.issues[0].path).toEqual(["featureIds"]);
+      const [issue] = result.error.issues;
+      expect(issue).toMatchObject({
+        message: "옵션을 선택해주세요.",
+        path: ["featureIds"],
+      });
     }
   });
 
@@ -298,10 +306,11 @@ describe("productSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "상세 이미지를 1장 이상 등록해주세요.",
-        );
-        expect(result.error.issues[0].path).toEqual(["images"]);
+        const [issue] = result.error.issues;
+        expect(issue).toMatchObject({
+          message: "상세 이미지를 1장 이상 등록해주세요.",
+          path: ["images"],
+        });
       }
     });
 
@@ -336,10 +345,11 @@ describe("productSchema", () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.issues[0].message).toBe(
-          "최대 구매 수량은 최소 구매 수량보다 크거나 같아야 합니다.",
-        );
-        expect(result.error.issues[0].path).toEqual(["maxQuantity"]);
+        const [issue] = result.error.issues;
+        expect(issue).toMatchObject({
+          message: "최대 구매 수량은 최소 구매 수량보다 크거나 같아야 합니다.",
+          path: ["maxQuantity"],
+        });
       }
     });
 

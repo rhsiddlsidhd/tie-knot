@@ -31,7 +31,7 @@ const DemoGuestbookSection = () => {
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry?.isIntersecting) {
           setRevealedCount((count) =>
             Math.min(count + DEFAULT_PAGE_SIZE, entries.length),
           );

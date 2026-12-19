@@ -19,7 +19,7 @@ interface Party {
 }
 
 interface MobileInvitationMessageMappedProps {
-  parties: Party[];
+  parties: [groom: Party, bride: Party];
 }
 
 type CoupleSide = MobileInvitationContent["groom"];
@@ -75,7 +75,7 @@ const mapCoupleInfoToMobileInvitationProps = (
   ].filter((contact): contact is Contact => !!contact);
 
   // 3. UI 표시에 필요한 최종 데이터 배열 조립
-  const displayParties: Party[] = [
+  const displayParties: MobileInvitationMessageMappedProps["parties"] = [
     {
       parents: getParentNames(coupleInfoData.groom),
       name: coupleInfoData.groom.name,

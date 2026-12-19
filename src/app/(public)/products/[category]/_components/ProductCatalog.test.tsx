@@ -1,9 +1,15 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { assert, describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import type { SWRInfiniteKeyLoader } from "swr/infinite";
 import type { Product, PublicProductListPage } from "@/domain/product";
 
 const { useSWRInfiniteMock, usePremiumFeatureMock } = vi.hoisted(() => ({
-  useSWRInfiniteMock: vi.fn(),
+  useSWRInfiniteMock:
+    vi.fn<
+      (
+        getKey: SWRInfiniteKeyLoader<PublicProductListPage, string | null>,
+      ) => unknown
+    >(),
   usePremiumFeatureMock: vi.fn(),
 }));
 
@@ -158,10 +164,9 @@ describe("ProductCatalog", () => {
       />,
     );
 
-    const getKey = useSWRInfiniteMock.mock.calls[0][0] as (
-      pageIndex: number,
-      previousPage: PublicProductListPage | null,
-    ) => string | null;
+    const [call] = useSWRInfiniteMock.mock.calls;
+    assert.isDefined(call);
+    const [getKey] = call;
 
     expect(getKey(0, null)).toBe(
       "/api/products?category=favor&subCategory=candle",
@@ -185,10 +190,9 @@ describe("ProductCatalog", () => {
       />,
     );
 
-    const getKey = useSWRInfiniteMock.mock.calls[0][0] as (
-      pageIndex: number,
-      previousPage: PublicProductListPage | null,
-    ) => string | null;
+    const [call] = useSWRInfiniteMock.mock.calls;
+    assert.isDefined(call);
+    const [getKey] = call;
 
     expect(getKey(1, buildPage({ nextCursor: "cursor-9" }))).toBe(
       `/api/products?category=${MOBILE_INVITATION_CATEGORY}&cursor=cursor-9`,

@@ -5,7 +5,6 @@ import type {
   PayStatus,
   PayMethod,
   PaymentMethodDetail,
-  PaymentDocument,
 } from "@/server/db/payment";
 import type { OrderDocument } from "@/server/db/order";
 import { PaymentModel } from "@/server/db/payment";
@@ -54,6 +53,15 @@ type PaidPayment = Extract<GetPaymentResult, { status: "PAID" }>;
 const isPaymentAppliedStatus = (orderStatus: string): boolean =>
   orderStatus === "CONFIRMED" || orderStatus === "COMPLETED";
 
+const PAY_STATUS_BY_PORTONE_STATUS = new Map<string, PayStatus>([
+  ["READY", "PENDING"],
+  ["VIRTUAL_ACCOUNT_ISSUED", "PENDING"],
+  ["PAID", "PAID"],
+  ["FAILED", "FAILED"],
+  ["CANCELLED", "CANCELLED"],
+  ["PARTIAL_CANCELLED", "PARTIAL_CANCELLED"],
+]);
+
 /**
  * PortOne 결제 상태를 시스템 상태로 매핑
  * - 알 수 없는 상태는 에러를 던져 즉시 감지
@@ -67,20 +75,12 @@ const mapPortOneStatus = (status: unknown): PayStatus => {
     );
   }
 
-  const statusMap: Record<string, PayStatus> = {
-    READY: "PENDING",
-    VIRTUAL_ACCOUNT_ISSUED: "PENDING",
-    PAID: "PAID",
-    FAILED: "FAILED",
-    CANCELLED: "CANCELLED",
-    PARTIAL_CANCELLED: "PARTIAL_CANCELLED",
-  };
-
-  if (!(status in statusMap)) {
+  const payStatus = PAY_STATUS_BY_PORTONE_STATUS.get(status);
+  if (payStatus === undefined) {
     throw new AppError("EXTERNAL_SERVICE", `알 수 없는 결제 상태: ${status}`);
   }
 
-  return statusMap[status];
+  return payStatus;
 };
 
 type SdkPaymentMethod = NonNullable<PaidPayment["method"]>;
@@ -312,9 +312,7 @@ const syncPayment = async (paymentId: string) => {
       }
 
       // 결제 저장, 주문 상태 변경, 판매량 증가가 함께 커밋되거나 롤백돼야 한다.
-      let payment!: mongoose.HydratedDocument<PaymentDocument>;
-
-      await mongoose.connection.transaction(async (session) => {
+      const payment = await mongoose.connection.transaction(async (session) => {
         const existing = await PaymentModel.findOne({
           merchantUid: paymentId,
         }).session(session);
@@ -344,21 +342,19 @@ const syncPayment = async (paymentId: string) => {
           receiptUrl: actualPayment.receiptUrl,
         };
 
-        if (!existing) {
-          [payment] = await PaymentModel.create([paymentData], { session });
-        } else {
-          Object.assign(existing, paymentData);
-          payment = await existing.save({ session });
-        }
+        const document = existing
+          ? Object.assign(existing, paymentData)
+          : new PaymentModel(paymentData);
+        const savedPayment = await document.save({ session });
 
         // PortOne webhook은 성공 응답을 받지 못하면 같은 결제를 재전송한다.
         // 이미 PAID/CONFIRMED로 반영된 결제는 Payment 원문만 최신화하고 주문 시각과
         // 판매량을 다시 적용하지 않는다.
-        if (alreadyApplied) return;
+        if (alreadyApplied) return savedPayment;
 
         // 5. Order 상태 업데이트
         order.orderStatus = "CONFIRMED";
-        order.paymentId = payment._id;
+        order.paymentId = savedPayment._id;
         order.confirmedAt = new Date();
         await order.save({ session });
 
@@ -369,6 +365,7 @@ const syncPayment = async (paymentId: string) => {
           { $inc: { salesCount: order.product.quantity } },
           { session, runValidators: true },
         );
+        return savedPayment;
       });
 
       return {
@@ -383,9 +380,7 @@ const syncPayment = async (paymentId: string) => {
     if (actualPayment.status === "FAILED") {
       const failedPayment = actualPayment;
 
-      let payment!: mongoose.HydratedDocument<PaymentDocument>;
-
-      await mongoose.connection.transaction(async (session) => {
+      const payment = await mongoose.connection.transaction(async (session) => {
         const existing = await PaymentModel.findOne({
           merchantUid: paymentId,
         }).session(session);
@@ -408,12 +403,10 @@ const syncPayment = async (paymentId: string) => {
           failReason: failedPayment.failure?.reason,
         };
 
-        if (!existing) {
-          [payment] = await PaymentModel.create([paymentData], { session });
-        } else {
-          Object.assign(existing, paymentData);
-          payment = await existing.save({ session });
-        }
+        const document = existing
+          ? Object.assign(existing, paymentData)
+          : new PaymentModel(paymentData);
+        const savedPayment = await document.save({ session });
 
         // Order 상태 업데이트 — 취소 사유는 지금 유일하게 존재하는 취소 경로(결제
         // 실패에 의한 시스템 자동 취소)에서 이미 확보돼 있는 값을 그대로 옮긴다
@@ -422,6 +415,7 @@ const syncPayment = async (paymentId: string) => {
         order.cancelledAt = new Date(failedPayment.failedAt);
         order.cancelReason = failedPayment.failure?.reason;
         await order.save({ session });
+        return savedPayment;
       });
 
       return {
@@ -448,8 +442,7 @@ const syncPayment = async (paymentId: string) => {
         latest?.cancelledAt ?? cancelledPayment.cancelledAt,
       );
 
-      let payment!: mongoose.HydratedDocument<PaymentDocument>;
-      await mongoose.connection.transaction(async (session) => {
+      const payment = await mongoose.connection.transaction(async (session) => {
         const existing = await PaymentModel.findOne({
           merchantUid: paymentId,
         }).session(session);
@@ -471,12 +464,10 @@ const syncPayment = async (paymentId: string) => {
           cancelReason: latest?.reason,
         };
 
-        if (!existing) {
-          [payment] = await PaymentModel.create([paymentData], { session });
-        } else {
-          Object.assign(existing, paymentData);
-          payment = await existing.save({ session });
-        }
+        const document = existing
+          ? Object.assign(existing, paymentData)
+          : new PaymentModel(paymentData);
+        const savedPayment = await document.save({ session });
 
         if (cancelledPayment.status === "CANCELLED") {
           order.orderStatus = "CANCELLED";
@@ -491,6 +482,7 @@ const syncPayment = async (paymentId: string) => {
             );
           }
         }
+        return savedPayment;
       });
 
       return {
@@ -507,9 +499,7 @@ const syncPayment = async (paymentId: string) => {
     if (actualPayment.status === "VIRTUAL_ACCOUNT_ISSUED") {
       const issuedPayment = actualPayment;
 
-      let payment!: mongoose.HydratedDocument<PaymentDocument>;
-
-      await mongoose.connection.transaction(async (session) => {
+      const payment = await mongoose.connection.transaction(async (session) => {
         const existing = await PaymentModel.findOne({
           merchantUid: paymentId,
         }).session(session);
@@ -533,19 +523,18 @@ const syncPayment = async (paymentId: string) => {
           pgTid: issuedPayment.pgTxId,
         };
 
-        if (!existing) {
-          [payment] = await PaymentModel.create([paymentData], { session });
-        } else {
-          Object.assign(existing, paymentData);
-          payment = await existing.save({ session });
-        }
+        const document = existing
+          ? Object.assign(existing, paymentData)
+          : new PaymentModel(paymentData);
+        const savedPayment = await document.save({ session });
 
         // 이 분기는 webhook 재전송으로 여러 번 들어올 수 있다 — 주문 상태는 건드리지
         // 않고(입금 전이라 PENDING 그대로다) 결제 참조만 한 번 연결한다.
         if (!order.paymentId) {
-          order.paymentId = payment._id;
+          order.paymentId = savedPayment._id;
           await order.save({ session });
         }
+        return savedPayment;
       });
 
       return {
@@ -733,24 +722,28 @@ const cancelPendingOrderCandidates = async (
   };
   if (candidates.length === 0) return empty;
 
-  const outcomes = await Promise.allSettled(
-    candidates.map((order) => syncPayment(order.merchantUid)),
+  const outcomes = await Promise.all(
+    candidates.map((order) =>
+      syncPayment(order.merchantUid).then(
+        (payment) => ({ order, payment }),
+        (reason: unknown) => ({ order, reason }),
+      ),
+    ),
   );
 
   let heldForReview = 0;
   let syncedToConfirmed = 0;
 
-  const cancelableIds = candidates
-    .filter((order, i) => {
-      const outcome = outcomes[i];
+  const cancelableIds = outcomes
+    .filter((outcome) => {
       // PAID였다면 syncPayment가 이미 CONFIRMED로 전이시켰다 — 아래 updateMany의
       // orderStatus:"PENDING" 조건에서 자연히 제외된다.
-      if (outcome.status === "fulfilled") {
-        if (outcome.value.success) syncedToConfirmed += 1;
+      if ("payment" in outcome) {
+        if (outcome.payment.success) syncedToConfirmed += 1;
         return true;
       }
 
-      const reason = outcome.reason;
+      const { order, reason } = outcome;
       if (
         reason instanceof AppError &&
         reason.category === "EXTERNAL_SERVICE"
@@ -765,7 +758,7 @@ const cancelPendingOrderCandidates = async (
       heldForReview += 1;
       return false;
     })
-    .map((order) => order._id);
+    .map(({ order }) => order._id);
 
   if (cancelableIds.length === 0) {
     return { ...empty, syncedToConfirmed, heldForReview };

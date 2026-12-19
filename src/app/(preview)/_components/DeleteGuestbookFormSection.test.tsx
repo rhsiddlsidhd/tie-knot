@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -19,15 +19,18 @@ import {
 import { StoreProvider } from "@/client/stores/StoreProvider";
 import { GuestbookDemoProvider } from "@/client/context/guestbook-demo/GuestbookDemoProvider";
 import { useGuestbookDemo } from "@/client/context/guestbook-demo/useGuestbookDemo";
-import { initialGuestbookDemoState } from "@/client/context/guestbook-demo/reducer";
 import { DeleteGuestbookFormSection } from "./DeleteGuestbookFormSection";
 
-const TARGET_ID = initialGuestbookDemoState.entries[0].id;
-const TARGET_PASSWORD = initialGuestbookDemoState.entries[0].password;
+const targetEntry = {
+  id: "demo-1",
+  author: "하객",
+  message: "축하합니다",
+  password: "0000",
+};
 
 const EntryExistsProbe = () => {
   const [{ entries }] = useGuestbookDemo();
-  const stillExists = entries.some((entry) => entry.id === TARGET_ID);
+  const stillExists = entries.some((entry) => entry.id === targetEntry.id);
   return <p>대상항목:{stillExists ? "존재" : "삭제됨"}</p>;
 };
 
@@ -38,7 +41,7 @@ let testStore: AppStoreApi;
 const renderForm = (payload: unknown) =>
   render(
     <StoreProvider store={testStore}>
-      <GuestbookDemoProvider initialValue={initialGuestbookDemoState}>
+      <GuestbookDemoProvider initialValue={{ entries: [targetEntry] }}>
         <Dialog open>
           <DialogContent>
             <DeleteGuestbookFormSection payload={payload} />
@@ -77,7 +80,9 @@ describe("DeleteGuestbookFormSection", () => {
       await submitPassword("1234");
 
       await waitFor(() => expect(deleteGuestbookAction).toHaveBeenCalled());
-      const formData = vi.mocked(deleteGuestbookAction).mock.calls[0][1];
+      const [call] = vi.mocked(deleteGuestbookAction).mock.calls;
+      assert.isDefined(call);
+      const [, formData] = call;
       expect(formData.get("guestbookId")).toBe("entry-1");
       expect(formData.get("publicKey")).toBe("real-invitation");
 
@@ -90,10 +95,10 @@ describe("DeleteGuestbookFormSection", () => {
 
   describe("demo (/preview/sample)", () => {
     it("비밀번호가 맞으면 실제 Server Action 없이 항목을 제거한다", async () => {
-      renderForm({ id: TARGET_ID, publicKey: "sample" });
+      renderForm({ id: targetEntry.id, publicKey: "sample" });
       expect(screen.getByText("대상항목:존재")).toBeInTheDocument();
 
-      await submitPassword(TARGET_PASSWORD);
+      await submitPassword(targetEntry.password);
 
       await waitFor(() =>
         expect(screen.getByText("대상항목:삭제됨")).toBeInTheDocument(),
@@ -102,7 +107,7 @@ describe("DeleteGuestbookFormSection", () => {
     });
 
     it("비밀번호가 틀리면 항목을 유지하고 기존과 동일하게 오류를 표시한다", async () => {
-      renderForm({ id: TARGET_ID, publicKey: "sample" });
+      renderForm({ id: targetEntry.id, publicKey: "sample" });
 
       await submitPassword("wrong-password");
 
@@ -116,7 +121,7 @@ describe("DeleteGuestbookFormSection", () => {
     });
 
     it("데모 안내 문구를 표시한다", () => {
-      renderForm({ id: TARGET_ID, publicKey: "sample" });
+      renderForm({ id: targetEntry.id, publicKey: "sample" });
 
       expect(
         screen.getByText("데모 페이지의 방명록은 저장되지 않습니다."),

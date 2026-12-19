@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -43,7 +43,7 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
   });
 
   it("입력값과 hidden publicKey를 FormData에 담아 action을 호출한다", async () => {
-    const action = vi.fn();
+    const action = vi.fn<(formData: FormData) => void>();
     const user = userEvent.setup();
     renderForm({ action, publicKey: "invitation-key" });
 
@@ -53,7 +53,9 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
     await user.click(screen.getByRole("button", { name: "축하 글 전달하기" }));
 
     expect(action).toHaveBeenCalledTimes(1);
-    const formData = action.mock.calls[0][0] as FormData;
+    const [call] = action.mock.calls;
+    assert.isDefined(call);
+    const [formData] = call;
     expect(formData.get("author")).toBe("하객1");
     expect(formData.get("password")).toBe("1234");
     expect(formData.get("message")).toBe("축하합니다");
@@ -68,7 +70,7 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
   ])(
     "비밀글 스위치 켬($turnOn)이 서버가 읽는 비밀글 여부($isPrivate)와 일치한다",
     async (testCase) => {
-      const action = vi.fn();
+      const action = vi.fn<(formData: FormData) => void>();
       const user = userEvent.setup();
       renderForm({ action });
 
@@ -80,7 +82,9 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
         screen.getByRole("button", { name: "축하 글 전달하기" }),
       );
 
-      const formData = action.mock.calls[0][0] as FormData;
+      const [call] = action.mock.calls;
+      assert.isDefined(call);
+      const [formData] = call;
       expect(parseGuestbookFormData(formData)).toMatchObject({
         success: true,
         data: { isPrivate: testCase.isPrivate },

@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { WeddingGallerySection } from "./WeddingGallerySection";
 
 describe("WeddingGallerySection", () => {
@@ -93,7 +93,11 @@ describe("WeddingGallerySection", () => {
     const dialog = screen.getByRole("dialog");
     // 이전/다음 버튼은 아이콘만 있고 접근성 이름이 없다 — DialogContent 안에서
     // 실제 children 순서(이전 → 다음 → 커스텀 닫기 → Radix 기본 닫기)로 구분한다.
-    const [prevButton, nextButton] = within(dialog).getAllByRole("button");
+    const buttons = within(dialog).getAllByRole("button");
+    expect(buttons).toHaveLength(4);
+    const [prevButton, nextButton] = buttons;
+    assert.isDefined(prevButton);
+    assert.isDefined(nextButton);
 
     await user.click(nextButton);
     expect(within(dialog).getByText("2 / 3")).toBeInTheDocument();

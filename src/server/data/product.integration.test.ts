@@ -753,10 +753,14 @@ describe("product", () => {
 
       const result = await getAdminProductsPageService({});
 
-      expect(typeof result.items[0]._id).toBe("string");
-      expect(result.items[0].title).toBe("특별한 청첩장");
-      expect(result.items[0].isLiked).toBe(false);
-      expect(typeof result.items[0].discountedPrice).toBe("number");
+      expect(result.items).toMatchObject([
+        {
+          _id: expect.any(String),
+          title: "특별한 청첩장",
+          isLiked: false,
+          discountedPrice: expect.any(Number),
+        },
+      ]);
     });
 
     it.each([
@@ -1307,8 +1311,8 @@ describe("product", () => {
       const withUser = await getPopularProductsService(8, userId);
       const withoutUser = await getPopularProductsService(8);
 
-      expect(withUser[0].isLiked).toBe(true);
-      expect(withoutUser[0].isLiked).toBe(false);
+      expect(withUser).toMatchObject([{ isLiked: true }]);
+      expect(withoutUser).toMatchObject([{ isLiked: false }]);
     });
 
     it("응답 객체에 likesCount 내부 카운터 필드가 섞여 나가지 않는다 (select exclude 확인)", async () => {
@@ -1679,8 +1683,7 @@ describe("product", () => {
 
       const result = await searchProductsService("wedding");
 
-      expect(result).toHaveLength(1);
-      expect(result[0].title).toBe("Spring Wedding Card");
+      expect(result).toMatchObject([{ title: "Spring Wedding Card" }]);
     });
 
     it("regex 메타문자가 포함된 검색어도 리터럴로 취급해 에러 없이 처리한다", async () => {
@@ -1689,8 +1692,7 @@ describe("product", () => {
 
       const result = await searchProductsService("a.b(c)");
 
-      expect(result).toHaveLength(1);
-      expect(result[0].title).toBe("a.b(c)");
+      expect(result).toMatchObject([{ title: "a.b(c)" }]);
     });
 
     it("카테고리 라벨 부분일치로 역조회해 매칭한다 ('초대' -> '모바일초대장' -> mobile-invitation)", async () => {
@@ -1719,8 +1721,7 @@ describe("product", () => {
 
       const result = await searchProductsService("돌잔");
 
-      expect(result).toHaveLength(1);
-      expect(result[0].subCategory).toBe("first-birthday");
+      expect(result).toMatchObject([{ subCategory: "first-birthday" }]);
     });
 
     it("검색어 1글자는 title regex만 적용하고 라벨 역조회는 건너뛴다", async () => {
@@ -1796,8 +1797,7 @@ describe("product", () => {
 
       const result = await searchProductsService("청첩장", userId);
 
-      expect(result).toHaveLength(1);
-      expect(result[0].isLiked).toBe(true);
+      expect(result).toMatchObject([{ isLiked: true }]);
     });
   });
 });

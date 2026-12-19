@@ -25,7 +25,7 @@ const MobileInvitation = ({
   features,
   theme,
 }: MobileInvitationProps) => {
-  const [cover, divider, footer] = content.thumbnailImages;
+  const [cover = "", divider = "", footer = ""] = content.thumbnailImages;
   return (
     <MobileInvitationLayout
       theme={theme}

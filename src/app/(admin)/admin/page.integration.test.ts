@@ -14,7 +14,7 @@
 // 않는지"(01_ui_flow.md §6 "순차 await, Promise.all 아님" 계약)만 회귀 확인한다
 // — route.integration.test.ts가 requireAuth를 partial mock으로 대체하는 것과
 // 같은 원리(세션/쿠키/JWT 발급 자체는 이 페이지의 검증 대상이 아니다).
-import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
+import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import { Children, isValidElement } from "react";
 import type { ComponentType, ReactNode } from "react";
 import mongoose from "mongoose";
@@ -79,15 +79,21 @@ const findProps = <Props>(
     return findProps(child.props.children, component);
   });
 
-const readDashboard = (element: ReactNode) => ({
-  cardValues: Object.fromEntries(
-    findProps(element, DashboardStatCard).map(({ title, value }) => [
-      title,
-      value,
-    ]),
-  ),
-  recentOrders: findProps(element, RecentOrdersCard)[0].orders,
-});
+const readDashboard = (element: ReactNode) => {
+  const cards = findProps(element, RecentOrdersCard);
+  expect(cards).toHaveLength(1);
+  const [card] = cards;
+  assert.isDefined(card);
+  return {
+    cardValues: Object.fromEntries(
+      findProps(element, DashboardStatCard).map(({ title, value }) => [
+        title,
+        value,
+      ]),
+    ),
+    recentOrders: card.orders,
+  };
+};
 
 describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
   beforeEach(async () => {
@@ -137,8 +143,7 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
       "결제 주문": "1",
       "활동 회원": "1",
     });
-    expect(recentOrders).toHaveLength(1);
-    expect(recentOrders[0].merchantUid).toBe(order.merchantUid);
+    expect(recentOrders).toMatchObject([{ merchantUid: order.merchantUid }]);
   });
 
   it("빈 DB 상태(상태 C+D — 머지 직후 실제로 보게 될 화면, 01_ui_flow.md §5.1): 주문/상품/회원이 0건이어도 에러 없이 전 지표가 0·최근 주문은 빈 배열로 전달된다", async () => {

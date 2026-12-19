@@ -33,7 +33,7 @@ describe("SettingsTabs", () => {
     const user = userEvent.setup();
     render(<SettingsTabs />);
 
-    const [, maintenanceMode] = screen.getAllByRole("switch");
+    const maintenanceMode = screen.getByRole("switch", { checked: false });
     await user.click(maintenanceMode);
 
     expect(maintenanceMode).toHaveAttribute("aria-checked", "true");

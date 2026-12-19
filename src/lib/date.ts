@@ -79,9 +79,9 @@ const formatDate = (date: string | Date, type: DateFormat) => {
     case "text":
       return `${year}년 ${month}월 ${dayDate}일`;
     case "weekdayKr":
-      return weekdaysKr[day];
+      return weekdaysKr[day] ?? "";
     case "weekdayEng":
-      return weekdaysEng[day];
+      return weekdaysEng[day] ?? "";
     case "default":
     default:
       return `${year}-${month}-${dayDate}`;

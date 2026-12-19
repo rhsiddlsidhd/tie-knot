@@ -268,9 +268,9 @@ describe("review", () => {
         viewerUserId: author._id.toString(),
       });
 
-      expect(page.items).toHaveLength(1);
-      expect(page.items[0].authorName).toBe("김*준");
-      expect(page.items[0].isOwner).toBe(true);
+      expect(page.items).toMatchObject([
+        { authorName: "김*준", isOwner: true },
+      ]);
     });
 
     it("RATING_HIGH 정렬은 평점 높은 순으로 반환한다", async () => {

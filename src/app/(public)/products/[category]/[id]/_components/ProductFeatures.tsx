@@ -28,7 +28,7 @@ interface ProductFeaturesProps {
 }
 
 const ProductFeatures = ({ options, images }: ProductFeaturesProps) => {
-  const icons = [Check, Palette, Type, Settings];
+  const icons = [Check, Palette, Type, Settings] as const;
   const [isExpanded, setIsExpanded] = useState(false);
   const visibleImages = images.slice(0, VISIBLE_IMAGE_COUNT);
   const restImages = images.slice(VISIBLE_IMAGE_COUNT);
@@ -46,7 +46,7 @@ const ProductFeatures = ({ options, images }: ProductFeaturesProps) => {
             if (feature.label.includes("PDF")) {
               Icon = FileText;
             } else {
-              Icon = icons[index % icons.length];
+              Icon = icons[index % icons.length] ?? icons[0];
             }
             return (
               <Card key={index} className="border-border flex flex-col p-4">

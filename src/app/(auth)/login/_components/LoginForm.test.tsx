@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { assert, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LoginForm } from "./LoginForm";
@@ -14,7 +14,9 @@ describe("LoginForm", () => {
     await user.click(screen.getByRole("button", { name: "로그인" }));
 
     expect(action).toHaveBeenCalledOnce();
-    const formData = action.mock.calls[0][0];
+    const [call] = action.mock.calls;
+    assert.isDefined(call);
+    const [formData] = call;
     expect(formData.get("email")).toBe("a@b.com");
     expect(formData.get("password")).toBe("password1234");
   });

@@ -18,10 +18,7 @@ vi.mock("@/server/data/product", () => ({
   getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
 }));
 
-import { NAVIGATION_BY_TYPE } from "@/domain/navigation";
 import { Header } from "./Header";
-
-const leafItem = NAVIGATION_BY_TYPE.MAIN.links[0];
 
 const guestbookOnlyBook: AvailableSubCategory[] = [
   { category: "guestbook", subCategory: "book" },
@@ -61,8 +58,8 @@ describe("Header", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(
-      within(dialog).getByRole("link", { name: new RegExp(leafItem.label) }),
-    ).toHaveAttribute("href", leafItem.href);
+      within(dialog).getByRole("link", { name: /고객 센터/ }),
+    ).toHaveAttribute("href", "/support");
   });
 
   it("닫기 버튼 클릭 시 Sheet가 닫힌다", async () => {
@@ -102,9 +99,7 @@ describe("Header", () => {
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const dialog = screen.getByRole("dialog");
-    await user.click(
-      within(dialog).getByRole("link", { name: new RegExp(leafItem.label) }),
-    );
+    await user.click(within(dialog).getByRole("link", { name: /고객 센터/ }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

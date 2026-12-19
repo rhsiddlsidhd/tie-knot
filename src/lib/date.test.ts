@@ -52,6 +52,13 @@ describe("formatRelativeTime", () => {
 });
 
 describe("formatKstDate", () => {
+  it.each(["weekdayKr", "weekdayEng"] as const)(
+    "유효하지 않은 날짜의 %s 요일은 빈 문자열로 표시한다",
+    (type) => {
+      expect(formatKstDate("invalid", type)).toBe("");
+    },
+  );
+
   it("UTC 기준 자정 넘어간 시각도 KST 날짜로 포맷한다", () => {
     // UTC 2026-08-19T15:30:00Z = KST 2026-08-20 00:30 — UTC로 포맷하면 8/19로 하루 밀린다.
     const date = new Date("2026-08-19T15:30:00.000Z");

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import "server-only";
 import {
+  assert,
   describe,
   it,
   expect,
@@ -92,11 +93,13 @@ describe("user", () => {
       await requestPasswordResetService(input.email);
 
       expect(sendEmailMock).toHaveBeenCalledOnce();
-      const { path } = sendEmailMock.mock.calls[0][0];
-      expect(path).not.toBe("");
-      expect(
-        path.startsWith("https://tie-knot-pi.vercel.app/change-password?t="),
-      ).toBe(true);
+      expect(sendEmailMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: expect.stringMatching(
+            /^https:\/\/tie-knot-pi\.vercel\.app\/change-password\?t=/,
+          ),
+        }),
+      );
     });
 
     it("등록되지 않은 이메일이면 VALIDATION을 던진다", async () => {
@@ -113,9 +116,13 @@ describe("user", () => {
 
       await requestPasswordResetService(input.email);
 
-      const { path } = sendEmailMock.mock.calls[0][0];
-      expect(path.startsWith("http://localhost:3000/change-password?t=")).toBe(
-        true,
+      expect(sendEmailMock).toHaveBeenCalledOnce();
+      expect(sendEmailMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: expect.stringMatching(
+            /^http:\/\/localhost:3000\/change-password\?t=/,
+          ),
+        }),
       );
     });
 
@@ -512,8 +519,7 @@ describe("user", () => {
         page: 2,
       });
 
-      expect(secondPage.items).toHaveLength(1);
-      expect(secondPage.items[0].role).toBe("USER");
+      expect(secondPage.items).toMatchObject([{ role: "USER" }]);
     });
 
     it("활동 사용자와 탈퇴 사용자를 모두 포함한다(deletedAt으로 제외하지 않는다)", async () => {
@@ -638,9 +644,12 @@ describe("user", () => {
 
       const result = await getAdminUsersPageService({});
 
-      expect(result.items[0]).not.toHaveProperty("password");
-      expect(result.items[0]).not.toHaveProperty("phone");
-      expect(Object.keys(result.items[0]).sort()).toEqual(
+      expect(result.items).toHaveLength(1);
+      const [user] = result.items;
+      assert.isDefined(user);
+      expect(user).not.toHaveProperty("password");
+      expect(user).not.toHaveProperty("phone");
+      expect(Object.keys(user).sort()).toEqual(
         ["createdAt", "deletedAt", "email", "id", "name", "role"].sort(),
       );
     });

@@ -21,13 +21,14 @@ import { DemoGuestbookSection } from "./DemoGuestbookSection";
 // jsdom-polyfill.ts의 IntersectionObserverMock은 콜백을 저장하지 않는 no-op이라
 // 교차 발생을 재현할 수 없다 — 이 파일에서만 콜백을 캡처하는 mock으로 교체한다
 // (GuestbookSection.integration.test.tsx와 동일한 패턴).
-let latestIntersectionCallback: IntersectionObserverCallback | null = null;
+type IntersectionEntries = Pick<IntersectionObserverEntry, "isIntersecting">[];
+type IntersectionCallback = (entries: IntersectionEntries) => void;
+let latestIntersectionCallback: IntersectionCallback | null = null;
 let observedCount = 0;
 let isObserving = false;
-const nativeIntersectionObserver = globalThis.IntersectionObserver;
 
 class CapturingIntersectionObserverMock {
-  constructor(callback: IntersectionObserverCallback) {
+  constructor(callback: IntersectionCallback) {
     latestIntersectionCallback = callback;
   }
   observe() {
@@ -43,14 +44,13 @@ class CapturingIntersectionObserverMock {
   }
 }
 
-const intersect = async () => {
+const intersect = async (
+  entries: IntersectionEntries = [{ isIntersecting: true }],
+) => {
   const callback = latestIntersectionCallback;
   assert.exists(callback);
   await act(async () => {
-    callback(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as IntersectionObserver,
-    );
+    callback(entries);
   });
 };
 
@@ -69,16 +69,21 @@ beforeEach(() => {
   latestIntersectionCallback = null;
   observedCount = 0;
   isObserving = false;
-  globalThis.IntersectionObserver =
-    CapturingIntersectionObserverMock as unknown as typeof IntersectionObserver;
+  vi.stubGlobal("IntersectionObserver", CapturingIntersectionObserverMock);
   testStore = createAppStore();
 });
 
 afterEach(() => {
-  globalThis.IntersectionObserver = nativeIntersectionObserver;
+  vi.unstubAllGlobals();
 });
 
 describe("DemoGuestbookSection", () => {
+  it("교차 관찰 결과가 비어 있으면 다음 페이지를 표시하지 않는다", async () => {
+    renderDemoSection();
+    await intersect([]);
+    expect(screen.getAllByRole("listitem")).toHaveLength(10);
+  });
+
   it("첫 페이지(10개) 목데이터를 렌더링한다", () => {
     renderDemoSection();
 
@@ -138,7 +143,7 @@ describe("DemoGuestbookSection", () => {
     expect(modalState.guestbookModalIsOpen).toBe(true);
     expect(modalState.guestbookModalType).toBe("DELETE_GUESTBOOK");
     expect(modalState.payload).toMatchObject({
-      id: initialGuestbookDemoState.entries[0].id,
+      id: "demo-24",
       publicKey: "sample",
     });
   });

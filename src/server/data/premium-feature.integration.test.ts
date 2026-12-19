@@ -66,8 +66,10 @@ describe("premiumFeature", () => {
 
       expect(result).toHaveLength(2);
       expect(result.map((f) => f.code).sort()).toEqual(["GUESTBOOK", "MAP"]);
-      expect(typeof result[0]._id).toBe("string");
-      expect(typeof result[0].createdAt).toBe("string");
+      for (const feature of result) {
+        expect(typeof feature._id).toBe("string");
+        expect(typeof feature.createdAt).toBe("string");
+      }
     });
 
     it("description이 없으면 빈 문자열로 매핑한다", async () => {
@@ -79,7 +81,7 @@ describe("premiumFeature", () => {
 
       const result = await getAllPremiumFeatureService();
 
-      expect(result[0].description).toBe("");
+      expect(result).toMatchObject([{ description: "" }]);
     });
   });
 
@@ -104,8 +106,7 @@ describe("premiumFeature", () => {
 
       const result = await getPremiumFeatureService([String(created._id)]);
 
-      expect(result).toHaveLength(1);
-      expect(result[0].code).toBe(created.code);
+      expect(result).toMatchObject([{ code: created.code }]);
     });
   });
 

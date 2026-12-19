@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { assert, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -39,7 +39,7 @@ describe("DeleteGuestbookForm (프레젠테이션)", () => {
   });
 
   it("비밀번호와 hidden guestbookId/publicKey를 FormData에 담아 action을 호출한다", async () => {
-    const action = vi.fn();
+    const action = vi.fn<(formData: FormData) => void>();
     const user = userEvent.setup();
     renderForm({
       action,
@@ -51,7 +51,9 @@ describe("DeleteGuestbookForm (프레젠테이션)", () => {
     await user.click(screen.getByRole("button", { name: "전송" }));
 
     expect(action).toHaveBeenCalledTimes(1);
-    const formData = action.mock.calls[0][0] as FormData;
+    const [call] = action.mock.calls;
+    assert.isDefined(call);
+    const [formData] = call;
     expect(formData.get("password")).toBe("1234");
     expect(formData.get("guestbookId")).toBe("entry-42");
     expect(formData.get("publicKey")).toBe("invitation-key");

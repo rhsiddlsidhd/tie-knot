@@ -5,7 +5,7 @@ import { verifySession } from "@/server/data/auth";
 import { getDashboardStatsService } from "@/server/data/dashboard";
 import { DashboardStatCard } from "./_components/DashboardStatCard";
 import { RecentOrdersCard } from "./_components/RecentOrdersCard";
-import { NAVIGATION_LABEL_BY_HREF } from "@/domain/navigation";
+import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { formatSignedPercent } from "./_utils/percent";
@@ -26,7 +26,7 @@ export default async function AdminDashboard() {
 
   return (
     <ListPage
-      title={NAVIGATION_LABEL_BY_HREF[ROUTES.admin.dashboard]}
+      title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.dashboard]}
       description="모바일 청첩장 관리자 대시보드에 오신 것을 환영합니다."
     >
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

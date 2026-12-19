@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { assert, describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import type { createReviewAction } from "@/server/actions/create-review-action";
+
 const actions = vi.hoisted(() => ({
-  createReviewAction: vi.fn(),
+  createReviewAction: vi.fn<typeof createReviewAction>(),
   updateReviewAction: vi.fn(),
   deleteReviewAction: vi.fn(),
 }));
@@ -96,7 +98,9 @@ describe("ReviewFormDialog", () => {
     await user.click(screen.getByRole("button", { name: "등록하기" }));
 
     expect(actions.createReviewAction).toHaveBeenCalledTimes(1);
-    const [, formData] = actions.createReviewAction.mock.calls[0];
+    const [call] = actions.createReviewAction.mock.calls;
+    assert.isDefined(call);
+    const [, formData] = call;
     expect(formData.get("orderId")).toBe("order-1");
     expect(formData.get("rating")).toBe("5");
     expect(formData.get("content")).toBe("만족스러운 상품이었습니다.");
