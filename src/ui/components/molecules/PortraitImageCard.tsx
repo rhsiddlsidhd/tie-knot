@@ -38,7 +38,7 @@ const PortraitImageCard = ({
           src={src}
           alt={alt}
           sizes={sizes}
-          loading={loading}
+          {...(loading !== undefined ? { loading } : {})}
           zoomOnHover={zoomOnHover}
         />
       </CardContent>

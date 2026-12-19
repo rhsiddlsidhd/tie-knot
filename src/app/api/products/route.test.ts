@@ -29,11 +29,9 @@ describe("GET /api/products", () => {
 
     expect(res.status).toBe(200);
     expect(body).toEqual({ success: true, data: emptyPage });
-    expect(getPublicProductsPageService).toHaveBeenCalledWith({
-      category: undefined,
-      subCategory: undefined,
-      cursor: undefined,
-    });
+    expect(vi.mocked(getPublicProductsPageService).mock.calls[0]).toStrictEqual(
+      [{}],
+    );
   });
 
   it("category·subCategory·cursor를 정규화해 서비스에 전달한다", async () => {
@@ -56,11 +54,9 @@ describe("GET /api/products", () => {
 
     await GET(buildRequest("?category=&subCategory=&cursor="));
 
-    expect(getPublicProductsPageService).toHaveBeenCalledWith({
-      category: undefined,
-      subCategory: undefined,
-      cursor: undefined,
-    });
+    expect(vi.mocked(getPublicProductsPageService).mock.calls[0]).toStrictEqual(
+      [{}],
+    );
   });
 
   it("허용되지 않은 category면 400 VALIDATION을 리턴하고 서비스는 호출되지 않는다", async () => {

@@ -55,9 +55,12 @@ const createProductAction = async (
   }
 
   try {
+    const previewUrl = formData.get("previewUrl");
     await createProductWorkflow({
       ...parsed.data,
-      previewUrl: (formData.get("previewUrl") as string) || undefined,
+      ...(typeof previewUrl === "string" && previewUrl !== ""
+        ? { previewUrl }
+        : {}),
     });
 
     revalidatePath(ROUTES.admin.products.root);

@@ -51,7 +51,7 @@ const SidebarPanel = ({
         <SidebarNavigationMenu
           type={navigationType}
           pathname={pathname}
-          onNavigate={onNavigate}
+          {...(onNavigate !== undefined ? { onNavigate } : {})}
         />
       </div>
 

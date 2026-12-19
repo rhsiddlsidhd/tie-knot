@@ -63,7 +63,7 @@ const ImageField = ({
               key={item.id}
               id={item.id}
               preview={item.preview}
-              sizes={sizes}
+              {...(sizes !== undefined ? { sizes } : {})}
               onRemove={onRemove}
             />
           ))}

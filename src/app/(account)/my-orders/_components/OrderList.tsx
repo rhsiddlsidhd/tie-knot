@@ -45,13 +45,13 @@ const buildKey = ({
   return query ? `/api/orders?${query}` : "/api/orders";
 };
 
-const OrderList = ({ firstPage, status, category }: OrderListProps) => {
+const OrderList = ({ firstPage, ...filters }: OrderListProps) => {
   const { data, error, size, setSize, isValidating, mutate } =
     useSWRInfinite<OrderListPage>(
       (pageIndex, previousPage: OrderListPage | null) => {
-        if (pageIndex === 0) return buildKey({ status, category });
+        if (pageIndex === 0) return buildKey(filters);
         if (!previousPage?.nextCursor) return null;
-        return buildKey({ status, category, cursor: previousPage.nextCursor });
+        return buildKey({ ...filters, cursor: previousPage.nextCursor });
       },
       fetcher,
       {
@@ -64,7 +64,7 @@ const OrderList = ({ firstPage, status, category }: OrderListProps) => {
   const pages = data ?? [firstPage];
   const orders = pages.flatMap((page) => page.items);
   const hasMore = Boolean(pages.at(-1)?.nextCursor);
-  const isFiltered = Boolean(status || category);
+  const isFiltered = Boolean(filters.status || filters.category);
 
   if (orders.length === 0) {
     return (

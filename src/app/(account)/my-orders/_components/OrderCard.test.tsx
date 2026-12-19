@@ -61,7 +61,12 @@ const createDeferred = <T,>() => {
 // 주문 메뉴를 열고 "주문 취소"를 골라 확인창까지 진행한다.
 const openCancelConfirm = async (onOrderChanged?: () => void) => {
   const user = userEvent.setup();
-  render(<OrderCard order={buildOrder()} onOrderChanged={onOrderChanged} />);
+  render(
+    <OrderCard
+      order={buildOrder()}
+      {...(onOrderChanged !== undefined ? { onOrderChanged } : {})}
+    />,
+  );
 
   await user.click(screen.getByRole("button", { name: "주문 메뉴" }));
   await user.click(screen.getByRole("menuitem", { name: "주문 취소" }));

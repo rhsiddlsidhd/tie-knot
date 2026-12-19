@@ -45,7 +45,7 @@ class AppError extends Error {
     super(message);
     this.name = "AppError";
     this.category = category;
-    this.fieldErrors = fieldErrors;
+    if (fieldErrors !== undefined) this.fieldErrors = fieldErrors;
     Object.setPrototypeOf(this, AppError.prototype);
   }
 }

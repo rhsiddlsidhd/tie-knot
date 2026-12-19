@@ -151,10 +151,9 @@ describe("상품 상세 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getProductReviewsPageServiceMock).toHaveBeenCalledWith({
+    expect(getProductReviewsPageServiceMock.mock.calls[0]?.[0]).toStrictEqual({
       productId: "product-1",
       sort: "LATEST",
-      cursor: undefined,
       viewerUserId: "user-1",
     });
   });
@@ -167,9 +166,10 @@ describe("상품 상세 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getProductReviewsPageServiceMock).toHaveBeenCalledWith(
-      expect.objectContaining({ viewerUserId: undefined }),
-    );
+    expect(getProductReviewsPageServiceMock.mock.calls[0]?.[0]).toStrictEqual({
+      productId: "product-1",
+      sort: "LATEST",
+    });
   });
 
   it("searchParams의 sort/reviewCursor를 검증해 리뷰 조회에 그대로 전달한다", async () => {

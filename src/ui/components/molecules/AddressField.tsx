@@ -10,8 +10,9 @@ interface AddressFieldProps {
   onSearch: () => void;
   name: string;
   label?: string;
-  error?: string;
-  addressDetailError?: string;
+  // 폼에서 해당 필드의 검증 오류가 없으면 undefined를 전달한다.
+  error?: string | undefined;
+  addressDetailError?: string | undefined;
   required?: boolean;
   defaultValue?: string;
   addressDetailDefaultValue?: string;

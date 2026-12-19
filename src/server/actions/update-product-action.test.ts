@@ -40,6 +40,13 @@ describe("updateProductAction", () => {
     vi.clearAllMocks();
   });
 
+  it("미리보기 입력이 없으면 기존 URL을 지우는 값을 전달하지 않는다", async () => {
+    await updateProductAction("product-1", null, buildFormData());
+    expect(
+      vi.mocked(updateProductWorkflow).mock.calls[0]?.[1],
+    ).not.toHaveProperty("currentPreviewUrl");
+  });
+
   it("수정 성공 시 상세·목록과 홈을 재검증한다", async () => {
     const result = await updateProductAction(
       "product-1",

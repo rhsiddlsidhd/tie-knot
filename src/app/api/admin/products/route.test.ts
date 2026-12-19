@@ -68,14 +68,16 @@ describe("GET /api/admin/products", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(getAdminProductsPageService).toHaveBeenCalledWith({
-      page: 2,
-      limit: 25,
-      q: "card",
-      sort: "price",
-      direction: "asc",
-      softDeleted: true,
-    });
+    expect(vi.mocked(getAdminProductsPageService).mock.calls[0]).toStrictEqual([
+      {
+        page: 2,
+        limit: 25,
+        q: "card",
+        sort: "price",
+        direction: "asc",
+        softDeleted: true,
+      },
+    ]);
   });
 
   it("status·type 파라미터를 서비스에 그대로 전달한다", async () => {

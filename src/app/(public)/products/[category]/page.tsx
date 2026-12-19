@@ -69,7 +69,9 @@ export default async function ProductsPage({
 
   const firstPage = await getPublicProductsPageService({
     category,
-    subCategory: initialSubCategory === "all" ? undefined : initialSubCategory,
+    ...(initialSubCategory === "all"
+      ? {}
+      : { subCategory: initialSubCategory }),
   });
 
   const currentCategoryLabel = PRODUCT_CATEGORY_LABELS[category];

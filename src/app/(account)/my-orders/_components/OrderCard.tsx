@@ -196,7 +196,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
                 key={order.review?.id ?? "new"}
                 orderId={order._id}
                 review={order.review}
-                onOrderChanged={onOrderChanged}
+                {...(onOrderChanged !== undefined ? { onOrderChanged } : {})}
               />
             )}
             {isAbandonedPending && <PaymentButton order={order} />}
@@ -256,11 +256,11 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
         {needsCustomerInput && (
           <PendingCoupleInfoBanner
             orderId={order._id}
-            daysLeft={
-              order.confirmedAt
-                ? getMobileInvitationInputDaysLeft(order.confirmedAt)
-                : undefined
-            }
+            {...(order.confirmedAt
+              ? {
+                  daysLeft: getMobileInvitationInputDaysLeft(order.confirmedAt),
+                }
+              : {})}
           />
         )}
 

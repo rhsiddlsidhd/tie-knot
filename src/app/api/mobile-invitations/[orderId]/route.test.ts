@@ -84,5 +84,6 @@ describe("GET /api/mobile-invitations/[orderId]", () => {
 
     expect(body.success).toBe(true);
     expect(body.data.theme).toBe("blossom");
+    expect(body.data).not.toHaveProperty("subwayStation");
   });
 });

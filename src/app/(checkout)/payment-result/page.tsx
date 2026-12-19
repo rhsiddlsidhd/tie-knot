@@ -12,7 +12,7 @@ export default async function PaymentResultPage({
     <div className="container mx-auto flex min-h-[60vh] items-center px-4 py-12">
       <Card className="mx-auto w-full max-w-lg">
         <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
-          <PaymentResult paymentId={paymentId} />
+          <PaymentResult {...(paymentId !== undefined ? { paymentId } : {})} />
         </CardContent>
       </Card>
     </div>

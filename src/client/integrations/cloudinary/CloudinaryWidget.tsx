@@ -121,7 +121,7 @@ const CloudinaryWidget = ({
     <CldUploadWidget
       config={cloudConfig}
       options={widgetOptions}
-      onError={onError}
+      {...(onError !== undefined ? { onError } : {})}
       onSuccess={(result: CloudinaryUploadWidgetResults) => {
         if (
           typeof result.info === "object" &&

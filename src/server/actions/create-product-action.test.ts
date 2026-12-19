@@ -46,6 +46,9 @@ describe("createProductAction", () => {
     const result = await createProductAction(null, buildFormData());
 
     expect(createProductWorkflow).toHaveBeenCalledOnce();
+    expect(
+      vi.mocked(createProductWorkflow).mock.calls[0]?.[0],
+    ).not.toHaveProperty("previewUrl");
     // 새 상품이 첫 공개 상품이면 그 서브카테고리가 비로소 가용해진다 — 홈의
     // 카테고리 둘러보기가 ISR 주기를 기다리지 않고 바로 반영되어야 한다.
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);

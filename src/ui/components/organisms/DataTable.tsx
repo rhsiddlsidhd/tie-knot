@@ -24,11 +24,12 @@ interface DataTableColumn<S extends string> {
 // 서버 페이지네이션 목록의 controlled state다. useOffsetList의 반환값을 그대로 넘길 수 있게
 // 필요한 필드만 구조적으로 정의한다 — 골격은 이 값이 URL이나 SWR에서 왔는지 모른다.
 interface DataTableList<T, S extends string> {
-  items?: readonly T[];
+  // SWR에서 아직 받지 않은 목록과 발생하지 않은 오류는 undefined다.
+  items?: readonly T[] | undefined;
   pageInfo: { total: number; totalPages: number } | null;
   isLoading: boolean;
   isValidating: boolean;
-  error?: { message: string };
+  error?: { message: string } | undefined;
   mutate: () => unknown;
   page: number;
   q: string;
@@ -85,7 +86,9 @@ const DataTable = <T, S extends string>({
             value={list.q}
             onSearch={list.setSearch}
             label={search.label}
-            placeholder={search.placeholder}
+            {...(search.placeholder !== undefined
+              ? { placeholder: search.placeholder }
+              : {})}
           />
         </div>
       </div>
@@ -100,7 +103,9 @@ const DataTable = <T, S extends string>({
                 sortKey={column.sort}
                 sortState={list.sortState}
                 onSort={list.toggleSort}
-                className={column.className}
+                {...(column.className !== undefined
+                  ? { className: column.className }
+                  : {})}
               />
             ))}
           </TableRow>
@@ -113,7 +118,7 @@ const DataTable = <T, S extends string>({
         >
           <TableQueryState
             columnsCount={columns.length}
-            error={list.error}
+            {...(list.error !== undefined ? { error: list.error } : {})}
             isLoading={isLoading}
             hasItems={hasItems}
             emptyDescription={

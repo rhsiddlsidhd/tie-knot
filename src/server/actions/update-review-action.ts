@@ -1,6 +1,7 @@
 "use server";
 
 import "server-only";
+import { definedFields } from "@/lib/defined-fields";
 import type { ApiResponse } from "@/domain/error";
 import { updateReviewSchema } from "@/domain/schemas/review";
 import { updateReviewForCurrentUserService } from "@/server/data/review";
@@ -37,7 +38,11 @@ const updateReviewAction = async (
   }
 
   try {
-    await updateReviewForCurrentUserService(parsed.data);
+    const { reviewId, ...changes } = parsed.data;
+    await updateReviewForCurrentUserService({
+      reviewId,
+      ...definedFields(changes),
+    });
 
     revalidatePath(ROUTES.myOrders.root);
 

@@ -68,7 +68,8 @@ const PaymentMethodSelector = ({
   error,
 }: {
   step: number;
-  error?: string;
+  // 폼에서 해당 필드의 검증 오류가 없으면 undefined를 전달한다.
+  error?: string | undefined;
 }) => {
   return (
     <Card className="border-border">

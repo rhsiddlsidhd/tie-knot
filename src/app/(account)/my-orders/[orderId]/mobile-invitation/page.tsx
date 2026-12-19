@@ -20,7 +20,7 @@ export default async function Page({
     <main>
       <MobileInvitationStatusControls
         orderId={orderId}
-        status={invitation?.status}
+        {...(invitation ? { status: invitation.status } : {})}
       />
       <MobileInvitationForm />
     </main>

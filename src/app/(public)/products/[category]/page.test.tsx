@@ -59,7 +59,7 @@ const emptyPage: PublicProductListPage = { items: [], nextCursor: null };
 
 const buildParams = (category: string) => Promise.resolve({ category });
 const buildSearchParams = (subCategory?: string | string[]) =>
-  Promise.resolve({ subCategory });
+  Promise.resolve(subCategory !== undefined ? { subCategory } : {});
 
 const buildAvailable = (
   category: ProductCategory,
@@ -123,9 +123,8 @@ describe("상품 카테고리 목록 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getPublicProductsPageServiceMock).toHaveBeenCalledWith({
+    expect(getPublicProductsPageServiceMock.mock.calls[0]?.[0]).toStrictEqual({
       category: "mobile-invitation",
-      subCategory: undefined,
     });
   });
 

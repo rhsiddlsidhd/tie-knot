@@ -57,7 +57,9 @@ const MobileInvitation = ({
           venueName={content.venue}
           address={content.address}
           addressDetail={content.addressDetail}
-          subwayStation={content.subwayStation}
+          {...(content.subwayStation !== undefined
+            ? { subwayStation: content.subwayStation }
+            : {})}
         />
       }
       divider={

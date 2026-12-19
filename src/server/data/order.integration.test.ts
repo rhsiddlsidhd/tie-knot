@@ -29,6 +29,7 @@ import type * as AuthModule from "@/server/data/auth";
 import {
   createOrderService,
   getOrderSeviceByMerchantUid,
+  getOwnedOrderDetail,
   getOrdersPageForUser,
   getAdminOrdersPageService,
   cancelPendingOrderForCurrentUser,
@@ -1290,6 +1291,30 @@ describe("order", () => {
       );
     };
 
+    it("주문 상세에서 미발급 청첩장과 미입금 결제의 선택 필드를 생략한다", async () => {
+      const userId = new mongoose.Types.ObjectId().toString();
+      await createOrderWithVirtualAccount(userId, "PENDING");
+      const order = await OrderModel.findOne({ userId }).orFail();
+      const detail = await getOwnedOrderDetail(order._id.toString(), userId);
+
+      expect.soft(detail.order).not.toHaveProperty("mobileInvitationStatus");
+      expect.soft(detail.order).not.toHaveProperty("mobileInvitationPublicKey");
+      expect(detail.payment).toMatchObject({ status: "PENDING" });
+      expect(detail.payment).not.toHaveProperty("paidAt");
+    });
+
+    it("연결된 상품과 결제가 없으면 목록에서 카테고리와 결제 ID를 생략한다", async () => {
+      const userId = new mongoose.Types.ObjectId().toString();
+      const order = await createOrderService(
+        buildOrderInputForTest({ userId }),
+      );
+      await ProductModel.deleteOne({ _id: order.product.productId });
+      const { items } = await getOrdersPageForUser({ userId });
+      expect(items).toHaveLength(1);
+      expect.soft(items[0]).not.toHaveProperty("paymentId");
+      expect(items[0]?.product).not.toHaveProperty("category");
+    });
+
     it("가상계좌가 발급된 PENDING 주문에는 입금 계좌를 붙인다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
       await createOrderWithVirtualAccount(userId, "PENDING");
@@ -1314,7 +1339,8 @@ describe("order", () => {
 
         const result = await getOrdersPageForUser({ userId });
 
-        expect(result.items).toMatchObject([{ virtualAccount: undefined }]);
+        expect(result.items).toHaveLength(1);
+        expect(result.items[0]).not.toHaveProperty("virtualAccount");
       },
     );
   });

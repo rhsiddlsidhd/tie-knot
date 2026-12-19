@@ -1,3 +1,4 @@
+import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
 import { routeSuccess, routeError } from "@/server/http/response";
@@ -25,7 +26,7 @@ const GET = async (
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }
 
-    const page = await getPublicProductsPageService(parsed.data);
+    const page = await getPublicProductsPageService(definedFields(parsed.data));
 
     return routeSuccess(page);
   } catch (error) {

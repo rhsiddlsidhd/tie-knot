@@ -42,7 +42,6 @@ describe("routeError", () => {
       error: {
         category: "NOT_FOUND",
         message: "상품을 찾을 수 없습니다",
-        fieldErrors: undefined,
       },
     });
   });
@@ -64,6 +63,11 @@ describe("routeError", () => {
 describe("actionError", () => {
   beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("필드 오류가 없으면 Action 오류에서 fieldErrors를 생략한다", () => {
+    const result = actionError(new AppError("NOT_FOUND", "주문이 없습니다."));
+    expect(result.error).not.toHaveProperty("fieldErrors");
   });
 
   it("AppError를 { success:false, error: ErrorPayload }로 번역한다", () => {

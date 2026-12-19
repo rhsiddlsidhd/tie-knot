@@ -13,8 +13,9 @@ interface BankAccountInfo {
 interface BankFieldProps {
   id: string;
   label?: string;
-  defaultBankName?: string;
-  defaultAccountNumber?: string;
+  // 저장된 계좌 정보가 없는 폼은 두 초기값에 undefined를 전달한다.
+  defaultBankName?: string | undefined;
+  defaultAccountNumber?: string | undefined;
   error?: string;
   required?: boolean;
   options?: SelectOption[];
@@ -68,7 +69,7 @@ const BankField = ({
           }
           placeholder="은행 선택"
           options={options}
-          required={required}
+          {...(required !== undefined ? { required } : {})}
           aria-invalid={!!error}
         />
         <Input

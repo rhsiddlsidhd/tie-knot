@@ -918,9 +918,16 @@ const updateProductWorkflow = async (
   data: ProductUploadInput,
 ): Promise<ProductJson> => {
   await requireAdmin();
+  const {
+    featureIds,
+    currentPreviewUrl,
+    previewUrl = currentPreviewUrl,
+    ...fields
+  } = data;
   const updated = await updateProductService(productId, {
-    ...data,
-    previewUrl: data.previewUrl ?? data.currentPreviewUrl,
+    ...fields,
+    ...(featureIds !== undefined ? { featureIds } : {}),
+    ...(previewUrl !== undefined ? { previewUrl } : {}),
   });
   if (!updated) {
     throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");

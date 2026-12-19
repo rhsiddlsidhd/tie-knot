@@ -42,9 +42,9 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
           <DateField
             id="weddingDate"
             name="wedding_date"
-            defaultValue={
-              data?.weddingDate ? new Date(data.weddingDate) : undefined
-            }
+            {...(data?.weddingDate
+              ? { defaultValue: new Date(data.weddingDate) }
+              : {})}
             required
           >
             결혼식 날짜
@@ -82,8 +82,12 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
           onSearch={handleDaumAddressPopup}
           required
           name="venue"
-          defaultValue={data?.address}
-          addressDetailDefaultValue={data?.addressDetail}
+          {...(data
+            ? {
+                defaultValue: data.address,
+                addressDetailDefaultValue: data.addressDetail,
+              }
+            : {})}
         />
 
         {/* 인근 지하철 역 */}
@@ -91,7 +95,9 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
           id="subwayStation"
           name="subway_station"
           placeholder="지하철역 검색"
-          defaultValue={data?.subwayStation}
+          {...(data?.subwayStation !== undefined
+            ? { defaultValue: data.subwayStation }
+            : {})}
           options={subwayStations ?? []}
         >
           인근 지하철 역
@@ -103,7 +109,7 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
           name={"guestbook_enabled"}
           label="방명록 사용"
           description="하객들이 축하 메시지를 남길 수 있습니다."
-          defaultChecked={data?.guestbookEnabled}
+          {...(data ? { defaultChecked: data.guestbookEnabled } : {})}
         />
       </CardContent>
     </Card>

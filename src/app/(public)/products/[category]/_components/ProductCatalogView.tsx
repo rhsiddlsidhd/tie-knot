@@ -53,9 +53,9 @@ const ProductCatalogViewBody = ({
       {/* Product Grid */}
       <ProductGrid
         data={visibleProducts.map(getProductCardData)}
-        onReset={
-          products.length ? () => dispatch({ type: "RESET_ALL" }) : undefined
-        }
+        {...(products.length
+          ? { onReset: () => dispatch({ type: "RESET_ALL" }) }
+          : {})}
       />
 
       {/* 더보기 자동 로드 트리거 — 목록 하단에 닿으면 IntersectionObserver가 다음

@@ -34,8 +34,8 @@ const GET = async (
 
     const auth = await getAuth();
     const page = await getGuestbookService(publicKey, {
-      cursor,
-      viewerUserId: auth?.userId,
+      ...(cursor !== undefined ? { cursor } : {}),
+      ...(auth ? { viewerUserId: auth.userId } : {}),
     });
     return routeSuccess(toGuestbookListResponse(page));
   } catch (e) {

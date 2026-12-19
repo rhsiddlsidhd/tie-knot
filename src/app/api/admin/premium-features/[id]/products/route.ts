@@ -1,3 +1,4 @@
+import { definedFields } from "@/lib/defined-fields";
 import mongoose from "mongoose";
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
@@ -42,7 +43,7 @@ const GET = async (
     return routeSuccess(
       await getFeatureProductBindingsPageService({
         featureId: id,
-        ...parsed.data,
+        ...definedFields(parsed.data),
       }),
     );
   } catch (error) {

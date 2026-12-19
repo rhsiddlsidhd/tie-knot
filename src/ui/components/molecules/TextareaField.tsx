@@ -6,7 +6,8 @@ interface TextareaFieldProps extends React.ComponentProps<typeof Textarea> {
   id: string;
   name: string;
   label: React.ReactNode;
-  error?: string;
+  // 폼에서 해당 필드의 검증 오류가 없으면 undefined를 전달한다.
+  error?: string | undefined;
 }
 
 /** 라벨과 오류 UI를 포함한 범용 textarea 필드다. */

@@ -40,17 +40,18 @@ const ProductCatalog = ({
   availableSubCategories,
   initialSubCategory,
 }: ProductCatalogProps) => {
-  const subCategory =
-    initialSubCategory === "all" ? undefined : initialSubCategory;
+  const filters =
+    initialSubCategory === "all"
+      ? { category }
+      : { category, subCategory: initialSubCategory };
 
   const { data, size, setSize, isValidating } =
     useSWRInfinite<PublicProductListPage>(
       (pageIndex, previousPage: PublicProductListPage | null) => {
-        if (pageIndex === 0) return buildKey({ category, subCategory });
+        if (pageIndex === 0) return buildKey(filters);
         if (!previousPage?.nextCursor) return null;
         return buildKey({
-          category,
-          subCategory,
+          ...filters,
           cursor: previousPage.nextCursor,
         });
       },

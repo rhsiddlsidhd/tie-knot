@@ -31,3 +31,16 @@ describe("deleteProductAsset", () => {
     );
   });
 });
+
+it("환경 변수가 없으면 Cloudinary 기본 설정을 undefined로 덮지 않는다", async () => {
+  vi.resetModules();
+  vi.stubEnv("CLOUDINARY_CLOUD_NAME", undefined);
+  vi.stubEnv("CLOUDINARY_API_KEY", undefined);
+  vi.stubEnv("CLOUDINARY_API_SECRET", undefined);
+  try {
+    await import("./delete-product-asset");
+    expect(config.mock.calls.at(-1)?.[0]).toStrictEqual({});
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

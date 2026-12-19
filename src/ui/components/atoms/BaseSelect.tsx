@@ -36,28 +36,16 @@ interface BaseSelectProps {
  */
 const BaseSelect = ({
   id,
-  name,
-  value,
-  defaultValue,
-  onValueChange,
   placeholder = "선택해주세요",
   options,
   className,
   contentClassName,
-  disabled,
-  required,
   "aria-label": ariaLabel,
   "aria-invalid": ariaInvalid,
+  ...selectProps
 }: BaseSelectProps) => {
   return (
-    <Select
-      name={name}
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={onValueChange}
-      disabled={disabled}
-      required={required}
-    >
+    <Select {...selectProps}>
       <SelectTrigger
         id={id}
         aria-label={ariaLabel}

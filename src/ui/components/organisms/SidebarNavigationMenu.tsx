@@ -65,6 +65,7 @@ const SidebarNavigationMenu = ({
   onNavigate?: () => void;
 }) => {
   const { state, isMobile } = useSidebar();
+  const linkProps = onNavigate !== undefined ? { onClick: onNavigate } : {};
   const { groups, links } = NAVIGATION_BY_TYPE[type];
   const activeHref = findActiveHref(pathname, [
     ...groups.flatMap((group) => group.submenu.map((subItem) => subItem.href)),
@@ -112,7 +113,7 @@ const SidebarNavigationMenu = ({
                 tooltip={entry.label}
                 isActive={activeHref === entry.href}
               >
-                <Link href={entry.href} onClick={onNavigate}>
+                <Link href={entry.href} {...linkProps}>
                   <NavigationIcon id={entry.id} />
                   <span>{entry.label}</span>
                 </Link>
@@ -126,7 +127,7 @@ const SidebarNavigationMenu = ({
           <SidebarMenuButton
             type="button"
             isActive={entry.id === activeGroupId}
-            tooltip={isCollapsedRail ? undefined : entry.label}
+            {...(isCollapsedRail ? {} : { tooltip: entry.label })}
             aria-expanded={isCollapsedRail ? undefined : isOpen}
             onClick={isCollapsedRail ? undefined : () => toggleGroup(entry.id)}
           >
@@ -156,7 +157,7 @@ const SidebarNavigationMenu = ({
                     <Link
                       key={subItem.id}
                       href={subItem.href}
-                      onClick={onNavigate}
+                      {...linkProps}
                       className={cn(
                         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground block rounded-sm px-2 py-1.5 text-sm",
                         activeHref === subItem.href &&
@@ -183,7 +184,7 @@ const SidebarNavigationMenu = ({
                       asChild
                       isActive={activeHref === subItem.href}
                     >
-                      <Link href={subItem.href} onClick={onNavigate}>
+                      <Link href={subItem.href} {...linkProps}>
                         {subItem.label}
                       </Link>
                     </SidebarMenuSubButton>

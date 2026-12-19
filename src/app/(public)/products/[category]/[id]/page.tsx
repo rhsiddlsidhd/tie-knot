@@ -83,8 +83,8 @@ export default async function ProductDetailPage({
   const reviews = await getProductReviewsPageService({
     productId: product._id,
     sort,
-    cursor: reviewCursor,
-    viewerUserId: session?.userId,
+    ...(reviewCursor !== undefined ? { cursor: reviewCursor } : {}),
+    ...(session ? { viewerUserId: session.userId } : {}),
   });
 
   return (
