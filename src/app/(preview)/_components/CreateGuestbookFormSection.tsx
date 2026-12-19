@@ -41,7 +41,7 @@ const CreateGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   // 실제 Action과 같은 파싱+검증(parseGuestbookFormData)을 거친 뒤 Context에만
   // 항목을 추가한다.
   const createDemoGuestbook = async (
-    _prev: null,
+    _prev: unknown,
     formData: FormData,
   ): Promise<ApiResponse<{ message: string }>> => {
     const parsed = parseGuestbookFormData(formData);
@@ -71,10 +71,10 @@ const CreateGuestbookFormSection = ({ payload }: { payload: unknown }) => {
     };
   };
 
-  const [state, action, pending] = useActionState<
-    ApiResponse<{ message: string }>,
-    FormData
-  >(isDemo ? createDemoGuestbook : createGuestbookAction, null);
+  const [state, action, pending] = useActionState(
+    isDemo ? createDemoGuestbook : createGuestbookAction,
+    null,
+  );
 
   useEffect(() => {
     if (!state) return;

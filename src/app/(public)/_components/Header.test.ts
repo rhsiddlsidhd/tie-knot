@@ -21,7 +21,7 @@ vi.mock("@/server/data/product", () => ({
 import { NAVIGATION_BY_TYPE } from "@/domain/navigation";
 import { Header } from "./Header";
 
-const leafItem = NAVIGATION_BY_TYPE.MAIN.links[0]!;
+const leafItem = NAVIGATION_BY_TYPE.MAIN.links[0];
 
 const guestbookOnlyBook: AvailableSubCategory[] = [
   { category: "guestbook", subCategory: "book" },

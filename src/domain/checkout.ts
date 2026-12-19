@@ -19,7 +19,7 @@ interface CheckoutItem {
   selectedFeatures: SelectedFeatureInput[];
 }
 
-type CreateOrderResult = {
+interface CreateOrderResult {
   merchantUid: string;
   finalPrice: number;
   payMethod: PayMethod;
@@ -30,6 +30,6 @@ type CreateOrderResult = {
   userId: string;
   productId: string;
   message: string;
-};
+}
 
 export { type CheckoutItem, type CreateOrderResult };

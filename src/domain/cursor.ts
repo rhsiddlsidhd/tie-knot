@@ -1,8 +1,8 @@
 // 커서 기반 목록이 공유하는 페이지 형태와 크기 제한, 복합 정렬 키의 인코딩 규칙이다.
-type CursorPage<T> = {
+interface CursorPage<T> {
   items: T[];
   nextCursor: string | null;
-};
+}
 
 const DEFAULT_PAGE_SIZE = 10;
 const MAX_PAGE_SIZE = 50;
@@ -10,7 +10,7 @@ const MAX_PAGE_SIZE = 50;
 // 커서 기반 페이징의 커서 인코딩 — (생성시각, 문서 ID) 복합 키를 URL에 실을 수 있는
 // 단일 문자열로 바꾼다. base64url이라 쿼리스트링에 그대로 실어도 이스케이프가 필요 없다.
 // btoa/atob를 쓰는 이유: 이 파일이 클라이언트 번들에도 실릴 수 있어 Node 전용 Buffer에 의존하지 않는다.
-type PageCursor = {
+interface PageCursor {
   createdAt: Date;
   id: string;
   // createdAt 외 보조 정렬 키가 필요한 목록(예: 리뷰 평점순)에서만 채운다 — 없으면
@@ -20,7 +20,7 @@ type PageCursor = {
   // isFeatured→priority→createdAt→id)에서만 채운다 — secondary 없이 단독으로는
   // 쓰지 않는다(항상 secondary와 짝으로 채운다).
   tertiary?: number;
-};
+}
 
 // mongoose 없이 순수 정규식으로만 ObjectId 형식을 검증한다(이 파일은 클라이언트
 // 번들에도 실릴 수 있어 mongoose를 import하지 않는다).

@@ -170,7 +170,7 @@ describe("상품 카테고리 목록 페이지", () => {
         },
       ],
       nextCursor: null,
-    } as unknown as PublicProductListPage);
+    });
 
     render(
       await ProductsPage({

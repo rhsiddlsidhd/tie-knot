@@ -67,15 +67,15 @@ describe("(public)/page — 통합(DB~page.tsx 데이터 배선)", () => {
     await createProductService(buildProductInput({ title: "2위" }));
     await createProductService(buildProductInput({ title: "3위" }));
     await createProductService(buildProductInput({ title: "4위" }));
-    const p1 = await ProductModel.findOne({ title: "1위" }).lean();
-    const p2 = await ProductModel.findOne({ title: "2위" }).lean();
-    const p3 = await ProductModel.findOne({ title: "3위" }).lean();
-    const p4 = await ProductModel.findOne({ title: "4위" }).lean();
+    const p1 = await ProductModel.findOne({ title: "1위" }).lean().orFail();
+    const p2 = await ProductModel.findOne({ title: "2위" }).lean().orFail();
+    const p3 = await ProductModel.findOne({ title: "3위" }).lean().orFail();
+    const p4 = await ProductModel.findOne({ title: "4위" }).lean().orFail();
 
-    await likeNTimes(p1!._id.toString(), 4);
-    await likeNTimes(p2!._id.toString(), 3);
-    await likeNTimes(p3!._id.toString(), 2);
-    await likeNTimes(p4!._id.toString(), 1);
+    await likeNTimes(p1._id.toString(), 4);
+    await likeNTimes(p2._id.toString(), 3);
+    await likeNTimes(p3._id.toString(), 2);
+    await likeNTimes(p4._id.toString(), 1);
 
     const products = await loadPopularProducts();
 

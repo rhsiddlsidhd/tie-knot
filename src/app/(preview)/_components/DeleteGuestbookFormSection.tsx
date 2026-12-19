@@ -45,7 +45,7 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   // 실제 Action과 같은 파싱+검증(parseDeleteGuestbookFormData)을 거친 뒤 Context가
   // 들고 있는 해당 항목의 비밀번호를 직접 대조해 제거한다.
   const deleteDemoGuestbook = async (
-    _prev: null,
+    _prev: unknown,
     formData: FormData,
   ): Promise<ApiResponse<{ message: string }>> => {
     const parsed = parseDeleteGuestbookFormData(formData);
@@ -91,10 +91,10 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
     };
   };
 
-  const [state, action, pending] = useActionState<
-    ApiResponse<{ message: string }>,
-    FormData
-  >(isDemo ? deleteDemoGuestbook : deleteGuestbookAction, null);
+  const [state, action, pending] = useActionState(
+    isDemo ? deleteDemoGuestbook : deleteGuestbookAction,
+    null,
+  );
 
   useEffect(() => {
     if (!state) return;

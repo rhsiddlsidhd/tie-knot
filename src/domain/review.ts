@@ -35,14 +35,14 @@ interface ReviewJson {
 type ReviewListPage = CursorPage<ReviewJson>;
 
 // 어드민 리뷰 관리 목록 한 행 — 모더레이션 목적이라 작성자명은 마스킹하지 않는다.
-type AdminReviewListItem = {
+interface AdminReviewListItem {
   id: string;
   productTitle: string;
   authorName: string;
   rating: number;
   content: string;
   createdAt: Date;
-};
+}
 
 const ADMIN_REVIEW_SORT_KEYS = ["createdAt", "rating"] as const;
 type AdminReviewSortKey = (typeof ADMIN_REVIEW_SORT_KEYS)[number];

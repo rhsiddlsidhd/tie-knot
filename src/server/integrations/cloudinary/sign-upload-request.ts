@@ -1,19 +1,22 @@
 import "server-only";
 import { v2 as cloudinary } from "cloudinary";
 
-type UploadSignature = {
+interface UploadSignature {
   signature: string;
   timestamp: number;
   folder: string;
   allowed_formats: string;
   cloudName: string | undefined;
   apiKey: string | undefined;
-};
+}
 
 const signUploadRequest = (
   folder: string,
   widgetParams?: Record<string, unknown>,
 ): UploadSignature => {
+  const secret = process.env.CLOUDINARY_API_SECRET;
+  if (!secret) throw new Error("CLOUDINARY_API_SECRET이 설정되지 않았습니다.");
+
   const timestamp =
     typeof widgetParams?.timestamp === "number"
       ? widgetParams.timestamp
@@ -23,10 +26,7 @@ const signUploadRequest = (
     folder,
     allowed_formats: "jpg,png,webp,jpeg",
   };
-  const signature = cloudinary.utils.api_sign_request(
-    paramsToSign,
-    process.env.CLOUDINARY_API_SECRET!,
-  );
+  const signature = cloudinary.utils.api_sign_request(paramsToSign, secret);
 
   return {
     signature,

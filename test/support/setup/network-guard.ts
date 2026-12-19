@@ -45,7 +45,7 @@ const blockExternalNetwork = () => {
         callback: (error: Error) => void,
       ) => callback(error),
     });
-  } as typeof Socket.prototype.connect;
+  };
 };
 
 const takeBlockedHosts = () => blockedHosts.splice(0);

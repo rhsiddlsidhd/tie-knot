@@ -8,7 +8,7 @@ import { registerSchema } from "@/domain/schemas/register";
 import { signupUserService } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
 const signupUserAction = async (
-  prev: unknown,
+  _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string }>> => {
   const data = {

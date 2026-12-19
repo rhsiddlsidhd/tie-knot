@@ -9,7 +9,7 @@ import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
 
 const deleteGuestbookAction = async (
-  _prev: null,
+  _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string }>> => {
   const parsed = parseDeleteGuestbookFormData(formData);

@@ -4,6 +4,8 @@ import { APP_PORT } from "./test/support/e2e/environment.mjs";
 
 const baseURL = `http://127.0.0.1:${APP_PORT}`;
 
+export { baseURL };
+
 export default defineConfig({
   testDir: "./test/e2e",
   testMatch: "**/*.spec.ts",

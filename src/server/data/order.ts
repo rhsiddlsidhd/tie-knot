@@ -376,13 +376,13 @@ const toOrderListItems = async (
   });
 };
 
-type OrderListQuery = {
+interface OrderListQuery {
   userId: string | mongoose.Types.ObjectId;
   status?: OrderStatus;
   category?: ProductCategory;
   cursor?: string;
   limit?: number;
-};
+}
 
 /**
  * my-orders 목록 한 페이지를 조회한다 — (createdAt, _id) 복합 커서로 페이징하고,
@@ -451,16 +451,16 @@ const getOrdersPageForUser = async ({
   };
 };
 
-type AdminOrderListQuery = {
+interface AdminOrderListQuery {
   q?: string;
   status?: OrderStatus;
   page?: number;
   limit?: number;
   sort?: AdminOrderSortKey;
   direction?: "asc" | "desc";
-};
+}
 
-type AdminOrderListRow = {
+interface AdminOrderListRow {
   _id: mongoose.Types.ObjectId;
   merchantUid: string;
   buyerName: string;
@@ -468,7 +468,7 @@ type AdminOrderListRow = {
   orderStatus: OrderStatus;
   finalPrice: number;
   createdAt: Date;
-};
+}
 
 /**
  * 관리자 전역 주문 목록 한 페이지 — 소유자 스코프 없이 전체 주문을 대상으로 하고,

@@ -13,7 +13,7 @@ describe("buildCategoryNavigationItems", () => {
 
     const [group] = buildCategoryNavigationItems(available);
 
-    expect(group!.submenu.map(({ label }) => label)).toEqual([
+    expect(group.submenu.map(({ label }) => label)).toEqual([
       "전체보기",
       "방명록",
     ]);
@@ -26,13 +26,11 @@ describe("buildCategoryNavigationItems", () => {
 
     const [group] = buildCategoryNavigationItems(available);
 
-    expect(group!.submenu[0]).toMatchObject({
+    expect(group.submenu[0]).toMatchObject({
       label: "전체보기",
       href: "/products/guestbook",
     });
-    expect(group!.submenu[1]!.href).toBe(
-      "/products/guestbook?subCategory=stamp",
-    );
+    expect(group.submenu[1].href).toBe("/products/guestbook?subCategory=stamp");
   });
 
   it("사용 가능한 서브카테고리가 없는 카테고리는 그룹째 제외한다", () => {

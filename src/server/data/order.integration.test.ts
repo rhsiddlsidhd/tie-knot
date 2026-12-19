@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  assert,
   describe,
   it,
   expect,
@@ -71,8 +72,10 @@ describe("order", () => {
     await createProductService(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
-    }).lean();
-    defaultProductId = savedProduct!._id.toString();
+    })
+      .lean()
+      .orFail();
+    defaultProductId = savedProduct._id.toString();
   });
 
   afterAll(async () => {
@@ -118,11 +121,13 @@ describe("order", () => {
     await createProductService(productInput);
     const product = await ProductModel.findOne({
       title: productInput.title,
-    }).lean();
+    })
+      .lean()
+      .orFail();
 
     return buildOrderInput({
       product: {
-        productId: product!._id.toString(),
+        productId: product._id.toString(),
         title: productInput.title,
         category: productInput.category,
         thumbnail: productInput.thumbnail,
@@ -158,11 +163,13 @@ describe("order", () => {
         await createProductService(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
-        }).lean();
+        })
+          .lean()
+          .orFail();
 
         const input = buildOrderInput({
           product: {
-            productId: product!._id.toString(),
+            productId: product._id.toString(),
             title: productInput.title,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
@@ -187,11 +194,13 @@ describe("order", () => {
         await createProductService(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
-        }).lean();
+        })
+          .lean()
+          .orFail();
 
         const input = buildOrderInput({
           product: {
-            productId: product!._id.toString(),
+            productId: product._id.toString(),
             title: productInput.title,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
@@ -215,11 +224,13 @@ describe("order", () => {
         await createProductService(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
-        }).lean();
+        })
+          .lean()
+          .orFail();
 
         const input = buildOrderInput({
           product: {
-            productId: product!._id.toString(),
+            productId: product._id.toString(),
             title: productInput.title,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
@@ -242,11 +253,13 @@ describe("order", () => {
         await createProductService(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
-        }).lean();
+        })
+          .lean()
+          .orFail();
 
         const input = buildOrderInput({
           product: {
-            productId: product!._id.toString(),
+            productId: product._id.toString(),
             title: productInput.title,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
@@ -292,8 +305,10 @@ describe("order", () => {
         await createProductService(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
-        }).lean();
-        return product!._id.toString();
+        })
+          .lean()
+          .orFail();
+        return product._id.toString();
       };
 
       it("실물 카테고리인데 배송 정보가 없으면 VALIDATION을 던지고 주문이 생성되지 않는다", async () => {
@@ -1165,7 +1180,9 @@ describe("order", () => {
       await createProductService(favorProductInput);
       const favorProduct = await ProductModel.findOne({
         title: favorProductInput.title,
-      }).lean();
+      })
+        .lean()
+        .orFail();
 
       const invitationOrder = await createOrderService(
         buildOrderInputForTest({ userId }),
@@ -1175,7 +1192,7 @@ describe("order", () => {
           userId,
           product: {
             ...buildOrderInput().product,
-            productId: favorProduct!._id.toString(),
+            productId: favorProduct._id.toString(),
           },
           shipping: {
             receiver: "홍길동",
@@ -1212,12 +1229,12 @@ describe("order", () => {
 
       const firstPage = await getOrdersPageForUser({ userId, limit: 2 });
       expect(firstPage.items).toHaveLength(2);
-      expect(firstPage.nextCursor).not.toBe(null);
+      assert.exists(firstPage.nextCursor);
 
       const secondPage = await getOrdersPageForUser({
         userId,
         limit: 2,
-        cursor: firstPage.nextCursor!,
+        cursor: firstPage.nextCursor,
       });
 
       expect(secondPage.items).toHaveLength(1);
@@ -1358,8 +1375,8 @@ describe("order", () => {
       // 주문번호는 유일 식별자라 부분일치로 흩뿌리지 않는다(#309 규약).
       it("주문번호는 완전일치로만 찾는다", async () => {
         const order = await createOrderWithBuyer({});
-        const saved = await OrderModel.findById(order._id).lean();
-        const merchantUid = saved!.merchantUid;
+        const saved = await OrderModel.findById(order._id).lean().orFail();
+        const merchantUid = saved.merchantUid;
 
         const exact = await getAdminOrdersPageService({ q: merchantUid });
         expect(exact.items.map((o) => o.id)).toEqual([order._id.toString()]);

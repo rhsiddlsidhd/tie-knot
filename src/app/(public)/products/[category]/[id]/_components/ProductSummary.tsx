@@ -22,7 +22,6 @@ import {
   SUB_CATEGORY_LABELS,
 } from "@/domain/product-category";
 import { calculatePrice, formatDiscountLabel } from "@/domain/price";
-import type { SubCategory } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
 
 import type { CheckoutItem } from "@/domain/checkout";
@@ -102,7 +101,7 @@ const ProductSummary = ({
                     PRODUCT_CATEGORY_LABELS[product.category]}
                 </Badge>
                 <Badge variant="outline">
-                  {SUB_CATEGORY_LABELS[product.subCategory as SubCategory] ??
+                  {SUB_CATEGORY_LABELS[product.subCategory] ??
                     product.subCategory}
                 </Badge>
               </div>

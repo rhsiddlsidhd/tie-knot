@@ -24,7 +24,10 @@ const ERROR_STATUS_MAP: Record<ErrorCategory, number> = {
 
 const SAFE_MESSAGES: Partial<Record<string, string>> = ERROR_SAFE_MESSAGES;
 
-type ActionErrorResult = { success: false; error: ErrorPayload };
+interface ActionErrorResult {
+  success: false;
+  error: ErrorPayload;
+}
 
 const routeSuccess = <T>(
   data: T,

@@ -73,17 +73,48 @@ const SERVER_ONLY = {
   message: '서버 모듈 상단에 import "server-only";를 추가하세요.',
 };
 
-const CLIENT_ONLY = {
-  selector:
-    "Program:not([body.0.directive='use client']):not(:has(ImportDeclaration[source.value='client-only'][importKind!='type'][specifiers.length=0]))",
-  message:
-    '클라이언트 모듈에 import "client-only"; 또는 "use client";를 명시하세요.',
-};
+const CLIENT_SYNTAX = [
+  ...RESTRICTED_SYNTAX,
+  {
+    selector:
+      "Program:not([body.0.directive='use client']):not(:has(ImportDeclaration[source.value='client-only'][importKind!='type'][specifiers.length=0]))",
+    message:
+      '클라이언트 모듈에 import "client-only"; 또는 "use client";를 명시하세요.',
+  },
+  {
+    selector:
+      "ImportDeclaration[source.value=/^(@\\u002F|(\\.\\.\\u002F)+)server\\u002Factions\\u002F/]:matches([importKind='type'], :has(ImportSpecifier[importKind='type']))",
+    message: "공개 Action은 호출용으로만 가져오고 공유 타입은 domain에 두세요.",
+  },
+];
 
 const ENV_ACCESS =
   "MemberExpression[object.name='process']:matches([property.name='env'], [property.value='env'])";
 const PUBLIC_ENV =
   ":matches([property.name=/^NEXT_PUBLIC_/], [property.value=/^NEXT_PUBLIC_/])";
+
+// 경로 검사로 정적·동적 import 모두에서 검토한 순수 패키지만 허용한다.
+const PURE_PACKAGES = [
+  "node_modules/clsx",
+  "node_modules/date-fns",
+  "node_modules/date-fns-tz",
+  "node_modules/tailwind-merge",
+  "node_modules/zod",
+];
+
+function pureZones(isTest = false) {
+  return ["domain", "lib"].map((area) => ({
+    target: "./src/" + area,
+    from: ".",
+    except: [
+      "src/lib",
+      ...(area === "domain" ? ["src/domain"] : []),
+      ...PURE_PACKAGES,
+      ...(isTest ? ["node_modules/vitest"] : []),
+    ],
+    message: area + "에서는 순수 라이브러리와 lib만 참조하세요.",
+  }));
+}
 
 const MODULE_DEPENDENCIES = {
   "server/db": [],
@@ -110,12 +141,28 @@ function moduleZones(isTest = false) {
   }));
 }
 
+// 앱과 UI 구현에서 테스트 지원 코드나 프로젝트 도구를 가져오지 않는다.
+const APP_UI_IMPORTS = {
+  target: [
+    "./src/app/**/!(*.test).{ts,tsx}",
+    "./src/ui/components/**/!(*.test).{ts,tsx}",
+  ],
+  from: ".",
+  except: ["src", "node_modules"],
+  message: "앱과 공용 UI 구현은 src와 외부 패키지만 참조하세요.",
+};
+
+const ACTION_TESTS = {
+  target: ["./src/app", "./src/client"],
+  from: "./src/server/actions/**/*.test.{ts,tsx}",
+  message: "공개 Action 구현만 가져오세요.",
+};
+
 const eslintConfig = [
   ...nextCoreWebVitals,
   ...nextTypescript,
   {
     rules: {
-      "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/consistent-type-imports": [
         "error",
         { prefer: "type-imports", fixStyle: "separate-type-imports" },
@@ -173,13 +220,34 @@ const eslintConfig = [
     },
   },
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["**/*.{ts,tsx}"],
     languageOptions: {
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    rules: {
+      "@typescript-eslint/consistent-type-definitions": ["error", "interface"],
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          args: "all",
+          argsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+      "@typescript-eslint/no-non-null-assertion": "error",
+      "@typescript-eslint/no-unnecessary-type-assertion": "error",
+      "@typescript-eslint/switch-exhaustiveness-check": [
+        "error",
+        { considerDefaultExhaustiveForUnions: false },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
     rules: {
       "@typescript-eslint/consistent-type-exports": "error",
       "@typescript-eslint/naming-convention": ["error", ...NAMING_CONVENTIONS],
@@ -188,19 +256,10 @@ const eslintConfig = [
         "error",
         {
           zones: [
-            {
-              target: "./src/domain",
-              from: ".",
-              except: ["src/domain", "src/lib", "node_modules"],
-              message: "domain은 다른 프로젝트 영역 중 lib만 참조할 수 있다",
-            },
-            {
-              target: "./src/lib",
-              from: ".",
-              except: ["src/lib", "node_modules"],
-              message: "lib는 다른 프로젝트 영역에 의존할 수 없다",
-            },
+            ...pureZones(),
             ...moduleZones(),
+            APP_UI_IMPORTS,
+            ACTION_TESTS,
             {
               target: ["./src/proxy.ts", "./src/server/actions"],
               from: "./src/server/actions",
@@ -339,7 +398,7 @@ const eslintConfig = [
     files: ["src/client/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"],
     ignores: ["src/**/*.{test,spec,config}.*"],
     rules: {
-      "no-restricted-syntax": [...RESTRICTED_SYNTAX, CLIENT_ONLY],
+      "no-restricted-syntax": CLIENT_SYNTAX,
       "no-restricted-imports": ["error", "server-only"],
     },
   },
@@ -348,8 +407,7 @@ const eslintConfig = [
     ignores: ["src/**/*.{test,spec,config}.*"],
     rules: {
       "no-restricted-syntax": [
-        ...RESTRICTED_SYNTAX,
-        CLIENT_ONLY,
+        ...CLIENT_SYNTAX,
         {
           selector: `${ENV_ACCESS}:not(MemberExpression:matches(${PUBLIC_ENV}, [property.name='NODE_ENV'], [property.value='NODE_ENV']) > .object)`,
           message: "브라우저에서는 NEXT_PUBLIC_*와 NODE_ENV만 읽으세요.",
@@ -360,28 +418,56 @@ const eslintConfig = [
   {
     files: ["src/{server,client}/**/*.test.{ts,tsx}"],
     rules: {
-      "import/no-restricted-paths": ["error", { zones: moduleZones(true) }],
-    },
-  },
-  {
-    // DB 통합 테스트의 모델·시드와 API 단위 테스트의 외부 연동 대역만 허용한다.
-    files: ["src/app/api/**/route.test.ts"],
-    rules: {
       "import/no-restricted-paths": [
         "error",
-        { zones: [{ target: "./src/app", from: "./src/server/db" }] },
+        { zones: [...moduleZones(true), ACTION_TESTS] },
       ],
     },
   },
+  // 두 Route 단위 테스트에서 직접 대체하는 SDK 어댑터만 허용한다.
+  ...[
+    [
+      "src/app/api/upload/signature/route.test.ts",
+      "cloudinary/sign-upload-request.ts",
+    ],
+    [
+      "src/app/api/subway/\\[station\\]/route.test.ts",
+      "seoul-open-api/fetch-seoul-open-api.ts",
+    ],
+  ].map(([file, adapter]) => ({
+    files: [file],
+    rules: {
+      "import/no-restricted-paths": [
+        "error",
+        {
+          zones: [
+            ACTION_TESTS,
+            { target: "./src/app", from: "./src/server/db" },
+            {
+              target: "./src/app",
+              from: "./src/server/integrations",
+              except: [adapter],
+            },
+          ],
+        },
+      ],
+    },
+  })),
   {
+    // 실제 DB를 사용하는 통합 테스트에만 연결과 시드 모델을 허용한다.
     files: [
-      "src/app/api/**/*.integration.test.ts",
+      "src/app/api/**/route.integration.test.ts",
       "src/app/**/page.integration.test.ts",
     ],
     rules: {
       "import/no-restricted-paths": [
         "error",
-        { zones: [{ target: "./src/app", from: "./src/server/integrations" }] },
+        {
+          zones: [
+            ACTION_TESTS,
+            { target: "./src/app", from: "./src/server/integrations" },
+          ],
+        },
       ],
     },
   },
@@ -520,19 +606,12 @@ const eslintConfig = [
     files: ["src/{domain,lib}/**/*.{ts,tsx}"],
     rules: {
       "import/no-nodejs-modules": "error",
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex:
-                "^(react|react-dom|next|lucide|lucide-react|mongoose|mongodb|server-only|client-only|@portone/server-sdk|cloudinary|nodemailer)(/|$)",
-              message:
-                "domain과 lib는 UI, 서버 SDK, DB 드라이버, 런타임 표식에 의존하지 않는다",
-            },
-          ],
-        },
-      ],
+    },
+  },
+  {
+    files: ["src/{domain,lib}/**/*.test.{ts,tsx}"],
+    rules: {
+      "import/no-restricted-paths": ["error", { zones: pureZones(true) }],
     },
   },
   {
@@ -575,6 +654,11 @@ const eslintConfig = [
           selector:
             "CallExpression:matches([callee.name='fetch'], [callee.property.name='fetch'])",
           message: "공용 UI의 데이터 조회는 호출부에서 처리하세요.",
+        },
+        {
+          selector:
+            "ImportExpression[source.value=/^(@\\u002F|(\\.\\.\\u002F)+)domain\\u002F/]",
+          message: "도메인 타입과 상수는 정적 import로 명시하세요.",
         },
         {
           // no-restricted-imports는 동적 import를 검사하지 않는다. esquery에서 /는 정규식의 끝이다.
@@ -624,11 +708,6 @@ const eslintConfig = [
                 "공용 UI는 데이터 조회, 전역 스토어와 런타임 표식을 가져오지 않는다.",
             },
             {
-              regex: "^(@/|(\\.\\./)+)(ui/)?(services|client)(/|$)",
-              message:
-                "공용 컴포넌트는 데이터 조회·Server Action·서비스·전역 스토어에 묶이지 않는다",
-            },
-            {
               regex: "^(@/|(\\.\\./)+)domain/",
               caseSensitive: true,
               allowTypeImports: true,
@@ -668,6 +747,14 @@ const eslintConfig = [
         },
       ],
     },
+  },
+  {
+    // shadcn CLI가 생성한 객체 타입은 원본을 유지한다.
+    files: [
+      "src/ui/components/ui/carousel.tsx",
+      "src/ui/components/ui/sidebar.tsx",
+    ],
+    rules: { "@typescript-eslint/consistent-type-definitions": "off" },
   },
   {
     // Next.js 파일 컨벤션이 요구하는 export default만 허용한다 — src/app/AGENTS.md

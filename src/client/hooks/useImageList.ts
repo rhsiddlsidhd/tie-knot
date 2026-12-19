@@ -2,7 +2,11 @@
 
 import { useCallback, useRef, useState } from "react";
 
-type ImageItem = { id: string; preview: string; url: string };
+interface ImageItem {
+  id: string;
+  preview: string;
+  url: string;
+}
 
 const useImageList = (defaultUrls?: string[]) => {
   // 훅 인스턴스별로 격리된 단조 증가 카운터. render 중이 아니라 add()가

@@ -1,5 +1,13 @@
 import { act, render } from "@testing-library/react";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  assert,
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import { ThemeAmbience } from "./ThemeAmbience";
 
 // BotanicalAmbience는 wrapper의 실제 렌더 높이를 ResizeObserver로 관찰해야만
@@ -20,8 +28,7 @@ class CapturingResizeObserverMock {
 }
 
 beforeAll(() => {
-  globalThis.ResizeObserver =
-    CapturingResizeObserverMock as unknown as typeof ResizeObserver;
+  globalThis.ResizeObserver = CapturingResizeObserverMock;
 });
 
 beforeEach(() => {
@@ -56,7 +63,8 @@ describe("ThemeAmbience", () => {
     const { container } = render(<ThemeAmbience theme="botanical" />);
 
     act(() => {
-      latestResizeCallback!(
+      assert.exists(latestResizeCallback);
+      latestResizeCallback(
         [{ contentRect: { height: 400 } } as ResizeObserverEntry],
         {} as ResizeObserver,
       );

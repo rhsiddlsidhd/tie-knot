@@ -109,7 +109,7 @@ const transformProduct = (
   };
 };
 
-type ProductOrderTerms = {
+interface ProductOrderTerms {
   minQuantity: number;
   maxQuantity: number;
   status: ProductStatus;
@@ -117,7 +117,7 @@ type ProductOrderTerms = {
   originalPrice: number;
   discountedPrice: number;
   featureIds: string[];
-};
+}
 
 // 주문 생성 전용 — 클라이언트가 보낸 수량 범위·가격·카테고리·옵션을 신뢰하지 않고
 // order.service가 이 함수로 DB를 재조회한다.
@@ -227,7 +227,7 @@ const incrementProductViewsService = async (
   return !!updated;
 };
 
-type AdminProductListQuery = {
+interface AdminProductListQuery {
   softDeleted?: boolean;
   status?: EditableProductStatus;
   type?: "premium" | "featured";
@@ -236,7 +236,7 @@ type AdminProductListQuery = {
   limit?: number;
   sort?: AdminProductSortKey;
   direction?: "asc" | "desc";
-};
+}
 
 /**
  * 관리자 상품 목록 한 페이지. 공개 목록의 cursor 계약과 분리해 offset과 관리자
@@ -325,7 +325,7 @@ const getAdminProductsPageService = async ({
   };
 };
 
-type FeatureProductBindingsQuery = {
+interface FeatureProductBindingsQuery {
   featureId: string;
   attached?: "attached" | "unattached";
   q?: string;
@@ -333,16 +333,16 @@ type FeatureProductBindingsQuery = {
   limit?: number;
   sort?: FeatureProductBindingSortKey;
   direction?: "asc" | "desc";
-};
+}
 
-type LeanBindableProduct = {
+interface LeanBindableProduct {
   _id: mongoose.Types.ObjectId;
   title: string;
   price: number;
   status: ProductStatus;
   featureIds?: mongoose.Types.ObjectId[];
   createdAt: Date;
-};
+}
 
 /**
  * 기능 하나를 붙일 상품 후보의 offset 페이지.
@@ -506,12 +506,12 @@ const PUBLIC_PRODUCT_SORT_SPEC = {
   _id: -1,
 } as const;
 
-type DecodedPublicProductCursor = {
+interface DecodedPublicProductCursor {
   createdAt: Date;
   id: string;
   secondary?: number;
   tertiary?: number;
-};
+}
 
 // 공개 목록은 (isFeatured, priority, createdAt, _id) 4단 정렬이라 admin/review보다
 // 튜플이 한 단 더 길다 — secondary=isFeatured(0|1), tertiary=priority에 태워
@@ -535,14 +535,14 @@ const buildPublicProductCursorOr = (
   ];
 };
 
-type PublicProductListQuery = {
+interface PublicProductListQuery {
   category?: string;
   subCategory?: string;
   theme?: MobileInvitationTheme;
   cursor?: string;
   limit?: number;
   userId?: string;
-};
+}
 
 // 공개 상품 목록 한 페이지 — 관리자용 getAdminProductsPageService와 달리 판매 가능한
 // active 상품만 노출하고, isFeatured/priority 우선순위 정렬(공개 노출 우선순위 의미)을

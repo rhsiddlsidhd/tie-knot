@@ -1,5 +1,5 @@
 import "server-only";
-import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
+import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
@@ -80,15 +80,17 @@ describe("payment", () => {
     await createProductService(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
-    }).lean();
+    })
+      .lean()
+      .orFail();
 
     const order = await createOrderService(
       buildOrderInput({
         product: {
-          productId: savedProduct!._id.toString(),
+          productId: savedProduct._id.toString(),
           title: productInput.title,
           thumbnail: productInput.thumbnail,
-          category: savedProduct!.category,
+          category: savedProduct.category,
           pricing: { originalPrice: 9900, discountedPrice: 9900 },
           quantity,
           selectedFeatures: [],
@@ -96,7 +98,7 @@ describe("payment", () => {
       }),
     );
 
-    return { savedProduct: savedProduct!, order };
+    return { savedProduct, order };
   };
 
   const paidPayload = (
@@ -151,13 +153,10 @@ describe("payment", () => {
       const after = new Date();
 
       const updatedOrder = await OrderModel.findById(order._id).lean();
-      expect(updatedOrder?.confirmedAt).toBeInstanceOf(Date);
-      expect(updatedOrder!.confirmedAt!.getTime()).toBeGreaterThanOrEqual(
-        before.getTime(),
-      );
-      expect(updatedOrder!.confirmedAt!.getTime()).toBeLessThanOrEqual(
-        after.getTime(),
-      );
+      const confirmedAt = updatedOrder?.confirmedAt;
+      assert.instanceOf(confirmedAt, Date);
+      expect(confirmedAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
+      expect(confirmedAt.getTime()).toBeLessThanOrEqual(after.getTime());
     });
 
     it("동일 PAID 동기화를 재시도해도 salesCount는 한 번만 증가한다", async () => {
@@ -800,7 +799,8 @@ describe("payment", () => {
       // 주문은 아직 입금 전이라 PENDING 그대로지만, 결제를 참조해 방치 주문과 구분된다.
       const updatedOrder = await OrderModel.findById(order._id).lean();
       expect(updatedOrder?.orderStatus).toBe("PENDING");
-      expect(updatedOrder?.paymentId?.toString()).toBe(payment!._id.toString());
+      assert.exists(payment);
+      expect(updatedOrder?.paymentId?.toString()).toBe(payment._id.toString());
     });
 
     it("같은 발급 webhook이 재전송돼도 Payment는 하나만 유지된다", async () => {

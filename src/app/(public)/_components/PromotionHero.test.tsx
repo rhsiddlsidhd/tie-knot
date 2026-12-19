@@ -1,14 +1,12 @@
-import { describe, it, expect } from "vitest";
+import { assert, describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import promotionsData from "../_constants/promotions.json";
-import type { Promotion } from "@/domain/promotion";
 import { PromotionHero } from "./PromotionHero";
 
 describe("PromotionHero", () => {
   it("첫 번째 활성 프로모션의 CTA를 해당 href로 이동하는 링크로 렌더링한다", () => {
-    const firstActivePromo = (promotionsData as Promotion[]).find(
-      (p) => p.isActive,
-    )!;
+    const firstActivePromo = promotionsData.find((p) => p.isActive);
+    assert.exists(firstActivePromo);
 
     render(<PromotionHero />);
 

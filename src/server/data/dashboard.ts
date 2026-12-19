@@ -10,26 +10,26 @@ import { PAID_ORDER_STATUSES } from "@/domain/order";
 import { getKstMonthRange } from "@/lib/date";
 import { dbConnect } from "@/server/db/connect";
 
-type OrderMonthlyBucket = {
+interface OrderMonthlyBucket {
   _id: "current" | "previous";
   revenue: number;
   orderCount: number;
-};
+}
 
-type MonthlyCount = {
+interface MonthlyCount {
   _id: null;
   total: number;
   createdThisMonth: number;
-};
+}
 
-type RecentOrderLean = {
+interface RecentOrderLean {
   merchantUid: string;
   buyerName: string;
   product: { title: string };
   finalPrice: number;
   orderStatus: OrderStatus;
   createdAt: Date;
-};
+}
 
 // Q1 — 매출 + 결제 주문수(이번달/전달 한 방). 결제 반영 상태(CONFIRMED|COMPLETED)만,
 // 기준 시각은 confirmedAt. { orderStatus: 1, confirmedAt: 1 } 인덱스가 $match를 지원한다

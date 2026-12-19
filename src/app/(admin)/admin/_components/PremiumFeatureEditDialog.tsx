@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import type { PremiumFeature } from "@/domain/premium-feature";
 import { updatePremiumFeatureAction } from "@/server/actions/update-premium-feature-action";
-import type { ApiResponse } from "@/domain/error";
 import { hasFieldErrors } from "@/domain/error";
 import { PremiumFeatureEditForm } from "./PremiumFeatureEditForm";
 
@@ -16,10 +15,10 @@ const PremiumFeatureEditDialog = ({
   premiumFeature: PremiumFeature;
   onRefreshed: () => void;
 }) => {
-  const [state, action, pending] = useActionState<
-    ApiResponse<{ message: string }>,
-    FormData
-  >(updatePremiumFeatureAction, null);
+  const [state, action, pending] = useActionState(
+    updatePremiumFeatureAction,
+    null,
+  );
 
   useEffect(() => {
     if (!state) return;

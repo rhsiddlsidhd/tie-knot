@@ -1,5 +1,5 @@
 import "server-only";
-import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
+import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
@@ -47,8 +47,10 @@ describe("review", () => {
     await createProductService(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
-    }).lean();
-    productId = savedProduct!._id.toString();
+    })
+      .lean()
+      .orFail();
+    productId = savedProduct._id.toString();
   });
 
   afterAll(async () => {
@@ -92,9 +94,9 @@ describe("review", () => {
       expect(review.rating).toBe(5);
       expect(review.isOwner).toBe(true);
 
-      const product = await ProductModel.findById(productId).lean();
-      expect(product!.ratingAverage).toBe(5);
-      expect(product!.ratingCount).toBe(1);
+      const product = await ProductModel.findById(productId).lean().orFail();
+      expect(product.ratingAverage).toBe(5);
+      expect(product.ratingCount).toBe(1);
     });
 
     it("본인 주문이 아니면 FORBIDDEN을 던진다", async () => {
@@ -166,8 +168,8 @@ describe("review", () => {
         rating: 1,
       });
 
-      const product = await ProductModel.findById(productId).lean();
-      expect(product!.ratingAverage).toBe(1);
+      const product = await ProductModel.findById(productId).lean().orFail();
+      expect(product.ratingAverage).toBe(1);
     });
 
     it("작성자가 아니면 FORBIDDEN을 던진다", async () => {
@@ -205,9 +207,9 @@ describe("review", () => {
 
       await deleteReviewService({ reviewId: review._id, userId });
 
-      const product = await ProductModel.findById(productId).lean();
-      expect(product!.ratingAverage).toBe(0);
-      expect(product!.ratingCount).toBe(0);
+      const product = await ProductModel.findById(productId).lean().orFail();
+      expect(product.ratingAverage).toBe(0);
+      expect(product.ratingCount).toBe(0);
       expect(await ReviewModel.findById(review._id).lean()).toBeNull();
     });
 
@@ -309,12 +311,12 @@ describe("review", () => {
         limit: 2,
       });
       expect(firstPage.items).toHaveLength(2);
-      expect(firstPage.nextCursor).not.toBeNull();
+      assert.exists(firstPage.nextCursor);
 
       const secondPage = await getProductReviewsPageService({
         productId,
         limit: 2,
-        cursor: firstPage.nextCursor!,
+        cursor: firstPage.nextCursor,
       });
       expect(secondPage.items).toHaveLength(1);
       expect(secondPage.nextCursor).toBeNull();
@@ -334,10 +336,12 @@ describe("review", () => {
       await createProductService(buildProductInput(overrides?.productInput));
       const product = await ProductModel.findOne({
         title: overrides?.productInput?.title ?? "테스트 샘플 상품",
-      }).lean<{ _id: mongoose.Types.ObjectId }>();
+      })
+        .lean()
+        .orFail();
 
       return ReviewModel.create({
-        productId: product!._id,
+        productId: product._id,
         userId: user._id,
         orderId: new mongoose.Types.ObjectId(),
         rating: overrides?.rating ?? 5,

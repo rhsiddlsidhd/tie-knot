@@ -45,15 +45,6 @@ const portone = PortOne.PortOneClient({
 // 타입 정의: 결제 조회 결과
 type GetPaymentResult = Awaited<ReturnType<typeof portone.payment.getPayment>>;
 type PaidPayment = Extract<GetPaymentResult, { status: "PAID" }>;
-type FailedPayment = Extract<GetPaymentResult, { status: "FAILED" }>;
-type VirtualAccountIssuedPayment = Extract<
-  GetPaymentResult,
-  { status: "VIRTUAL_ACCOUNT_ISSUED" }
->;
-type CancelledPayment = Extract<
-  GetPaymentResult,
-  { status: "CANCELLED" | "PARTIAL_CANCELLED" }
->;
 
 /**
  * 결제 반영이 이미 끝난 주문 상태 — CONFIRMED에서 청첩장 발행으로 COMPLETED까지
@@ -110,6 +101,10 @@ const mapPortOnePaymentMethod = (
 } => {
   if (!method) return {};
 
+  // SDK의 Unrecognized는 런타임 상수가 없는 unique symbol 타입이다.
+  if (typeof method.type !== "string") {
+    return { methodDetail: { type: "Unrecognized" } };
+  }
   switch (method.type) {
     case "PaymentMethodCard":
       return {
@@ -307,7 +302,7 @@ const syncPayment = async (paymentId: string) => {
 
     // 3. 결제가 완료(PAID)된 경우에만 검증 및 DB 반영
     if (actualPayment.status === "PAID") {
-      const isValid = await verifyPayment(actualPayment as PaidPayment);
+      const isValid = await verifyPayment(actualPayment);
 
       if (!isValid) {
         throw new AppError(
@@ -386,7 +381,7 @@ const syncPayment = async (paymentId: string) => {
     // 6. 결제 실패 시 처리 — Payment 저장 + Order 상태 전이도 하나의 논리적
     // 단위라 트랜잭션으로 묶는다(PAID 분기와 같은 이유).
     if (actualPayment.status === "FAILED") {
-      const failedPayment = actualPayment as FailedPayment;
+      const failedPayment = actualPayment;
 
       let payment!: mongoose.HydratedDocument<PaymentDocument>;
 
@@ -440,7 +435,7 @@ const syncPayment = async (paymentId: string) => {
       actualPayment.status === "CANCELLED" ||
       actualPayment.status === "PARTIAL_CANCELLED"
     ) {
-      const cancelledPayment = actualPayment as CancelledPayment;
+      const cancelledPayment = actualPayment;
       const succeeded = cancelledPayment.cancellations.filter(
         (cancellation) => cancellation.status === "SUCCEEDED",
       );
@@ -510,7 +505,7 @@ const syncPayment = async (paymentId: string) => {
     // 빠진다(findExpiredPendingOrders의 쿼리 필터, order.service). Payment 저장 + Order 참조
     // 연결은 하나의 논리적 단위라 트랜잭션으로 묶는다(PAID 분기와 같은 이유).
     if (actualPayment.status === "VIRTUAL_ACCOUNT_ISSUED") {
-      const issuedPayment = actualPayment as VirtualAccountIssuedPayment;
+      const issuedPayment = actualPayment;
 
       let payment!: mongoose.HydratedDocument<PaymentDocument>;
 

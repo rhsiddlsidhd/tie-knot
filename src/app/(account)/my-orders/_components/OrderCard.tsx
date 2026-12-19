@@ -58,7 +58,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
   const orderMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const { copyToClipboard } = useCopy();
 
-  const product = order.product;
+  const { mobileInvitationPublicKey, product } = order;
   const hasDiscount = order.discountRate > 0 || order.discountAmount > 0;
   const customerInputRoute = product.category
     ? CUSTOMER_INPUT_ROUTES[product.category]?.(order._id)
@@ -212,13 +212,13 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
                   수정하기
                 </LinkButton>
               )}
-            {order.mobileInvitationPublicKey && (
+            {mobileInvitationPublicKey && (
               <Button
                 size="lg"
                 variant="outline"
                 onClick={() =>
                   copyToClipboard(
-                    `${window.location.origin}${ROUTES.preview.detail(order.mobileInvitationPublicKey!)}`,
+                    `${window.location.origin}${ROUTES.preview.detail(mobileInvitationPublicKey)}`,
                   )
                 }
               >

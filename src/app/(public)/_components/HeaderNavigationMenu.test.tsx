@@ -13,8 +13,8 @@ import {
 } from "@/domain/navigation";
 import { HeaderNavigationMenu } from "./HeaderNavigationMenu";
 
-const leafItem = GENERAL_NAVIGATION_ITEMS[0]!;
-const groupItem = CATEGORY_NAVIGATION_ITEMS[0]!;
+const leafItem = GENERAL_NAVIGATION_ITEMS[0];
+const groupItem = CATEGORY_NAVIGATION_ITEMS[0];
 
 describe("HeaderNavigationMenu", () => {
   it("서브카테고리 없는 항목은 바로 링크로 보여준다", () => {

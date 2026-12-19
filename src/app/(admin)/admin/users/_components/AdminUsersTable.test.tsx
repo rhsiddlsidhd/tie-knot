@@ -64,7 +64,7 @@ describe("AdminUsersTable", () => {
     expect(
       screen.getAllByRole("columnheader").map((header) => header.textContent),
     ).toEqual(["이름", "이메일", "가입일", "역할", "상태", "관리"]);
-    const row = screen.getByText("minjun@example.com").closest("tr")!;
+    const row = screen.getByRole("row", { name: /minjun@example.com/ });
     expect(within(row).getByText("활동중")).toBeInTheDocument();
   });
 

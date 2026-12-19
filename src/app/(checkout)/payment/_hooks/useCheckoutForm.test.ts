@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { assert, describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import type { CheckoutItem } from "@/domain/checkout";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
@@ -84,9 +84,11 @@ describe("useCheckoutForm", () => {
     );
 
     const event = buildSubmitEvent();
-    (event.currentTarget as HTMLFormElement).querySelector<HTMLInputElement>(
+    const email = event.currentTarget.querySelector<HTMLInputElement>(
       'input[name="buyerEmail"]',
-    )!.value = "invalid-email";
+    );
+    assert.exists(email);
+    email.value = "invalid-email";
 
     act(() => {
       result.current.handleSubmit(event);

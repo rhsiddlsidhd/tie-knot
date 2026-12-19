@@ -39,9 +39,7 @@ const buildFormData = (overrides?: Record<string, string>): FormData => {
 describe("createProductAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(createProductWorkflow).mockResolvedValue(
-      undefined as Awaited<ReturnType<typeof createProductWorkflow>>,
-    );
+    vi.mocked(createProductWorkflow).mockResolvedValue(undefined);
   });
 
   it("등록 성공 시 관리자·공개 목록과 홈을 재검증한다", async () => {

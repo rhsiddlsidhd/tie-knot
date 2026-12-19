@@ -20,10 +20,8 @@ describe("adminReviewListRequestSchema", () => {
   });
 
   it("빈 검색어는 조건 없음으로 정규화한다", () => {
-    expect(parse({ q: "" }).success && parse({ q: "" }).data.q).toBeUndefined();
-    expect(
-      parse({ q: "   " }).success && parse({ q: "   " }).data.q,
-    ).toBeUndefined();
+    expect(adminReviewListRequestSchema.parse({ q: "" }).q).toBeUndefined();
+    expect(adminReviewListRequestSchema.parse({ q: "   " }).q).toBeUndefined();
   });
 
   it("검색어가 100자를 넘으면 거부한다", () => {
@@ -53,7 +51,7 @@ describe("adminReviewListRequestSchema", () => {
 
   it("빈 rating은 조건 없음으로 정규화한다", () => {
     expect(
-      parse({ rating: "" }).success && parse({ rating: "" }).data.rating,
+      adminReviewListRequestSchema.parse({ rating: "" }).rating,
     ).toBeUndefined();
   });
 });

@@ -5,7 +5,10 @@ import type { KakaoMapResponse } from "@/domain/schemas/kakao-map";
 
 const GEOCODE_URL = "https://dapi.kakao.com/v2/local/search/address";
 
-type KakaoErrorBody = { errorType?: string; message?: string };
+interface KakaoErrorBody {
+  errorType?: string;
+  message?: string;
+}
 
 /**
  * 카카오 로컬 API 주소 검색 — 청첩장 예식장 좌표를 얻는다.

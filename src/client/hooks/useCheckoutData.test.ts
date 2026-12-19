@@ -18,11 +18,11 @@ import { toast } from "sonner";
 import type { PayStatus } from "@/domain/payment";
 import { useCheckoutData } from "./useCheckoutData";
 
-type State = {
+interface State {
   order: unknown;
   _hasHydrated: boolean;
   paymentStatus: PayStatus | "IDLE";
-};
+}
 
 const mockState = (state: Partial<State>) => {
   const full: State = {

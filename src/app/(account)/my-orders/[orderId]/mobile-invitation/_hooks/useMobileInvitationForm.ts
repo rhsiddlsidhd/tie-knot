@@ -6,7 +6,6 @@ import { toast } from "sonner";
 
 import { saveMobileInvitationAction } from "@/server/actions/save-mobile-invitation-action";
 
-import type { ApiResponse } from "@/domain/error";
 import { useImageUpload } from "./useImageUpload";
 import { useImageList } from "@/client/hooks/useImageList";
 import { useFetchMobileInvitation } from "./useFetchMobileInvitation";
@@ -18,10 +17,7 @@ const useMobileInvitationForm = () => {
   const router = useRouter();
   const { orderId } = useParams<{ orderId: string }>();
 
-  const [state, action] = useActionState<
-    ApiResponse<Record<string, string>>,
-    FormData
-  >(saveMobileInvitationAction, null);
+  const [state, action] = useActionState(saveMobileInvitationAction, null);
 
   const { data, isLoading } = useFetchMobileInvitation(orderId);
   const { banks } = useBanks();

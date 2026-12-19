@@ -8,7 +8,6 @@ import { PRODUCT_STATUS_LABELS } from "@/domain/product";
 import { formatKstDate } from "@/lib/date";
 import { ProductTableRowAction } from "./ProductTableRowAction";
 import { ProductTableRowSelect } from "./ProductTableRowSelect";
-import type { ProductCategory, SubCategory } from "@/domain/product-category";
 import {
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
@@ -49,12 +48,10 @@ const ProductTableRow = ({
       <TableCell>
         <div className="flex flex-col gap-1">
           <Badge variant="outline" className="w-fit">
-            {PRODUCT_CATEGORY_LABELS[product.category as ProductCategory] ||
-              product.category}
+            {PRODUCT_CATEGORY_LABELS[product.category] || product.category}
           </Badge>
           <TypographyMuted className="px-1">
-            {SUB_CATEGORY_LABELS[product.subCategory as SubCategory] ||
-              product.subCategory}
+            {SUB_CATEGORY_LABELS[product.subCategory] || product.subCategory}
           </TypographyMuted>
         </div>
       </TableCell>

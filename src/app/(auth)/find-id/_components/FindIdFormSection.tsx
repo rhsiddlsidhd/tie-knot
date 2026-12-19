@@ -5,13 +5,9 @@ import { toast } from "sonner";
 
 import { findUserEmailAction } from "@/server/actions/find-user-email-action";
 import { hasFieldErrors } from "@/domain/error";
-import type { ApiResponse } from "@/domain/error";
 import { FindIdForm } from "./FindIdForm";
 const FindIdFormSection = () => {
-  const [state, action, pending] = useActionState<
-    ApiResponse<{ email: string }>,
-    FormData
-  >(findUserEmailAction, null);
+  const [state, action, pending] = useActionState(findUserEmailAction, null);
 
   useEffect(() => {
     if (!state) return;

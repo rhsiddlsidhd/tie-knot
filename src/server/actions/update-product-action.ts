@@ -19,7 +19,7 @@ const parseOptionalNumber = (
 
 const updateProductAction = async (
   productId: string,
-  prev: unknown,
+  _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string }>> => {
   const data = {

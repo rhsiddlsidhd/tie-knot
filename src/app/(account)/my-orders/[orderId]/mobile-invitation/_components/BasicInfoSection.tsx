@@ -15,7 +15,7 @@ import { InputField } from "@/ui/components/molecules/InputField";
 import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 import type { SubwayStationsResponse } from "@/domain/schemas/subway";
 
-type BasicInfoSectionProps = {
+interface BasicInfoSectionProps {
   data?: Pick<
     MobileInvitationContent,
     | "weddingDate"
@@ -24,9 +24,9 @@ type BasicInfoSectionProps = {
     | "addressDetail"
     | "subwayStation"
     | "guestbookEnabled"
-  >;
+  > | null;
   subwayStations?: SubwayStationsResponse;
-};
+}
 
 const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
   const { address, handleDaumAddressPopup } = useDaumPopup();
@@ -91,7 +91,7 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
           id="subwayStation"
           name="subway_station"
           placeholder="지하철역 검색"
-          defaultValue={data && data.subwayStation}
+          defaultValue={data?.subwayStation}
           options={subwayStations ?? []}
         >
           인근 지하철 역

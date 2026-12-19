@@ -7,17 +7,17 @@ import * as z from "zod";
 // discriminant는 boolean(success: true/false)이 아니라 문자열 리터럴(kind)로 둔다 — 이 프로젝트
 // TS 환경에서 boolean 리터럴 discriminant는 narrowing이 안 되는 케이스를 실제로 겪었다(재현 확인됨,
 // 문자열 리터럴 discriminant는 정상 동작).
-type SeoulOpenApiSuccess<T> = {
+interface SeoulOpenApiSuccess<T> {
   kind: "success";
   totalCount: number;
   rows: T[];
-};
+}
 
-type SeoulOpenApiFailure = {
+interface SeoulOpenApiFailure {
   kind: "failure";
   code: string;
   message: string;
-};
+}
 
 type SeoulOpenApiResult<T> = SeoulOpenApiSuccess<T> | SeoulOpenApiFailure;
 

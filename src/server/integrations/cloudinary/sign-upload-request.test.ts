@@ -1,5 +1,5 @@
 import "server-only";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 vi.mock("cloudinary", () => ({
   v2: {
@@ -15,6 +15,19 @@ import { signUploadRequest } from "./sign-upload-request";
 describe("signUploadRequest", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("CLOUDINARY_API_SECRET", "test-secret");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("서명 비밀 키가 없으면 위젯 서명을 만들지 않는다", () => {
+    vi.stubEnv("CLOUDINARY_API_SECRET", undefined);
+    expect(() => signUploadRequest("products")).toThrow(
+      "CLOUDINARY_API_SECRET",
+    );
+    expect(cloudinary.utils.api_sign_request).not.toHaveBeenCalled();
   });
 
   it("folder로 서명 정보를 생성한다", () => {
