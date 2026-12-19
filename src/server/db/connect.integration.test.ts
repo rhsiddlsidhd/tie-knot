@@ -181,11 +181,10 @@ describe("연결 시 URI 검증", () => {
     );
   });
 
-  it("MONGO_TEST_URI도 DB_USER/DB_PASSWORD도 없으면 에러를 던진다", async () => {
+  it("MONGO_TEST_URI도 MONGODB_URI도 없으면 에러를 던진다", async () => {
     vi.stubEnv("VITEST", undefined);
     vi.stubEnv("MONGO_TEST_URI", undefined);
-    vi.stubEnv("DB_USER", undefined);
-    vi.stubEnv("DB_PASSWORD", undefined);
+    vi.stubEnv("MONGODB_URI", undefined);
 
     await expect(dbConnect()).rejects.toThrow("MongoDB 연결 정보");
   });
@@ -193,6 +192,7 @@ describe("연결 시 URI 검증", () => {
   it("MONGO_TEST_URI가 있으면 그 URI로 연결한다", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.stubEnv("MONGO_TEST_URI", "mongodb://fake-test-uri/db");
+    vi.stubEnv("MONGODB_URI", "mongodb://fake-app-uri/db");
     const spy = vi.spyOn(mongoose, "connect").mockResolvedValueOnce(mongoose);
 
     await dbConnect();
@@ -203,19 +203,16 @@ describe("연결 시 URI 검증", () => {
     );
   });
 
-  it("VITEST 환경이 아니면 DB_USER/DB_PASSWORD로 만든 SRV URI로 연결한다", async () => {
+  it("VITEST 환경이 아니면 MONGODB_URI로 연결한다", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.stubEnv("VITEST", undefined);
     vi.stubEnv("MONGO_TEST_URI", undefined);
-    vi.stubEnv("DB_USER", "test-user");
-    vi.stubEnv("DB_PASSWORD", "test-password");
+    const uri = "mongodb+srv://user:password@example.com/new_invitation";
+    vi.stubEnv("MONGODB_URI", uri);
     const spy = vi.spyOn(mongoose, "connect").mockResolvedValueOnce(mongoose);
 
     await dbConnect();
 
-    expect(spy).toHaveBeenCalledWith(
-      expect.stringContaining("mongodb+srv://test-user:test-password@"),
-      expect.anything(),
-    );
+    expect(spy).toHaveBeenCalledWith(uri, expect.anything());
   });
 });

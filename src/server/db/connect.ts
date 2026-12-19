@@ -31,18 +31,14 @@ const resolveUri = () => {
     );
   }
 
-  const { DB_USER, DB_PASSWORD } = process.env;
-  if (!DB_USER || !DB_PASSWORD) {
-    if (testUri) return testUri;
+  const uri = testUri ?? process.env.MONGODB_URI;
+  if (!uri) {
     throw new Error(
-      "MongoDB 연결 정보(DB_USER/DB_PASSWORD 또는 MONGO_TEST_URI)가 없습니다.",
+      "MongoDB 연결 정보(MONGODB_URI 또는 MONGO_TEST_URI)가 없습니다.",
     );
   }
 
-  return (
-    testUri ??
-    `mongodb+srv://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@new-invitation-cluster.8umdvcl.mongodb.net/new_invitation?retryWrites=true&w=majority&appName=new-invitation-cluster`
-  );
+  return uri;
 };
 
 let cached = global.mongooseCache;

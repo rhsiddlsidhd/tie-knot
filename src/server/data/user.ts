@@ -20,25 +20,10 @@ import { decrypt } from "@/server/data/jwt/decrypt";
 import { encrypt } from "@/server/data/jwt/encrypt";
 import { deleteCookie } from "@/server/data/cookie";
 import { sendEmail } from "@/server/integrations/nodemailer/send-email";
+import { getAppUrl } from "@/server/data/environment";
 import { ROUTES } from "@/domain/route";
 
 const PASSWORD_RESET_COOLDOWN_MS = 60_000;
-
-const getAppBaseUrl = (): string => {
-  const baseUrl =
-    process.env.NODE_ENV === "development"
-      ? process.env.BASE_URL
-      : process.env.DEPLOYMENT_BASE_URL;
-
-  if (!baseUrl) {
-    throw new AppError(
-      "INTERNAL",
-      "BASE_URL/DEPLOYMENT_BASE_URL 환경변수가 설정되지 않았습니다.",
-    );
-  }
-
-  return baseUrl;
-};
 
 // 유저 생성
 const createUser = async (user: BaseUser): Promise<UserDocument> => {
@@ -148,6 +133,7 @@ const requestPasswordResetService = async (email: string): Promise<void> => {
   }
 
   await dbConnect();
+  const appUrl = getAppUrl();
   const cutoff = new Date(Date.now() - PASSWORD_RESET_COOLDOWN_MS);
   const cooldownPassed = await UserModel.findOneAndUpdate(
     {
@@ -172,7 +158,7 @@ const requestPasswordResetService = async (email: string): Promise<void> => {
   );
   const path = new URL(
     `${ROUTES.changePw}?t=${encodeURIComponent(token)}`,
-    getAppBaseUrl(),
+    appUrl,
   ).toString();
   await sendEmail({ email, path });
 };

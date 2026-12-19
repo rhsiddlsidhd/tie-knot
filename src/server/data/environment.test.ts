@@ -1,7 +1,7 @@
 import "server-only";
 import { afterEach, expect, it, vi } from "vitest";
 import {
-  getMetadataBaseUrl,
+  getAppUrl,
   getCronSecret,
   getPortOneWebhookSecret,
 } from "./environment";
@@ -10,22 +10,24 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it("개발 환경에서만 로컬 메타데이터 주소를 사용한다", () => {
-  vi.stubEnv("BASE_URL", "http://localhost:3000");
-  vi.stubEnv("DEPLOYMENT_BASE_URL", "https://example.com");
-  vi.stubEnv("NODE_ENV", "development");
-  expect(getMetadataBaseUrl()).toBe("http://localhost:3000");
-  vi.stubEnv("NODE_ENV", "production");
-  expect(getMetadataBaseUrl()).toBe("https://example.com");
+it.each(["http://localhost:3000", "https://example.com"])(
+  "APP_URL이 %s이면 해당 주소를 사용한다",
+  (value) => {
+    vi.stubEnv("APP_URL", value);
+    expect(getAppUrl().origin).toBe(value);
+  },
+);
+
+it("APP_URL이 빠지면 설정에 실패한다", () => {
+  vi.stubEnv("APP_URL", "");
+  expect(getAppUrl).toThrow("APP_URL 환경변수가 설정되지 않았습니다.");
 });
 
-it.each(["BASE_URL", "DEPLOYMENT_BASE_URL"])(
-  "%s가 빠지면 메타데이터 설정에 실패한다",
-  (key) => {
-    vi.stubEnv("BASE_URL", "http://localhost:3000");
-    vi.stubEnv("DEPLOYMENT_BASE_URL", "https://example.com");
-    vi.stubEnv(key, "");
-    expect(getMetadataBaseUrl).toThrow("환경변수가 설정되지 않았습니다.");
+it.each(["invalid", "ftp://example.com"])(
+  "APP_URL이 %s이면 설정에 실패한다",
+  (value) => {
+    vi.stubEnv("APP_URL", value);
+    expect(getAppUrl).toThrow("APP_URL은 유효한 HTTP(S) URL이어야 합니다.");
   },
 );
 

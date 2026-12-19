@@ -1,8 +1,13 @@
 import "server-only";
-import { expect, it, vi } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import { sendEmail } from "./send-email";
 
-const sendMail = vi.hoisted(() => vi.fn());
+const sendMail = vi.hoisted(() => {
+  vi.stubEnv("GMAIL_APP_PASSWORD", "test-app-password");
+  return vi.fn();
+});
+
+afterAll(() => vi.unstubAllEnvs());
 vi.mock("nodemailer", () => ({
   createTransport: () => ({ sendMail }),
 }));
