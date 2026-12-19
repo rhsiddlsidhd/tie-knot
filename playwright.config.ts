@@ -20,9 +20,8 @@ export default defineConfig({
     command: "node scripts/e2e/server.mjs",
     url: `${baseURL}/login`,
     env: {
-      BASE_URL: baseURL,
-      DEPLOYMENT_BASE_URL: baseURL,
-      NEXT_PUBLIC_KAKAO_MAP_API_KEY: "kakao-map-e2e",
+      APP_URL: baseURL,
+      NEXT_PUBLIC_KAKAO_MAP_APP_KEY: "kakao-map-e2e",
     },
     reuseExistingServer:
       !process.env.CI && process.env.E2E_REUSE_SERVER === "1",

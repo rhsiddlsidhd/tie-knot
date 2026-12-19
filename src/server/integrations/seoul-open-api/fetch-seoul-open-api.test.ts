@@ -23,11 +23,14 @@ const mockResponse = (
 
 describe("fetchSeoulOpenApi", () => {
   beforeEach(() => {
+    vi.stubEnv("SUBWAY_SEOUL_BASE_URL", "https://seoul.example.com");
+    vi.stubEnv("SEOUL_DATA_API_KEY", "test-key");
     vi.stubGlobal("fetch", vi.fn());
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("정상 JSON 응답을 rows 배열로 리턴한다", async () => {
@@ -44,6 +47,9 @@ describe("fetchSeoulOpenApi", () => {
 
     const rows = await fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], rowSchema);
 
+    expect(fetch).toHaveBeenCalledWith(
+      `https://seoul.example.com/test-key/json/${SERVICE_NAME}/1/1000/`,
+    );
     expect(rows).toEqual([{ STATION_NM: "서울" }]);
   });
 

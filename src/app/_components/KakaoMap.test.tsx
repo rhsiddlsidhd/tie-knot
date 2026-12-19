@@ -20,7 +20,7 @@ import { KakaoMap } from "./KakaoMap";
 describe("KakaoMap", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv("NEXT_PUBLIC_KAKAO_MAP_API_KEY", "test-key");
+    vi.stubEnv("NEXT_PUBLIC_KAKAO_MAP_APP_KEY", "test-key");
   });
 
   afterEach(() => {

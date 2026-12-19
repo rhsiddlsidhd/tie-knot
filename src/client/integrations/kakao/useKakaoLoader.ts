@@ -3,7 +3,7 @@ import "client-only";
 import { useKakaoLoader as useKakaoLoaderOrigin } from "react-kakao-maps-sdk";
 
 const useKakaoLoader = () => {
-  const apikey = process.env.NEXT_PUBLIC_KAKAO_MAP_API_KEY;
+  const apikey = process.env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY;
 
   if (!apikey) {
     throw new Error("카카오맵 API 키가 없습니다.");

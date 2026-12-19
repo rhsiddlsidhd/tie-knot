@@ -13,7 +13,7 @@ export default defineConfig({
   webServer: {
     command: "node scripts/e2e/server.mjs",
     url: `${baseURL}/login`,
-    env: { BASE_URL: baseURL, DEPLOYMENT_BASE_URL: baseURL },
+    env: { APP_URL: baseURL },
     reuseExistingServer: false,
     timeout: 120_000,
   },

@@ -82,6 +82,5 @@ jobs:
           PORTONE_API_SECRET: test-secret
           NEXT_PUBLIC_PORTONE_STORE_ID: store-ci
           NEXT_PUBLIC_PORTONE_CHANNEL_KEY: channel-ci
-          NEXT_PUBLIC_KAKAO_MAP_API_KEY: kakao-map-ci
-          BASE_URL: http://127.0.0.1:3100
-          DEPLOYMENT_BASE_URL: http://127.0.0.1:3100
+          NEXT_PUBLIC_KAKAO_MAP_APP_KEY: kakao-map-ci
+          APP_URL: http://127.0.0.1:3100

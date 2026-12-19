@@ -8,11 +8,19 @@ const fetchSeoulOpenApi = async <T>(
   pathParams: (string | number)[],
   rowSchema: z.ZodType<T>,
 ): Promise<T[]> => {
+  const { SUBWAY_SEOUL_BASE_URL, SEOUL_DATA_API_KEY } = process.env;
+  if (!SUBWAY_SEOUL_BASE_URL || !SEOUL_DATA_API_KEY) {
+    throw new AppError(
+      "INTERNAL",
+      "SUBWAY_SEOUL_BASE_URL 또는 SEOUL_DATA_API_KEY 환경변수가 설정되지 않았습니다.",
+    );
+  }
+
   const path = [
     serviceName,
     ...pathParams.map((p) => encodeURIComponent(p)),
   ].join("/");
-  const url = `${process.env.SUBWAY_SEOUL_BASE_URL}/${process.env.SEOUL_PUBLIC_API_KEY}/json/${path}/`;
+  const url = `${SUBWAY_SEOUL_BASE_URL}/${SEOUL_DATA_API_KEY}/json/${path}/`;
 
   let res: Response;
   try {

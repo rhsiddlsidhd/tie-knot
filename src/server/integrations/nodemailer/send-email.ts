@@ -2,7 +2,7 @@ import "server-only";
 
 import * as nodemailer from "nodemailer";
 
-// 이메일 전송 서비스
+const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
 
 const transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
@@ -10,7 +10,7 @@ const transporter = nodemailer.createTransport({
   secure: true,
   auth: {
     user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_KEY,
+    pass: gmailAppPassword,
   },
 });
 
@@ -21,6 +21,10 @@ const sendEmail = async ({
   email: string;
   path: string;
 }): Promise<void> => {
+  if (!gmailAppPassword) {
+    throw new Error("GMAIL_APP_PASSWORD 환경변수가 설정되지 않았습니다.");
+  }
+
   await transporter.sendMail({
     from: process.env.GMAIL_USER,
     to: email,

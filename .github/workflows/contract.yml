@@ -43,7 +43,7 @@ jobs:
       - run: npm run test:contract
         env:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
-          SEOUL_PUBLIC_API_KEY: ${{ secrets.SEOUL_PUBLIC_API_KEY }}
+          SEOUL_DATA_API_KEY: ${{ secrets.SEOUL_PUBLIC_API_KEY }}
           SUBWAY_SEOUL_BASE_URL: ${{ secrets.SUBWAY_SEOUL_BASE_URL }}
 
   # 포크 PR에는 secrets와 쓰기 권한이 없어 notify를 실행하지 않는다.

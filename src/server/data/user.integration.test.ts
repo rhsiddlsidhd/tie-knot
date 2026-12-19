@@ -85,8 +85,7 @@ describe("user", () => {
     });
 
     it("등록된 이메일이면 배포 환경 origin으로 시작하는 절대 링크를 메일로 보낸다", async () => {
-      vi.stubEnv("NODE_ENV", "production");
-      vi.stubEnv("DEPLOYMENT_BASE_URL", "https://tie-knot-pi.vercel.app");
+      vi.stubEnv("APP_URL", "https://tie-knot-pi.vercel.app");
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
@@ -108,9 +107,8 @@ describe("user", () => {
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
 
-    it("개발 환경이면 BASE_URL origin으로 시작하는 링크를 메일로 보낸다", async () => {
-      vi.stubEnv("NODE_ENV", "development");
-      vi.stubEnv("BASE_URL", "http://localhost:3000");
+    it("APP_URL에 로컬 주소를 지정하면 해당 origin으로 시작하는 링크를 메일로 보낸다", async () => {
+      vi.stubEnv("APP_URL", "http://localhost:3000");
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
@@ -131,8 +129,7 @@ describe("user", () => {
 
       beforeEach(() => {
         vi.useFakeTimers({ toFake: ["Date"], now: NOW });
-        vi.stubEnv("NODE_ENV", "production");
-        vi.stubEnv("DEPLOYMENT_BASE_URL", "https://tie-knot-pi.vercel.app");
+        vi.stubEnv("APP_URL", "https://tie-knot-pi.vercel.app");
       });
 
       afterEach(() => {
@@ -180,9 +177,8 @@ describe("user", () => {
       });
     });
 
-    it("선택된 base url 환경변수가 없으면 INTERNAL을 던진다", async () => {
-      vi.stubEnv("NODE_ENV", "production");
-      vi.stubEnv("DEPLOYMENT_BASE_URL", "");
+    it("APP_URL이 없으면 INTERNAL을 던진다", async () => {
+      vi.stubEnv("APP_URL", "");
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
