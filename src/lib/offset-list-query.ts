@@ -58,11 +58,11 @@ const parseOffsetListQuery = <S extends string, P extends OffsetListParamSpec>(
         direction: directionValue === "asc" ? "asc" : "desc",
       }
     : null;
-  const paramNames = Object.keys(paramSpec) as (keyof P & string)[];
+  const paramEntries = Object.entries(paramSpec);
   const params = Object.fromEntries(
-    paramNames.map((name) => [
+    paramEntries.map(([name, allowedValues]) => [
       name,
-      getAllowedValue(searchParams.get(name), paramSpec[name]),
+      getAllowedValue(searchParams.get(name), allowedValues),
     ]),
   ) as OffsetListParams<P>;
   const namesToRemove = [
@@ -72,7 +72,7 @@ const parseOffsetListQuery = <S extends string, P extends OffsetListParamSpec>(
         ? ["direction"]
         : []
       : ["sort", "direction"]),
-    ...paramNames.filter((name) => params[name] === null),
+    ...Object.keys(params).filter((name) => params[name] === null),
   ].filter((name) => searchParams.has(name));
 
   return { page, q, sortState, params, namesToRemove };

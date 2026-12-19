@@ -9,9 +9,12 @@ const CHEAP_PRODUCT = "E2E 결제 상품";
 function median(samples: number[]) {
   const sorted = [...samples].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2
-    ? sorted[middle]
-    : (sorted[middle - 1] + sorted[middle]) / 2;
+  const upper = sorted[middle];
+  const lower = sorted[Math.floor((sorted.length - 1) / 2)];
+  if (upper === undefined || lower === undefined) {
+    throw new Error("중앙값을 계산할 측정값이 없습니다.");
+  }
+  return (lower + upper) / 2;
 }
 
 async function timeAscendingSort(button: Locator, firstRow: Locator) {

@@ -287,11 +287,7 @@ const getOrderSeviceByMerchantUid = async (
  *
  * Client Component에 전달할 수 있도록 .lean() 결과의 ObjectId를 문자열로 변환한다.
  */
-const toOrderListItems = async (
-  orders: OrderDocument[],
-): Promise<OrderListItem[]> => {
-  if (orders.length === 0) return [];
-
+const createOrderListItemMapper = async (orders: OrderDocument[]) => {
   const productIds = [
     ...new Set(orders.map((order) => order.product.productId.toString())),
   ];
@@ -341,7 +337,7 @@ const toOrderListItems = async (
     ]),
   );
 
-  return orders.map((order) => {
+  return (order: OrderDocument): OrderListItem => {
     const invitation = invitationsByOrder.get(order._id.toString());
     const payment = order.paymentId
       ? paymentsById.get(order.paymentId.toString())
@@ -373,7 +369,7 @@ const toOrderListItems = async (
         })),
       },
     };
-  });
+  };
 };
 
 interface OrderListQuery {
@@ -440,7 +436,10 @@ const getOrdersPageForUser = async ({
   const lastOrder = orders.at(-1);
 
   return {
-    items: await toOrderListItems(orders),
+    items:
+      orders.length === 0
+        ? []
+        : orders.map(await createOrderListItemMapper(orders)),
     nextCursor:
       hasMore && lastOrder
         ? encodeCursor({
@@ -567,14 +566,14 @@ const getOwnedOrderDetail = async (
   await dbConnect();
 
   const order = await requireOwnedOrder(orderId, userId);
-  const [item] = await toOrderListItems([order]);
+  const toOrderListItem = await createOrderListItemMapper([order]);
 
   const payment = order.paymentId
     ? await PaymentModel.findById(order.paymentId).lean()
     : null;
 
   return {
-    order: item,
+    order: toOrderListItem(order),
     payment: payment
       ? {
           status: payment.status,

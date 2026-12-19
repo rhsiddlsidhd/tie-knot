@@ -51,7 +51,7 @@ describe("CoupleInfoSection", () => {
     const user = userEvent.setup();
     render(<CoupleInfoSection data={data} banks={banks} />);
 
-    const [groomName] = screen.getAllByLabelText("이름");
+    const groomName = screen.getByPlaceholderText("신랑 이름");
     await user.clear(groomName);
     await user.type(groomName, "박민수");
 

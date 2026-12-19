@@ -9,6 +9,17 @@ describe("AnnouncementBar", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("선택한 인덱스에 공지가 없으면 아무것도 렌더하지 않는다", () => {
+    const { container } = render(
+      <AnnouncementBar
+        items={[{ id: "1", text: "공지 문구", isActive: true }]}
+        activeIndex={1}
+      />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("공지 문구와 링크 텍스트를 렌더한다", () => {
     render(
       <AnnouncementBar

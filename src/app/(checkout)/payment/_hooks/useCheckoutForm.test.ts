@@ -52,7 +52,7 @@ describe("useCheckoutForm", () => {
 
   it("order가 없으면 에러 토스트와 함께 홈으로 이동한다", () => {
     const routerReplace = vi.fn();
-    const action = vi.fn();
+    const action = vi.fn<(formData: FormData) => void>();
     const { result } = renderHook(() =>
       useCheckoutForm({
         order: null,
@@ -74,7 +74,7 @@ describe("useCheckoutForm", () => {
 
   it("입력값 검증에 실패하면 errors에 담고 action을 호출하지 않는다", () => {
     const routerReplace = vi.fn();
-    const action = vi.fn();
+    const action = vi.fn<(formData: FormData) => void>();
     const { result } = renderHook(() =>
       useCheckoutForm({
         order: buildOrder(),
@@ -100,7 +100,7 @@ describe("useCheckoutForm", () => {
 
   it("정상 입력이면 주문 정보를 formData에 담아 action을 호출한다", () => {
     const routerReplace = vi.fn();
-    const action = vi.fn();
+    const action = vi.fn<(formData: FormData) => void>();
     const order = buildOrder();
     const { result } = renderHook(() =>
       useCheckoutForm({
@@ -115,7 +115,9 @@ describe("useCheckoutForm", () => {
     });
 
     expect(action).toHaveBeenCalledTimes(1);
-    const formData = action.mock.calls[0][0] as FormData;
+    const [call] = action.mock.calls;
+    assert.isDefined(call);
+    const [formData] = call;
     expect(formData.get("productId")).toBe("product-1");
     expect(formData.get("productCategory")).toBe(MOBILE_INVITATION_CATEGORY);
     expect(result.current.errors).toEqual({});
@@ -123,7 +125,7 @@ describe("useCheckoutForm", () => {
 
   it("실물 카테고리인데 배송 정보가 비어있으면 shippingErrors에 담고 action을 호출하지 않는다", () => {
     const routerReplace = vi.fn();
-    const action = vi.fn();
+    const action = vi.fn<(formData: FormData) => void>();
     const order = buildOrder({ category: "favor" });
     const { result } = renderHook(() =>
       useCheckoutForm({
@@ -145,7 +147,7 @@ describe("useCheckoutForm", () => {
 
   it("실물 카테고리 + 배송 정보를 채우면 formData에 담아 action을 호출한다", () => {
     const routerReplace = vi.fn();
-    const action = vi.fn();
+    const action = vi.fn<(formData: FormData) => void>();
     const order = buildOrder({ category: "favor" });
     const { result } = renderHook(() =>
       useCheckoutForm({
@@ -167,7 +169,9 @@ describe("useCheckoutForm", () => {
     });
 
     expect(action).toHaveBeenCalledTimes(1);
-    const formData = action.mock.calls[0][0] as FormData;
+    const [call] = action.mock.calls;
+    assert.isDefined(call);
+    const [formData] = call;
     expect(formData.get("productCategory")).toBe("favor");
     expect(result.current.shippingErrors).toEqual({});
   });

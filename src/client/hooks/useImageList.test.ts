@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useImageList } from "./useImageList";
 
@@ -50,7 +50,9 @@ describe("useImageList", () => {
     const { result } = renderHook(() => useImageList());
 
     act(() => result.current.add(["url-a", "url-b"]));
+    expect(result.current.items).toHaveLength(2);
     const [first, second] = result.current.items;
+    assert.isDefined(first);
 
     act(() => result.current.remove(first.id));
 

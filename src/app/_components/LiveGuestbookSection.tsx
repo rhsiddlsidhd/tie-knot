@@ -63,7 +63,7 @@ const LiveGuestbookSection = ({ publicKey }: { publicKey: string }) => {
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) setSize(size + 1);
+        if (entry?.isIntersecting) setSize(size + 1);
       },
       { root: scrollContainerRef.current, rootMargin: "200px" },
     );

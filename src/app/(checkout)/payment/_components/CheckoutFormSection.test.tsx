@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { assert, describe, it, expect, vi, beforeEach } from "vitest";
+import type { usePortOnePayment } from "../_hooks/usePortOnePayment";
 import { render } from "@testing-library/react";
 
 const { pushMock, clearOrderMock, usePortOnePaymentMock } = vi.hoisted(() => ({
   pushMock: vi.fn(),
   clearOrderMock: vi.fn(),
-  usePortOnePaymentMock: vi.fn(),
+  usePortOnePaymentMock: vi.fn<typeof usePortOnePayment>(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -53,7 +54,9 @@ describe("CheckoutFormSection", () => {
   it("결제 성공 시 주문 정보를 비우고 /payment/success로 이동한다", () => {
     render(<CheckoutFormSection />);
 
-    const { onSuccess } = usePortOnePaymentMock.mock.calls[0][0];
+    const [call] = usePortOnePaymentMock.mock.calls;
+    assert.isDefined(call);
+    const [{ onSuccess }] = call;
     onSuccess("merchant-1");
 
     expect(clearOrderMock).toHaveBeenCalled();

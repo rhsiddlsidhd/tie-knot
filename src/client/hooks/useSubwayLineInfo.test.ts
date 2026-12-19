@@ -1,7 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { assert, describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook } from "@testing-library/react";
 
-const { useSWRMock } = vi.hoisted(() => ({ useSWRMock: vi.fn() }));
+const { useSWRMock } = vi.hoisted(() => ({
+  useSWRMock:
+    vi.fn<(key: string | null, fetcher: (url: string) => unknown) => unknown>(),
+}));
 const { fetcherMock } = vi.hoisted(() => ({ fetcherMock: vi.fn() }));
 
 vi.mock("swr", () => ({ default: useSWRMock }));
@@ -53,7 +56,9 @@ describe("useSubwayLineInfo", () => {
 
     renderHook(() => useSubwayLineInfo("강남역"));
 
-    const fetcherArg = useSWRMock.mock.calls[0][1] as (url: string) => unknown;
+    const [call] = useSWRMock.mock.calls;
+    assert.isDefined(call);
+    const [, fetcherArg] = call;
     fetcherArg("/api/subway/강남역");
 
     expect(fetcherMock).toHaveBeenCalledWith("/api/subway/강남역");

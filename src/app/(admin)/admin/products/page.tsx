@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import { Plus } from "lucide-react";
 
 import { verifySession } from "@/server/data/auth";
-import { NAVIGATION_LABEL_BY_HREF } from "@/domain/navigation";
+import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { ListPage } from "@/ui/components/templates/ListPage";
@@ -18,7 +18,7 @@ const ProductsPage = async () => {
     <ProductListView
       active={
         <ListPage
-          title={NAVIGATION_LABEL_BY_HREF[ROUTES.admin.products.root]}
+          title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.products.root]}
           description="등록된 템플릿 상품을 관리합니다."
           actions={
             <>

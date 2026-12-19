@@ -57,7 +57,7 @@ const decodeCursor = (raw: string): PageCursor | null => {
   const parts = decoded.split("|");
   if (parts.length < 2 || parts.length > 4) return null;
 
-  const [createdAtRaw, id, secondaryRaw, tertiaryRaw] = parts;
+  const [createdAtRaw = "", id, secondaryRaw, tertiaryRaw] = parts;
   const createdAt = new Date(createdAtRaw);
   if (
     !id ||

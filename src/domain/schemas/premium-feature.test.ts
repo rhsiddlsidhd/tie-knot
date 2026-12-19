@@ -51,7 +51,8 @@ describe("premiumFeatureSchema", () => {
 
     expect(result.success).toBe(false);
     if (result.success) return;
-    expect(result.error.issues[0].path).toEqual(["code"]);
+    const [issue] = result.error.issues;
+    expect(issue).toMatchObject({ path: ["code"] });
   });
 
   it("설명이 20자 미만이면 거부한다", () => {

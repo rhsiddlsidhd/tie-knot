@@ -17,6 +17,7 @@ import { buildProductInput } from "@test/support/factories/build-product-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { EXPIRED_ORDER_BATCH_LIMIT } from "@/domain/order";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import type { SelectedFeatureInput } from "@/domain/schemas/order";
 import type { FeatureDocument } from "@/server/db/feature";
 import { FeatureModel } from "@/server/db/feature";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
@@ -103,12 +104,14 @@ describe("order", () => {
     price,
     quantity = 1,
     features = [],
+    requestedFeatureOverrides,
     discountedPrice = price,
     ...productOverrides
   }: {
     price: number;
     quantity?: number;
     features?: FeatureDocument[];
+    requestedFeatureOverrides?: Partial<SelectedFeatureInput>;
     discountedPrice?: number;
   } & Parameters<typeof buildProductInput>[0]) => {
     const productInput = buildProductInput({
@@ -138,6 +141,7 @@ describe("order", () => {
           code: feature.code,
           label: feature.label,
           price: feature.additionalPrice,
+          ...requestedFeatureOverrides,
         })),
       },
     });
@@ -550,8 +554,8 @@ describe("order", () => {
         const input = await buildPricedOrderInput({
           price: 10000,
           features: [feature],
+          requestedFeatureOverrides: { price: 2999 },
         });
-        input.product.selectedFeatures[0].price = 2999;
 
         await expect(createOrderService(input)).rejects.toMatchObject({
           category: "VALIDATION",
@@ -591,9 +595,8 @@ describe("order", () => {
         const input = await buildPricedOrderInput({
           price: 10000,
           features: [feature],
+          requestedFeatureOverrides: { code: "EXPENSIVE", label: "비싼 옵션" },
         });
-        input.product.selectedFeatures[0].code = "EXPENSIVE";
-        input.product.selectedFeatures[0].label = "비싼 옵션";
 
         const result = await createOrderService(input);
 
@@ -1114,8 +1117,7 @@ describe("order", () => {
 
       const result = await getOrdersPageForUser({ userId });
 
-      expect(result.items).toHaveLength(1);
-      expect(result.items[0]._id).toBe(created._id.toString());
+      expect(result.items).toMatchObject([{ _id: created._id.toString() }]);
       expect(result.nextCursor).toBe(null);
     });
 
@@ -1208,10 +1210,12 @@ describe("order", () => {
         category: MOBILE_INVITATION_CATEGORY,
       });
 
-      expect(result.items.map((item) => item._id)).toEqual([
-        invitationOrder._id.toString(),
+      expect(result.items).toMatchObject([
+        {
+          _id: invitationOrder._id.toString(),
+          product: { category: MOBILE_INVITATION_CATEGORY },
+        },
       ]);
-      expect(result.items[0].product.category).toBe(MOBILE_INVITATION_CATEGORY);
     });
 
     it("limit을 넘으면 nextCursor로 다음 페이지가 이어지고 행이 중복되지 않는다", async () => {
@@ -1292,10 +1296,11 @@ describe("order", () => {
 
       const result = await getOrdersPageForUser({ userId });
 
-      expect(result.items[0].virtualAccount).toMatchObject({
-        bank: "SHINHAN",
-        accountNumber: "110-123-456789",
-      });
+      expect(result.items).toMatchObject([
+        {
+          virtualAccount: { bank: "SHINHAN", accountNumber: "110-123-456789" },
+        },
+      ]);
     });
 
     it.each([
@@ -1309,8 +1314,7 @@ describe("order", () => {
 
         const result = await getOrdersPageForUser({ userId });
 
-        expect(result.items).toHaveLength(1);
-        expect(result.items[0].virtualAccount).toBeUndefined();
+        expect(result.items).toMatchObject([{ virtualAccount: undefined }]);
       },
     );
   });
@@ -1578,8 +1582,7 @@ describe("order", () => {
         page: 2,
       });
 
-      expect(secondPage.items).toHaveLength(1);
-      expect(secondPage.items[0].orderStatus).toBe("PENDING");
+      expect(secondPage.items).toMatchObject([{ orderStatus: "PENDING" }]);
     });
 
     it("빈 DB면 빈 offset 페이지를 리턴한다", async () => {
@@ -1661,9 +1664,12 @@ describe("order", () => {
 
       const result = await getAdminOrdersPageService({});
 
-      expect(typeof result.items[0].id).toBe("string");
-      expect(result.items[0].productTitle).toBe("특별한 청첩장");
-      expect(Object.keys(result.items[0]).sort()).toEqual(
+      expect(result.items).toHaveLength(1);
+      const [order] = result.items;
+      assert.isDefined(order);
+      expect(typeof order.id).toBe("string");
+      expect(order.productTitle).toBe("특별한 청첩장");
+      expect(Object.keys(order).sort()).toEqual(
         [
           "buyerName",
           "createdAt",

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { assert, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -55,9 +55,12 @@ describe("ImagesSection", () => {
     const gallery = buildImageList();
     render(<ImagesSection thumbnail={thumbnail} gallery={gallery} />);
 
-    const [thumbnailUploadButton] = screen.getAllByRole("button", {
+    const uploadButtons = screen.getAllByRole("button", {
       name: /클릭하여 이미지 업로드/,
     });
+    expect(uploadButtons).toHaveLength(2);
+    const [thumbnailUploadButton] = uploadButtons;
+    assert.isDefined(thumbnailUploadButton);
     await user.click(thumbnailUploadButton);
 
     expect(thumbnail.add).toHaveBeenCalledWith([
@@ -93,7 +96,7 @@ describe("ImagesSection", () => {
     const thumbnail = buildImageList([buildItem("thumb-only")]);
     render(<ImagesSection thumbnail={thumbnail} gallery={buildImageList()} />);
 
-    const [removeButton] = screen.getAllByRole("button");
+    const removeButton = screen.getByRole("button", { name: "" });
     await user.click(removeButton);
 
     expect(thumbnail.remove).toHaveBeenCalledWith("thumb-only");

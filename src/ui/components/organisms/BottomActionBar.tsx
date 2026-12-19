@@ -21,7 +21,7 @@ const BottomActionBar = ({
       threshold: 1.0,
     };
     const io = new IntersectionObserver(([entry]) => {
-      setIsFormEndVisible(entry.isIntersecting);
+      if (entry) setIsFormEndVisible(entry.isIntersecting);
     }, options);
 
     io.observe(bottomRef.current);
