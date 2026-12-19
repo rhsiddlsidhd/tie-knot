@@ -1,8 +1,8 @@
-import type { ProductCategory } from "@/core/domain/product-category";
+import type { ProductCategory } from "@/domain/product-category";
 import type {
   ProductFormFields,
   ProductFormFieldsAction,
-} from "@/core/domain/product-form";
+} from "@/domain/product-form";
 
 type ProductFormStep =
   | "basic"

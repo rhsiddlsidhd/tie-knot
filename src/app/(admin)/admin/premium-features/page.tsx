@@ -1,12 +1,31 @@
 export const dynamic = "force-dynamic";
 
-import { verifySession } from "@/services/auth";
-import { PremiumFeaturesTable } from "@/app/(admin)/admin/premium-features/_containers/PremiumFeaturesTable";
+import { Plus } from "lucide-react";
+
+import { verifySession } from "@/server/data/auth";
+import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
+import { ROUTES } from "@/domain/route";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
+import { ListPage } from "@/ui/components/templates/ListPage";
+import { PremiumFeaturesTable } from "./_components/PremiumFeaturesTable";
 
 const PremiumFeaturesPage = async () => {
   await verifySession("ADMIN");
 
-  return <PremiumFeaturesTable />;
+  return (
+    <ListPage
+      title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.premiumFeatures.root]}
+      description="상품에 추가할 수 있는 유료 기능을 관리합니다."
+      actions={
+        <LinkButton href={ROUTES.admin.premiumFeatures.new}>
+          <Plus className="mr-2 h-5 w-5" />
+          기능 등록
+        </LinkButton>
+      }
+    >
+      <PremiumFeaturesTable />
+    </ListPage>
+  );
 };
 
 export default PremiumFeaturesPage;

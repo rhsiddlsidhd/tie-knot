@@ -2,7 +2,7 @@
 
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { AutoCompleteList } from "@/ui/components/molecules/AutoCompleteList";
+import { AutoCompleteList } from "@/ui/components/atoms/AutoCompleteList";
 import { Command, CommandInput } from "@/ui/components/ui/command";
 import { Button } from "@/ui/components/ui/button";
 import {
@@ -13,12 +13,10 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/components/ui/dropdown-menu";
 import { Badge } from "@/ui/components/ui/badge";
-import {
-  TypographyMuted,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
-import { useSuggestProducts } from "@/ui/hooks/useSuggestProducts";
+import { useSuggestProducts } from "../_hooks/useSuggestProducts";
 
 import type { Dispatch } from "react";
 import { useState } from "react";
@@ -26,24 +24,20 @@ import { useState } from "react";
 import type {
   ProductFilterState,
   ProductFilterAction,
-} from "@/ui/context/productFilter/type";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+} from "@/client/context/product-filter/type";
+import type { Product, ProductSortType } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
 
-import { ROUTES } from "@/core/domain/routes";
+import { ROUTES } from "@/domain/route";
 
-import type {
-  SubCategory,
-  ProductCategory,
-} from "@/core/domain/product-category";
-import type { ProductSortType } from "@/core/domain/product";
+import type { SubCategory, ProductCategory } from "@/domain/product-category";
 import {
   PRODUCT_SORT_OPTIONS,
   PRODUCT_PRICE_OPTIONS,
   PRODUCT_SORT_KEYS,
   PRODUCT_PRICE_KEYS,
-} from "@/core/domain/product";
-import { SUB_CATEGORY_LABELS } from "@/core/domain/product-category";
+} from "@/domain/product";
+import { SUB_CATEGORY_LABELS } from "@/domain/product-category";
 
 /**
  * subCategory 필터는 URL searchParams가 소유한다(OrderFilters.tsx와 동일 패턴) —

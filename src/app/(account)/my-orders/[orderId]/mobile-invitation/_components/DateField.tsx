@@ -13,11 +13,13 @@ import {
 } from "@/ui/components/ui/popover";
 import { Input } from "@/ui/components/ui/input";
 
-import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
-import type { FieldBase } from "@/core/domain/field";
-import { cn } from "@/core/utils/cn";
+import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
+import type { ReactNode } from "react";
+import type { FieldBase } from "@/domain/field";
+import { cn } from "@/lib/cn";
 
 interface DateFieldProps extends Omit<FieldBase, "defaultValue"> {
+  children: ReactNode;
   defaultValue?: Date;
   placeholder?: string;
   required?: boolean;
@@ -67,7 +69,7 @@ const DateField = ({
         <PopoverContent className="w-auto p-0" align="start">
           <Calendar
             mode="single"
-            defaultMonth={date}
+            {...(date !== undefined ? { defaultMonth: date } : {})}
             selected={date}
             onSelect={(newDate) => {
               if (newDate) setDate(newDate);

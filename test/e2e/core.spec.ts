@@ -1,19 +1,49 @@
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "./fixtures";
+import {
+  admin,
+  buyer,
+  checkoutProductId,
+  PORTONE_PORT,
+} from "@test/support/e2e/environment.mjs";
+import { expect, test } from "@test/support/playwright/fixtures";
 
 async function loginAsAdmin(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("이메일").fill("admin-e2e@example.com");
-  await page.getByLabel("비밀번호").fill("Admin-e2e1!");
+  await page.getByLabel("이메일").fill(admin.email);
+  await page.getByLabel("비밀번호").fill(admin.password);
   await page.getByRole("button", { name: "로그인" }).click();
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
 }
 
+test("관리자 홈에 접속하면 같은 주소에서 대시보드를 표시한다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(
+    page.getByText(/관리자 대시보드에 오신 것을 환영합니다/),
+  ).toBeVisible();
+});
+
+test("이전 대시보드 주소에 접속하면 관리자 홈으로 이동한다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+
+  await page.goto("/admin/dashboard");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(
+    page.getByText(/관리자 대시보드에 오신 것을 환영합니다/),
+  ).toBeVisible();
+});
+
 async function loginAsUser(page: Page) {
   await page.goto("/login");
-  await page.getByLabel("이메일").fill("user-e2e@example.com");
-  await page.getByLabel("비밀번호").fill("User-e2e1!");
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill(buyer.password);
   await page.getByRole("button", { name: "로그인" }).click();
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
 }
@@ -50,6 +80,19 @@ test("로그인 페이지의 실제 브라우저 계약", async ({ page }) => {
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: /로그인/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /로그인/ })).toBeVisible();
+});
+
+test("틀린 비밀번호로 로그인하면 오류 토스트가 보인다", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill("Wrong-e2e1!");
+  await page.getByRole("button", { name: "로그인" }).click();
+
+  await expect(
+    page
+      .getByRole("region", { name: /^Notifications/ })
+      .getByText("이메일 또는 비밀번호가 일치하지 않습니다.", { exact: true }),
+  ).toBeVisible();
 });
 
 test("비인증 관리자는 상품 등록 화면을 볼 수 없다", async ({ page }) => {
@@ -172,13 +215,13 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   });
 
   await loginAsUser(page);
-  await page.evaluate(() => {
+  await page.evaluate((productId) => {
     sessionStorage.setItem(
       "order-storage",
       JSON.stringify({
         state: {
           order: {
-            productId: "64b000000000000000000001",
+            productId,
             category: "mobile-invitation",
             title: "E2E 결제 상품",
             thumbnail:
@@ -195,7 +238,7 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
         version: 1,
       }),
     );
-  });
+  }, checkoutProductId);
   await page.goto("/payment");
 
   await page.getByLabel("이름").fill("테스트 구매자");
@@ -205,6 +248,18 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   await page.keyboard.press("End");
   const paymentButton = page.getByRole("button", { name: "결제하기" });
   await expect(paymentButton).toBeVisible();
+  // 브라우저 SDK 대역이 복귀 URL을 열 때 실제 주문 번호로 결제를 승인한다.
+  await page.route("**/payment-result?*", async (route) => {
+    const paymentId = new URL(route.request().url()).searchParams.get(
+      "paymentId",
+    );
+    if (!paymentId) throw new Error("결제 복귀 URL에 paymentId가 없습니다.");
+    const approval = await page.request.post(
+      `http://127.0.0.1:${PORTONE_PORT}/payments/${encodeURIComponent(paymentId)}`,
+    );
+    expect(approval.status()).toBe(204);
+    await route.continue();
+  });
   await paymentButton.click();
 
   await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {

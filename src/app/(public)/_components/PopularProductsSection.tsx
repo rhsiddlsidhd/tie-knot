@@ -1,10 +1,11 @@
 "use client";
 
-import { TypographyH2 } from "@/ui/components/atoms/typography";
-import { CarouselList } from "@/ui/components/molecules/CarouselList";
+import { getProductCardData } from "@/domain/get-product-card-data";
+import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
+import { CarouselList } from "./CarouselList";
 import { ProductCard } from "@/ui/components/molecules/ProductCard";
-import type { Product } from "@/core/domain/product";
-import { POPULAR_PRODUCTS_MIN_ITEMS } from "@/core/domain/product";
+import type { Product } from "@/domain/product";
+import { POPULAR_PRODUCTS_MIN_ITEMS } from "@/domain/product";
 
 interface PopularProductsSectionProps {
   products: Product[];
@@ -27,7 +28,11 @@ const PopularProductsSection = ({ products }: PopularProductsSectionProps) => {
         className="w-[61.8%] sm:w-[38.2%] md:w-[23.6%]"
       >
         {products.map((product, index) => (
-          <ProductCard key={product._id} product={product} rank={index + 1} />
+          <ProductCard
+            key={product._id}
+            product={getProductCardData(product)}
+            rank={index + 1}
+          />
         ))}
       </CarouselList>
     </section>

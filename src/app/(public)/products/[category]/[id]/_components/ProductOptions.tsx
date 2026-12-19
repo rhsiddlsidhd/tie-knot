@@ -6,15 +6,15 @@ import { toast } from "sonner";
 import { Badge } from "@/ui/components/ui/badge";
 import { Button } from "@/ui/components/ui/button";
 
-import { BaseSelect } from "@/ui/components/molecules/BaseSelect";
+import { BaseSelect } from "@/ui/components/atoms/BaseSelect";
 import { QuantityStepper } from "./QuantityStepper";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
 
-import type { CheckoutItem } from "@/core/domain/checkout";
-import type { SelectFeatureDto } from "@/core/schemas/request/order.schema";
-import { calculatePrice, formatPriceWithComma } from "@/core/utils/price";
-import { cn } from "@/core/utils/cn";
+import type { CheckoutItem } from "@/domain/checkout";
+import type { SelectedFeatureInput } from "@/domain/schemas/order";
+import { calculatePrice, formatPriceWithComma } from "@/domain/price";
+import { cn } from "@/lib/cn";
 
 // 무제한(maxQuantity===0) 모드의 stepper 상한 — DB/서버 제약이 아니라 순수 UI 편의 상한이다.
 // 서버(createOrder)는 maxQuantity===0이면 상한 검증 자체를 스킵한다(진짜 무제한).
@@ -90,7 +90,7 @@ const ProductOptions = ({
 
   const { selectedOptionsDetails, totalPrice } = useMemo(() => {
     let currentSelectedOptionPrice = 0;
-    const currentSelectedOptionsDetails: SelectFeatureDto[] = [];
+    const currentSelectedOptionsDetails: SelectedFeatureInput[] = [];
 
     selectedOptionIds.forEach((id) => {
       const selectedOpt = optionsMap.get(id);

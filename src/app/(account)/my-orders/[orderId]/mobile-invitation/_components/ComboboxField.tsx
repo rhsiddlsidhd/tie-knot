@@ -1,14 +1,19 @@
 "use client";
 
-import { AutoCompleteList } from "@/ui/components/molecules/AutoCompleteList";
-import { FieldFrame } from "@/ui/components/organisms/FieldFrame";
+import { AutoCompleteList } from "@/ui/components/atoms/AutoCompleteList";
+import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
 import { Command, CommandInput } from "@/ui/components/ui/command";
-import type { FieldBase } from "@/core/domain/field";
+import type { ReactNode } from "react";
+import type { FieldBase } from "@/domain/field";
 import { useMemo, useState } from "react";
 
-type ComboboxOption = { value: string; label: string };
+interface ComboboxOption {
+  value: string;
+  label: string;
+}
 
 type ComboboxFieldProps = FieldBase & {
+  children: ReactNode;
   placeholder: string;
   options: ComboboxOption[];
   error?: string;

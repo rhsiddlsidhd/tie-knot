@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 
-// 배포된 운영 앱에 요청하므로 기본 Vitest project와 분리한다 — docs/__test/smoke.md
+// 배포된 운영 앱에 요청하므로 기본 Vitest project와 분리한다
 export default defineConfig({
   test: {
     name: "smoke",

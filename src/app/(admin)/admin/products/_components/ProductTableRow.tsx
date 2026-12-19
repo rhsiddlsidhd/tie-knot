@@ -1,23 +1,17 @@
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import { Badge } from "@/ui/components/ui/badge";
 import { TableRow, TableCell } from "@/ui/components/ui/table";
-import {
-  TypographyMuted,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
-import type { Product } from "@/core/domain/product";
-import { PRODUCT_STATUS_LABELS } from "@/core/domain/product";
-import { formatKstDate } from "@/core/utils/date";
-import { ProductTableRowAction } from "../_containers/ProductTableRowAction";
-import { ProductTableRowSelect } from "../_containers/ProductTableRowSelect";
-import type {
-  ProductCategory,
-  SubCategory,
-} from "@/core/domain/product-category";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
+import type { Product } from "@/domain/product";
+import { PRODUCT_STATUS_LABELS } from "@/domain/product";
+import { formatKstDate } from "@/lib/date";
+import { ProductTableRowAction } from "./ProductTableRowAction";
+import { ProductTableRowSelect } from "./ProductTableRowSelect";
 import {
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
-} from "@/core/domain/product-category";
+} from "@/domain/product-category";
 
 interface ProductTableRowProps {
   product: Product;
@@ -54,12 +48,10 @@ const ProductTableRow = ({
       <TableCell>
         <div className="flex flex-col gap-1">
           <Badge variant="outline" className="w-fit">
-            {PRODUCT_CATEGORY_LABELS[product.category as ProductCategory] ||
-              product.category}
+            {PRODUCT_CATEGORY_LABELS[product.category] || product.category}
           </Badge>
           <TypographyMuted className="px-1">
-            {SUB_CATEGORY_LABELS[product.subCategory as SubCategory] ||
-              product.subCategory}
+            {SUB_CATEGORY_LABELS[product.subCategory] || product.subCategory}
           </TypographyMuted>
         </div>
       </TableCell>

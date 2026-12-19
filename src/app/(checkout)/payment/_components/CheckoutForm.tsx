@@ -1,17 +1,12 @@
 import { AlertCircle } from "lucide-react";
 
-import type { PayStatus } from "@/core/domain/payment";
-import type {
-  BuyerInfo,
-  ShippingInfo,
-} from "@/core/schemas/request/order.schema";
+import type { PayStatus } from "@/domain/payment";
+import type { BuyerInfo, ShippingInfo } from "@/domain/schemas/order";
 
 import { Spinner } from "@/ui/components/ui/spinner";
 import { PaymentPendingOverlay } from "./PaymentPendingOverlay";
-import {
-  TypographySmall,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { BuyerInfoCard } from "./BuyerInfoCard";
 import { ShippingInfoCard } from "./ShippingInfoCard";
 import { TermsAgreementCard } from "./TermsAgreementCard";

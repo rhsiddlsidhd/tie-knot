@@ -7,12 +7,12 @@ import {
   DialogTitle,
 } from "@/ui/components/ui/dialog";
 
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
-import { InputField } from "@/ui/components/organisms/InputField";
-import { TextareaField } from "@/ui/components/organisms/TextareaField";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { TextareaField } from "@/ui/components/molecules/TextareaField";
 
-import type { ApiResponse } from "@/core/domain/error";
-import { getFieldError } from "@/core/utils/error";
+import type { ApiResponse } from "@/domain/error";
+import { getFieldError } from "@/domain/error";
 
 interface CreateGuestbookFormProps {
   publicKey: string;

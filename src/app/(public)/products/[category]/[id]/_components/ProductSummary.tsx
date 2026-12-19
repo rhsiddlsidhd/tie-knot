@@ -3,7 +3,7 @@
 import { Eye, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { AppImage } from "@/ui/components/atoms/app-image";
+import { AppImage } from "@/ui/components/atoms/AppImage";
 import { Badge } from "@/ui/components/ui/badge";
 import {
   Card,
@@ -11,25 +11,23 @@ import {
   CardContent,
   CardHeader,
 } from "@/ui/components/ui/card";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import type { Product } from "@/domain/product";
+import type { PremiumFeature } from "@/domain/premium-feature";
 import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
-import type { Product } from "@/core/domain/product";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import { isProductCategory } from "@/core/utils/category";
-import { calculatePrice, formatDiscountLabel } from "@/core/utils/price";
-import type { SubCategory } from "@/core/domain/product-category";
-import {
+  isProductCategory,
   MOBILE_INVITATION_CATEGORY,
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
-} from "@/core/domain/product-category";
-import { ROUTES } from "@/core/domain/routes";
+} from "@/domain/product-category";
+import { calculatePrice, formatDiscountLabel } from "@/domain/price";
+import { ROUTES } from "@/domain/route";
 
-import type { CheckoutItem } from "@/core/domain/checkout";
-import { ProductLikeBadge } from "../_containers/ProductLikeBadge";
+import type { CheckoutItem } from "@/domain/checkout";
+import { ProductLikeBadge } from "./ProductLikeBadge";
 import { ProductOptions } from "./ProductOptions";
+import { REVIEW_RATING_MAX } from "@/domain/review";
 import { RatingStars } from "@/ui/components/organisms/RatingStars";
 const ProductSummary = ({
   product,
@@ -103,7 +101,7 @@ const ProductSummary = ({
                     PRODUCT_CATEGORY_LABELS[product.category]}
                 </Badge>
                 <Badge variant="outline">
-                  {SUB_CATEGORY_LABELS[product.subCategory as SubCategory] ??
+                  {SUB_CATEGORY_LABELS[product.subCategory] ??
                     product.subCategory}
                 </Badge>
               </div>
@@ -124,6 +122,7 @@ const ProductSummary = ({
             {product.ratingCount > 0 && (
               <div className="mb-3 flex items-center gap-2">
                 <RatingStars
+                  max={REVIEW_RATING_MAX}
                   value={Math.round(product.ratingAverage)}
                   size="sm"
                 />

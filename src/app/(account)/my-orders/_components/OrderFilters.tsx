@@ -1,5 +1,6 @@
 "use client";
 
+import { definedFields } from "@/lib/defined-fields";
 import { useRouter } from "next/navigation";
 import {
   Select,
@@ -9,16 +10,16 @@ import {
   SelectValue,
 } from "@/ui/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/ui/components/ui/tabs";
-import type { OrderStatus } from "@/core/domain/order";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { ORDER_STATUSES } from "@/core/domain/order";
+import type { OrderStatus } from "@/domain/order";
+import type { ProductCategory } from "@/domain/product-category";
+import { ORDER_STATUSES } from "@/domain/order";
 import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
-} from "@/core/domain/product-category";
-import { ROUTES } from "@/core/domain/routes";
-import { ORDER_STATUS_TAB_LABELS } from "@/app/(account)/my-orders/_constants/labels";
-import { resolveOrderStatusLabel } from "@/app/(account)/my-orders/_utils/orderStatusLabel";
+} from "@/domain/product-category";
+import { ROUTES } from "@/domain/route";
+import { ORDER_STATUS_TAB_LABELS } from "../_constants/labels";
+import { resolveOrderStatusLabel } from "../_utils/orderStatusLabel";
 
 const ALL_VALUE = "ALL";
 
@@ -34,10 +35,7 @@ interface OrderFiltersProps {
 const OrderFilters = ({ status, category }: OrderFiltersProps) => {
   const router = useRouter();
 
-  const pushFilters = (next: {
-    status?: OrderStatus;
-    category?: ProductCategory;
-  }) => {
+  const pushFilters = (next: OrderFiltersProps) => {
     const params = new URLSearchParams();
     if (next.status) params.set("status", next.status);
     if (next.category) params.set("category", next.category);
@@ -59,10 +57,12 @@ const OrderFilters = ({ status, category }: OrderFiltersProps) => {
       <Tabs
         value={status ?? ALL_VALUE}
         onValueChange={(value) =>
-          pushFilters({
-            status: value === ALL_VALUE ? undefined : (value as OrderStatus),
-            category,
-          })
+          pushFilters(
+            definedFields({
+              status: ORDER_STATUSES.find((status) => status === value),
+              category,
+            }),
+          )
         }
       >
         <TabsList>
@@ -78,11 +78,14 @@ const OrderFilters = ({ status, category }: OrderFiltersProps) => {
       <Select
         value={category ?? ALL_VALUE}
         onValueChange={(value) =>
-          pushFilters({
-            status,
-            category:
-              value === ALL_VALUE ? undefined : (value as ProductCategory),
-          })
+          pushFilters(
+            definedFields({
+              status,
+              category: PRODUCT_CATEGORIES.find(
+                (category) => category === value,
+              ),
+            }),
+          )
         }
       >
         <SelectTrigger className="w-40" aria-label="카테고리 필터">

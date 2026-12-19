@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { NavigationIcon } from "@/ui/components/atoms/NavigationIcon";
 import React from "react";
-import { useAuth } from "@/ui/hooks/useAuth";
+import { useAuth } from "@/client/hooks/useAuth";
 import { useLogout } from "../_hooks/useLogout";
 import { Button } from "@/ui/components/ui/button";
 import {
@@ -17,7 +18,7 @@ import { UserIcon, LogOut } from "lucide-react";
 import {
   ADMIN_NAVIGATION_ITEMS,
   USER_NAVIGATION_ITEMS,
-} from "@/core/domain/navigation";
+} from "@/domain/navigation";
 
 const AccountMenu = () => {
   const { session } = useAuth();
@@ -39,7 +40,7 @@ const AccountMenu = () => {
         {navigationItems.map((item) => (
           <DropdownMenuItem key={item.href} asChild>
             <Link href={item.href ?? "#"} className="flex w-full items-center">
-              {item.icon && <item.icon className="mr-2 size-4" />}
+              <NavigationIcon id={item.id} className="mr-2 size-4" />
               {item.label}
             </Link>
           </DropdownMenuItem>

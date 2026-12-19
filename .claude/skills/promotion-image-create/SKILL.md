@@ -25,11 +25,12 @@ Tie Knot 홈의 실제 프로모션 데이터와 히어로 소비 규격을 바�
 
 작업을 시작할 때 다음 순서로 현재 상태를 확인한다.
 
-1. `src/app/(main)/_components/HomeTemplate.tsx`에서 실제로 import하는 히어로
+1. `src/app/(public)/page.tsx`에서 실제로 import하는 히어로
    컴포넌트를 찾는다. 파일명을 추정하지 않는다.
 2. 해당 컴포넌트에서 이미지 비율, `object-fit`, 오버레이 위치, 카피 영역과 반응형
-   클래스를 확인한다.
-3. `src/core/content/promotions.json`에서 활성 프로모션을 읽는다.
+   클래스를 확인한다. 슬라이드 배치는 홈 전용
+   `src/app/(public)/_components/CarouselList.tsx`에서 확인한다.
+3. `src/app/(public)/_constants/promotions.json`에서 활성 프로모션을 읽는다.
 4. 사용자에게 생성할 활성 프로모션 ID를 선택받는다. 전체 활성 항목을 자동 생성하지
    않는다.
 5. 선택한 프로모션마다 타깃 고객을 필수로 입력받는다.

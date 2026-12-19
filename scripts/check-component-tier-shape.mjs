@@ -1,47 +1,49 @@
-// src/ui/components/AGENTS.md: ui와 atoms는 flat 구조를 유지하고, molecules/organisms/templates는
-// 컴포넌트마다 동일 이름 디렉토리(`{Component}/{Component}.tsx`)를 둔다.
-//
-// eslint-plugin-check-file은 이름 케이스만 검사하고 "이 파일이 여기 직접 있으면 안 된다"는
-// 위치 자체는 검사하지 못한다. 이 스크립트가 그 구조 불변식을 검사한다.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const COMPONENTS = path.join(process.cwd(), "src", "ui", "components");
-const FLAT_TIERS = ["ui", "atoms"];
-const NESTED_TIERS = ["molecules", "organisms", "templates"];
+const tiers = ["ui", "atoms", "molecules", "organisms", "templates"];
 
-const problems = [];
-
-for (const tier of FLAT_TIERS) {
-  const dir = path.join(COMPONENTS, tier);
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      problems.push(
-        `src/ui/components/${tier}/${entry.name}/ — ${tier}는 하위 폴더를 두지 않는다`,
-      );
-    }
-  }
-}
-
-for (const tier of NESTED_TIERS) {
-  const dir = path.join(COMPONENTS, tier);
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isFile() && /\.tsx?$/.test(entry.name)) {
-      problems.push(
-        `src/ui/components/${tier}/${entry.name} — 컴포넌트별 디렉토리(${tier}/{Component}/{Component}.tsx) 없이 파일이 티어 루트에 직접 있다`,
-      );
-    }
-  }
-}
-
-if (problems.length > 0) {
-  console.error(
-    `컴포넌트 티어 구조 위반 ${problems.length}건 — src/ui/components/AGENTS.md\n`,
+function checkTier(tier, files, folders) {
+  const dir = `src/ui/components/${tier}`;
+  const problems = folders.map(
+    (folder) => `${dir}/${folder}/ — ${tier}는 하위 폴더를 두지 않는다`,
   );
-  problems.forEach((p) => console.error(`  ${p}`));
-  process.exit(1);
+  if (tier === "ui") return problems;
+
+  const components = new Set(
+    files.filter((file) => /^[A-Z][A-Za-z0-9]*\.tsx$/.test(file)),
+  );
+  for (const file of files) {
+    if (components.has(file)) continue;
+    const test = /^(.+?)(?:\.integration)?\.test\.tsx?$/.exec(file);
+    if (test && components.has(test[1] + ".tsx")) continue;
+    problems.push(
+      `${dir}/${file} — 직속 파일은 PascalCase.tsx 컴포넌트와 그 형제 테스트만 허용합니다.`,
+    );
+  }
+  return problems;
 }
 
-console.log(
-  "컴포넌트 티어 구조 정상 — ui/atoms는 flat, molecules/organisms/templates는 컴포넌트별 디렉토리.",
-);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const problems = tiers.flatMap((tier) => {
+    const entries = fs.readdirSync(path.join("src/ui/components", tier), {
+      withFileTypes: true,
+    });
+    return checkTier(
+      tier,
+      entries.filter((entry) => entry.isFile()).map((entry) => entry.name),
+      entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name),
+    );
+  });
+
+  if (problems.length) {
+    console.error(`컴포넌트 티어 구조 위반 ${problems.length}건`);
+    for (const problem of problems) console.error(problem);
+    process.exitCode = 1;
+  } else {
+    console.log("컴포넌트 티어 구조 정상");
+  }
+}
+
+export { checkTier };

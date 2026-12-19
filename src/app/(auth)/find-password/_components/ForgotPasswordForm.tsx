@@ -3,18 +3,16 @@ import { CheckCircle2 } from "lucide-react";
 
 import { Card } from "@/ui/components/ui/card";
 import { Button } from "@/ui/components/ui/button";
-import {
-  TypographyH1,
-  TypographyLarge,
-  TypographyMuted,
-  TypographySmall,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyLarge } from "@/ui/components/atoms/TypographyLarge";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
-import { InputField } from "@/ui/components/organisms/InputField";
-import { LinkButton } from "@/ui/components/molecules/LinkButton";
-import { getFieldError } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
-import { ROUTES } from "@/core/domain/routes";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
+import { getFieldError } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
+import { ROUTES } from "@/domain/route";
 
 interface ForgotPasswordFormProps {
   action: (formData: FormData) => void;

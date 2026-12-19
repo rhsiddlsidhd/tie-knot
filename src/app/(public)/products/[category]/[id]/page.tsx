@@ -1,20 +1,23 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
-import { ProductDetailTemplate } from "@/app/(public)/products/[category]/[id]/_components/ProductDetailTemplate";
-import { getAuth } from "@/services/auth";
-import { getPremiumFeatureService } from "@/services/premiumFeature";
-import { getProductReviewsPageService } from "@/services/review";
-import { getProductService } from "@/services/product";
-import { ProductReviewListRequestSchema } from "@/core/schemas/request/productReviewList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
+import { ProductSummarySection } from "./_components/ProductSummarySection";
+import { ProductFeatures } from "./_components/ProductFeatures";
+import { ProductViewTracker } from "./_components/ProductViewTracker";
+import { ReviewsSection } from "./_components/ReviewsSection";
+import { getAuth } from "@/server/data/auth";
+import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { getProductReviewsPageService } from "@/server/data/review";
+import { getProductService } from "@/server/data/product";
+import { productReviewListRequestSchema } from "@/domain/schemas/product-review-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
 import { notFound } from "next/navigation";
 
 const resolveReviewQuery = (
   searchParams: Record<string, string | string[] | undefined>,
 ) => {
-  const parsed = validateAndFlatten(ProductReviewListRequestSchema, {
+  const parsed = validateAndFlatten(productReviewListRequestSchema, {
     sort: typeof searchParams.sort === "string" ? searchParams.sort : null,
     reviewCursor:
       typeof searchParams.reviewCursor === "string"
@@ -80,17 +83,21 @@ export default async function ProductDetailPage({
   const reviews = await getProductReviewsPageService({
     productId: product._id,
     sort,
-    cursor: reviewCursor,
-    viewerUserId: session?.userId,
+    ...(reviewCursor !== undefined ? { cursor: reviewCursor } : {}),
+    ...(session ? { viewerUserId: session.userId } : {}),
   });
 
   return (
-    <ProductDetailTemplate
-      product={product}
-      options={options}
-      reviews={reviews}
-      sort={sort}
-    />
+    <main className="bg-background min-h-screen">
+      <ProductViewTracker productId={product._id} />
+      <div className="container mx-auto px-4 pt-24 pb-16">
+        <div className="mx-auto max-w-4xl">
+          <ProductSummarySection product={product} options={options} />
+          <ProductFeatures options={options} images={product.images} />
+          <ReviewsSection reviews={reviews} sort={sort} />
+        </div>
+      </div>
+    </main>
   );
 }
 

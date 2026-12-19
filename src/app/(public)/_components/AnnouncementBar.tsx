@@ -4,8 +4,8 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { Announcement } from "@/core/domain/announcement";
-import { useIntervalIndex } from "@/ui/hooks/useIntervalIndex";
+import type { Announcement } from "@/domain/announcement";
+import { useIntervalIndex } from "../_hooks/useIntervalIndex";
 
 interface AnnouncementBarProps {
   items: Announcement[];
@@ -24,9 +24,8 @@ const AnnouncementBar = ({
     isPaused: activeIndex !== undefined,
   });
 
-  if (items.length === 0) return null;
-
   const currentAnnouncement = items[activeIndex ?? currentIndex];
+  if (!currentAnnouncement) return null;
 
   return (
     <div className="bg-foreground text-background relative flex min-h-9 items-center justify-center overflow-hidden text-xs font-medium tracking-tight">

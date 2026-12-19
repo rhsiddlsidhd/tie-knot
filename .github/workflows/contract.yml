@@ -2,9 +2,28 @@ name: External API Contract
 
 on:
   schedule:
-    # 매일 03:00 KST
-    - cron: "0 18 * * *"
+    # 매주 월요일 03:00 KST
+    - cron: "0 18 * * 0"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/server/integrations/**"
+      - "src/client/integrations/**"
+      - "src/server/data/jwt/**"
+      - "src/server/data/cookie*.ts"
+      - "src/server/data/password*.ts"
+      - "src/adapters/browser/**"
+      - "src/domain/schemas/bank.ts"
+      - "src/domain/schemas/kakao-map.ts"
+      - "src/domain/schemas/subway.ts"
+      - "src/domain/schemas/seoul-open-api.ts"
+      - "src/server/data/subway.ts"
+      - "src/server/data/payment.ts"
+      - "src/ui/hooks/usePortOnePayment.ts"
+      - "src/app/api/webhooks/portone/**"
+      - "src/lib/cloudinary-image-loader.ts"
+      - "src/app/**/_components/KakaoMap.tsx"
+      - "test/contract/**"
 
 permissions:
   contents: read
@@ -24,5 +43,21 @@ jobs:
       - run: npm run test:contract
         env:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
-          SEOUL_PUBLIC_API_KEY: ${{ secrets.SEOUL_PUBLIC_API_KEY }}
+          SEOUL_DATA_API_KEY: ${{ secrets.SEOUL_PUBLIC_API_KEY }}
           SUBWAY_SEOUL_BASE_URL: ${{ secrets.SUBWAY_SEOUL_BASE_URL }}
+
+  # 포크 PR에는 secrets와 쓰기 권한이 없어 notify를 실행하지 않는다.
+  notify:
+    needs: contract
+    if: failure() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: 검사 실패 이슈 생성
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "외부 API 계약 검사 실패" \
+            --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

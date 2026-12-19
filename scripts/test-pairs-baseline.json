@@ -1,0 +1,14 @@
+[
+  "src/app/(account)/my-orders/_components/OrderFilters.tsx",
+  "src/app/(admin)/admin/orders/_constants/filterOptions.ts",
+  "src/app/(admin)/admin/products/_constants/filterOptions.ts",
+  "src/app/(admin)/admin/users/_constants/filterOptions.ts",
+  "src/app/(checkout)/_components/PageTitle.tsx",
+  "src/app/(preview)/_components/GuestbookModal.tsx",
+  "src/app/(preview)/preview/sample/_constants/sampleInvitation.ts",
+  "src/app/(public)/_components/IndicatorCarousel.tsx",
+  "src/app/(public)/_hooks/useAutoplayCarousel.ts",
+  "src/app/api/auth/me/route.ts",
+  "src/app/api/premium-features/route.ts",
+  "src/app/api/subway/route.ts"
+]

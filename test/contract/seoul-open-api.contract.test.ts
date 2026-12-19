@@ -1,21 +1,21 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { fetchSeoulOpenApi } from "@/adapters/server/seoul-open-api/request";
+import { fetchSeoulOpenApi } from "@/server/integrations/seoul-open-api/fetch-seoul-open-api";
 import {
-  SubwayStationLineRowSchema,
-  SubwayStationRowSchema,
-} from "@/core/schemas/response/subway.schema";
-import { requireEnv } from "./require-env";
+  subwayStationLineRowSchema,
+  subwayStationRowSchema,
+} from "@/domain/schemas/subway";
+import { requireEnv } from "@test/support/contract/require-env";
 
 const nonEmptyString = expect.stringMatching(/\S/);
 
 describe("서울 열린데이터광장 지하철 API", () => {
-  beforeAll(() => requireEnv("SUBWAY_SEOUL_BASE_URL", "SEOUL_PUBLIC_API_KEY"));
+  beforeAll(() => requireEnv("SUBWAY_SEOUL_BASE_URL", "SEOUL_DATA_API_KEY"));
 
   it("역 목록의 각 행이 역명을 가진다", async () => {
     const rows = await fetchSeoulOpenApi(
       "SearchSTNBySubwayLineInfo",
       [1, 5],
-      SubwayStationRowSchema,
+      subwayStationRowSchema,
     );
 
     expect(rows.length).toBeGreaterThan(0);
@@ -28,7 +28,7 @@ describe("서울 열린데이터광장 지하철 API", () => {
     const rows = await fetchSeoulOpenApi(
       "SearchInfoBySubwayNameService",
       [1, 50, "서울역"],
-      SubwayStationLineRowSchema,
+      subwayStationLineRowSchema,
     );
 
     expect(rows.length).toBeGreaterThan(0);

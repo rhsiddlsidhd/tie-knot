@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 
 loadEnvConfig(process.cwd());
 
-// 실제 외부 API를 호출하므로 기본 Vitest project와 분리한다 — docs/__test/contract.md
+// 실제 외부 API를 호출하므로 기본 Vitest project와 분리한다
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,

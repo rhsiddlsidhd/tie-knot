@@ -1,5 +1,5 @@
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
-import { productFormFieldsReducer } from "@/core/utils/product-form";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { productFormFieldsReducer } from "@/domain/product-form";
 import type {
   ProductFormAction,
   ProductFormState,
@@ -85,6 +85,10 @@ const productFormReducer = (
         theme: state.theme,
       };
 
+    case "CHANGE_THEME":
+    case "TOGGLE_FEATURED":
+    case "CHANGE_MIN_QUANTITY":
+    case "TOGGLE_UNLIMITED_MAX":
     default:
       return productFormFieldsReducer(state, action);
   }

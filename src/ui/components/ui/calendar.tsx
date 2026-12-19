@@ -11,7 +11,7 @@ import {
   type DayButton,
 } from "react-day-picker";
 
-import { cn } from "@/core/utils/cn";
+import { cn } from "@/lib/cn";
 
 import { Button, buttonVariants } from "@/ui/components/ui/button";
 function Calendar({

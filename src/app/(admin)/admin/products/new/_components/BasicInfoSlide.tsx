@@ -4,14 +4,14 @@ import { memo, type Dispatch } from "react";
 import {
   getCategoryOptions,
   getSubCategoryOptions,
-} from "@/core/utils/category";
-import { getFieldError } from "@/core/utils/error";
-import type { ApiResponse } from "@/core/domain/error";
-import type { ProductCategory } from "@/core/domain/product-category";
-import { getMobileInvitationThemeOptions } from "@/core/utils/theme";
-import { InputField } from "@/ui/components/organisms/InputField";
-import { SelectField } from "@/ui/components/organisms/SelectField";
-import { TextareaField } from "@/ui/components/organisms/TextareaField";
+} from "@/domain/product-category";
+import { getFieldError } from "@/domain/error";
+import type { ApiResponse } from "@/domain/error";
+import type { ProductCategory } from "@/domain/product-category";
+import { getMobileInvitationThemeOptions } from "@/domain/theme";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { SelectField } from "@/ui/components/molecules/SelectField";
+import { TextareaField } from "@/ui/components/molecules/TextareaField";
 import type { ProductFormAction } from "../_types/productForm";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 
@@ -21,7 +21,8 @@ interface BasicInfoSlideProps {
   subCategory: string;
   theme: string;
   isMobileInvitation: boolean;
-  stepError?: string;
+  // 폼에서 현재 단계의 오류가 없으면 undefined를 전달한다.
+  stepError?: string | undefined;
   dispatch: Dispatch<ProductFormAction>;
   onNext: () => void;
 }

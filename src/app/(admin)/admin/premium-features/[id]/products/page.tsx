@@ -1,10 +1,14 @@
 export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 
-import { FeatureProductBindingTable } from "@/app/(admin)/admin/premium-features/[id]/products/_containers/FeatureProductBindingTable";
-import { getPremiumFeatureService } from "@/services/premiumFeature";
-import { verifySession } from "@/services/auth";
+import { FeatureProductBindingTable } from "./_components/FeatureProductBindingTable";
+import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { verifySession } from "@/server/data/auth";
+import { ROUTES } from "@/domain/route";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
+import { ListPage } from "@/ui/components/templates/ListPage";
 
 const FeatureProductsPage = async ({
   params,
@@ -18,7 +22,22 @@ const FeatureProductsPage = async ({
   if (!feature) notFound();
 
   return (
-    <FeatureProductBindingTable featureId={id} featureLabel={feature.label} />
+    <ListPage
+      title={`"${feature.label}" 연결 상품`}
+      description="체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다."
+      actions={
+        <LinkButton
+          variant="ghost"
+          size="sm"
+          href={ROUTES.admin.premiumFeatures.root}
+        >
+          <ArrowLeft className="mr-1 h-4 w-4" />
+          기능 목록
+        </LinkButton>
+      }
+    >
+      <FeatureProductBindingTable featureId={id} />
+    </ListPage>
   );
 };
 

@@ -1,15 +1,15 @@
 "use client";
 
 import { memo, type Dispatch } from "react";
-import type { ApiResponse } from "@/core/domain/error";
-import type { PremiumFeature } from "@/core/domain/premium-feature";
-import { getFieldError } from "@/core/utils/error";
+import type { ApiResponse } from "@/domain/error";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import { getFieldError } from "@/domain/error";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/ui/components/ui/field";
-import { TypographyH4 } from "@/ui/components/atoms/typography";
-import { DiscountField } from "@/ui/components/organisms/DiscountField";
-import { InputField } from "@/ui/components/organisms/InputField";
-import { SwitchField } from "@/ui/components/organisms/SwitchField";
+import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
+import { DiscountField } from "@/ui/components/molecules/DiscountField";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { SwitchField } from "@/ui/components/molecules/SwitchField";
 import type { ProductFormAction } from "../_types/productForm";
 import { ProductFormSlideCard } from "./ProductFormSlideCard";
 
@@ -19,7 +19,8 @@ interface PricingSlideProps {
   isPremium: boolean;
   featureIds: string[];
   priceInputError: string | null;
-  stepError?: string;
+  // 폼에서 현재 단계의 오류가 없으면 undefined를 전달한다.
+  stepError?: string | undefined;
   dispatch: Dispatch<ProductFormAction>;
   onPrevious: () => void;
   onNext: () => void;

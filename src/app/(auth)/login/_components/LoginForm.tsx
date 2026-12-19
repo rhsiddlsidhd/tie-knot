@@ -2,20 +2,19 @@ import Link from "next/link";
 import { Globe } from "lucide-react";
 
 import { Button } from "@/ui/components/ui/button";
-import {
-  TypographyH1,
-  TypographyMuted,
-} from "@/ui/components/atoms/typography";
+import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldLabel } from "@/ui/components/ui/field";
 
-import { InputField } from "@/ui/components/organisms/InputField";
-import { ROUTES } from "@/core/domain/routes";
+import { InputField } from "@/ui/components/molecules/InputField";
+import { ROUTES } from "@/domain/route";
 interface LoginFormProps {
   action: (formData: FormData) => void;
   pending: boolean;
-  emailError?: string;
-  passwordError?: string;
+  // getFieldError는 필드 오류가 없을 때 undefined를 반환한다.
+  emailError?: string | undefined;
+  passwordError?: string | undefined;
 }
 
 const LoginForm = ({

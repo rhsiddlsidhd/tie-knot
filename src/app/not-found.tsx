@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { TypographyMuted } from "@/ui/components/atoms/typography";
-import { ROUTES } from "@/core/domain/routes";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { ROUTES } from "@/domain/route";
 
 const FADE_DELAY = { 1: 0.1, 2: 0.25, 3: 0.4, 4: 0.6, 5: 0.75 } as const;
 

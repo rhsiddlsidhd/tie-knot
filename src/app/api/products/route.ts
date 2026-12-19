@@ -1,11 +1,12 @@
+import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
-import type { ApiRouteResponse } from "@/boundary";
-import { routeSuccess, routeError } from "@/boundary";
-import { getPublicProductsPageService } from "@/services/product";
-import { ProductListRequestSchema } from "@/core/schemas/request/productList.schema";
-import { validateAndFlatten } from "@/core/utils/validate-and-flatten";
-import { AppError } from "@/core/domain/error";
-import type { PublicProductListPage } from "@/core/domain/product";
+import type { ApiRouteResponse } from "@/server/http/response";
+import { routeSuccess, routeError } from "@/server/http/response";
+import { getPublicProductsPageService } from "@/server/data/product";
+import { productListRequestSchema } from "@/domain/schemas/product-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { AppError } from "@/domain/error";
+import type { PublicProductListPage } from "@/domain/product";
 
 /**
  * 상품 목록의 "더보기" 전용.
@@ -15,7 +16,7 @@ const GET = async (
 ): Promise<ApiRouteResponse<PublicProductListPage>> => {
   try {
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(ProductListRequestSchema, {
+    const parsed = validateAndFlatten(productListRequestSchema, {
       category: searchParams.get("category"),
       subCategory: searchParams.get("subCategory"),
       cursor: searchParams.get("cursor"),
@@ -25,7 +26,7 @@ const GET = async (
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }
 
-    const page = await getPublicProductsPageService(parsed.data);
+    const page = await getPublicProductsPageService(definedFields(parsed.data));
 
     return routeSuccess(page);
   } catch (error) {

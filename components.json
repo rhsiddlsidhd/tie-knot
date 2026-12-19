@@ -13,10 +13,10 @@
   "iconLibrary": "lucide",
   "aliases": {
     "components": "@/ui/components",
-    "utils": "@/core/utils/cn",
+    "utils": "@/lib/cn",
     "ui": "@/ui/components/ui",
-    "lib": "@/core/utils",
-    "hooks": "@/ui/hooks"
+    "lib": "@/lib",
+    "hooks": "@/client/hooks"
   },
   "registries": {}
 }

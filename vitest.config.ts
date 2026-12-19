@@ -2,13 +2,23 @@ import { configDefaults, defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 
-// jsdom project가 수집하지 않는 Node 전용 경로. unit project가 담당한다.
-const nodeOnlySources = [
-  "src/app/api/**",
-  "src/app/**/_utils/**",
-  "src/ui/stores/slices/**",
-  "src/ui/context/**/reducer.*",
+const server = ["src/server/**/*", "src/app/api/**/*"];
+const client = ["src/client/**/*", "src/app/**/{_components,_hooks}/**/*"];
+
+const screens = ["src/app/**/{page,layout,error,global-error}"];
+
+const unit = (targets: string[]) =>
+  targets.map((path) => path + ".test.{ts,tsx}");
+const integration = (targets: string[]) =>
+  targets.map((path) => path + ".integration.test.{ts,tsx}");
+const unitExclude = [
+  ...configDefaults.exclude,
+  "**/*.{integration,contract,smoke}.test.{ts,tsx}",
 ];
+const network = "./test/support/setup/block-network.ts";
+const mongoGuard = "./test/support/setup/block-mongo.ts";
+const node = "./test/support/setup/node-polyfill.ts";
+const jsdom = "./test/support/setup/jsdom-polyfill.ts";
 
 export default defineConfig({
   plugins: [react()],
@@ -31,77 +41,59 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: "unit",
+          name: "unit-node",
           environment: "node",
-          include: [
-            "src/actions/**/*.unit.test.ts",
-            "src/adapters/server/**/*.unit.test.ts",
-            "src/core/**/*.unit.test.ts",
-            "src/app/api/**/*.unit.test.ts",
-            "src/app/**/_utils/**/*.unit.test.ts",
-            "src/ui/stores/slices/**/*.unit.test.ts",
-            "src/ui/context/**/reducer.unit.test.ts",
-            "src/boundary.unit.test.ts",
-            "src/proxy.unit.test.ts",
-            "tooling/**/*.unit.test.mjs",
-          ],
-          setupFiles: [
-            "./test/support/setup/block-network.ts",
-            "./test/support/setup/node-polyfill.ts",
-          ],
+          include: unit([
+            ...server,
+            "src/{domain,lib}/**/*",
+            "src/app/**/_utils/**/*",
+            "src/proxy",
+          ]),
+          exclude: unitExclude,
+          setupFiles: [network, node, mongoGuard],
           maxWorkers: 2,
         },
       },
       {
         extends: true,
         test: {
-          name: "component",
+          name: "unit-jsdom",
           environment: "jsdom",
-          include: [
-            "src/ui/**/*.component.test.{ts,tsx}",
-            "src/app/**/*.component.test.{ts,tsx}",
-            "src/adapters/browser/**/*.component.test.ts",
-          ],
-          exclude: [...configDefaults.exclude, ...nodeOnlySources],
-          setupFiles: [
-            "./test/support/setup/block-network.ts",
-            "./test/support/setup/jsdom-polyfill.ts",
-          ],
+          include: unit([...client, "src/ui/components/**/*", ...screens]),
+          exclude: [...unitExclude, "src/app/api/**", "src/app/**/_utils/**"],
+          setupFiles: [network, jsdom, mongoGuard],
           maxWorkers: 2,
         },
       },
       {
-        // Hook·Component → SWR → fetcher 연결을 HTTP 응답만 대체해 검증한다.
+        extends: true,
+        test: {
+          name: "integration-db",
+          environment: "node",
+          include: [
+            ...integration([...server, "src/app/**/page"]),
+            "test/support/setup/network-guard.integration.test.ts",
+          ],
+          globalSetup: ["./test/support/setup/mongo-server.ts"],
+          // DB를 공유하므로 clearCollections가 다른 파일의 데이터를 지우지 않도록 직렬 실행한다.
+          fileParallelism: false,
+          maxWorkers: 1,
+          setupFiles: [network, node, "./test/support/setup/input-sequence.ts"],
+        },
+      },
+      {
         extends: true,
         test: {
           name: "integration-dom",
           environment: "jsdom",
-          include: [
-            "src/ui/**/*.integration.test.{ts,tsx}",
-            "src/app/**/*.integration.test.{ts,tsx}",
-          ],
-          exclude: [...configDefaults.exclude, ...nodeOnlySources],
+          include: integration(client),
+          exclude: [...configDefaults.exclude, "src/app/api/**"],
           setupFiles: [
-            "./test/support/setup/block-network.ts",
-            "./test/support/setup/jsdom-polyfill.ts",
+            network,
+            jsdom,
+            "./test/support/setup/integration-dom.ts",
           ],
           maxWorkers: 2,
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: "integration",
-          environment: "node",
-          include: ["test/integration/**/*.integration.test.{ts,tsx}"],
-          globalSetup: ["./test/support/setup/mongo-server.ts"],
-          fileParallelism: false,
-          maxWorkers: 1,
-          setupFiles: [
-            "./test/support/setup/block-network.ts",
-            "./test/support/setup/node-polyfill.ts",
-            "./test/support/setup/jsdom-polyfill.ts",
-          ],
         },
       },
     ],

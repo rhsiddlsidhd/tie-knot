@@ -1,4 +1,4 @@
-import { MOBILE_INVITATION_CATEGORY } from "@/core/domain/product-category";
+import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import type {
   ProductFormStep,
   StepValidationInput,
