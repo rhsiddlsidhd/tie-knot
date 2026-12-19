@@ -34,7 +34,7 @@ describe("useImageList", () => {
     const { result, rerender } = renderHook(
       ({ defaultUrls }: { defaultUrls?: string[] }) =>
         useImageList(defaultUrls),
-      { initialProps: { defaultUrls: undefined as string[] | undefined } },
+      { initialProps: {} },
     );
 
     // useSWR 비동기 로드를 흉내내 defaultUrls가 뒤늦게 채워지는 상황을 재현한다.

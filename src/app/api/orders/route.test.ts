@@ -50,12 +50,11 @@ describe("GET /api/orders", () => {
 
     expect(res.status).toBe(200);
     expect(body).toEqual({ success: true, data: emptyPage });
-    expect(getOrdersPageForUser).toHaveBeenCalledWith({
-      userId: "user-1",
-      status: undefined,
-      category: undefined,
-      cursor: undefined,
-    });
+    expect(vi.mocked(getOrdersPageForUser).mock.calls[0]).toStrictEqual([
+      {
+        userId: "user-1",
+      },
+    ]);
   });
 
   it("status·category·cursor를 정규화해 세션 userId와 함께 서비스에 전달한다", async () => {
@@ -79,12 +78,11 @@ describe("GET /api/orders", () => {
 
     await GET(buildRequest("?status=&category=&cursor="));
 
-    expect(getOrdersPageForUser).toHaveBeenCalledWith({
-      userId: "user-1",
-      status: undefined,
-      category: undefined,
-      cursor: undefined,
-    });
+    expect(vi.mocked(getOrdersPageForUser).mock.calls[0]).toStrictEqual([
+      {
+        userId: "user-1",
+      },
+    ]);
   });
 
   it("허용되지 않은 status면 400 VALIDATION을 리턴하고 서비스는 호출되지 않는다", async () => {

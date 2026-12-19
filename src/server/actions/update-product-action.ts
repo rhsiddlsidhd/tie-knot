@@ -58,9 +58,10 @@ const updateProductAction = async (
   }
 
   try {
+    const currentPreviewUrl = formData.get("currentPreviewUrl");
     await updateProductWorkflow(productId, {
       ...parsed.data,
-      currentPreviewUrl: formData.get("currentPreviewUrl") as string,
+      ...(typeof currentPreviewUrl === "string" ? { currentPreviewUrl } : {}),
     });
 
     revalidatePath(ROUTES.admin.products.root);

@@ -22,7 +22,9 @@ const GET = async (
       venue: invitation.venue,
       address: invitation.address,
       addressDetail: invitation.addressDetail,
-      subwayStation: invitation.subwayStation,
+      ...(invitation.subwayStation !== undefined
+        ? { subwayStation: invitation.subwayStation }
+        : {}),
       guestbookEnabled: invitation.guestbookEnabled,
       thumbnailImages: invitation.thumbnailImages,
       galleryImages: invitation.galleryImages,

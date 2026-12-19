@@ -19,7 +19,8 @@ interface PricingSlideProps {
   isPremium: boolean;
   featureIds: string[];
   priceInputError: string | null;
-  stepError?: string;
+  // 폼에서 현재 단계의 오류가 없으면 undefined를 전달한다.
+  stepError?: string | undefined;
   dispatch: Dispatch<ProductFormAction>;
   onPrevious: () => void;
   onNext: () => void;

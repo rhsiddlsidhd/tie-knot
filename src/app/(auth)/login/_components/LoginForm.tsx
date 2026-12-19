@@ -12,8 +12,9 @@ import { ROUTES } from "@/domain/route";
 interface LoginFormProps {
   action: (formData: FormData) => void;
   pending: boolean;
-  emailError?: string;
-  passwordError?: string;
+  // getFieldError는 필드 오류가 없을 때 undefined를 반환한다.
+  emailError?: string | undefined;
+  passwordError?: string | undefined;
 }
 
 const LoginForm = ({

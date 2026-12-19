@@ -44,7 +44,7 @@ const AppImage = ({
   return (
     <Image
       src={resolvedSrc}
-      loader={isCloudinarySrc ? cloudinaryImageLoader : undefined}
+      {...(isCloudinarySrc ? { loader: cloudinaryImageLoader } : {})}
       sizes={sizes}
       fill
       alt={isImageUnavailable ? alt || "이미지를 불러올 수 없습니다" : alt}
@@ -54,7 +54,7 @@ const AppImage = ({
           "transition-transform duration-700 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-hover:scale-[1.06]",
         className,
       )}
-      loading={loading}
+      {...(loading !== undefined ? { loading } : {})}
       onError={() => setFailedSrc(src)}
     />
   );

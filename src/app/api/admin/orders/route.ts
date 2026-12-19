@@ -1,3 +1,4 @@
+import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
 import type { AdminOrderListPage } from "@/domain/order";
@@ -25,7 +26,9 @@ const GET = async (
     if (!parsed.success) {
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }
-    return routeSuccess(await getAdminOrdersPageService(parsed.data));
+    return routeSuccess(
+      await getAdminOrdersPageService(definedFields(parsed.data)),
+    );
   } catch (error) {
     return routeError(error);
   }

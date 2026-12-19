@@ -11,7 +11,7 @@ describe("AppError", () => {
     expect(error.name).toBe("AppError");
     expect(error.category).toBe("NOT_FOUND");
     expect(error.message).toBe("주문을 찾을 수 없습니다.");
-    expect(error.fieldErrors).toBeUndefined();
+    expect(error).not.toHaveProperty("fieldErrors");
   });
 
   it("검증 오류에 전달한 필드별 메시지를 모두 보존한다", () => {

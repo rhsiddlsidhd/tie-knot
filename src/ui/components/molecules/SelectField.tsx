@@ -12,7 +12,8 @@ type SelectFieldProps = FieldBase & {
   placeholder: string;
   data: SelectOption[];
   onValueChange?: (value: string) => void;
-  error?: string; // 에러 메시지 타입 추가
+  // 폼에서 해당 필드의 검증 오류가 없으면 undefined를 전달한다.
+  error?: string | undefined;
   required?: boolean; // 필수 여부 타입 추가
 };
 

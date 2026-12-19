@@ -11,7 +11,7 @@ it.each([
       cloudinaryImageLoader({
         src: "https://res.cloudinary.com/demo/image/upload/a.jpg",
         width: 640,
-        quality,
+        ...(quality !== undefined ? { quality } : {}),
       }),
     ).toBe(
       `https://res.cloudinary.com/demo/image/upload/f_auto,${expected},w_640,c_scale/a.jpg`,

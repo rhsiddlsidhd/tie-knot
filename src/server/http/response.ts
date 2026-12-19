@@ -51,7 +51,7 @@ const toErrorPayload = (e: unknown, logPrefix: string): ErrorPayload => {
     return {
       category: e.category,
       message: SAFE_MESSAGES[e.category] ?? e.message,
-      fieldErrors: e.fieldErrors,
+      ...(e.fieldErrors !== undefined ? { fieldErrors: e.fieldErrors } : {}),
     };
   }
 

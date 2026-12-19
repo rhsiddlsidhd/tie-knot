@@ -1,4 +1,5 @@
 import "server-only";
+import { definedFields } from "@/lib/defined-fields";
 import mongoose from "mongoose";
 import * as PortOne from "@portone/server-sdk";
 import type {
@@ -8,7 +9,7 @@ import type {
 } from "@/server/db/payment";
 import type { OrderDocument } from "@/server/db/order";
 import { PaymentModel } from "@/server/db/payment";
-import { OrderModel } from "@/server/db/order";
+import { OrderModel, setOrderCancelReason } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 
 import { getProductService } from "./product";
@@ -38,7 +39,7 @@ if (!PORTONE_API_SECRET) {
 // 포트원 클라이언트 설정
 const portone = PortOne.PortOneClient({
   secret: PORTONE_API_SECRET,
-  baseUrl: process.env.PORTONE_API_BASE_URL,
+  ...definedFields({ baseUrl: process.env.PORTONE_API_BASE_URL }),
 });
 
 // 타입 정의: 결제 조회 결과
@@ -113,9 +114,11 @@ const mapPortOnePaymentMethod = (
           type: "PaymentMethodCard",
           card: {
             ...method.card,
-            approvalNumber: method.approvalNumber,
-            installment: method.installment,
-            pointUsed: method.pointUsed,
+            ...definedFields({
+              approvalNumber: method.approvalNumber,
+              installment: method.installment,
+              pointUsed: method.pointUsed,
+            }),
           },
         },
       };
@@ -125,16 +128,18 @@ const mapPortOnePaymentMethod = (
         methodDetail: {
           type: "PaymentMethodVirtualAccount",
           virtualAccount: {
-            bank: method.bank,
             accountNumber: method.accountNumber,
-            accountType: method.accountType,
-            remitteeName: method.remitteeName,
-            remitterName: method.remitterName,
-            expiredAt: method.expiredAt
-              ? new Date(method.expiredAt)
-              : undefined,
-            issuedAt: method.issuedAt ? new Date(method.issuedAt) : undefined,
-            refundStatus: method.refundStatus,
+            ...definedFields({
+              bank: method.bank,
+              accountType: method.accountType,
+              remitteeName: method.remitteeName,
+              remitterName: method.remitterName,
+              expiredAt: method.expiredAt
+                ? new Date(method.expiredAt)
+                : undefined,
+              issuedAt: method.issuedAt ? new Date(method.issuedAt) : undefined,
+              refundStatus: method.refundStatus,
+            }),
           },
         },
       };
@@ -143,7 +148,10 @@ const mapPortOnePaymentMethod = (
         payMethod: "TRANSFER",
         methodDetail: {
           type: "PaymentMethodTransfer",
-          transfer: { bank: method.bank, accountNumber: method.accountNumber },
+          transfer: definedFields({
+            bank: method.bank,
+            accountNumber: method.accountNumber,
+          }),
         },
       };
     case "PaymentMethodMobile":
@@ -151,7 +159,7 @@ const mapPortOnePaymentMethod = (
         payMethod: "MOBILE",
         methodDetail: {
           type: "PaymentMethodMobile",
-          mobile: { phoneNumber: method.phoneNumber },
+          mobile: definedFields({ phoneNumber: method.phoneNumber }),
         },
       };
     case "PaymentMethodEasyPay":
@@ -159,10 +167,10 @@ const mapPortOnePaymentMethod = (
         payMethod: "EASY_PAY",
         methodDetail: {
           type: "PaymentMethodEasyPay",
-          easyPay: {
+          easyPay: definedFields({
             provider: method.provider,
             easyPayMethod: method.easyPayMethod,
-          },
+          }),
         },
       };
     case "PaymentMethodGiftCertificate":
@@ -171,7 +179,9 @@ const mapPortOnePaymentMethod = (
         methodDetail: {
           type: "PaymentMethodGiftCertificate",
           giftCertificate: {
-            giftCertificateType: method.giftCertificateType,
+            ...definedFields({
+              giftCertificateType: method.giftCertificateType,
+            }),
             approvalNumber: method.approvalNumber,
           },
         },
@@ -180,14 +190,14 @@ const mapPortOnePaymentMethod = (
       return {
         methodDetail: {
           type: "PaymentMethodConvenienceStore",
-          convenienceStore: {
+          convenienceStore: definedFields({
             convenienceStoreBrand: method.convenienceStoreBrand,
             confirmationNumber: method.confirmationNumber,
             receiptNumber: method.receiptNumber,
             paymentDeadline: method.paymentDeadline
               ? new Date(method.paymentDeadline)
               : undefined,
-          },
+          }),
         },
       };
     default:
@@ -413,7 +423,7 @@ const syncPayment = async (paymentId: string) => {
         // (관리자 수동 취소/사용자 요청 취소는 아직 그 자체가 없어 대상 아님).
         order.orderStatus = "CANCELLED";
         order.cancelledAt = new Date(failedPayment.failedAt);
-        order.cancelReason = failedPayment.failure?.reason;
+        setOrderCancelReason(order, failedPayment.failure?.reason);
         await order.save({ session });
         return savedPayment;
       });
@@ -472,7 +482,7 @@ const syncPayment = async (paymentId: string) => {
         if (cancelledPayment.status === "CANCELLED") {
           order.orderStatus = "CANCELLED";
           order.cancelledAt = cancelledAt;
-          order.cancelReason = latest?.reason;
+          setOrderCancelReason(order, latest?.reason);
           await order.save({ session });
           if (wasFullyApplied) {
             await ProductModel.findByIdAndUpdate(
@@ -835,6 +845,7 @@ const completePaymentService = async (
 };
 
 export {
+  mapPortOnePaymentMethod,
   syncPayment,
   cancelPayment,
   cancelExpiredAwaitingMobileInvitationOrders,

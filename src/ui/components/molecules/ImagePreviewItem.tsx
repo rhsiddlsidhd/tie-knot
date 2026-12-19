@@ -21,7 +21,11 @@ const ImagePreviewItem = ({
 }: ImagePreviewItemProps) => {
   return (
     <div className="border-border group relative aspect-square overflow-hidden rounded-lg border">
-      <AppImage src={preview} alt={`Preview ${id}`} sizes={sizes} />
+      <AppImage
+        src={preview}
+        alt={`Preview ${id}`}
+        {...(sizes !== undefined ? { sizes } : {})}
+      />
       <Button
         type="button"
         variant="ghost"

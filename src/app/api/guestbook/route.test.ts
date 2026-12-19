@@ -34,7 +34,6 @@ describe("GET /api/guestbook", () => {
       error: {
         category: "VALIDATION",
         message: "publicKey가 필요합니다.",
-        fieldErrors: undefined,
       },
     });
     expect(getGuestbookService).not.toHaveBeenCalled();
@@ -57,10 +56,10 @@ describe("GET /api/guestbook", () => {
     const res = await GET(buildRequest({ publicKey: "pub-1" }));
     const json = await res.json();
 
-    expect(getGuestbookService).toHaveBeenCalledWith("pub-1", {
-      cursor: undefined,
-      viewerUserId: undefined,
-    });
+    expect(vi.mocked(getGuestbookService).mock.calls[0]).toStrictEqual([
+      "pub-1",
+      {},
+    ]);
     expect(res.status).toBe(200);
     expect(json).toEqual({
       success: true,
@@ -92,10 +91,12 @@ describe("GET /api/guestbook", () => {
 
     await GET(buildRequest({ publicKey: "pub-1" }));
 
-    expect(getGuestbookService).toHaveBeenCalledWith("pub-1", {
-      cursor: undefined,
-      viewerUserId: "user-1",
-    });
+    expect(vi.mocked(getGuestbookService).mock.calls[0]).toStrictEqual([
+      "pub-1",
+      {
+        viewerUserId: "user-1",
+      },
+    ]);
   });
 
   it("cursor 쿼리 파라미터를 그대로 서비스에 전달한다", async () => {
@@ -106,10 +107,12 @@ describe("GET /api/guestbook", () => {
 
     await GET(buildRequest({ publicKey: "pub-1", cursor: "cursor-abc" }));
 
-    expect(getGuestbookService).toHaveBeenCalledWith("pub-1", {
-      cursor: "cursor-abc",
-      viewerUserId: undefined,
-    });
+    expect(vi.mocked(getGuestbookService).mock.calls[0]).toStrictEqual([
+      "pub-1",
+      {
+        cursor: "cursor-abc",
+      },
+    ]);
   });
 
   it("서비스가 AppError를 던지면 매핑된 HTTP status로 변환한다", async () => {
@@ -128,7 +131,6 @@ describe("GET /api/guestbook", () => {
       error: {
         category: "VALIDATION",
         message: "잘못된 페이지 커서입니다.",
-        fieldErrors: undefined,
       },
     });
   });

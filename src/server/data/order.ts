@@ -1,4 +1,5 @@
 import "server-only";
+import { definedFields } from "@/lib/defined-fields";
 import mongoose from "mongoose";
 import type { OrderDocument } from "@/server/db/order";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
@@ -349,21 +350,29 @@ const createOrderListItemMapper = async (orders: OrderDocument[]) => {
         ? payment.methodDetail?.virtualAccount
         : undefined;
 
+    const { paymentId, product, ...orderFields } = order;
+    const productId = product.productId.toString();
+    const category = categories.get(productId);
     return {
-      ...order,
+      ...orderFields,
       _id: order._id.toString(),
-      mobileInvitationStatus: invitation?.status,
-      mobileInvitationPublicKey:
-        invitation?.status === "published" ? invitation.publicKey : undefined,
-      virtualAccount,
+      ...definedFields({
+        paymentId: paymentId?.toString(),
+        mobileInvitationStatus: invitation?.status,
+        mobileInvitationPublicKey:
+          invitation?.status === "published" ? invitation.publicKey : undefined,
+        virtualAccount,
+      }),
       review: reviewsByOrder.get(order._id.toString()) ?? null,
       userId: order.userId.toString(),
-      paymentId: order.paymentId?.toString(),
       product: {
-        ...order.product,
-        category: categories.get(order.product.productId.toString()),
-        productId: order.product.productId.toString(),
-        selectedFeatures: order.product.selectedFeatures.map((f) => ({
+        productId,
+        ...(category !== undefined ? { category } : {}),
+        title: product.title,
+        thumbnail: product.thumbnail,
+        pricing: product.pricing,
+        quantity: product.quantity,
+        selectedFeatures: product.selectedFeatures.map((f) => ({
           ...f,
           featureId: f.featureId.toString(),
         })),
@@ -577,17 +586,19 @@ const getOwnedOrderDetail = async (
     payment: payment
       ? {
           status: payment.status,
-          payMethod: payment.payMethod,
           requestAmount: payment.requestAmount,
-          paidAmount: payment.paidAmount,
-          paidAt: payment.paidAt,
-          failedAt: payment.failedAt,
-          failReason: payment.failReason,
-          cancelledAt: payment.cancelledAt,
-          cancelAmount: payment.cancelAmount,
-          cancelReason: payment.cancelReason,
-          receiptUrl: payment.receiptUrl,
-          virtualAccount: payment.methodDetail?.virtualAccount,
+          ...definedFields({
+            payMethod: payment.payMethod,
+            paidAmount: payment.paidAmount,
+            paidAt: payment.paidAt,
+            failedAt: payment.failedAt,
+            failReason: payment.failReason,
+            cancelledAt: payment.cancelledAt,
+            cancelAmount: payment.cancelAmount,
+            cancelReason: payment.cancelReason,
+            receiptUrl: payment.receiptUrl,
+            virtualAccount: payment.methodDetail?.virtualAccount,
+          }),
         }
       : null,
   };

@@ -20,7 +20,9 @@ const IndicatorCarousel = ({
 }: IndicatorCarouselProps) => {
   const { api, setApi, selectedIndex } = useAutoplayCarousel({
     itemCount: labels.length,
-    intervalMs: autoplayIntervalMs,
+    ...(autoplayIntervalMs !== undefined
+      ? { intervalMs: autoplayIntervalMs }
+      : {}),
   });
 
   return (

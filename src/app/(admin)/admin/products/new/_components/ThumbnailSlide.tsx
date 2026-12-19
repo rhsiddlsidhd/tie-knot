@@ -12,7 +12,8 @@ import { ProductFormSlideCard } from "./ProductFormSlideCard";
 interface ThumbnailSlideProps {
   state: ApiResponse<{ message: string }> | null;
   items: ImageItem[];
-  stepError?: string;
+  // 폼에서 현재 단계의 오류가 없으면 undefined를 전달한다.
+  stepError?: string | undefined;
   isMobileInvitation: boolean;
   onAdd: (urls: string[]) => void;
   onRemove: (id: string) => void;

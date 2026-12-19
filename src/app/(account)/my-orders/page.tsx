@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { definedFields } from "@/lib/defined-fields";
 import { verifySession } from "@/server/data/auth";
 import { getOrdersPageForUser } from "@/server/data/order";
 import { orderListRequestSchema } from "@/domain/schemas/order-list";
@@ -33,10 +34,10 @@ const Page = async ({
   const session = await verifySession();
 
   const { status, category } = resolveFilters(await searchParams);
+  const filters = definedFields({ status, category });
   const firstPage = await getOrdersPageForUser({
     userId: session.userId,
-    status,
-    category,
+    ...filters,
   });
 
   return (
@@ -50,9 +51,9 @@ const Page = async ({
         </TypographyMuted>
       </div>
 
-      <OrderFilters status={status} category={category} />
+      <OrderFilters {...filters} />
 
-      <OrderList firstPage={firstPage} status={status} category={category} />
+      <OrderList firstPage={firstPage} {...filters} />
     </div>
   );
 };

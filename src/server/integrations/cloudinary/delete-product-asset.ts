@@ -1,4 +1,5 @@
 import "server-only";
+import { definedFields } from "@/lib/defined-fields";
 import { v2 as cloudinary } from "cloudinary";
 import { AppError } from "@/domain/error";
 
@@ -6,11 +7,13 @@ import { AppError } from "@/domain/error";
 // 동작하지만, uploader.destroy()는 SDK 전역 config(cloud_name/api_key/api_secret)에
 // 의존한다 — CLOUDINARY_URL 형태의 단일 env var를 안 쓰는 이 프로젝트 구성상 명시
 // config 없이는 "Must supply api_key"로 실패한다(#135에서 실사용 중 발견).
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+cloudinary.config(
+  definedFields({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  }),
+);
 
 const deleteProductAsset = async (publicId: string): Promise<void> => {
   if (!publicId) return;

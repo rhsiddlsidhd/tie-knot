@@ -69,7 +69,7 @@ const DateField = ({
         <PopoverContent className="w-auto p-0" align="start">
           <Calendar
             mode="single"
-            defaultMonth={date}
+            {...(date !== undefined ? { defaultMonth: date } : {})}
             selected={date}
             onSelect={(newDate) => {
               if (newDate) setDate(newDate);

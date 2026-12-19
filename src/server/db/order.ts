@@ -222,4 +222,18 @@ const OrderModel =
   (mongoose.models.Order as Model<OrderDocument>) ||
   mongoose.model<OrderDocument>("Order", orderDocumentSchema);
 
-export { OrderModel, type OrderJson, type ShippingInfo, type OrderDocument };
+const setOrderCancelReason = (
+  order: mongoose.HydratedDocument<OrderDocument>,
+  reason: OrderDocument["cancelReason"],
+) => {
+  // 재전송에서 사유가 사라지면 Mongoose가 기존 필드를 $unset해야 한다.
+  order.set("cancelReason", reason);
+};
+
+export {
+  OrderModel,
+  setOrderCancelReason,
+  type OrderJson,
+  type ShippingInfo,
+  type OrderDocument,
+};

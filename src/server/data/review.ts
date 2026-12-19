@@ -201,7 +201,7 @@ const getProductReviewsPageService = async ({
         ? encodeCursor({
             createdAt: last.createdAt,
             id: last._id.toString(),
-            secondary: sort === "LATEST" ? undefined : last.rating,
+            ...(sort === "LATEST" ? {} : { secondary: last.rating }),
           })
         : null,
   };
