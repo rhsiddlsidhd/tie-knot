@@ -271,13 +271,6 @@ const eslintConfig = [
               message: "app은 server/data를 통해 DB와 외부 서비스를 사용한다",
             },
             {
-              target: "./src/ui/components",
-              from: "./src",
-              except: ["ui/components", "domain", "lib"],
-              message:
-                "공용 UI에는 값과 콜백을 전달하고 앱과 브라우저 로직은 호출부에서 조립하세요.",
-            },
-            {
               target: "./src/ui/components/ui",
               from: "./src/domain",
               message: "primitive는 도메인을 참조하지 않는다",
