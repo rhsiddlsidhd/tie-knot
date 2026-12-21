@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   categoryRequiresShipping,
+  listCategoryDefinitions,
   isProductCategory,
   isSubCategory,
   getCategoryOptions,
@@ -88,7 +89,166 @@ describe("isSubCategory", () => {
   });
 });
 
-describe("getCategoryOptions", () => {
+describe("getCategoryOptions, listCategoryDefinitions", () => {
+  it("대분류의 고정 키와 기존 슬러그·표시 이름을 유지한다", () => {
+    expect(
+      listCategoryDefinitions().filter(({ parentKey }) => parentKey === null),
+    ).toEqual([
+      {
+        key: "category:mobile-invitation",
+        slug: "mobile-invitation",
+        label: "모바일초대장",
+        parentKey: null,
+      },
+      {
+        key: "category:event-favor",
+        slug: "favor",
+        label: "답례품",
+        parentKey: null,
+      },
+      {
+        key: "category:wedding-accessory",
+        slug: "accessory",
+        label: "웨딩소품",
+        parentKey: null,
+      },
+      {
+        key: "category:guestbook",
+        slug: "guestbook",
+        label: "방명록 굿즈",
+        parentKey: null,
+      },
+      {
+        key: "category:ceremony-supply",
+        slug: "ceremony",
+        label: "예식 용품",
+        parentKey: null,
+      },
+    ]);
+  });
+
+  it("소분류 21개의 고정 키와 기존 소속·슬러그·표시 이름을 유지한다", () => {
+    const children = listCategoryDefinitions().filter(
+      ({ parentKey }) => parentKey !== null,
+    );
+    expect(
+      children.map(({ key, slug, label, parentKey }) => [
+        key,
+        slug,
+        label,
+        parentKey,
+      ]),
+    ).toEqual([
+      [
+        "subcategory:wedding",
+        "wedding",
+        "청첩장",
+        "category:mobile-invitation",
+      ],
+      [
+        "subcategory:first-birthday",
+        "first-birthday",
+        "돌잔치",
+        "category:mobile-invitation",
+      ],
+      ["subcategory:candle", "candle", "캔들", "category:event-favor"],
+      ["subcategory:diffuser", "diffuser", "디퓨저", "category:event-favor"],
+      ["subcategory:soap", "soap", "비누", "category:event-favor"],
+      ["subcategory:magnet", "magnet", "마그넷", "category:event-favor"],
+      [
+        "subcategory:handkerchief",
+        "handkerchief",
+        "손수건",
+        "category:event-favor",
+      ],
+      [
+        "subcategory:cookie",
+        "cookie",
+        "수제 쿠키 세트",
+        "category:event-favor",
+      ],
+      [
+        "subcategory:ring-pillow",
+        "ring-pillow",
+        "링필로우",
+        "category:wedding-accessory",
+      ],
+      [
+        "subcategory:welcome-board",
+        "welcome-board",
+        "웰컴보드",
+        "category:wedding-accessory",
+      ],
+      [
+        "subcategory:polaroid-frame",
+        "polaroid-frame",
+        "폴라로이드 액자",
+        "category:wedding-accessory",
+      ],
+      [
+        "subcategory:hairpin",
+        "hairpin",
+        "진주 헤어핀 세트",
+        "category:wedding-accessory",
+      ],
+      ["subcategory:book", "book", "방명록", "category:guestbook"],
+      ["subcategory:stamp", "stamp", "스탬프", "category:guestbook"],
+      [
+        "subcategory:candle-holder",
+        "candle-holder",
+        "캔들홀더",
+        "category:ceremony-supply",
+      ],
+      [
+        "subcategory:escort-card",
+        "escort-card",
+        "에스코트 카드",
+        "category:ceremony-supply",
+      ],
+      [
+        "subcategory:program-book",
+        "program-book",
+        "예식 순서지",
+        "category:ceremony-supply",
+      ],
+      [
+        "subcategory:aisle-runner",
+        "aisle-runner",
+        "아일 러너",
+        "category:ceremony-supply",
+      ],
+      [
+        "subcategory:flower-basket",
+        "flower-basket",
+        "화동 바구니",
+        "category:ceremony-supply",
+      ],
+      [
+        "subcategory:envelope-set",
+        "envelope-set",
+        "축의금 봉투 세트",
+        "category:ceremony-supply",
+      ],
+      [
+        "subcategory:vow-book",
+        "vow-book",
+        "예식 문서 케이스 세트",
+        "category:ceremony-supply",
+      ],
+    ]);
+  });
+
+  it("모든 키가 유일하고 소분류의 부모 키는 대분류를 가리킨다", () => {
+    const definitions = listCategoryDefinitions();
+    expect(new Set(definitions.map(({ key }) => key)).size).toBe(26);
+    const roots = definitions
+      .filter(({ parentKey }) => parentKey === null)
+      .map(({ key }) => key);
+    for (const { parentKey } of definitions) {
+      if (parentKey !== null) expect(roots).toContain(parentKey);
+    }
+  });
+
   it("카테고리 5개(신규 4개 포함)를 리턴한다", () => {
     const options = getCategoryOptions();
 

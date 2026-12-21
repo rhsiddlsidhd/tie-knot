@@ -92,6 +92,107 @@ const isSubCategory = (value: string): value is SubCategory => {
   return Object.keys(SUB_CATEGORY_LABELS).includes(value);
 };
 
+// 기존 상품 값과 고정 키의 대응이다. URL이나 소속을 변경해도 이관 기준은 유지한다.
+const LEGACY_CATEGORY_KEYS = {
+  "mobile-invitation": "category:mobile-invitation",
+  favor: "category:event-favor",
+  accessory: "category:wedding-accessory",
+  guestbook: "category:guestbook",
+  ceremony: "category:ceremony-supply",
+} as const satisfies Record<ProductCategory, `category:${string}`>;
+
+type CategoryKey = (typeof LEGACY_CATEGORY_KEYS)[ProductCategory];
+
+const SUB_CATEGORY_DEFINITIONS = {
+  wedding: {
+    key: "subcategory:wedding",
+    parentKey: "category:mobile-invitation",
+  },
+  "first-birthday": {
+    key: "subcategory:first-birthday",
+    parentKey: "category:mobile-invitation",
+  },
+  candle: { key: "subcategory:candle", parentKey: "category:event-favor" },
+  diffuser: { key: "subcategory:diffuser", parentKey: "category:event-favor" },
+  soap: { key: "subcategory:soap", parentKey: "category:event-favor" },
+  magnet: { key: "subcategory:magnet", parentKey: "category:event-favor" },
+  handkerchief: {
+    key: "subcategory:handkerchief",
+    parentKey: "category:event-favor",
+  },
+  cookie: { key: "subcategory:cookie", parentKey: "category:event-favor" },
+  "ring-pillow": {
+    key: "subcategory:ring-pillow",
+    parentKey: "category:wedding-accessory",
+  },
+  "welcome-board": {
+    key: "subcategory:welcome-board",
+    parentKey: "category:wedding-accessory",
+  },
+  "polaroid-frame": {
+    key: "subcategory:polaroid-frame",
+    parentKey: "category:wedding-accessory",
+  },
+  hairpin: {
+    key: "subcategory:hairpin",
+    parentKey: "category:wedding-accessory",
+  },
+  book: { key: "subcategory:book", parentKey: "category:guestbook" },
+  stamp: { key: "subcategory:stamp", parentKey: "category:guestbook" },
+  "candle-holder": {
+    key: "subcategory:candle-holder",
+    parentKey: "category:ceremony-supply",
+  },
+  "escort-card": {
+    key: "subcategory:escort-card",
+    parentKey: "category:ceremony-supply",
+  },
+  "program-book": {
+    key: "subcategory:program-book",
+    parentKey: "category:ceremony-supply",
+  },
+  "aisle-runner": {
+    key: "subcategory:aisle-runner",
+    parentKey: "category:ceremony-supply",
+  },
+  "flower-basket": {
+    key: "subcategory:flower-basket",
+    parentKey: "category:ceremony-supply",
+  },
+  "envelope-set": {
+    key: "subcategory:envelope-set",
+    parentKey: "category:ceremony-supply",
+  },
+  "vow-book": {
+    key: "subcategory:vow-book",
+    parentKey: "category:ceremony-supply",
+  },
+} as const satisfies Record<
+  SubCategory,
+  { key: `subcategory:${string}`; parentKey: CategoryKey }
+>;
+
+interface CategoryDefinition {
+  key: string;
+  slug: string;
+  label: string;
+  parentKey: string | null;
+}
+
+const listCategoryDefinitions = (): CategoryDefinition[] => [
+  ...PRODUCT_CATEGORIES.map((slug) => ({
+    key: LEGACY_CATEGORY_KEYS[slug],
+    slug,
+    label: PRODUCT_CATEGORY_LABELS[slug],
+    parentKey: null,
+  })),
+  ...Object.entries(SUB_CATEGORY_DEFINITIONS).map(([slug, definition]) => ({
+    ...definition,
+    slug,
+    label: SUB_CATEGORY_LABELS[slug as SubCategory],
+  })),
+];
+
 const getCategoryOptions = (includeAll = false) => {
   const allOption = includeAll
     ? [{ value: "all" as const, label: "전체" }]
@@ -180,6 +281,10 @@ export {
   categoryRequiresShipping,
   isProductCategory,
   isSubCategory,
+  type CategoryDefinition,
+  LEGACY_CATEGORY_KEYS,
+  SUB_CATEGORY_DEFINITIONS,
+  listCategoryDefinitions,
   getCategoryOptions,
   getSubCategoryOptions,
   getAvailableSubCategories,

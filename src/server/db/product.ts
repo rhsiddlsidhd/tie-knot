@@ -3,15 +3,19 @@ import type { Model } from "mongoose";
 import mongoose, { model, Schema } from "mongoose";
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
 import type { MobileInvitationTheme } from "@/domain/theme";
-import type { Discount, ProductStatus } from "@/domain/product";
+import { CategoryModel } from "@/server/db/category";
+import type { Discount, ProductStatus, ProductType } from "@/domain/product";
 import {
   DISCOUNT_TYPE,
   DISCOUNT_TYPES,
   PRODUCT_STATUSES,
+  PRODUCT_TYPES,
 } from "@/domain/product";
 import {
   SUB_CATEGORY_MAP,
   PRODUCT_CATEGORIES,
+  LEGACY_CATEGORY_KEYS,
+  isProductCategory,
 } from "@/domain/product-category";
 import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
 
@@ -56,6 +60,8 @@ interface ProductDb {
   price: number;
   category: ProductCategory;
   subCategory: SubCategory;
+  subCategoryId?: mongoose.Types.ObjectId | null;
+  productType?: ProductType;
   isPremium: boolean;
   featureIds?: mongoose.Types.ObjectId[];
   isFeatured: boolean;
@@ -88,6 +94,20 @@ interface MobileInvitationProductDocument extends ProductDocument {
   theme?: MobileInvitationTheme;
 }
 
+type ProductValidationContext =
+  | mongoose.Document<unknown, unknown, ProductDocument>
+  | mongoose.Query<unknown, ProductDocument>;
+
+async function resolveProductCategory(context: ProductValidationContext) {
+  const category = context.get("category") as ProductCategory | undefined;
+  if (category !== undefined || !("getQuery" in context)) return { category };
+  // 조회 결과 자체가 null일 때만 검증을 생략한다.
+  return (context.model as Model<ProductDocument>)
+    .findOne(context.getQuery())
+    .select("category")
+    .lean();
+}
+
 const productDocumentSchema = new Schema<ProductDocument>(
   {
     authorId: { type: String, required: true },
@@ -104,38 +124,51 @@ const productDocumentSchema = new Schema<ProductDocument>(
       type: String,
       required: true,
       validate: {
-        validator: async function (
-          this:
-            | mongoose.Document<unknown, unknown, ProductDocument>
-            | mongoose.Query<unknown, ProductDocument>,
-          value: string,
-        ) {
-          let category = this.get("category") as ProductCategory | undefined;
-          if (!category && "getQuery" in this) {
-            const existing = await (
-              this.model as mongoose.Model<ProductDocument>
-            )
-              .findOne(this.getQuery())
-              .select("category")
-              .lean();
-            // 대상 문서가 아예 없으면 subCategory 유효성을 판단할 근거가 없다 —
-            // false로 떨어뜨려 ValidationError(INTERNAL)를 내면 findOneAndUpdate가
-            // 원래 냈어야 할 "매치 없음"(→ NOT_FOUND) 결과를 가로채게 된다. 검증을
-            // 건너뛰어 update 자체가 매치 없이 끝나도록 위임한다.
-            if (!existing) return true;
-            category = existing.category;
-          }
+        async validator(this: ProductValidationContext, value: string) {
+          const product = await resolveProductCategory(this);
+          if (product === null) return true;
+          const { category } = product;
+          if (!category || !isProductCategory(category)) return false;
           // 카테고리가 5종으로 늘면서 SUB_CATEGORY_MAP 인덱싱 결과가 카테고리별로 다른
           // 리터럴 튜플 타입의 union이 된다 — 명시적으로 readonly string[]로 넓혀야
           // .includes()가 "not assignable to parameter of type 'never'"로 막히지 않는다.
           const allowed: readonly string[] | undefined =
-            SUB_CATEGORY_MAP[category as ProductCategory];
+            SUB_CATEGORY_MAP[category];
           return allowed?.includes(value) ?? false;
         },
         message: (props: { value: string }) =>
           `'${props.value}'는 해당 카테고리에서 허용되지 않는 subCategory입니다.`,
       },
     },
+    // 조회 전환 전까지 기존 상품 DTO에 새 필드가 섞이지 않게 한다.
+    subCategoryId: {
+      type: Schema.Types.ObjectId,
+      ref: "Category",
+      select: false,
+      validate: {
+        async validator(
+          this: ProductValidationContext,
+          id: mongoose.Types.ObjectId | null | undefined,
+        ) {
+          if (id == null) return true;
+          const product = await resolveProductCategory(this);
+          if (product === null) return true;
+          const { category } = product;
+          if (!category || !isProductCategory(category)) return false;
+          const child = await CategoryModel.findById(id)
+            .select("parentId")
+            .lean();
+          if (!child?.parentId) return false;
+          return !!(await CategoryModel.exists({
+            _id: child.parentId,
+            parentId: null,
+            key: LEGACY_CATEGORY_KEYS[category],
+          }));
+        },
+        message: "상품의 대분류에 속한 소분류만 지정할 수 있습니다.",
+      },
+    },
+    productType: { type: String, enum: PRODUCT_TYPES, select: false },
     isFeatured: { type: Boolean, default: false },
     priority: { type: Number, default: 0 },
     likes: {

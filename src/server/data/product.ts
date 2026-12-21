@@ -752,22 +752,58 @@ const updateProductService = async (
         : [],
   };
 
-  const WritableProductModel = data.category
-    ? getWritableProductModel(data.category)
-    : ProductModel;
+  const filter = { _id: productId, deletedAt: null };
+  try {
+    const WritableProductModel = data.category
+      ? getWritableProductModel(data.category)
+      : ProductModel;
+    const hasClassification =
+      data.category !== undefined || data.subCategory !== undefined;
+    // 조회 후 분류가 바뀌면 최신 조합을 기준으로 이관 필드 제거 여부를 한 번 더 판단한다.
+    const attempts = hasClassification ? 2 : 1;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const current = hasClassification
+        ? await WritableProductModel.findOne(filter)
+            .select("category subCategory")
+            .lean()
+        : null;
+      if (hasClassification && !current) return null;
 
-  const updatedProduct = await WritableProductModel.findOneAndUpdate(
-    { _id: productId, deletedAt: null },
-    updateData,
-    { new: true, lean: true, runValidators: true },
-  ).catch((err) => {
+      const isClassificationChanged =
+        (data.category !== undefined && data.category !== current?.category) ||
+        (data.subCategory !== undefined &&
+          data.subCategory !== current?.subCategory);
+
+      const updatedProduct = await WritableProductModel.findOneAndUpdate(
+        {
+          ...filter,
+          ...(current && {
+            $and: [
+              { category: current.category, subCategory: current.subCategory },
+            ],
+          }),
+        },
+        {
+          ...updateData,
+          ...(isClassificationChanged && {
+            $unset: { subCategoryId: 1, productType: 1 },
+          }),
+        },
+        {
+          new: true,
+          lean: true,
+          runValidators: true,
+        },
+      );
+      if (updatedProduct) return transformProduct(updatedProduct);
+    }
+    return null;
+  } catch (err) {
     throw new AppError(
       "INTERNAL",
       err instanceof Error ? err.message : "상품 수정에 실패했습니다.",
     );
-  });
-
-  return updatedProduct ? transformProduct(updatedProduct) : null;
+  }
 };
 
 // 상품 삭제

@@ -7,6 +7,14 @@ import type { OffsetPage } from "./offset";
 const POPULAR_PRODUCTS_LIMIT = 8;
 const POPULAR_PRODUCTS_MIN_ITEMS = 3;
 
+const PRODUCT_TYPE = {
+  mobileInvitation: "mobile-invitation",
+  physical: "physical",
+} as const;
+
+const PRODUCT_TYPES = Object.values(PRODUCT_TYPE);
+type ProductType = (typeof PRODUCT_TYPES)[number];
+
 const PRODUCT_STATUSES = ["active", "inactive", "soldOut", "deleted"] as const;
 
 type ProductStatus = (typeof PRODUCT_STATUSES)[number];
@@ -154,6 +162,9 @@ type ProductPriceType = (typeof PRODUCT_PRICE_KEYS)[number];
 export {
   POPULAR_PRODUCTS_LIMIT,
   POPULAR_PRODUCTS_MIN_ITEMS,
+  PRODUCT_TYPE,
+  PRODUCT_TYPES,
+  type ProductType,
   PRODUCT_STATUSES,
   EDITABLE_PRODUCT_STATUSES,
   PRODUCT_STATUS_LABELS,

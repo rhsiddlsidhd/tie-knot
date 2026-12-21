@@ -2,6 +2,7 @@ import "server-only";
 import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
+import { CategoryModel } from "@/server/db/category";
 import { FeatureModel } from "@/server/db/feature";
 import { createPremiumFeatureService } from "@/server/data/premium-feature";
 import {
@@ -1329,6 +1330,137 @@ describe("product", () => {
   });
 
   describe("updateProductService", () => {
+    const createClassifiedProduct = async () => {
+      const parent = await CategoryModel.create({
+        key: "category:mobile-invitation",
+        slug: "mobile-invitation",
+        label: "모바일초대장",
+      });
+      const child = await CategoryModel.create({
+        key: "subcategory:wedding",
+        slug: "wedding",
+        label: "청첩장",
+        parentId: parent._id,
+      });
+      return MobileInvitationProductModel.create({
+        ...buildProductInput(),
+        subCategoryId: child._id,
+        productType: "mobile-invitation",
+      });
+    };
+
+    it("답례품을 모바일초대장으로 바꾸면 null을 반환하고 기존 분류를 유지한다", async () => {
+      const original = { category: "favor", subCategory: "soap" } as const;
+      const product = new ProductModel(buildProductInput(original));
+      await product.validate();
+      await ProductModel.collection.insertOne(product.toObject());
+      await expect(
+        updateProductService(product.id, {
+          category: "mobile-invitation",
+          subCategory: "wedding",
+        }),
+      ).resolves.toBeNull();
+      expect(await ProductModel.findById(product._id).lean()).toMatchObject(
+        original,
+      );
+    });
+
+    it("모바일초대장을 답례품으로 바꾸면 검증에 실패하고 이관 필드도 유지한다", async () => {
+      const product = await createClassifiedProduct();
+      await expect(
+        updateProductService(product.id, {
+          category: "favor",
+          subCategory: "soap",
+        }),
+      ).rejects.toMatchObject({
+        category: "INTERNAL",
+        message: expect.stringContaining("subCategory"),
+      });
+      expect(
+        await ProductModel.findById(product._id)
+          .select("+subCategoryId +productType")
+          .lean(),
+      ).toMatchObject({
+        category: "mobile-invitation",
+        subCategory: "wedding",
+        subCategoryId: product.subCategoryId,
+        productType: "mobile-invitation",
+      });
+    });
+
+    it("답례품의 대분류만 예식 용품으로 보내면 기존 조합을 반환하고 이관 필드를 제거한다", async () => {
+      const parent = await CategoryModel.create({
+        key: "category:event-favor",
+        slug: "favor",
+        label: "답례품",
+      });
+      const child = await CategoryModel.create({
+        key: "subcategory:soap",
+        slug: "soap",
+        label: "비누",
+        parentId: parent._id,
+      });
+      const timestamp = new Date("2026-01-01");
+      const product = new ProductModel({
+        ...buildProductInput({ category: "favor", subCategory: "soap" }),
+        subCategoryId: child._id,
+        productType: "physical",
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+      await product.validate();
+      await ProductModel.collection.insertOne(product.toObject());
+      await expect(
+        updateProductService(product.id, { category: "ceremony" }),
+      ).resolves.toMatchObject({
+        category: "favor",
+        subCategory: "soap",
+      });
+      const saved = await ProductModel.findById(product._id)
+        .select("+subCategoryId +productType")
+        .lean()
+        .orFail();
+      expect(saved).toMatchObject({ category: "favor", subCategory: "soap" });
+      expect(saved).not.toHaveProperty("subCategoryId");
+      expect(saved).not.toHaveProperty("productType");
+    });
+
+    it.each([
+      { subCategory: "first-birthday" },
+      { category: "mobile-invitation", subCategory: "first-birthday" },
+    ] as const)(
+      "분류를 %o로 바꾸면 저장된 이관 필드를 삭제한다",
+      async (change) => {
+        const product = await createClassifiedProduct();
+        await updateProductService(product.id, change);
+        const saved = await ProductModel.findById(product._id)
+          .select("+subCategoryId +productType")
+          .lean()
+          .orFail();
+        expect(saved).toMatchObject(change);
+        expect(saved).not.toHaveProperty("subCategoryId");
+        expect(saved).not.toHaveProperty("productType");
+      },
+    );
+
+    it("기존 분류를 다시 보내면 저장된 이관 필드를 보존한다", async () => {
+      const product = await createClassifiedProduct();
+      await updateProductService(product.id, {
+        category: "mobile-invitation",
+        subCategory: "wedding",
+        title: "새 이름",
+      });
+      expect(
+        await ProductModel.findById(product._id)
+          .select("+subCategoryId +productType")
+          .lean(),
+      ).toMatchObject({
+        title: "새 이름",
+        subCategoryId: product.subCategoryId,
+        productType: "mobile-invitation",
+      });
+    });
+
     it("정상 업데이트하면 갱신된 상품을 리턴한다", async () => {
       const input = buildProductInput();
       await createProductService(input);
