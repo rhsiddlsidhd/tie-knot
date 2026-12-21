@@ -5,7 +5,10 @@ import type { ReactNode } from "react";
 import type { SortState } from "@/lib/sort-cycle";
 
 import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination";
-import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar";
+import {
+  SearchInputBar,
+  type SearchInputBarProps,
+} from "@/ui/components/molecules/SearchInputBar";
 import { TableColumnHeader } from "@/ui/components/molecules/TableColumnHeader";
 import { TableQueryState } from "@/ui/components/molecules/TableQueryState";
 import {
@@ -39,10 +42,10 @@ interface DataTableList<T, S extends string> {
   toggleSort: (key: S) => void;
 }
 
-interface DataTableSearch {
-  label: string;
-  placeholder?: string;
-}
+type DataTableSearch = Pick<
+  SearchInputBarProps,
+  "label" | "placeholder" | "options"
+>;
 
 interface DataTableProps<T, S extends string> {
   list: DataTableList<T, S>;
@@ -83,12 +86,9 @@ const DataTable = <T, S extends string>({
         <div className="flex flex-wrap gap-4">{filters}</div>
         <div className="w-full sm:max-w-sm">
           <SearchInputBar
-            value={list.q}
+            {...search}
+            query={list.q}
             onSearch={list.setSearch}
-            label={search.label}
-            {...(search.placeholder !== undefined
-              ? { placeholder: search.placeholder }
-              : {})}
           />
         </div>
       </div>

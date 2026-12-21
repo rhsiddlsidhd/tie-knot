@@ -126,6 +126,23 @@ describe("DataTable", () => {
     expect(screen.getByPlaceholderText("이름")).toBeVisible();
   });
 
+  it("검색 옵션을 Enter로 지정하면 Enter에서 목록 검색어를 적용한다", async () => {
+    const list = buildList({ q: "청첩" });
+    renderTable({
+      list,
+      search: { label: "이름 검색", options: { trigger: "enter" } },
+    });
+    const input = screen.getByRole("searchbox", { name: "이름 검색" });
+    const user = userEvent.setup();
+
+    await user.clear(input);
+    await user.type(input, "카드");
+    expect(list.setSearch).not.toHaveBeenCalled();
+
+    await user.keyboard("{Enter}");
+    expect(list.setSearch).toHaveBeenCalledExactlyOnceWith("카드");
+  });
+
   it("정렬 버튼을 누르면 해당 열의 정렬 키를 전달한다", async () => {
     const list = buildList();
     renderTable({ list });
