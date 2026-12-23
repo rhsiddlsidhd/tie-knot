@@ -1,5 +1,5 @@
 import "server-only";
-import { describe, it, expect, beforeEach, afterAll } from "vitest";
+import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import {
@@ -15,7 +15,7 @@ import { ProductModel } from "@/server/db/product";
 import {
   createPremiumFeatureService,
   deletePremiumFeatureService,
-  getAdminPremiumFeaturesPageService,
+  listAdminPremiumFeatures,
   getAllPremiumFeatureService,
   getSelectablePremiumFeatureService,
   getPremiumFeatureService,
@@ -26,6 +26,13 @@ import {
   deleteProductService,
 } from "@/server/data/product";
 import { createOrderService } from "@/server/data/order";
+import { getCookie } from "@/server/data/cookie";
+import { encrypt } from "@/server/data/jwt/encrypt";
+import { buildUserDocumentInput } from "@test/support/factories/user";
+import { UserModel } from "@/server/db/user";
+
+// requireAdmin은 대체하지 않는다. 세션 입력(쿠키)만 제공한다.
+vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
 
 describe("premiumFeature", () => {
   beforeEach(async () => {
@@ -136,7 +143,7 @@ describe("premiumFeature", () => {
     });
   });
 
-  describe("getAdminPremiumFeaturesPageService", () => {
+  describe("listAdminPremiumFeatures", () => {
     // createdAt은 timestamps가 자동으로 채우고 immutable로 잠그므로, 순서 검증을
     // 위해 덮어쓰려면 두 보호를 모두 풀어야 한다(user.integration.test.ts와 동일 패턴).
     const setCreatedAt = async (
@@ -149,6 +156,38 @@ describe("premiumFeature", () => {
         { timestamps: false, overwriteImmutable: true },
       );
     };
+
+    const signIn = async (role: "ADMIN" | "USER") => {
+      const user = await UserModel.create(
+        buildUserDocumentInput({ name: "세션 사용자", role }),
+      );
+      const token = await encrypt({
+        id: user._id.toString(),
+        role,
+        type: "REFRESH",
+      });
+      vi.mocked(getCookie).mockResolvedValue({ name: "token", value: token });
+    };
+
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
+    it("세션이 없으면 UNAUTHENTICATED를 던진다", async () => {
+      vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(listAdminPremiumFeatures({})).rejects.toMatchObject({
+        category: "UNAUTHENTICATED",
+      });
+    });
+
+    it("관리자가 아니면 FORBIDDEN을 던진다", async () => {
+      await signIn("USER");
+
+      await expect(listAdminPremiumFeatures({})).rejects.toMatchObject({
+        category: "FORBIDDEN",
+      });
+    });
 
     const createFeatures = async (count: number) => {
       const ids: string[] = [];
@@ -165,7 +204,7 @@ describe("premiumFeature", () => {
     it("createdAt 내림차순으로 정렬한다", async () => {
       const [older, newer] = await createFeatures(2);
 
-      const result = await getAdminPremiumFeaturesPageService({});
+      const result = await listAdminPremiumFeatures({});
 
       expect(result.items.map((feature) => feature._id)).toEqual([
         newer,
@@ -176,7 +215,7 @@ describe("premiumFeature", () => {
     it("offset 페이지가 total과 totalPages를 반환하고 행이 중복/누락되지 않는다", async () => {
       const created = await createFeatures(3);
 
-      const firstPage = await getAdminPremiumFeaturesPageService({
+      const firstPage = await listAdminPremiumFeatures({
         limit: 2,
         page: 1,
       });
@@ -188,7 +227,7 @@ describe("premiumFeature", () => {
         totalPages: 2,
       });
 
-      const secondPage = await getAdminPremiumFeaturesPageService({
+      const secondPage = await listAdminPremiumFeatures({
         limit: 2,
         page: 2,
       });
@@ -204,14 +243,14 @@ describe("premiumFeature", () => {
 
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
       await createFeatures(1);
-      const result = await getAdminPremiumFeaturesPageService({ page: 2 });
+      const result = await listAdminPremiumFeatures({ page: 2 });
       expect(result.items).toEqual([]);
       expect(result).toMatchObject({ total: 1, page: 2, totalPages: 1 });
     });
 
     it("limit이 허용 범위를 벗어나면 VALIDATION을 던진다", async () => {
       await expect(
-        getAdminPremiumFeaturesPageService({ limit: 0 }),
+        listAdminPremiumFeatures({ limit: 0 }),
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
 
@@ -226,10 +265,10 @@ describe("premiumFeature", () => {
         }),
       );
 
-      const activeResult = await getAdminPremiumFeaturesPageService({
+      const activeResult = await listAdminPremiumFeatures({
         status: "active",
       });
-      const inactiveResult = await getAdminPremiumFeaturesPageService({
+      const inactiveResult = await listAdminPremiumFeatures({
         status: "inactive",
       });
 
@@ -262,11 +301,11 @@ describe("premiumFeature", () => {
           await setCreatedAt(first._id, new Date("2026-01-01"));
           await setCreatedAt(second._id, new Date("2026-02-01"));
         }
-        const asc = await getAdminPremiumFeaturesPageService({
+        const asc = await listAdminPremiumFeatures({
           sort,
           direction: "asc",
         });
-        const desc = await getAdminPremiumFeaturesPageService({
+        const desc = await listAdminPremiumFeatures({
           sort,
           direction: "desc",
         });
@@ -293,7 +332,7 @@ describe("premiumFeature", () => {
           buildPremiumFeatureDocumentInput({ code: "MAP", label: "지도" }),
         );
 
-        const result = await getAdminPremiumFeaturesPageService({
+        const result = await listAdminPremiumFeatures({
           q: "GUEST",
         });
 
@@ -311,7 +350,7 @@ describe("premiumFeature", () => {
           buildPremiumFeatureDocumentInput({ code: "MAP", label: "지도" }),
         );
 
-        const result = await getAdminPremiumFeaturesPageService({
+        const result = await listAdminPremiumFeatures({
           q: "방명",
         });
 
@@ -326,7 +365,7 @@ describe("premiumFeature", () => {
           }),
         );
 
-        const result = await getAdminPremiumFeaturesPageService({
+        const result = await listAdminPremiumFeatures({
           q: "guestbook",
         });
 
@@ -344,7 +383,7 @@ describe("premiumFeature", () => {
           buildPremiumFeatureDocumentInput({ code: "MAP_V3", label: "지도" }),
         );
 
-        const result = await getAdminPremiumFeaturesPageService({
+        const result = await listAdminPremiumFeatures({
           q: "(구버전)",
         });
 
@@ -359,7 +398,7 @@ describe("premiumFeature", () => {
           }),
         );
 
-        const result = await getAdminPremiumFeaturesPageService({
+        const result = await listAdminPremiumFeatures({
           q: "없는기능",
         });
 
@@ -383,7 +422,7 @@ describe("premiumFeature", () => {
         );
         await setCreatedAt(other._id, new Date(2026, 1, 1));
 
-        const first = await getAdminPremiumFeaturesPageService({
+        const first = await listAdminPremiumFeatures({
           q: "방명록",
           limit: 2,
           page: 1,
@@ -391,7 +430,7 @@ describe("premiumFeature", () => {
         expect(first.items).toHaveLength(2);
         expect(first).toMatchObject({ total: 3, totalPages: 2 });
 
-        const second = await getAdminPremiumFeaturesPageService({
+        const second = await listAdminPremiumFeatures({
           q: "방명록",
           limit: 2,
           page: 2,

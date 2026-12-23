@@ -3,10 +3,9 @@ import type { FeatureDocument } from "@/server/db/feature";
 import { FeatureModel } from "@/server/db/feature";
 import { ProductModel } from "@/server/db/product";
 import type { PremiumFeatureInput } from "@/domain/schemas/premium-feature";
+import type { AdminPremiumFeatureListRequest } from "@/domain/schemas/admin-premium-feature-list";
 import type {
   AdminPremiumFeatureListPage,
-  AdminPremiumFeatureSortKey,
-  AdminPremiumFeatureStatusFilter,
   PremiumFeature,
 } from "@/domain/premium-feature";
 import { ADMIN_PREMIUM_FEATURE_SORT_KEYS } from "@/domain/premium-feature";
@@ -59,28 +58,19 @@ const getSelectablePremiumFeatureService = async (): Promise<
   return features.map(mapToPremiumFeature);
 };
 
-interface AdminPremiumFeatureListQuery {
-  q?: string;
-  status?: AdminPremiumFeatureStatusFilter;
-  page?: number;
-  limit?: number;
-  sort?: AdminPremiumFeatureSortKey;
-  direction?: "asc" | "desc";
-}
-
 /**
  * 관리자 프리미엄 기능 목록 한 페이지. 전체 목록이 필요한 소비처(상품 등록 폼,
  * `/api/premium-features`)는 페이징 없는 getAllPremiumFeatureService를 쓴다.
  */
-const getAdminPremiumFeaturesPageService = async ({
+const listAdminPremiumFeatures = async ({
   q,
   status,
   page = 1,
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminPremiumFeatureListQuery): Promise<AdminPremiumFeatureListPage> => {
-  await dbConnect();
+}: AdminPremiumFeatureListRequest): Promise<AdminPremiumFeatureListPage> => {
+  await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -91,6 +81,8 @@ const getAdminPremiumFeaturesPageService = async ({
   if (direction !== "asc" && direction !== "desc") {
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
+
+  await dbConnect();
 
   const filter: mongoose.FilterQuery<FeatureDocument> = {};
 
@@ -253,10 +245,10 @@ const deletePremiumFeatureAsAdminService = async (
 export {
   createPremiumFeatureService,
   deletePremiumFeatureService,
-  getAdminPremiumFeaturesPageService,
   getAllPremiumFeatureService,
   getPremiumFeatureService,
   getSelectablePremiumFeatureService,
+  listAdminPremiumFeatures,
   updatePremiumFeatureService,
   createPremiumFeatureAsAdminService,
   updatePremiumFeatureAsAdminService,

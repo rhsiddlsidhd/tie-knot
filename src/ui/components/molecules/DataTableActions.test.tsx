@@ -100,7 +100,9 @@ describe("DataTableActions", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "삭제" }));
     const dialog = await screen.findByRole("alertdialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
+    await userEvent.click(
+      await within(dialog).findByRole("button", { name: "삭제" }),
+    );
 
     await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
     expect(action).toHaveBeenCalledExactlyOnceWith("review-1");
@@ -113,7 +115,9 @@ describe("DataTableActions", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "삭제" }));
     const dialog = await screen.findByRole("alertdialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
+    await userEvent.click(
+      await within(dialog).findByRole("button", { name: "삭제" }),
+    );
 
     await waitFor(() =>
       expect(toastMocks.error).toHaveBeenCalledWith("권한이 없습니다."),
@@ -128,7 +132,9 @@ describe("DataTableActions", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "삭제" }));
     const dialog = await screen.findByRole("alertdialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
+    await userEvent.click(
+      await within(dialog).findByRole("button", { name: "삭제" }),
+    );
 
     await waitFor(() =>
       expect(toastMocks.error).toHaveBeenCalledWith(
@@ -209,5 +215,24 @@ describe("DataTableActions", () => {
       "href",
       "/admin/products/a%20b%2F1/edit",
     );
+  });
+
+  it("open 명령은 누르면 행 데이터를 onOpen에 넘기고 갱신을 알리지 않는다", async () => {
+    const onOpen = vi.fn();
+    const onChanged = vi.fn();
+    render(
+      <DataTableActions<Row>
+        id={row.id}
+        item={row}
+        onChanged={onChanged}
+        commands={[{ kind: "open", key: "edit", label: "수정", onOpen }]}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "수정" }));
+
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith(row);
+    expect(onChanged).not.toHaveBeenCalled();
+    expect(toastMocks.error).not.toHaveBeenCalled();
   });
 });

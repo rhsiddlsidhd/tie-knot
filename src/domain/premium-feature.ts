@@ -36,10 +36,18 @@ type AdminPremiumFeatureSortKey =
   (typeof ADMIN_PREMIUM_FEATURE_SORT_KEYS)[number];
 type AdminPremiumFeatureListPage = OffsetPage<PremiumFeature>;
 
-// 관리자 프리미엄 기능 목록의 활성 여부 필터 — isActive를 단일값으로 노출한다.
-const ADMIN_PREMIUM_FEATURE_STATUS_FILTERS = ["active", "inactive"] as const;
-type AdminPremiumFeatureStatusFilter =
-  (typeof ADMIN_PREMIUM_FEATURE_STATUS_FILTERS)[number];
+// 프리미엄 기능의 등록 가능 여부 — isActive를 목록 필터의 단일값으로 노출한다.
+const PREMIUM_FEATURE_STATUSES = ["active", "inactive"] as const;
+type PremiumFeatureStatus = (typeof PREMIUM_FEATURE_STATUSES)[number];
+const PREMIUM_FEATURE_STATUS_LABELS = {
+  active: "등록 가능",
+  inactive: "등록 중단",
+} as const satisfies Record<PremiumFeatureStatus, string>;
+// 상태 배지 셀은 값의 문자열을 키로 찾으므로 isActive 불리언을 같은 라벨에 잇는다.
+const PREMIUM_FEATURE_ACTIVE_LABELS = {
+  true: PREMIUM_FEATURE_STATUS_LABELS.active,
+  false: PREMIUM_FEATURE_STATUS_LABELS.inactive,
+} as const satisfies Record<`${boolean}`, string>;
 
 /**
  * 기능 하나를 어떤 상품에 붙일지 고르는 화면의 행. 상품 전체(ProductJson)를 내리지
@@ -73,7 +81,9 @@ type FeatureProductBindingStatusFilter =
 export {
   IMPLEMENTED_PREMIUM_FEATURE_CODES,
   ADMIN_PREMIUM_FEATURE_SORT_KEYS,
-  ADMIN_PREMIUM_FEATURE_STATUS_FILTERS,
+  PREMIUM_FEATURE_ACTIVE_LABELS,
+  PREMIUM_FEATURE_STATUSES,
+  PREMIUM_FEATURE_STATUS_LABELS,
   FEATURE_PRODUCT_BINDING_SORT_KEYS,
   FEATURE_PRODUCT_BINDING_STATUS_FILTERS,
   type FeatureProductBinding,
@@ -84,5 +94,5 @@ export {
   type PremiumFeature,
   type AdminPremiumFeatureListPage,
   type AdminPremiumFeatureSortKey,
-  type AdminPremiumFeatureStatusFilter,
+  type PremiumFeatureStatus,
 };

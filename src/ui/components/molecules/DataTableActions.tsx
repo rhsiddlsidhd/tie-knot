@@ -35,7 +35,18 @@ interface DataTableLinkCommand {
   href: string;
 }
 
-type DataTableCommand<T> = DataTableActionCommand<T> | DataTableLinkCommand;
+interface DataTableOpenCommand<T> {
+  kind: "open";
+  key: string;
+  label: string;
+  /** 대화상자 등 행 밖의 화면을 연다. 목록 갱신은 연 쪽이 맡는다. */
+  onOpen: (item: T) => void;
+}
+
+type DataTableCommand<T> =
+  | DataTableActionCommand<T>
+  | DataTableLinkCommand
+  | DataTableOpenCommand<T>;
 
 interface DataTableActionsConfig<T> {
   label?: string;
@@ -92,6 +103,16 @@ const DataTableActions = <T,>({
           >
             {command.label}
           </LinkButton>
+        ) : command.kind === "open" ? (
+          <Button
+            key={command.key}
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => command.onOpen(item)}
+          >
+            {command.label}
+          </Button>
         ) : (
           <Button
             key={command.key}
@@ -167,5 +188,6 @@ export type {
   DataTableActionsConfig,
   DataTableCommand,
   DataTableLinkCommand,
+  DataTableOpenCommand,
   StringField,
 };

@@ -11,6 +11,9 @@ import { SWRConfig, type SWRConfigValue } from "swr";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OffsetPage } from "@/domain/offset";
+import type { PremiumFeature } from "@/domain/premium-feature";
+import { createAppStore } from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 
 // Next.js가 패치한 history처럼 pushState/replaceState가 useSearchParams를 갱신하게 한다.
 const navigation = vi.hoisted(() => ({
@@ -284,5 +287,85 @@ describe("AdminDataTable", () => {
       { filters, emptyMessage: "등록된 행이 없습니다" },
     );
     expect(screen.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
+  });
+
+  it("modal 명령을 누르면 행 데이터와 목록 재조회 콜백으로 지정한 모달을 연다", async () => {
+    const feature: PremiumFeature = {
+      _id: "feature-1",
+      code: "GALLERY_LIGHTBOX",
+      label: "갤러리 확대",
+      description: "사진을 크게 봅니다.",
+      additionalPrice: 3000,
+      isActive: true,
+      createdAt: "2026-09-01T00:00:00.000Z",
+    };
+    const featurePage = (label: string) => ({
+      items: [{ ...feature, label }],
+      total: 1,
+      page: 1,
+      limit: 10,
+      totalPages: 1,
+    });
+    fetcherMock.mockResolvedValue(featurePage("갱신된 기능"));
+    const store = createAppStore();
+    await act(async () =>
+      render(
+        <StoreProvider store={store}>
+          <SWRConfig
+            value={{
+              provider: () => new Map(),
+              cacheData: {
+                "/api/admin/premium-features?page=1": featurePage(
+                  feature.label,
+                ),
+              },
+            }}
+          >
+            <AdminDataTable<PremiumFeature, "label">
+              endpoint="/api/admin/premium-features"
+              rowKey="_id"
+              columns={[
+                {
+                  key: "label",
+                  label: "기능 이름",
+                  sort: "label",
+                  cell: { type: "text" },
+                },
+              ]}
+              search={{ label: "기능 검색" }}
+              actions={{
+                commands: [
+                  {
+                    kind: "modal",
+                    key: "edit",
+                    label: "수정",
+                    modal: "EDIT-PREMIUMFEATURE",
+                  },
+                ],
+              }}
+            />
+          </SWRConfig>
+        </StoreProvider>,
+      ),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "수정" }));
+
+    const state = store.getState();
+    expect(state.adminModalIsOpen).toBe(true);
+    expect(state.adminModalType).toBe("EDIT-PREMIUMFEATURE");
+    expect(state.props).toMatchObject({ premiumFeature: feature });
+    expect(fetcherMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      (state.props as { onRefreshed: () => void }).onRefreshed();
+    });
+
+    expect(
+      await screen.findByRole("cell", { name: "갱신된 기능" }),
+    ).toBeVisible();
+    expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/admin/premium-features?page=1",
+    );
   });
 });
