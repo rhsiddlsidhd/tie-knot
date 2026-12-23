@@ -2,11 +2,9 @@ import "client-only";
 
 import type { StateCreator } from "zustand";
 import type { PremiumFeature } from "@/domain/premium-feature";
-import type { Product } from "@/domain/product";
 import type { AppStore } from "../create-app-store";
 
 interface AdminModalPropsMap {
-  "EDIT-PRODUCT": { product: Product; onRefreshed: () => void };
   "EDIT-PREMIUMFEATURE": {
     premiumFeature: PremiumFeature;
     onRefreshed: () => void;

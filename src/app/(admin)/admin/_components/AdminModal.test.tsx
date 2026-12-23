@@ -8,9 +8,6 @@ const { useAdminModalStoreMock } = vi.hoisted(() => ({
 vi.mock("@/client/stores/useAdminModalStore", () => ({
   useAdminModalStore: useAdminModalStoreMock,
 }));
-vi.mock("./ProductEditDialog", () => ({
-  ProductEditDialog: () => <div>product-edit-dialog</div>,
-}));
 vi.mock("./PremiumFeatureEditDialog", () => ({
   PremiumFeatureEditDialog: () => <div>premium-feature-dialog</div>,
 }));
@@ -19,7 +16,7 @@ import { AdminModal } from "./AdminModal";
 
 interface State {
   isOpen: boolean;
-  type: "EDIT-PRODUCT" | "EDIT-PREMIUMFEATURE" | null;
+  type: "EDIT-PREMIUMFEATURE" | null;
   props: unknown;
   closeModal: () => void;
 }
@@ -48,15 +45,6 @@ describe("AdminModal", () => {
     const { container } = render(<AdminModal />);
 
     expect(container).toBeEmptyDOMElement();
-  });
-
-  it("EDIT-PRODUCT면 ProductEditDialog를 렌더한다", () => {
-    mockState({ type: "EDIT-PRODUCT" });
-
-    render(<AdminModal />);
-
-    expect(screen.getByText("product-edit-dialog")).toBeInTheDocument();
-    expect(screen.getByText("상품 수정")).toBeInTheDocument();
   });
 
   it("EDIT-PREMIUMFEATURE면 PremiumFeatureEditDialog를 렌더한다", () => {

@@ -141,13 +141,14 @@ describe("DataTableActions", () => {
         "작업을 완료하지 못했습니다. 다시 시도해주세요.",
       ),
     );
-    expect(onChanged).not.toHaveBeenCalled();
-    expect(screen.getByRole("alertdialog")).toBeVisible();
+    // 알림은 전환 안에서 먼저 뜨므로, 전환이 끝나 확인 버튼이 돌아올 때까지 기다린다.
     expect(
-      within(screen.getByRole("alertdialog")).getByRole("button", {
+      await within(screen.getByRole("alertdialog")).findByRole("button", {
         name: "삭제",
       }),
     ).toBeEnabled();
+    expect(onChanged).not.toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog")).toBeVisible();
   });
 
   it("typedField를 지정하면 그 행 필드 값을 그대로 입력해야 확인 버튼이 활성화된다", async () => {

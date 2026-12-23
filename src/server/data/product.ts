@@ -3,7 +3,7 @@ import { cache } from "react";
 import type { ProductDb, ProductDocument } from "@/server/db/product";
 import type {
   EditableProductStatus,
-  AdminProductSortKey,
+  AdminProductListItem,
   ProductJson,
   ProductStatus,
   AdminProductListPage,
@@ -38,7 +38,9 @@ import { AppError } from "@/domain/error";
 import type {
   AvailableSubCategory,
   ProductCategory,
+  SubCategory,
 } from "@/domain/product-category";
+import type { AdminProductListRequest } from "@/domain/schemas/admin-product-list";
 import type { MobileInvitationTheme } from "@/domain/theme";
 import {
   ADMIN_PRODUCT_SORT_KEYS,
@@ -225,57 +227,81 @@ const incrementProductViewsService = async (
   return !!updated;
 };
 
-interface AdminProductListQuery {
-  softDeleted?: boolean;
-  status?: EditableProductStatus;
-  type?: "premium" | "featured";
-  q?: string;
-  page?: number;
-  limit?: number;
-  sort?: AdminProductSortKey;
-  direction?: "asc" | "desc";
+interface LeanAdminProductListItem {
+  _id: Types.ObjectId;
+  title: string;
+  description: string;
+  thumbnail: string;
+  price: number;
+  views: number;
+  likes?: Types.ObjectId[];
+  salesCount: number;
+  priority: number;
+  category: ProductCategory;
+  subCategory: SubCategory;
+  isPremium: boolean;
+  isFeatured: boolean;
+  status: ProductStatus;
+  createdAt: Date;
+  deletedAt: Date | null;
 }
 
+const toAdminProductListItem = ({
+  _id,
+  likes,
+  createdAt,
+  deletedAt,
+  ...rest
+}: LeanAdminProductListItem): AdminProductListItem => ({
+  _id: _id.toString(),
+  title: rest.title,
+  description: rest.description,
+  thumbnail: rest.thumbnail,
+  price: rest.price,
+  views: rest.views,
+  likesCount: likes?.length ?? 0,
+  salesCount: rest.salesCount,
+  priority: rest.priority,
+  category: rest.category,
+  subCategory: rest.subCategory,
+  isPremium: rest.isPremium,
+  isFeatured: rest.isFeatured,
+  status: rest.status,
+  createdAt: createdAt.toISOString(),
+  deletedAt: deletedAt ? deletedAt.toISOString() : null,
+});
+
 /**
- * 관리자 상품 목록 한 페이지. 공개 목록의 cursor 계약과 분리해 offset과 관리자
- * 테이블 정렬 키를 사용한다.
+ * 관리자 상품 목록 한 페이지. 휴지통으로 옮기지 않은 상품만 조회한다.
+ * 공개 목록의 cursor 계약과 분리해 offset과 관리자 테이블 정렬 키를 사용한다.
  */
-const getAdminProductsPageService = async ({
-  softDeleted = false,
+const listAdminProducts = async ({
   status,
-  type,
   q,
   page = 1,
   limit = DEFAULT_PAGE_SIZE,
-  sort,
+  sort = "createdAt",
   direction = "desc",
-}: AdminProductListQuery): Promise<AdminProductListPage> => {
-  await dbConnect();
+}: AdminProductListRequest): Promise<AdminProductListPage> => {
+  await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
   }
-  if (sort && !ADMIN_PRODUCT_SORT_KEYS.includes(sort)) {
+  if (!ADMIN_PRODUCT_SORT_KEYS.includes(sort)) {
     throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
   if (direction !== "asc" && direction !== "desc") {
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
 
-  const filter: Record<string, unknown> = softDeleted
-    ? { deletedAt: { $ne: null } }
-    : { deletedAt: null };
+  await dbConnect();
+
+  const filter: Record<string, unknown> = { deletedAt: null };
 
   if (status) {
     filter.status = status;
   }
-  if (type === "premium") {
-    filter.isPremium = true;
-  } else if (type === "featured") {
-    filter.isFeatured = true;
-  }
-
-  const conditions: Record<string, unknown>[] = [];
 
   const term = q?.trim();
   if (term) {
@@ -290,22 +316,20 @@ const getAdminProductsPageService = async ({
     if (subCategoryKeys.length > 0) {
       or.push({ subCategory: { $in: subCategoryKeys } });
     }
-    conditions.push({ $or: or });
+    filter.$or = or;
   }
 
-  if (conditions.length > 0) {
-    filter.$and = conditions;
-  }
-
-  const sortKey = sort ?? (softDeleted ? "deletedAt" : "createdAt");
   const sortDirection = direction === "asc" ? 1 : -1;
 
   const [products, total] = await Promise.all([
     ProductModel.find(filter)
-      .sort({ [sortKey]: sortDirection, _id: sortDirection })
+      .select(
+        "title description thumbnail price views likes salesCount priority category subCategory isPremium isFeatured status createdAt deletedAt",
+      )
+      .sort({ [sort]: sortDirection, _id: sortDirection })
       .skip((page - 1) * limit)
       .limit(limit)
-      .lean<LeanProduct[]>(),
+      .lean<LeanAdminProductListItem[]>(),
     ProductModel.countDocuments(filter),
   ]).catch((err) => {
     throw new AppError(
@@ -315,12 +339,20 @@ const getAdminProductsPageService = async ({
   });
 
   return {
-    items: products.map((product) => transformProduct(product)),
+    items: products.map(toAdminProductListItem),
     total,
     page,
     limit,
     totalPages: Math.ceil(total / limit),
   };
+};
+
+/** 관리자 상품 수정 화면용 단건 조회. 휴지통으로 옮긴 상품이나 없는 id면 null이다. */
+const findAdminProduct = async (
+  productId: string,
+): Promise<ProductJson | null> => {
+  await requireAdmin();
+  return getProductService(productId);
 };
 
 interface LeanBindableProduct {
@@ -538,7 +570,7 @@ interface PublicProductListQuery {
   userId?: string;
 }
 
-// 공개 상품 목록 한 페이지 — 관리자용 getAdminProductsPageService와 달리 판매 가능한
+// 공개 상품 목록 한 페이지 — 관리자용 listAdminProducts와 달리 판매 가능한
 // active 상품만 노출하고, isFeatured/priority 우선순위 정렬(공개 노출 우선순위 의미)을
 // 유지한 채 cursor 페이징한다. limit+1 조회로 다음 페이지 존재 여부를 판정하는 계약은
 // admin/review와 동일하다.
@@ -985,7 +1017,8 @@ export {
   createProductService,
   getProductService,
   incrementProductViewsService,
-  getAdminProductsPageService,
+  listAdminProducts,
+  findAdminProduct,
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
   searchProductsService,

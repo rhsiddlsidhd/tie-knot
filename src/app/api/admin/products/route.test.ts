@@ -6,11 +6,11 @@ import type { AdminProductListPage } from "@/domain/product";
 
 vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/server/data/product", () => ({
-  getAdminProductsPageService: vi.fn(),
+  listAdminProducts: vi.fn(),
 }));
 
 import { requireAdmin } from "@/server/data/auth";
-import { getAdminProductsPageService } from "@/server/data/product";
+import { listAdminProducts } from "@/server/data/product";
 import { GET } from "./route";
 
 const buildRequest = (query = "") =>
@@ -47,7 +47,7 @@ describe("GET /api/admin/products", () => {
       const response = await GET(buildRequest());
 
       expect(response.status).toBe(status);
-      expect(getAdminProductsPageService).not.toHaveBeenCalled();
+      expect(listAdminProducts).not.toHaveBeenCalled();
     },
   );
 
@@ -55,46 +55,48 @@ describe("GET /api/admin/products", () => {
     const response = await GET(buildRequest("?page=0&sort=unknown"));
 
     expect(response.status).toBe(400);
-    expect(getAdminProductsPageService).not.toHaveBeenCalled();
+    expect(listAdminProducts).not.toHaveBeenCalled();
   });
 
-  it("정규화한 요청으로 서비스를 호출한다", async () => {
-    vi.mocked(getAdminProductsPageService).mockResolvedValue(emptyPage);
+  it("생략한 조건은 비워 서비스에 전달한다", async () => {
+    vi.mocked(listAdminProducts).mockResolvedValue(emptyPage);
+
+    await GET(buildRequest("?q=+"));
+
+    expect(vi.mocked(listAdminProducts).mock.calls[0]?.[0]).toStrictEqual({
+      page: undefined,
+      limit: undefined,
+      q: undefined,
+      status: undefined,
+      sort: undefined,
+      direction: undefined,
+    });
+  });
+
+  it("정규화한 요청으로 서비스를 호출하고 휴지통·타입 조건은 전달하지 않는다", async () => {
+    vi.mocked(listAdminProducts).mockResolvedValue(emptyPage);
 
     const response = await GET(
       buildRequest(
-        "?page=2&limit=25&q=%20card%20&sort=price&direction=asc&softDeleted=true",
+        "?page=2&limit=25&q=%20card%20&sort=price&direction=asc&status=inactive&softDeleted=true&type=premium",
       ),
     );
 
     expect(response.status).toBe(200);
-    expect(vi.mocked(getAdminProductsPageService).mock.calls[0]).toStrictEqual([
-      {
-        page: 2,
-        limit: 25,
-        q: "card",
-        sort: "price",
-        direction: "asc",
-        softDeleted: true,
-      },
-    ]);
-  });
-
-  it("status·type 파라미터를 서비스에 그대로 전달한다", async () => {
-    vi.mocked(getAdminProductsPageService).mockResolvedValue(emptyPage);
-
-    const response = await GET(buildRequest("?status=inactive&type=premium"));
-
-    expect(response.status).toBe(200);
-    expect(getAdminProductsPageService).toHaveBeenCalledWith(
-      expect.objectContaining({ status: "inactive", type: "premium" }),
-    );
+    expect(vi.mocked(listAdminProducts).mock.calls[0]?.[0]).toStrictEqual({
+      page: 2,
+      limit: 25,
+      q: "card",
+      status: "inactive",
+      sort: "price",
+      direction: "asc",
+    });
   });
 
   it("허용되지 않은 status는 400을 반환한다", async () => {
     const response = await GET(buildRequest("?status=deleted"));
 
     expect(response.status).toBe(400);
-    expect(getAdminProductsPageService).not.toHaveBeenCalled();
+    expect(listAdminProducts).not.toHaveBeenCalled();
   });
 });

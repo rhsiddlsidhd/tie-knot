@@ -1,6 +1,5 @@
 "use client";
 
-import { ProductEditDialog } from "./ProductEditDialog";
 import type {
   AdminModalPropsMap,
   AdminModalType,
@@ -17,10 +16,6 @@ import {
 import { PremiumFeatureEditDialog } from "./PremiumFeatureEditDialog";
 
 const modalCopy: Record<AdminModalType, { title: string; des: string }> = {
-  "EDIT-PRODUCT": {
-    title: "상품 수정",
-    des: "상품 정보를 수정합니다.",
-  },
   "EDIT-PREMIUMFEATURE": {
     title: "프리미엄 기능 수정",
     des: "프리미엄 기능 정보를 수정합니다.",
@@ -44,11 +39,6 @@ const AdminModal = () => {
           <DialogTitle>{copy.title}</DialogTitle>
           <DialogDescription>{copy.des}</DialogDescription>
         </DialogHeader>
-        {type === "EDIT-PRODUCT" && (
-          <ProductEditDialog
-            {...(props as AdminModalPropsMap["EDIT-PRODUCT"])}
-          />
-        )}
         {type === "EDIT-PREMIUMFEATURE" && (
           <PremiumFeatureEditDialog
             {...(props as AdminModalPropsMap["EDIT-PREMIUMFEATURE"])}

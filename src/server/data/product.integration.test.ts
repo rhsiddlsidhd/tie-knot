@@ -37,7 +37,8 @@ import {
   createProductService,
   getProductService,
   incrementProductViewsService,
-  getAdminProductsPageService,
+  listAdminProducts,
+  findAdminProduct,
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
   getPopularProductsService,
@@ -408,7 +409,7 @@ describe("product", () => {
     });
   });
 
-  describe("getAdminProductsPageService", () => {
+  describe("listAdminProducts", () => {
     const setCreatedAt = async (
       productId: mongoose.Types.ObjectId,
       createdAt: Date,
@@ -424,6 +425,26 @@ describe("product", () => {
       await createProductService(buildProductInput({ title }));
       return ProductModel.findOne({ title }).lean().orFail();
     };
+
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
+    it("세션이 없으면 UNAUTHENTICATED를 던진다", async () => {
+      vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(listAdminProducts({})).rejects.toMatchObject({
+        category: "UNAUTHENTICATED",
+      });
+    });
+
+    it("관리자가 아니면 FORBIDDEN을 던진다", async () => {
+      await signIn("USER");
+
+      await expect(listAdminProducts({})).rejects.toMatchObject({
+        category: "FORBIDDEN",
+      });
+    });
 
     describe("검색(q)", () => {
       // 기본 subCategory("wedding")는 SUB_CATEGORY_LABELS.wedding === "청첩장"이자
@@ -441,7 +462,7 @@ describe("product", () => {
         await createTitled("Spring Wedding Card");
         await createTitled("가을 청첩장");
 
-        const result = await getAdminProductsPageService({ q: "wedding" });
+        const result = await listAdminProducts({ q: "wedding" });
 
         expect(result.items.map((p) => p.title)).toEqual([
           "Spring Wedding Card",
@@ -451,7 +472,7 @@ describe("product", () => {
       it("대소문자를 무시한다", async () => {
         await createTitled("Spring Wedding Card");
 
-        const result = await getAdminProductsPageService({ q: "WEDDING" });
+        const result = await listAdminProducts({ q: "WEDDING" });
 
         expect(result.items).toHaveLength(1);
       });
@@ -460,7 +481,7 @@ describe("product", () => {
         await createAndFetch("a.b(c)");
         await createAndFetch("axbc");
 
-        const result = await getAdminProductsPageService({ q: "a.b(c)" });
+        const result = await listAdminProducts({ q: "a.b(c)" });
 
         expect(result.items.map((p) => p.title)).toEqual(["a.b(c)"]);
       });
@@ -476,7 +497,7 @@ describe("product", () => {
         );
         await createAndFetch("무관한 제목2");
 
-        const result = await getAdminProductsPageService({ q: "답례품" });
+        const result = await listAdminProducts({ q: "답례품" });
 
         expect(result.items.map((p) => p.title)).toEqual(["무관한 제목1"]);
       });
@@ -492,7 +513,7 @@ describe("product", () => {
           buildProductInput({ title: "무관한 제목2", subCategory: "wedding" }),
         );
 
-        const result = await getAdminProductsPageService({ q: "돌잔" });
+        const result = await listAdminProducts({ q: "돌잔" });
 
         expect(result.items.map((p) => p.title)).toEqual(["무관한 제목1"]);
       });
@@ -500,38 +521,19 @@ describe("product", () => {
       it("조건에 맞는 상품이 없으면 빈 배열을 리턴한다", async () => {
         await createAndFetch("봄맞이 청첩장");
 
-        const result = await getAdminProductsPageService({ q: "없는상품" });
+        const result = await listAdminProducts({ q: "없는상품" });
 
         expect(result.items).toEqual([]);
       });
 
-      // 검색과 softDeleted(true)가 각자 $or를 쓰면 서로를 덮어쓴다 — 둘이 동시에 걸렸을
-      // 때 전부 적용되는지가 이 계약의 핵심이다.
-      it("검색어와 softDeleted(true)를 함께 적용한다", async () => {
-        const target = await createTitled("삭제될 청첩장");
-        await deleteProductService(target._id.toString());
-        await createTitled("삭제안된 청첩장");
-        const otherTrashed = await createTitled("삭제될 카드");
-        await deleteProductService(otherTrashed._id.toString());
-
-        const result = await getAdminProductsPageService({
-          q: "청첩장",
-          softDeleted: true,
-        });
-
-        expect(result.items.map((p) => p.title)).toEqual(["삭제될 청첩장"]);
-      });
-
       it("검색어와 offset 페이지를 함께 적용한다", async () => {
-        const created: string[] = [];
         for (let i = 0; i < 3; i += 1) {
           const product = await createTitled(`청첩장${i}`);
           await setCreatedAt(product._id, new Date(2026, 0, i + 1));
-          created.push(product._id.toString());
         }
         await createTitled("무관한 카드");
 
-        const first = await getAdminProductsPageService({
+        const first = await listAdminProducts({
           q: "청첩장",
           limit: 2,
           page: 1,
@@ -539,7 +541,7 @@ describe("product", () => {
         expect(first.items).toHaveLength(2);
         expect(first.total).toBe(3);
 
-        const second = await getAdminProductsPageService({
+        const second = await listAdminProducts({
           q: "청첩장",
           limit: 2,
           page: 2,
@@ -561,7 +563,7 @@ describe("product", () => {
       await setCreatedAt(older._id, new Date("2026-01-01T00:00:00.000Z"));
       await setCreatedAt(newer._id, new Date("2026-02-01T00:00:00.000Z"));
 
-      const result = await getAdminProductsPageService({});
+      const result = await listAdminProducts({});
 
       expect(result.items.map((p) => p._id)).toEqual([
         newer._id.toString(),
@@ -578,7 +580,7 @@ describe("product", () => {
         created.push(product._id.toString());
       }
 
-      const result = await getAdminProductsPageService({});
+      const result = await listAdminProducts({});
 
       expect(result.items.map((p) => p._id)).toEqual(
         [...created].sort().reverse(),
@@ -593,10 +595,7 @@ describe("product", () => {
         created.push(product._id.toString());
       }
 
-      const firstPage = await getAdminProductsPageService({
-        limit: 2,
-        page: 1,
-      });
+      const firstPage = await listAdminProducts({ limit: 2, page: 1 });
       expect(firstPage.items).toHaveLength(2);
       expect(firstPage).toMatchObject({
         total: 3,
@@ -605,10 +604,7 @@ describe("product", () => {
         totalPages: 2,
       });
 
-      const secondPage = await getAdminProductsPageService({
-        limit: 2,
-        page: 2,
-      });
+      const secondPage = await listAdminProducts({ limit: 2, page: 2 });
       expect(secondPage.items).toHaveLength(1);
       expect(secondPage).toMatchObject({
         total: 3,
@@ -622,49 +618,15 @@ describe("product", () => {
       expect(paged.sort()).toEqual([...created].sort());
     });
 
-    it("softDeleted가 true면 소프트 삭제된 상품만, 기본값은 삭제되지 않은 상품만 포함한다", async () => {
+    it("휴지통으로 옮긴 상품은 목록과 건수에서 제외한다", async () => {
       const active = await createAndFetch("정상상품");
       const trashed = await createAndFetch("삭제될상품");
       await deleteProductService(trashed._id.toString());
 
-      const activeResult = await getAdminProductsPageService({});
-      const trashResult = await getAdminProductsPageService({
-        softDeleted: true,
-      });
+      const result = await listAdminProducts({});
 
-      expect(activeResult.items.map((p) => p._id)).toEqual([
-        active._id.toString(),
-      ]);
-      expect(trashResult.items.map((p) => p._id)).toEqual([
-        trashed._id.toString(),
-      ]);
-    });
-
-    it("softDeleted 스위치와 offset 페이지를 동시에 적용한다", async () => {
-      const products = [];
-      for (let i = 0; i < 3; i += 1) {
-        const product = await createAndFetch(`상품${i}`);
-        await setCreatedAt(product._id, new Date(2026, 0, i + 1));
-        products.push(product);
-      }
-      const trashed = await createAndFetch("삭제될상품");
-      await deleteProductService(trashed._id.toString());
-
-      const firstPage = await getAdminProductsPageService({
-        limit: 2,
-        page: 1,
-      });
-      const secondPage = await getAdminProductsPageService({
-        limit: 2,
-        page: 2,
-      });
-
-      expect(secondPage.items).toHaveLength(1);
-      expect(
-        [...firstPage.items, ...secondPage.items].some(
-          (p) => p.title === "삭제될상품",
-        ),
-      ).toBe(false);
+      expect(result.items.map((p) => p._id)).toEqual([active._id.toString()]);
+      expect(result.total).toBe(1);
     });
 
     it("status 필터로 특정 상태의 상품만 좁힌다", async () => {
@@ -678,29 +640,9 @@ describe("product", () => {
         buildProductInput({ title: "품절", status: "soldOut" }),
       );
 
-      const result = await getAdminProductsPageService({ status: "inactive" });
+      const result = await listAdminProducts({ status: "inactive" });
 
       expect(result.items.map((p) => p.title)).toEqual(["비활성"]);
-    });
-
-    it("type=premium이면 isPremium 상품만, type=featured면 isFeatured 상품만 좁힌다", async () => {
-      await createProductService(
-        buildProductInput({ title: "프리미엄", isPremium: true }),
-      );
-      await createProductService(
-        buildProductInput({ title: "추천", isFeatured: true }),
-      );
-      await createProductService(buildProductInput({ title: "일반" }));
-
-      const premiumResult = await getAdminProductsPageService({
-        type: "premium",
-      });
-      const featuredResult = await getAdminProductsPageService({
-        type: "featured",
-      });
-
-      expect(premiumResult.items.map((p) => p.title)).toEqual(["프리미엄"]);
-      expect(featuredResult.items.map((p) => p.title)).toEqual(["추천"]);
     });
 
     it("status와 검색어를 함께 적용한다", async () => {
@@ -719,7 +661,7 @@ describe("product", () => {
         }),
       );
 
-      const result = await getAdminProductsPageService({
+      const result = await listAdminProducts({
         q: "봄맞이",
         status: "inactive",
       });
@@ -728,7 +670,7 @@ describe("product", () => {
     });
 
     it("빈 DB면 빈 offset 페이지를 리턴한다", async () => {
-      const result = await getAdminProductsPageService({});
+      const result = await listAdminProducts({});
 
       expect(result).toEqual({
         items: [],
@@ -742,29 +684,61 @@ describe("product", () => {
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
       await createAndFetch("상품");
 
-      const result = await getAdminProductsPageService({ page: 2 });
+      const result = await listAdminProducts({ page: 2 });
 
       expect(result.items).toEqual([]);
       expect(result).toMatchObject({ total: 1, page: 2, totalPages: 1 });
     });
 
     it("잘못된 limit(소수)은 VALIDATION을 던진다", async () => {
-      await expect(
-        getAdminProductsPageService({ limit: 1.5 }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      await expect(listAdminProducts({ limit: 1.5 })).rejects.toMatchObject({
+        category: "VALIDATION",
+      });
     });
 
-    it("DTO는 문자열 _id를 가지며 discountedPrice/isLiked 등 파생 필드를 포함한다", async () => {
-      await createAndFetch("특별한 청첩장");
-
-      const result = await getAdminProductsPageService({});
-
-      expect(result.items).toMatchObject([
+    it("행은 표에 필요한 필드만 담고 좋아요는 개수로만 반환한다", async () => {
+      const product = await createAndFetch("특별한 청첩장");
+      const likedBy = [
+        new mongoose.Types.ObjectId("64b000000000000000000001"),
+        new mongoose.Types.ObjectId("64b000000000000000000002"),
+      ];
+      await ProductModel.updateOne(
+        { _id: product._id },
         {
-          _id: expect.any(String),
+          $set: {
+            likes: likedBy,
+            likesCount: 2,
+            views: 7,
+            salesCount: 3,
+            priority: 5,
+            isPremium: true,
+            isFeatured: true,
+            createdAt: new Date("2026-08-01T00:00:00.000Z"),
+          },
+        },
+        { timestamps: false, overwriteImmutable: true },
+      );
+
+      const result = await listAdminProducts({});
+
+      expect(result.items).toStrictEqual([
+        {
+          _id: product._id.toString(),
           title: "특별한 청첩장",
-          isLiked: false,
-          discountedPrice: expect.any(Number),
+          description: product.description,
+          thumbnail: product.thumbnail,
+          price: product.price,
+          views: 7,
+          likesCount: 2,
+          salesCount: 3,
+          priority: 5,
+          category: product.category,
+          subCategory: product.subCategory,
+          isPremium: true,
+          isFeatured: true,
+          status: product.status,
+          createdAt: "2026-08-01T00:00:00.000Z",
+          deletedAt: null,
         },
       ]);
     });
@@ -793,14 +767,8 @@ describe("product", () => {
           { timestamps: false, overwriteImmutable: true },
         );
 
-        const asc = await getAdminProductsPageService({
-          sort,
-          direction: "asc",
-        });
-        const desc = await getAdminProductsPageService({
-          sort,
-          direction: "desc",
-        });
+        const asc = await listAdminProducts({ sort, direction: "asc" });
+        const desc = await listAdminProducts({ sort, direction: "desc" });
 
         expect(asc.items.map((item) => item._id)).toEqual([
           first._id.toString(),
@@ -812,34 +780,52 @@ describe("product", () => {
         ]);
       },
     );
+  });
 
-    it("trash 목록의 기본 정렬은 deletedAt 내림차순이며 명시적 오름차순도 지원한다", async () => {
-      const first = await createAndFetch("먼저 삭제");
-      const second = await createAndFetch("나중 삭제");
-      await ProductModel.updateOne(
-        { _id: first._id },
-        { $set: { deletedAt: new Date("2026-01-01") } },
-      );
-      await ProductModel.updateOne(
-        { _id: second._id },
-        { $set: { deletedAt: new Date("2026-02-01") } },
-      );
+  describe("findAdminProduct", () => {
+    const createAndFetch = async (title: string) => {
+      await createProductService(buildProductInput({ title }));
+      return ProductModel.findOne({ title }).lean().orFail();
+    };
 
-      const defaults = await getAdminProductsPageService({ softDeleted: true });
-      const asc = await getAdminProductsPageService({
-        softDeleted: true,
-        sort: "deletedAt",
-        direction: "asc",
+    it.each([
+      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    ] as const)("$condition $category를 던진다", async ({ role, category }) => {
+      const product = await createAndFetch("수정할 상품");
+      if (role) await signIn(role);
+      else vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(
+        findAdminProduct(product._id.toString()),
+      ).rejects.toMatchObject({ category });
+    });
+
+    it("관리자면 수정 폼에 필요한 상품 값을 반환한다", async () => {
+      const product = await createAndFetch("수정할 상품");
+      await signIn("ADMIN");
+
+      const result = await findAdminProduct(product._id.toString());
+
+      expect(result).toMatchObject({
+        _id: product._id.toString(),
+        title: "수정할 상품",
+        images: product.images,
+        discount: { discountType: product.discount.discountType },
       });
+    });
 
-      expect(defaults.items.map((item) => item._id)).toEqual([
-        second._id.toString(),
-        first._id.toString(),
-      ]);
-      expect(asc.items.map((item) => item._id)).toEqual([
-        first._id.toString(),
-        second._id.toString(),
-      ]);
+    it("휴지통으로 옮긴 상품이나 없는 id면 null을 반환한다", async () => {
+      const trashed = await createAndFetch("삭제될 상품");
+      await deleteProductService(trashed._id.toString());
+      await signIn("ADMIN");
+
+      await expect(
+        findAdminProduct(trashed._id.toString()),
+      ).resolves.toBeNull();
+      await expect(
+        findAdminProduct("64b0000000000000000000ff"),
+      ).resolves.toBeNull();
     });
   });
 
@@ -878,7 +864,8 @@ describe("product", () => {
       await deleteProductService(deleted._id.toString());
 
       const publicPage = await getPublicProductsPageService({});
-      const adminProducts = (await getAdminProductsPageService({})).items;
+      await signIn("ADMIN");
+      const adminProducts = (await listAdminProducts({})).items;
 
       expect(publicPage.items.map((product) => product.title)).toEqual([
         "공개상품",

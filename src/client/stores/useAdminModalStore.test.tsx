@@ -6,7 +6,10 @@ import { createAppStore } from "./create-app-store";
 
 it("관리자 모달을 닫으면 선택한 열림 상태와 종류가 함께 초기화된다", () => {
   const store = createAppStore();
-  store.setState({ adminModalIsOpen: true, adminModalType: "EDIT-PRODUCT" });
+  store.setState({
+    adminModalIsOpen: true,
+    adminModalType: "EDIT-PREMIUMFEATURE",
+  });
   const { result } = renderHook(
     () => ({
       isOpen: useAdminModalStore((s) => s.isOpen),
@@ -19,7 +22,7 @@ it("관리자 모달을 닫으면 선택한 열림 상태와 종류가 함께 �
       ),
     },
   );
-  expect(result.current.type).toBe("EDIT-PRODUCT");
+  expect(result.current.type).toBe("EDIT-PREMIUMFEATURE");
   act(() => result.current.close());
   expect(result.current).toMatchObject({ isOpen: false, type: null });
 });

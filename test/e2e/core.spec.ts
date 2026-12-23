@@ -188,20 +188,22 @@ test("기존 상세 이미지와 thumbnail을 유지한 채 상품명을 수정�
   await loginAsAdmin(page);
   await page.goto("/admin/products");
   const row = page.getByRole("row").filter({ hasText: "E2E 기존 이미지 상품" });
-  await row.getByRole("button").first().click();
-  const dialog = page.getByRole("dialog", { name: "상품 수정" });
-  await expect(dialog).toBeVisible();
-  await dialog
+  await row.getByRole("link", { name: "수정" }).click();
+  await expect(page).toHaveURL(/\/admin\/products\/[^/]+\/edit$/);
+  const form = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "상품 수정" }) });
+  await form
     .getByLabel("상품명", { exact: true })
     .fill("E2E 기존 이미지 유지 완료");
-  await expect(dialog.locator('input[name="images"]')).toHaveValue(
+  await expect(form.locator('input[name="images"]')).toHaveValue(
     "https://res.cloudinary.com/e2e/image/upload/existing-detail.png",
   );
-  await expect(dialog.locator('input[name="thumbnail"]')).toHaveValue(
+  await expect(form.locator('input[name="thumbnail"]')).toHaveValue(
     "https://res.cloudinary.com/e2e/image/upload/existing-thumbnail.png",
   );
-  await dialog.getByRole("button", { name: "상품 수정" }).click();
-  await expect(dialog).not.toBeVisible({ timeout: 20_000 });
+  await form.getByRole("button", { name: "상품 수정" }).click();
+  await expect(page).toHaveURL(/\/admin\/products$/, { timeout: 20_000 });
   await expect(page.getByText("E2E 기존 이미지 유지 완료")).toBeVisible();
 });
 

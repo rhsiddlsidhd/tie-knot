@@ -1,37 +1,96 @@
-import type { AdminProductSortKey } from "@/domain/product";
+import { updateProductStatusAction } from "@/server/actions/update-product-status-action";
+import {
+  EDITABLE_PRODUCT_STATUS_OPTIONS,
+  type AdminProductListItem,
+  type AdminProductSortKey,
+} from "@/domain/product";
+import {
+  PRODUCT_CATEGORY_LABELS,
+  SUB_CATEGORY_LABELS,
+} from "@/domain/product-category";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
-type Column = DataTableColumn<AdminProductSortKey>;
+const PRODUCT_TABLE_COLUMNS = [
+  {
+    key: "thumbnail",
+    label: "썸네일",
+    sort: null,
+    cell: { type: "image", altKey: "title" },
+  },
+  {
+    key: "title",
+    label: "상품명",
+    sort: "title",
+    cell: { type: "text", secondaryKey: "description" },
+  },
+  {
+    key: "category",
+    label: "카테고리",
+    sort: null,
+    cell: { type: "status", labels: PRODUCT_CATEGORY_LABELS },
+  },
+  {
+    key: "subCategory",
+    label: "하위 카테고리",
+    sort: null,
+    cell: { type: "status", labels: SUB_CATEGORY_LABELS },
+  },
+  {
+    key: "price",
+    label: "가격",
+    sort: "price",
+    cell: { type: "currency" },
+  },
+  {
+    key: "isPremium",
+    label: "타입",
+    sort: null,
+    cell: {
+      type: "badges",
+      items: [
+        { key: "isPremium", label: "프리미엄" },
+        { key: "isFeatured", label: "추천" },
+      ],
+    },
+  },
+  {
+    key: "status",
+    label: "판매 상태",
+    sort: null,
+    cell: {
+      type: "select",
+      options: EDITABLE_PRODUCT_STATUS_OPTIONS,
+      action: updateProductStatusAction,
+    },
+  },
+  { key: "views", label: "조회수", sort: "views", cell: { type: "text" } },
+  {
+    key: "likesCount",
+    label: "좋아요",
+    sort: "likesCount",
+    cell: { type: "text" },
+  },
+  {
+    key: "salesCount",
+    label: "판매량",
+    sort: "salesCount",
+    cell: { type: "text" },
+  },
+  {
+    key: "priority",
+    label: "우선순위",
+    sort: "priority",
+    cell: { type: "text" },
+  },
+  {
+    key: "createdAt",
+    label: "등록일",
+    sort: "createdAt",
+    cell: { type: "date" },
+  },
+] as const satisfies readonly DataTableColumn<
+  AdminProductSortKey,
+  AdminProductListItem
+>[];
 
-const ACTIVE_PRODUCT_TABLE_COLUMNS: readonly Column[] = [
-  { label: "썸네일", sort: null },
-  { label: "상품명", sort: "title" },
-  { label: "카테고리", sort: null },
-  { label: "가격", sort: "price" },
-  { label: "타입", sort: null },
-  { label: "상태", sort: null },
-  { label: "조회수", sort: "views" },
-  { label: "좋아요", sort: "likesCount" },
-  { label: "판매량", sort: "salesCount" },
-  { label: "우선순위", sort: "priority" },
-  { label: "등록일", sort: "createdAt" },
-  { label: "관리", sort: null },
-];
-
-// 휴지통은 상태가 항상 "삭제됨"이라 상태 열 자리를 삭제일 정렬로 쓴다.
-const TRASH_PRODUCT_TABLE_COLUMNS: readonly Column[] = [
-  { label: "썸네일", sort: null },
-  { label: "상품명", sort: "title" },
-  { label: "카테고리", sort: null },
-  { label: "가격", sort: "price" },
-  { label: "타입", sort: null },
-  { label: "삭제일", sort: "deletedAt" },
-  { label: "조회수", sort: "views" },
-  { label: "좋아요", sort: "likesCount" },
-  { label: "판매량", sort: "salesCount" },
-  { label: "우선순위", sort: "priority" },
-  { label: "등록일", sort: "createdAt" },
-  { label: "관리", sort: null },
-];
-
-export { ACTIVE_PRODUCT_TABLE_COLUMNS, TRASH_PRODUCT_TABLE_COLUMNS };
+export { PRODUCT_TABLE_COLUMNS };

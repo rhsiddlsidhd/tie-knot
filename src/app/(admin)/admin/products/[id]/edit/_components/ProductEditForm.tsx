@@ -14,7 +14,7 @@ import { SelectField } from "@/ui/components/molecules/SelectField";
 import { SwitchField } from "@/ui/components/molecules/SwitchField";
 import { TextareaField } from "@/ui/components/molecules/TextareaField";
 import { FieldFrame } from "@/ui/components/molecules/FieldFrame";
-import { FormSectionCard } from "./FormSectionCard";
+import { FormSectionCard } from "../../../../_components/FormSectionCard";
 import { Input } from "@/ui/components/ui/input";
 import { Button } from "@/ui/components/ui/button";
 import { Checkbox } from "@/ui/components/ui/checkbox";
@@ -33,26 +33,24 @@ import { getFieldError, hasFieldErrors } from "@/domain/error";
 import type { ProductCategory } from "@/domain/product-category";
 import { getMobileInvitationThemeOptions } from "@/domain/theme";
 import { toast } from "sonner";
-import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
+import { useRouter } from "next/navigation";
+import { ROUTES } from "@/domain/route";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import {
   createProductEditFormState,
   productEditFormReducer,
 } from "../_utils/product-edit-form-reducer";
 
-interface ProductEditDialogProps {
+interface ProductEditFormProps {
   product: Product;
-  onRefreshed: () => void;
 }
 
-const ProductEditDialog = ({
-  product,
-  onRefreshed,
-}: ProductEditDialogProps) => {
+const ProductEditForm = ({ product }: ProductEditFormProps) => {
   const [state, action, pending] = useActionState(
     updateProductAction.bind(null, product._id),
     null,
   );
-  const closeModal = useAdminModalStore((state) => state.closeModal);
+  const router = useRouter();
   const { premiumFeatures, loading } = usePremiumFeature();
   const [form, dispatch] = useReducer(
     productEditFormReducer,
@@ -81,12 +79,11 @@ const ProductEditDialog = ({
     if (!state) return;
     if (state.success) {
       toast.message(state.data.message);
-      onRefreshed();
-      closeModal();
+      router.push(ROUTES.admin.products.root);
     } else if (!hasFieldErrors(state.error)) {
       toast.error(state.error.message);
     }
-  }, [state, closeModal, onRefreshed]);
+  }, [state, router]);
 
   if (loading) {
     return (
@@ -409,10 +406,10 @@ const ProductEditDialog = ({
         </div>
       </FormSectionCard>
 
-      <div className="bg-background sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-4 border-t px-6 py-4">
-        <Button type="button" variant="outline" onClick={closeModal}>
+      <div className="flex justify-end gap-4">
+        <LinkButton variant="outline" href={ROUTES.admin.products.root}>
           취소
-        </Button>
+        </LinkButton>
         <Button type="submit" className="min-w-30" disabled={pending}>
           {pending ? "수정 중..." : "상품 수정"}
         </Button>
@@ -421,4 +418,4 @@ const ProductEditDialog = ({
   );
 };
 
-export { ProductEditDialog };
+export { ProductEditForm };
