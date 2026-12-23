@@ -2,15 +2,12 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type mongoose from "mongoose";
 import type { Types } from "mongoose";
-import type {
-  AdminUserListPage,
-  AdminUserSortKey,
-  AdminUserStatusFilter,
-  UserRole,
-} from "@/domain/user";
+import type { AdminUserListPage, UserRole } from "@/domain/user";
+import type { AdminUserListRequest } from "@/domain/schemas/admin-user-list";
 import { AppError } from "@/domain/error";
 import { DEFAULT_PAGE_SIZE, isValidPageLimit } from "@/domain/cursor";
-import { ADMIN_USER_SORT_KEYS, USER_ROLES } from "@/domain/user";
+import { ADMIN_USER_SORT_KEYS, USER_ROLES, USER_STATUSES } from "@/domain/user";
+import { requireAdmin } from "@/server/data/auth";
 import type { BaseUser, UserDocument } from "@/server/db/user";
 import { UserModel } from "@/server/db/user";
 import { dbConnect } from "@/server/db/connect";
@@ -192,16 +189,6 @@ const resetUserPasswordService = async ({
   await deleteCookie("userEmail");
 };
 
-interface AdminUserListQuery {
-  q?: string;
-  role?: UserRole;
-  status?: AdminUserStatusFilter;
-  page?: number;
-  limit?: number;
-  sort?: AdminUserSortKey;
-  direction?: "asc" | "desc";
-}
-
 interface AdminUserListRow {
   _id: Types.ObjectId;
   name: string;
@@ -216,7 +203,7 @@ interface AdminUserListRow {
  * 대상으로 한다(deletedAt으로 걸러내지 않는다). 비밀번호·전화번호·인증 관련 필드는
  * select 단계에서부터 제외한다. 검색(q)은 이름/이메일 부분일치를 쓴다.
  */
-const getAdminUsersPageService = async ({
+const listAdminUsers = async ({
   q,
   role,
   status,
@@ -224,8 +211,8 @@ const getAdminUsersPageService = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminUserListQuery): Promise<AdminUserListPage> => {
-  await dbConnect();
+}: AdminUserListRequest): Promise<AdminUserListPage> => {
+  await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -233,12 +220,17 @@ const getAdminUsersPageService = async ({
   if (role && !USER_ROLES.includes(role)) {
     throw new AppError("VALIDATION", "잘못된 사용자 역할입니다.");
   }
+  if (status && !USER_STATUSES.includes(status)) {
+    throw new AppError("VALIDATION", "잘못된 계정 상태입니다.");
+  }
   if (!ADMIN_USER_SORT_KEYS.includes(sort)) {
     throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
   if (direction !== "asc" && direction !== "desc") {
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
+
+  await dbConnect();
 
   const filter: mongoose.FilterQuery<UserDocument> = {};
 
@@ -290,7 +282,7 @@ const getAdminUsersPageService = async ({
       email: user.email,
       createdAt: user.createdAt,
       role: user.role,
-      deletedAt: user.deletedAt,
+      status: user.deletedAt ? "withdrawn" : "active",
     })),
     total,
     page,
@@ -308,5 +300,5 @@ export {
   signupUserService,
   requestPasswordResetService,
   resetUserPasswordService,
-  getAdminUsersPageService,
+  listAdminUsers,
 };

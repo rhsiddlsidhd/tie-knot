@@ -1,16 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { adminUserListRequestSchema } from "./admin-user-list";
+import {
+  adminUserListRequestSchema,
+  parseAdminUserListQuery,
+} from "./admin-user-list";
 
 const parse = (input: Record<string, unknown>) =>
   adminUserListRequestSchema.safeParse(input);
 
 describe("adminUserListRequestSchema", () => {
-  it("목록 기본값을 적용한다", () => {
-    expect(parse({}).data).toMatchObject({
-      page: 1,
-      limit: 10,
-      direction: "desc",
-    });
+  it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
+    const query = adminUserListRequestSchema.parse({});
+    expect(query.page).toBeUndefined();
+    expect(query.limit).toBeUndefined();
+    expect(query.direction).toBeUndefined();
   });
 
   it("검색어 앞뒤 공백을 제거한다", () => {
@@ -60,4 +62,33 @@ describe("adminUserListRequestSchema", () => {
   it("허용되지 않은 sort를 거부한다", () => {
     expect(parse({ sort: "email" }).success).toBe(false);
   });
+});
+
+describe("parseAdminUserListQuery", () => {
+  it("URL의 목록 조건을 읽어 정규화한다", () => {
+    const params = new URLSearchParams(
+      "page=3&limit=20&q=+kim+&role=ADMIN&status=withdrawn&sort=name&direction=asc",
+    );
+    expect(parseAdminUserListQuery(params)).toStrictEqual({
+      success: true,
+      data: {
+        page: 3,
+        limit: 20,
+        q: "kim",
+        role: "ADMIN",
+        status: "withdrawn",
+        sort: "name",
+        direction: "asc",
+      },
+    });
+  });
+
+  it.each(["role=OWNER", "status=banned"])(
+    "허용되지 않은 필터(%s)를 거부한다",
+    (query) => {
+      expect(parseAdminUserListQuery(new URLSearchParams(query)).success).toBe(
+        false,
+      );
+    },
+  );
 });
