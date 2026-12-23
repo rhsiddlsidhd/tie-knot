@@ -300,6 +300,51 @@ describe("DataTable", () => {
     expect(screen.getByRole("cell", { name: "2026.9.1" })).toBeVisible();
     expect(screen.getByLabelText("평점 4점")).toBeVisible();
     expect(screen.getByRole("cell", { name: "결제 완료" })).toBeVisible();
+    expect(screen.getByText("결제 완료")).toHaveAttribute("data-slot", "badge");
+  });
+
+  it("status 셀에 variants가 있으면 값에 맞는 배지 모양을, 없으면 outline을 쓴다", () => {
+    render(
+      <DataTable<{ status: string }, string>
+        rowKey="status"
+        list={{
+          data: {
+            items: [
+              { status: "PAID" },
+              { status: "CANCELLED" },
+              { status: "REFUNDED" },
+            ],
+            total: 3,
+            totalPages: 1,
+            page: 1,
+            limit: 10,
+          },
+          query: { page: 1, q: "", sortState: null, isFiltered: false },
+          status: { isPending: false },
+          refresh: vi.fn(),
+          setPage: vi.fn(),
+          setSearch: vi.fn(),
+          toggleSort: vi.fn(),
+        }}
+        columns={[
+          {
+            key: "status",
+            label: "상태",
+            sort: null,
+            cell: {
+              type: "status",
+              labels: { PAID: "결제 완료", CANCELLED: "취소", REFUNDED: "환불" },
+              variants: { PAID: "default", CANCELLED: "destructive" },
+            },
+          },
+        ]}
+        search={{ label: "검색" }}
+      />,
+    );
+
+    expect(screen.getByText("결제 완료")).toHaveAttribute("data-variant", "default");
+    expect(screen.getByText("취소")).toHaveAttribute("data-variant", "destructive");
+    expect(screen.getByText("환불")).toHaveAttribute("data-variant", "outline");
   });
 
   it("상태 라벨에 없는 값은 원래 값을 그대로 표시한다", () => {
@@ -397,9 +442,10 @@ describe("DataTable", () => {
       },
     });
 
-    expect(
-      screen.getByText("항목이 없습니다").closest("td"),
-    ).toHaveAttribute("colspan", "2");
+    expect(screen.getByText("항목이 없습니다").closest("td")).toHaveAttribute(
+      "colspan",
+      "2",
+    );
   });
 
   it("rowKey 필드 값을 관리 작업의 행 식별자로 쓴다", async () => {
@@ -501,10 +547,7 @@ describe("DataTable", () => {
 
   it("badges 셀은 값이 true인 불리언 필드의 라벨만 표시한다", () => {
     render(
-      <DataTable<
-        { id: string; isPremium: boolean; isFeatured: boolean },
-        never
-      >
+      <DataTable<{ id: string; isPremium: boolean; isFeatured: boolean }, never>
         rowKey="id"
         list={buildStaticList([
           { id: "1", isPremium: true, isFeatured: false },

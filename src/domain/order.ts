@@ -135,9 +135,7 @@ const ORDER_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 // 관리자 전역 주문 목록 한 행 — my-orders(OrderListItem)와 달리 소유자 스코프가 없고
 // MobileInvitation/Payment 조인 없이 주문 스냅샷만으로 표시 가능한 필드만 추린다.
 interface AdminOrderListItem {
-  id: string;
   merchantUid: string;
-  buyerName: string;
   productTitle: string;
   orderStatus: OrderStatus;
   finalPrice: number;

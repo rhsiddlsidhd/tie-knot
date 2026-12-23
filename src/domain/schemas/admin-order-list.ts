@@ -1,8 +1,9 @@
 import * as z from "zod";
 import { ADMIN_ORDER_SORT_KEYS, ORDER_STATUSES } from "@/domain/order";
-import { emptyToUndefined, offsetListRequestSchema } from "./offset-list";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { emptyToUndefined, offsetListQuerySchema } from "./offset-list";
 
-const adminOrderListRequestSchema = offsetListRequestSchema.extend({
+const adminOrderListRequestSchema = offsetListQuerySchema.extend({
   status: z.preprocess(emptyToUndefined, z.enum(ORDER_STATUSES).optional()),
   sort: z.preprocess(
     emptyToUndefined,
@@ -12,4 +13,18 @@ const adminOrderListRequestSchema = offsetListRequestSchema.extend({
 
 type AdminOrderListRequest = z.infer<typeof adminOrderListRequestSchema>;
 
-export { adminOrderListRequestSchema, type AdminOrderListRequest };
+const parseAdminOrderListQuery = (searchParams: Pick<URLSearchParams, "get">) =>
+  validateAndFlatten(adminOrderListRequestSchema, {
+    page: searchParams.get("page"),
+    limit: searchParams.get("limit"),
+    q: searchParams.get("q"),
+    status: searchParams.get("status"),
+    sort: searchParams.get("sort"),
+    direction: searchParams.get("direction"),
+  });
+
+export {
+  adminOrderListRequestSchema,
+  parseAdminOrderListQuery,
+  type AdminOrderListRequest,
+};

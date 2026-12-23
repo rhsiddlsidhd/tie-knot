@@ -8,6 +8,7 @@ import { PaymentModel } from "@/server/db/payment";
 import { ProductModel } from "@/server/db/product";
 import { ReviewModel } from "@/server/db/review";
 import type { CreateOrderInput } from "@/domain/schemas/order";
+import type { AdminOrderListRequest } from "@/domain/schemas/admin-order-list";
 import { categoryRequiresShipping } from "@/domain/product-category";
 import {
   encodeCursor,
@@ -15,12 +16,10 @@ import {
   isValidPageLimit,
   DEFAULT_PAGE_SIZE,
 } from "@/domain/cursor";
-import { escapeRegExp } from "@/lib/escape-reg-exp";
 import { generateUid } from "@/domain/id";
 import { dbConnect } from "@/server/db/connect";
 import type {
   AdminOrderListPage,
-  AdminOrderSortKey,
   OrderDetail,
   OrderListItem,
   OrderListPage,
@@ -38,7 +37,7 @@ import {
 } from "@/domain/order";
 import { getPremiumFeatureService } from "./premium-feature";
 import { getProductOrderTermsService } from "./product";
-import { requireAuth } from "./auth";
+import { requireAdmin, requireAuth } from "./auth";
 
 const assertObjectIdLike = (id: string, label: string): void => {
   if (!mongoose.isObjectIdOrHexString(id)) {
@@ -459,19 +458,8 @@ const getOrdersPageForUser = async ({
   };
 };
 
-interface AdminOrderListQuery {
-  q?: string;
-  status?: OrderStatus;
-  page?: number;
-  limit?: number;
-  sort?: AdminOrderSortKey;
-  direction?: "asc" | "desc";
-}
-
 interface AdminOrderListRow {
-  _id: mongoose.Types.ObjectId;
   merchantUid: string;
-  buyerName: string;
   product: { title: string };
   orderStatus: OrderStatus;
   finalPrice: number;
@@ -482,15 +470,15 @@ interface AdminOrderListRow {
  * 관리자 전역 주문 목록 한 페이지 — 소유자 스코프 없이 전체 주문을 대상으로 하고,
  * MobileInvitation/Payment 조인 없이 주문 스냅샷만으로 채울 수 있는 필드만 select한다.
  */
-const getAdminOrdersPageService = async ({
+const listAdminOrders = async ({
   q,
   status,
   page = 1,
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminOrderListQuery): Promise<AdminOrderListPage> => {
-  await dbConnect();
+}: AdminOrderListRequest): Promise<AdminOrderListPage> => {
+  await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -505,37 +493,24 @@ const getAdminOrdersPageService = async ({
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
 
+  await dbConnect();
+
   const filter: mongoose.FilterQuery<OrderDocument> = {};
 
   if (status) {
     filter.orderStatus = status;
   }
 
-  const conditions: mongoose.FilterQuery<OrderDocument>[] = [];
-
   const term = q?.trim();
   if (term) {
-    conditions.push({
-      $or: [
-        // 주문번호는 유일 식별자다 — 부분일치로 흩뿌리지 않고 완전일치로만 찾는다.
-        { merchantUid: term },
-        { buyerName: { $regex: escapeRegExp(term), $options: "i" } },
-        { buyerEmail: { $regex: escapeRegExp(term), $options: "i" } },
-        { buyerPhone: { $regex: escapeRegExp(term), $options: "i" } },
-      ],
-    });
-  }
-
-  if (conditions.length > 0) {
-    filter.$and = conditions;
+    // 주문번호는 유일 식별자다 — 부분일치로 흩뿌리지 않고 완전일치로만 찾는다.
+    filter.merchantUid = term;
   }
 
   const sortDirection = direction === "asc" ? 1 : -1;
   const [orders, total] = await Promise.all([
     OrderModel.find(filter)
-      .select(
-        "merchantUid buyerName product.title orderStatus finalPrice createdAt",
-      )
+      .select("merchantUid product.title orderStatus finalPrice createdAt")
       .sort({ [sort]: sortDirection, _id: sortDirection })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -550,9 +525,7 @@ const getAdminOrdersPageService = async ({
 
   return {
     items: orders.map((order) => ({
-      id: order._id.toString(),
       merchantUid: order.merchantUid,
-      buyerName: order.buyerName,
       productTitle: order.product.title,
       orderStatus: order.orderStatus,
       finalPrice: order.finalPrice,
@@ -739,7 +712,7 @@ export {
   findExpiredAwaitingMobileInvitationOrdersForAllUsers,
   getOrderSeviceByMerchantUid,
   getOrdersPageForUser,
-  getAdminOrdersPageService,
+  listAdminOrders,
   getOwnedOrderDetail,
   PENDING_ORDER_CANCEL_REASONS,
   cancelPendingOrderForCurrentUser,

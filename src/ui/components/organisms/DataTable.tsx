@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useTransition, type ComponentProps } from "react";
 import { toast } from "sonner";
 
 import type { ApiResponse } from "@/domain/error";
@@ -42,17 +42,27 @@ import { RatingStars } from "./RatingStars";
 import { formatKstDate } from "@/lib/date";
 import { cn } from "@/lib/cn";
 
+type BadgeVariant = NonNullable<ComponentProps<typeof Badge>["variant"]>;
+
 type DataTableInlineAction<V> = (
   id: string,
   value: V,
 ) => Promise<ApiResponse<{ message: string }>>;
 
 type DataTableCell<T> =
-  | { type: "text"; lineClamp?: boolean; secondaryKey?: Extract<keyof T, string> }
+  | {
+      type: "text";
+      lineClamp?: boolean;
+      secondaryKey?: Extract<keyof T, string>;
+    }
   | { type: "currency" }
   | { type: "date" }
   | { type: "rating"; max: number }
-  | { type: "status"; labels: Readonly<Record<string, string>> }
+  | {
+      type: "status";
+      labels: Readonly<Record<string, string>>;
+      variants?: Readonly<Record<string, BadgeVariant>>;
+    }
   | { type: "image"; altKey: Extract<keyof T, string> }
   | {
       type: "badges";
@@ -244,8 +254,14 @@ function renderCell<T, S extends string>(
         String(value)
       );
 
-    case "status":
-      return cell.labels[String(value)] ?? String(value);
+    case "status": {
+      const variant = cell.variants?.[String(value)] ?? "outline";
+      return (
+        <Badge variant={variant} data-variant={variant}>
+          {cell.labels[String(value)] ?? String(value)}
+        </Badge>
+      );
+    }
 
     case "image":
       return (

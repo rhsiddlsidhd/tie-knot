@@ -31,13 +31,20 @@ import {
   getOrderSeviceByMerchantUid,
   getOwnedOrderDetail,
   getOrdersPageForUser,
-  getAdminOrdersPageService,
+  listAdminOrders,
   cancelPendingOrderForCurrentUser,
   findExpiredAwaitingMobileInvitationOrders,
   findExpiredAwaitingMobileInvitationOrdersForAllUsers,
   findExpiredPendingOrdersForAllUsers,
 } from "@/server/data/order";
 import { createProductService } from "@/server/data/product";
+import { getCookie } from "@/server/data/cookie";
+import { encrypt } from "@/server/data/jwt/encrypt";
+import { UserModel } from "@/server/db/user";
+import { buildUserDocumentInput } from "@test/support/factories/user";
+
+// requireAdmin은 대체하지 않는다. 세션 입력(쿠키)만 제공한다.
+vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
 
 // 세션 조회만 대체한다 — 쿠키/JWT는 이 파일의 검증 대상이 아니고, 나머지 auth 구현은
 // 그대로 둔다(partial mock).
@@ -1345,7 +1352,37 @@ describe("order", () => {
     );
   });
 
-  describe("getAdminOrdersPageService", () => {
+  describe("listAdminOrders", () => {
+    const signIn = async (role: "ADMIN" | "USER") => {
+      const user = await UserModel.create(buildUserDocumentInput({ role }));
+      const token = await encrypt({
+        id: user._id.toString(),
+        role,
+        type: "REFRESH",
+      });
+      vi.mocked(getCookie).mockResolvedValue({ name: "token", value: token });
+    };
+
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
+    it("세션이 없으면 UNAUTHENTICATED를 던진다", async () => {
+      vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(listAdminOrders({})).rejects.toMatchObject({
+        category: "UNAUTHENTICATED",
+      });
+    });
+
+    it("관리자가 아니면 FORBIDDEN을 던진다", async () => {
+      await signIn("USER");
+
+      await expect(listAdminOrders({})).rejects.toMatchObject({
+        category: "FORBIDDEN",
+      });
+    });
+
     describe("검색(q)", () => {
       const createOrderWithBuyer = async (overrides: Record<string, string>) =>
         createOrderService(
@@ -1357,31 +1394,31 @@ describe("order", () => {
           }),
         );
 
-      it("고객명 부분일치로 찾는다", async () => {
+      it("고객명으로는 찾지 않는다", async () => {
         await createOrderWithBuyer({ buyerName: "김철수" });
         await createOrderWithBuyer({
           buyerName: "박영희",
           buyerEmail: "young@example.com",
         });
 
-        const result = await getAdminOrdersPageService({ q: "철수" });
+        const result = await listAdminOrders({ q: "철수" });
 
-        expect(result.items.map((o) => o.buyerName)).toEqual(["김철수"]);
+        expect(result.items).toHaveLength(0);
       });
 
-      it("이메일 부분일치로 찾는다", async () => {
+      it("이메일로는 찾지 않는다", async () => {
         await createOrderWithBuyer({ buyerEmail: "chulsoo@example.com" });
         await createOrderWithBuyer({
           buyerName: "박영희",
           buyerEmail: "young@example.com",
         });
 
-        const result = await getAdminOrdersPageService({ q: "chulsoo" });
+        const result = await listAdminOrders({ q: "chulsoo" });
 
-        expect(result.items).toHaveLength(1);
+        expect(result.items).toHaveLength(0);
       });
 
-      it("전화번호 부분일치로 찾는다", async () => {
+      it("전화번호로는 찾지 않는다", async () => {
         await createOrderWithBuyer({ buyerPhone: "010-1234-5678" });
         await createOrderWithBuyer({
           buyerName: "박영희",
@@ -1389,17 +1426,17 @@ describe("order", () => {
           buyerPhone: "010-9999-0000",
         });
 
-        const result = await getAdminOrdersPageService({ q: "1234" });
+        const result = await listAdminOrders({ q: "1234" });
 
-        expect(result.items).toHaveLength(1);
+        expect(result.items).toHaveLength(0);
       });
 
-      it("대소문자를 무시한다", async () => {
+      it("이메일 검색에서 대소문자를 비교하지 않는다", async () => {
         await createOrderWithBuyer({ buyerEmail: "ChulSoo@example.com" });
 
-        const result = await getAdminOrdersPageService({ q: "chulsoo" });
+        const result = await listAdminOrders({ q: "chulsoo" });
 
-        expect(result.items).toHaveLength(1);
+        expect(result.items).toHaveLength(0);
       });
 
       // 주문번호는 유일 식별자라 부분일치로 흩뿌리지 않는다(#309 규약).
@@ -1408,31 +1445,31 @@ describe("order", () => {
         const saved = await OrderModel.findById(order._id).lean().orFail();
         const merchantUid = saved.merchantUid;
 
-        const exact = await getAdminOrdersPageService({ q: merchantUid });
-        expect(exact.items.map((o) => o.id)).toEqual([order._id.toString()]);
+        const exact = await listAdminOrders({ q: merchantUid });
+        expect(exact.items.map((o) => o.merchantUid)).toEqual([merchantUid]);
 
-        const partial = await getAdminOrdersPageService({
+        const partial = await listAdminOrders({
           q: merchantUid.slice(0, 5),
         });
         expect(partial.items).toHaveLength(0);
       });
 
-      it("정규식 특수문자를 글자 그대로 찾는다", async () => {
+      it("고객명 검색어의 정규식 문자는 주문번호와 일치하지 않는다", async () => {
         await createOrderWithBuyer({ buyerName: "김(철수)" });
         await createOrderWithBuyer({
           buyerName: "김철수",
           buyerEmail: "young@example.com",
         });
 
-        const result = await getAdminOrdersPageService({ q: "(철수)" });
+        const result = await listAdminOrders({ q: "(철수)" });
 
-        expect(result.items.map((o) => o.buyerName)).toEqual(["김(철수)"]);
+        expect(result.items).toHaveLength(0);
       });
 
       it("조건에 맞는 주문이 없으면 빈 배열을 리턴한다", async () => {
         await createOrderWithBuyer({});
 
-        const result = await getAdminOrdersPageService({ q: "없는고객" });
+        const result = await listAdminOrders({ q: "없는고객" });
 
         expect(result.items).toEqual([]);
       });
@@ -1449,44 +1486,28 @@ describe("order", () => {
           { orderStatus: "PENDING" },
         );
 
-        const result = await getAdminOrdersPageService({
-          q: "철수",
+        const result = await listAdminOrders({
+          q: target.merchantUid,
           status: "CONFIRMED",
         });
 
-        expect(result.items.map((o) => o.id)).toEqual([target._id.toString()]);
+        expect(result.items.map((o) => o.merchantUid)).toEqual([
+          target.merchantUid,
+        ]);
       });
 
-      it("검색어와 offset 페이지를 함께 적용한다", async () => {
-        for (let i = 0; i < 3; i += 1) {
-          await createOrderWithBuyer({});
-        }
-        await createOrderWithBuyer({
-          buyerName: "박영희",
-          buyerEmail: "young@example.com",
-        });
+      it("주문번호 검색과 offset 페이지를 함께 적용한다", async () => {
+        const order = await createOrderWithBuyer({});
 
-        const first = await getAdminOrdersPageService({
-          q: "철수",
+        const result = await listAdminOrders({
+          q: order.merchantUid,
           limit: 2,
           page: 1,
         });
-        expect(first.items).toHaveLength(2);
-        expect(first.total).toBe(3);
 
-        const second = await getAdminOrdersPageService({
-          q: "철수",
-          limit: 2,
-          page: 2,
-        });
-
-        expect(second.items).toHaveLength(1);
-        expect(second.totalPages).toBe(2);
-        expect(
-          [...first.items, ...second.items].every(
-            (o) => o.buyerName === "김철수",
-          ),
-        ).toBe(true);
+        expect(result.items.map((item) => item.merchantUid)).toEqual([
+          order.merchantUid,
+        ]);
       });
     });
 
@@ -1496,11 +1517,11 @@ describe("order", () => {
       await setCreatedAt(older._id, new Date("2026-01-01T00:00:00.000Z"));
       await setCreatedAt(newer._id, new Date("2026-02-01T00:00:00.000Z"));
 
-      const result = await getAdminOrdersPageService({});
+      const result = await listAdminOrders({});
 
-      expect(result.items.map((o) => o.id)).toEqual([
-        newer._id.toString(),
-        older._id.toString(),
+      expect(result.items.map((o) => o.merchantUid)).toEqual([
+        newer.merchantUid,
+        older.merchantUid,
       ]);
     });
 
@@ -1510,13 +1531,13 @@ describe("order", () => {
       for (let i = 0; i < 3; i += 1) {
         const order = await createOrderService(buildOrderInputForTest());
         await setCreatedAt(order._id, sameCreatedAt);
-        created.push(order._id.toString());
+        created.push(order.merchantUid);
       }
 
-      const result = await getAdminOrdersPageService({});
+      const result = await listAdminOrders({});
 
-      expect(result.items.map((o) => o.id)).toEqual(
-        [...created].sort().reverse(),
+      expect(result.items.map((o) => o.merchantUid)).toEqual(
+        [...created].reverse(),
       );
     });
 
@@ -1525,10 +1546,10 @@ describe("order", () => {
       for (let i = 0; i < 3; i += 1) {
         const order = await createOrderService(buildOrderInputForTest());
         await setCreatedAt(order._id, new Date(2026, 0, i + 1));
-        created.push(order._id.toString());
+        created.push(order.merchantUid);
       }
 
-      const firstPage = await getAdminOrdersPageService({ limit: 2, page: 1 });
+      const firstPage = await listAdminOrders({ limit: 2, page: 1 });
       expect(firstPage.items).toHaveLength(2);
       expect(firstPage).toMatchObject({
         total: 3,
@@ -1537,14 +1558,16 @@ describe("order", () => {
         totalPages: 2,
       });
 
-      const secondPage = await getAdminOrdersPageService({
+      const secondPage = await listAdminOrders({
         limit: 2,
         page: 2,
       });
       expect(secondPage.items).toHaveLength(1);
       expect(secondPage.totalPages).toBe(2);
 
-      const paged = [...firstPage.items, ...secondPage.items].map((o) => o.id);
+      const paged = [...firstPage.items, ...secondPage.items].map(
+        (o) => o.merchantUid,
+      );
       expect(new Set(paged).size).toBe(3);
       expect(paged.sort()).toEqual([...created].sort());
     });
@@ -1564,7 +1587,7 @@ describe("order", () => {
         );
       }
 
-      const result = await getAdminOrdersPageService({});
+      const result = await listAdminOrders({});
 
       expect(result.items.map((o) => o.orderStatus).sort()).toEqual(
         [...statuses].sort(),
@@ -1579,9 +1602,11 @@ describe("order", () => {
         { $set: { orderStatus: "CONFIRMED" } },
       );
 
-      const result = await getAdminOrdersPageService({ status: "PENDING" });
+      const result = await listAdminOrders({ status: "PENDING" });
 
-      expect(result.items.map((o) => o.id)).toEqual([pending._id.toString()]);
+      expect(result.items.map((o) => o.merchantUid)).toEqual([
+        pending.merchantUid,
+      ]);
     });
 
     it("status 필터와 offset 페이지를 동시에 적용한다", async () => {
@@ -1597,12 +1622,12 @@ describe("order", () => {
         { $set: { orderStatus: "CONFIRMED" } },
       );
 
-      await getAdminOrdersPageService({
+      await listAdminOrders({
         status: "PENDING",
         limit: 2,
         page: 1,
       });
-      const secondPage = await getAdminOrdersPageService({
+      const secondPage = await listAdminOrders({
         status: "PENDING",
         limit: 2,
         page: 2,
@@ -1612,7 +1637,7 @@ describe("order", () => {
     });
 
     it("빈 DB면 빈 offset 페이지를 리턴한다", async () => {
-      const result = await getAdminOrdersPageService({});
+      const result = await listAdminOrders({});
 
       expect(result).toEqual({
         items: [],
@@ -1625,21 +1650,21 @@ describe("order", () => {
 
     it("잘못된 status는 서비스가 방어적으로 VALIDATION을 던진다", async () => {
       await expect(
-        getAdminOrdersPageService({ status: "REFUNDED" as never }),
+        listAdminOrders({ status: "REFUNDED" as never }),
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
 
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
       await createOrderService(buildOrderInputForTest());
-      const result = await getAdminOrdersPageService({ page: 2 });
+      const result = await listAdminOrders({ page: 2 });
       expect(result.items).toEqual([]);
       expect(result).toMatchObject({ total: 1, page: 2, totalPages: 1 });
     });
 
     it("잘못된 limit(소수)은 VALIDATION을 던진다", async () => {
-      await expect(
-        getAdminOrdersPageService({ limit: 1.5 }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      await expect(listAdminOrders({ limit: 1.5 })).rejects.toMatchObject({
+        category: "VALIDATION",
+      });
     });
 
     it.each(["createdAt", "finalPrice"] as const)(
@@ -1660,24 +1685,24 @@ describe("order", () => {
           { timestamps: false, overwriteImmutable: true },
         );
 
-        const asc = await getAdminOrdersPageService({ sort, direction: "asc" });
-        const desc = await getAdminOrdersPageService({
+        const asc = await listAdminOrders({ sort, direction: "asc" });
+        const desc = await listAdminOrders({
           sort,
           direction: "desc",
         });
 
-        expect(asc.items.map((item) => item.id)).toEqual([
-          first._id.toString(),
-          second._id.toString(),
+        expect(asc.items.map((item) => item.merchantUid)).toEqual([
+          first.merchantUid,
+          second.merchantUid,
         ]);
-        expect(desc.items.map((item) => item.id)).toEqual([
-          second._id.toString(),
-          first._id.toString(),
+        expect(desc.items.map((item) => item.merchantUid)).toEqual([
+          second.merchantUid,
+          first.merchantUid,
         ]);
       },
     );
 
-    it("DTO는 문자열 id와 평탄화된 productTitle을 가지며 불필요한 문서 필드가 없다", async () => {
+    it("DTO는 내부 ID와 구매자 정보를 제외하고 productTitle을 평탄화한다", async () => {
       await createOrderService(
         buildOrderInputForTest({
           product: {
@@ -1688,19 +1713,16 @@ describe("order", () => {
         }),
       );
 
-      const result = await getAdminOrdersPageService({});
+      const result = await listAdminOrders({});
 
       expect(result.items).toHaveLength(1);
       const [order] = result.items;
       assert.isDefined(order);
-      expect(typeof order.id).toBe("string");
       expect(order.productTitle).toBe("특별한 청첩장");
       expect(Object.keys(order).sort()).toEqual(
         [
-          "buyerName",
           "createdAt",
           "finalPrice",
-          "id",
           "merchantUid",
           "orderStatus",
           "productTitle",

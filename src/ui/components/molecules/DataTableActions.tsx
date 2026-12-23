@@ -22,7 +22,7 @@ interface DataTableActionCommand<T> {
     description: string;
     fields?: readonly { key: Extract<keyof T, string>; label: string }[];
     /** 지정하면 이 행 필드 값을 그대로 입력해야 확인 버튼이 열린다. */
-    typedField?: StringField<T>;
+    typedField?: { key: StringField<T>; label: string };
   };
   action: (id: string) => Promise<ApiResponse<{ message: string }>>;
 }
@@ -78,7 +78,7 @@ const DataTableActions = <T,>({
 
   const typedField = selectedCommand?.confirm?.typedField;
   const typedValue =
-    typedField === undefined ? undefined : String(item[typedField]);
+    typedField === undefined ? undefined : String(item[typedField.key]);
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -140,10 +140,11 @@ const DataTableActions = <T,>({
               ))}
             </dl>
           ) : null}
-          {typedValue !== undefined && (
+          {typedField !== undefined && (
             <div className="space-y-2">
               <label htmlFor={inputId} className="text-sm font-medium">
-                확인을 위해 &quot;{typedValue}&quot;을(를) 입력하세요
+                확인을 위해 {typedField.label} &quot;{typedValue}&quot;을(를)
+                입력하세요
               </label>
               <Input
                 id={inputId}

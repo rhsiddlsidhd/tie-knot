@@ -160,7 +160,7 @@ describe("DataTableActions", () => {
             confirm: {
               title: "영구 삭제",
               description: "복구할 수 없습니다.",
-              typedField: "title",
+              typedField: { key: "title", label: "상품명" },
             },
             action,
           },
@@ -171,7 +171,9 @@ describe("DataTableActions", () => {
     await user.click(screen.getByRole("button", { name: "영구 삭제" }));
     const dialog = within(await screen.findByRole("alertdialog"));
     const confirmButton = dialog.getByRole("button", { name: "영구 삭제" });
-    const input = dialog.getByRole("textbox");
+    const input = dialog.getByRole("textbox", {
+      name: '확인을 위해 상품명 "청첩장"을(를) 입력하세요',
+    });
     expect(confirmButton).toBeDisabled();
 
     await user.type(input, "청첩");
