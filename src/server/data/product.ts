@@ -41,9 +41,11 @@ import type {
   SubCategory,
 } from "@/domain/product-category";
 import type { AdminProductListRequest } from "@/domain/schemas/admin-product-list";
+import type { AdminTrashProductListRequest } from "@/domain/schemas/admin-trash-product-list";
 import type { MobileInvitationTheme } from "@/domain/theme";
 import {
   ADMIN_PRODUCT_SORT_KEYS,
+  ADMIN_TRASH_PRODUCT_SORT_KEYS,
   POPULAR_PRODUCTS_LIMIT,
 } from "@/domain/product";
 import type { Model, Types } from "mongoose";
@@ -271,37 +273,28 @@ const toAdminProductListItem = ({
   deletedAt: deletedAt ? deletedAt.toISOString() : null,
 });
 
-/**
- * 관리자 상품 목록 한 페이지. 휴지통으로 옮기지 않은 상품만 조회한다.
- * 공개 목록의 cursor 계약과 분리해 offset과 관리자 테이블 정렬 키를 사용한다.
- */
-const listAdminProducts = async ({
-  status,
-  q,
-  page = 1,
-  limit = DEFAULT_PAGE_SIZE,
-  sort = "createdAt",
-  direction = "desc",
-}: AdminProductListRequest): Promise<AdminProductListPage> => {
-  await requireAdmin();
+interface AdminProductPageQuery {
+  q: string | undefined;
+  page: number;
+  limit: number;
+  sort: string;
+  direction: "asc" | "desc";
+}
 
+// 상품 목록과 휴지통 목록이 공유하는 offset 조회. 검색어는 상품명 부분일치와
+// 카테고리·하위 카테고리 라벨 역조회로 찾는다. 정렬 키 검사는 호출한 쪽이 한다.
+const listAdminProductPage = async (
+  filter: Record<string, unknown>,
+  { q, page, limit, sort, direction }: AdminProductPageQuery,
+): Promise<AdminProductListPage> => {
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
-  }
-  if (!ADMIN_PRODUCT_SORT_KEYS.includes(sort)) {
-    throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
   if (direction !== "asc" && direction !== "desc") {
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
 
   await dbConnect();
-
-  const filter: Record<string, unknown> = { deletedAt: null };
-
-  if (status) {
-    filter.status = status;
-  }
 
   const term = q?.trim();
   if (term) {
@@ -345,6 +338,50 @@ const listAdminProducts = async ({
     limit,
     totalPages: Math.ceil(total / limit),
   };
+};
+
+/**
+ * 관리자 상품 목록 한 페이지. 휴지통으로 옮기지 않은 상품만 조회한다.
+ * 공개 목록의 cursor 계약과 분리해 offset과 관리자 테이블 정렬 키를 사용한다.
+ */
+const listAdminProducts = async ({
+  status,
+  q,
+  page = 1,
+  limit = DEFAULT_PAGE_SIZE,
+  sort = "createdAt",
+  direction = "desc",
+}: AdminProductListRequest): Promise<AdminProductListPage> => {
+  await requireAdmin();
+
+  if (!ADMIN_PRODUCT_SORT_KEYS.includes(sort)) {
+    throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
+  }
+
+  return listAdminProductPage(
+    { deletedAt: null, ...(status ? { status } : {}) },
+    { q, page, limit, sort, direction },
+  );
+};
+
+/** 휴지통 상품 목록 한 페이지. 휴지통으로 옮긴 상품만 최근 삭제순으로 조회한다. */
+const listAdminTrashProducts = async ({
+  q,
+  page = 1,
+  limit = DEFAULT_PAGE_SIZE,
+  sort = "deletedAt",
+  direction = "desc",
+}: AdminTrashProductListRequest): Promise<AdminProductListPage> => {
+  await requireAdmin();
+
+  if (!ADMIN_TRASH_PRODUCT_SORT_KEYS.includes(sort)) {
+    throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
+  }
+
+  return listAdminProductPage(
+    { deletedAt: { $ne: null } },
+    { q, page, limit, sort, direction },
+  );
 };
 
 /** 관리자 상품 수정 화면용 단건 조회. 휴지통으로 옮긴 상품이나 없는 id면 null이다. */
@@ -1018,6 +1055,7 @@ export {
   getProductService,
   incrementProductViewsService,
   listAdminProducts,
+  listAdminTrashProducts,
   findAdminProduct,
   getPublicProductsPageService,
   getAvailableSubCategoriesService,

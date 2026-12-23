@@ -17,7 +17,7 @@ describe("deleteProductAction", () => {
     vi.mocked(deleteProductAsAdminService).mockResolvedValue(undefined);
   });
 
-  it("삭제 성공 시 관리자·공개 목록과 홈을 재검증한다", async () => {
+  it("삭제 성공 시 관리자 상품·휴지통·공개 목록과 홈을 재검증한다", async () => {
     const result = await deleteProductAction("product-1");
 
     expect(deleteProductAsAdminService).toHaveBeenCalledWith("product-1");
@@ -26,6 +26,7 @@ describe("deleteProductAction", () => {
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.admin.products.root);
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/trash/products");
     expect(result.success).toBe(true);
   });
 

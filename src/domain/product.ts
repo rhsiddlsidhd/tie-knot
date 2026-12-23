@@ -96,6 +96,15 @@ const ADMIN_PRODUCT_SORT_KEYS = [
 
 type AdminProductSortKey = (typeof ADMIN_PRODUCT_SORT_KEYS)[number];
 
+const ADMIN_TRASH_PRODUCT_SORT_KEYS = [
+  "deletedAt",
+  "createdAt",
+  "title",
+  "price",
+] as const;
+
+type AdminTrashProductSortKey = (typeof ADMIN_TRASH_PRODUCT_SORT_KEYS)[number];
+
 /**
  * 관리자 상품 목록의 행. 표와 행 작업에 필요한 필드만 담는다 —
  * 좋아요는 개수(likesCount)로만 내리고 좋아요한 사용자 목록(likes)은 내리지 않는다.
@@ -177,6 +186,7 @@ export {
   PRODUCT_SORT_OPTIONS,
   PRODUCT_PRICE_OPTIONS,
   ADMIN_PRODUCT_SORT_KEYS,
+  ADMIN_TRASH_PRODUCT_SORT_KEYS,
   type DiscountType,
   type Discount,
   type ProductStatus,
@@ -185,6 +195,7 @@ export {
   type Product,
   type AdminProductListPage,
   type AdminProductSortKey,
+  type AdminTrashProductSortKey,
   type AdminProductListItem,
   type PublicProductListPage,
   type ProductSortType,

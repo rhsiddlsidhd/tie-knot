@@ -38,7 +38,10 @@ import {
   getProductService,
   incrementProductViewsService,
   listAdminProducts,
+  listAdminTrashProducts,
   findAdminProduct,
+  restoreProductAsAdminService,
+  permanentlyDeleteProductAsAdminService,
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
   getPopularProductsService,
@@ -231,6 +234,73 @@ describe("product", () => {
       const result = await getProductService(saved._id.toString());
 
       expect(result).not.toHaveProperty("likesCount");
+    });
+  });
+
+  describe("휴지통 상품 관리자 변경", () => {
+    const createTrashedProduct = async () => {
+      await createProductService(buildProductInput({ title: "휴지통 상품" }));
+      const product = await ProductModel.findOne({ title: "휴지통 상품" })
+        .lean()
+        .orFail();
+      await deleteProductService(product._id.toString());
+      return product._id.toString();
+    };
+
+    it.each([
+      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    ] as const)(
+      "$condition 복구를 $category로 거절하고 상품을 휴지통에 남긴다",
+      async ({ role, category }) => {
+        const productId = await createTrashedProduct();
+        if (role) await signIn(role);
+        else vi.mocked(getCookie).mockResolvedValue(undefined);
+
+        await expect(
+          restoreProductAsAdminService(productId),
+        ).rejects.toMatchObject({ category });
+        const stored = await ProductModel.findById(productId).lean().orFail();
+        expect(stored.status).toBe("deleted");
+        expect(stored.deletedAt).toBeInstanceOf(Date);
+      },
+    );
+
+    it.each([
+      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    ] as const)(
+      "$condition 영구 삭제를 $category로 거절하고 문서와 이미지를 남긴다",
+      async ({ role, category }) => {
+        const productId = await createTrashedProduct();
+        if (role) await signIn(role);
+        else vi.mocked(getCookie).mockResolvedValue(undefined);
+
+        await expect(
+          permanentlyDeleteProductAsAdminService(productId),
+        ).rejects.toMatchObject({ category });
+        expect(await ProductModel.findById(productId).lean()).not.toBeNull();
+        expect(deleteProductAsset).not.toHaveBeenCalled();
+      },
+    );
+
+    it("관리자면 휴지통 상품을 복구한다", async () => {
+      const productId = await createTrashedProduct();
+      await signIn("ADMIN");
+
+      await restoreProductAsAdminService(productId);
+
+      const stored = await ProductModel.findById(productId).lean().orFail();
+      expect(stored.deletedAt).toBeNull();
+    });
+
+    it("관리자면 휴지통 상품을 영구 삭제한다", async () => {
+      const productId = await createTrashedProduct();
+      await signIn("ADMIN");
+
+      await permanentlyDeleteProductAsAdminService(productId);
+
+      expect(await ProductModel.findById(productId).lean()).toBeNull();
     });
   });
 
@@ -780,6 +850,119 @@ describe("product", () => {
         ]);
       },
     );
+  });
+
+  describe("listAdminTrashProducts", () => {
+    const createTrashed = async (title: string, deletedAt: Date) => {
+      await createProductService(
+        buildProductInput({ title, subCategory: "first-birthday" }),
+      );
+      const product = await ProductModel.findOne({ title }).lean().orFail();
+      await ProductModel.updateOne(
+        { _id: product._id },
+        { $set: { status: "deleted", deletedAt } },
+      );
+      return product;
+    };
+
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
+    it.each([
+      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    ] as const)("$condition $category를 던진다", async ({ role, category }) => {
+      if (role) await signIn(role);
+      else vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(listAdminTrashProducts({})).rejects.toMatchObject({
+        category,
+      });
+    });
+
+    it("휴지통으로 옮긴 상품만 목록과 건수에 담는다", async () => {
+      await createProductService(buildProductInput({ title: "판매 중 상품" }));
+      const trashed = await createTrashed(
+        "삭제한 상품",
+        new Date("2026-03-01T00:00:00.000Z"),
+      );
+
+      const result = await listAdminTrashProducts({});
+
+      expect(result.items.map((p) => p._id)).toEqual([trashed._id.toString()]);
+      expect(result.items[0]?.deletedAt).toBe("2026-03-01T00:00:00.000Z");
+      expect(result).toMatchObject({ total: 1, page: 1, totalPages: 1 });
+    });
+
+    it("기본 정렬은 최근 삭제순이다", async () => {
+      const older = await createTrashed(
+        "먼저 삭제",
+        new Date("2026-01-01T00:00:00.000Z"),
+      );
+      const newer = await createTrashed(
+        "나중 삭제",
+        new Date("2026-02-01T00:00:00.000Z"),
+      );
+
+      const result = await listAdminTrashProducts({});
+
+      expect(result.items.map((p) => p._id)).toEqual([
+        newer._id.toString(),
+        older._id.toString(),
+      ]);
+    });
+
+    it("상품명과 카테고리 라벨로 검색한다", async () => {
+      const deletedAt = new Date("2026-01-01T00:00:00.000Z");
+      await createTrashed("봄맞이 카드", deletedAt);
+      await createTrashed("겨울 카드", deletedAt);
+      await createProductService(
+        buildProductInput({
+          title: "삭제 안 한 봄맞이",
+          subCategory: "first-birthday",
+        }),
+      );
+      await createProductService(
+        buildProductInput({
+          title: "삭제한 답례품",
+          category: "favor",
+          subCategory: "candle",
+        }),
+      );
+      const favor = await ProductModel.findOne({ title: "삭제한 답례품" })
+        .lean()
+        .orFail();
+      await deleteProductService(favor._id.toString());
+
+      const byTitle = await listAdminTrashProducts({ q: "봄맞이" });
+      const byCategory = await listAdminTrashProducts({ q: "답례품" });
+
+      expect(byTitle.items.map((p) => p.title)).toEqual(["봄맞이 카드"]);
+      expect(byCategory.items.map((p) => p.title)).toEqual(["삭제한 답례품"]);
+    });
+
+    it("상품명 오름차순으로 정렬하고 offset 페이지를 적용한다", async () => {
+      const deletedAt = new Date("2026-01-01T00:00:00.000Z");
+      await createTrashed("다 상품", deletedAt);
+      await createTrashed("가 상품", deletedAt);
+      await createTrashed("나 상품", deletedAt);
+
+      const result = await listAdminTrashProducts({
+        sort: "title",
+        direction: "asc",
+        limit: 2,
+        page: 2,
+      });
+
+      expect(result.items.map((p) => p.title)).toEqual(["다 상품"]);
+      expect(result).toMatchObject({
+        total: 3,
+        page: 2,
+        limit: 2,
+        totalPages: 2,
+      });
+    });
   });
 
   describe("findAdminProduct", () => {

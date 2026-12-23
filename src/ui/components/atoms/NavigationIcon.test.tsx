@@ -11,6 +11,7 @@ describe("NavigationIcon", () => {
     ["reviews", "message-square-text"],
     ["users", "users"],
     ["settings", "settings"],
+    ["trash", "trash-2"],
     ["profile", "user"],
   ])("%s에 해당하는 아이콘에 className을 적용한다", (id, icon) => {
     const { container } = render(<NavigationIcon id={id} className="size-4" />);

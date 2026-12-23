@@ -58,6 +58,10 @@ const ROUTES = {
       products: (featureId: string) =>
         `/admin/premium-features/${featureId}/products`,
     },
+    trash: {
+      root: "/admin/trash",
+      products: "/admin/trash/products",
+    },
   },
 } as const;
 

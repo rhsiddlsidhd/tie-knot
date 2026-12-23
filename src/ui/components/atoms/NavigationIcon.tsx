@@ -7,6 +7,7 @@ import {
   Settings,
   ShoppingCart,
   Star,
+  Trash2,
   User,
   Users,
 } from "lucide-react";
@@ -20,6 +21,7 @@ const NAVIGATION_ICONS_BY_ID: Partial<
   orders: ShoppingCart,
   reviews: MessageSquareText,
   users: Users,
+  trash: Trash2,
   settings: Settings,
   profile: User,
 };

@@ -19,14 +19,14 @@ describe("permanentlyDeleteProductAction", () => {
     );
   });
 
-  it("관리자 목록만 재검증한다 — 대상은 이미 공개 카탈로그에서 빠진 상품이다", async () => {
+  it("휴지통 목록만 재검증한다 — 대상은 이미 상품 목록과 공개 카탈로그에서 빠진 상품이다", async () => {
     const result = await permanentlyDeleteProductAction("product-1");
 
     expect(permanentlyDeleteProductAsAdminService).toHaveBeenCalledWith(
       "product-1",
     );
     expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
-      ROUTES.admin.products.root,
+      "/admin/trash/products",
     );
     // 다른 상품 mutation 5종과 달리 공개 경로를 재검증하지 않는 것이 의도다.
     expect(revalidatePath).not.toHaveBeenCalledWith(ROUTES.products.root);

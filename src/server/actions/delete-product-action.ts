@@ -15,6 +15,7 @@ const deleteProductAction = async (
     await deleteProductAsAdminService(productId);
 
     revalidatePath(ROUTES.admin.products.root);
+    revalidatePath(ROUTES.admin.trash.products);
     revalidatePath(ROUTES.products.root);
     // 가용 서브카테고리 집합이 바뀌면 홈의 카테고리 둘러보기와 헤더 nav가
     // 같이 틀어진다 — 홈은 ISR(600초)이라 재검증하지 않으면 그동안 죽은
