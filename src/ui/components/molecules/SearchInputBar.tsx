@@ -13,6 +13,7 @@ interface SearchInputBarProps {
   query: string;
   onSearch: (query: string) => void;
   placeholder?: string;
+  maxLength?: number;
   options?: {
     trigger: SearchInputTrigger;
   };
@@ -24,6 +25,7 @@ const SearchInputBar = ({
   query,
   onSearch,
   placeholder,
+  maxLength,
   label,
   options = { trigger: "onChange" },
 }: SearchInputBarProps) => {
@@ -48,6 +50,7 @@ const SearchInputBar = ({
         type="search"
         value={inputValue}
         placeholder={placeholder}
+        maxLength={maxLength}
         onChange={(event) => {
           const nextValue = event.currentTarget.value;
           setInputValue(nextValue);

@@ -12,12 +12,7 @@ import {
   type AdminOrderListItem,
   type AdminOrderSortKey,
 } from "@/domain/order";
-import {
-  buildOffsetListKey,
-  buildOffsetListSearchParams,
-  getSortKeys,
-  parseOffsetListQuery,
-} from "@/lib/offset-list-query";
+import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import { SWRConfig, type SWRConfigValue } from "swr";
 
 const ADMIN_ORDERS_ENDPOINT = "/api/admin/orders";
@@ -28,19 +23,22 @@ const Page = async ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
   await verifySession("ADMIN");
-  const params = new URLSearchParams();
-  for (const [name, value] of Object.entries(await searchParams)) {
-    const firstValue = Array.isArray(value) ? value[0] : value;
-    if (firstValue !== undefined) params.set(name, firstValue);
-  }
-  const query = parseOffsetListQuery(params, {
-    sortKeys: getSortKeys(ORDER_TABLE_COLUMNS),
-    params: { status: ORDER_STATUSES },
-  });
-  const initialKey = buildOffsetListKey(ADMIN_ORDERS_ENDPOINT, query);
-  const listInput = parseAdminOrderListQuery(
-    buildOffsetListSearchParams(ADMIN_ORDERS_ENDPOINT, query),
+  const filters = [
+    {
+      param: "status",
+      label: "주문 상태",
+      options: ORDER_STATUSES.map((status) => ({
+        value: status,
+        label: ORDER_STATUS_LABELS[status],
+      })),
+    },
+  ];
+  const { initialKey, listSearchParams } = resolveOffsetListRequest(
+    ADMIN_ORDERS_ENDPOINT,
+    await searchParams,
+    { columns: ORDER_TABLE_COLUMNS, filters },
   );
+  const listInput = parseAdminOrderListQuery(listSearchParams);
   // 검증에 실패한 쿼리는 cacheData 없이 넘겨 클라이언트 조회의 인라인 오류로 보여준다.
   // 목록 조회 실패는 그대로 던져 error.tsx가 처리한다.
   const swrConfig: SWRConfigValue = listInput.success
@@ -58,16 +56,7 @@ const Page = async ({
           rowKey="merchantUid"
           columns={ORDER_TABLE_COLUMNS}
           emptyMessage="주문이 없습니다"
-          filters={[
-            {
-              param: "status",
-              label: "주문 상태",
-              options: ORDER_STATUSES.map((status) => ({
-                value: status,
-                label: ORDER_STATUS_LABELS[status],
-              })),
-            },
-          ]}
+          filters={filters}
           search={{
             label: "주문번호 완전 일치 검색",
             placeholder: "주문번호 전체를 입력하세요.",

@@ -13,12 +13,7 @@ import {
 } from "@/domain/product";
 import { ROUTES } from "@/domain/route";
 import { parseAdminProductListQuery } from "@/domain/schemas/admin-product-list";
-import {
-  buildOffsetListKey,
-  buildOffsetListSearchParams,
-  getSortKeys,
-  parseOffsetListQuery,
-} from "@/lib/offset-list-query";
+import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { AdminDataTable } from "../_components/AdminDataTable";
@@ -32,19 +27,22 @@ const ProductsPage = async ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
   await verifySession("ADMIN");
-  const params = new URLSearchParams();
-  for (const [name, value] of Object.entries(await searchParams)) {
-    const firstValue = Array.isArray(value) ? value[0] : value;
-    if (firstValue !== undefined) params.set(name, firstValue);
-  }
-  const query = parseOffsetListQuery(params, {
-    sortKeys: getSortKeys(PRODUCT_TABLE_COLUMNS),
-    params: { status: EDITABLE_PRODUCT_STATUSES },
-  });
-  const initialKey = buildOffsetListKey(ADMIN_PRODUCTS_ENDPOINT, query);
-  const listInput = parseAdminProductListQuery(
-    buildOffsetListSearchParams(ADMIN_PRODUCTS_ENDPOINT, query),
+  const filters = [
+    {
+      param: "status",
+      label: "상태",
+      options: EDITABLE_PRODUCT_STATUSES.map((status) => ({
+        value: status,
+        label: PRODUCT_STATUS_LABELS[status],
+      })),
+    },
+  ];
+  const { initialKey, listSearchParams } = resolveOffsetListRequest(
+    ADMIN_PRODUCTS_ENDPOINT,
+    await searchParams,
+    { columns: PRODUCT_TABLE_COLUMNS, filters },
   );
+  const listInput = parseAdminProductListQuery(listSearchParams);
   // 검증에 실패한 쿼리는 cacheData 없이 넘겨 클라이언트 조회의 인라인 오류로 보여준다.
   // 목록 조회 실패는 그대로 던져 error.tsx가 처리한다.
   const swrConfig: SWRConfigValue = listInput.success
@@ -72,16 +70,7 @@ const ProductsPage = async ({
           rowKey="_id"
           columns={PRODUCT_TABLE_COLUMNS}
           emptyMessage="등록된 상품이 없습니다"
-          filters={[
-            {
-              param: "status",
-              label: "상태",
-              options: EDITABLE_PRODUCT_STATUSES.map((status) => ({
-                value: status,
-                label: PRODUCT_STATUS_LABELS[status],
-              })),
-            },
-          ]}
+          filters={filters}
           actions={{
             commands: [
               {

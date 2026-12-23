@@ -32,6 +32,20 @@ const getSortKeys = <S extends string>(
   columns: readonly { sort: S | null }[],
 ): S[] => columns.flatMap(({ sort }) => (sort === null ? [] : [sort]));
 
+// 필터 선택지를 URL 허용값 사양으로 바꾼다.
+const toParamSpec = (
+  filters: readonly {
+    param: string;
+    options: readonly { value: string }[];
+  }[] = [],
+): OffsetListParamSpec =>
+  Object.fromEntries(
+    filters.map(({ param, options }) => [
+      param,
+      options.map(({ value }) => value),
+    ]),
+  );
+
 const getPage = (value: string | null): number => {
   const page = Number(value);
   return Number.isInteger(page) && page >= 1 ? page : 1;
@@ -138,10 +152,40 @@ const buildOffsetListKey = <S extends string, P extends OffsetListParamSpec>(
   return `${pathname}?${buildOffsetListSearchParams(endpoint, state).toString()}`;
 };
 
+// 서버 페이지가 searchParams에서 클라이언트 훅과 같은 key와 조회 입력을 만든다.
+// 같은 이름이 여러 번 오면 첫 값만 읽는다.
+const resolveOffsetListRequest = <S extends string>(
+  endpoint: string,
+  searchParams: Readonly<Record<string, string | string[] | undefined>>,
+  {
+    columns,
+    filters,
+  }: {
+    columns: readonly { sort: S | null }[];
+    filters?: Parameters<typeof toParamSpec>[0];
+  },
+) => {
+  const urlParams = new URLSearchParams();
+  for (const [name, value] of Object.entries(searchParams)) {
+    const firstValue = Array.isArray(value) ? value[0] : value;
+    if (firstValue !== undefined) urlParams.set(name, firstValue);
+  }
+  const query = parseOffsetListQuery(urlParams, {
+    sortKeys: getSortKeys(columns),
+    params: toParamSpec(filters),
+  });
+  return {
+    initialKey: buildOffsetListKey(endpoint, query),
+    listSearchParams: buildOffsetListSearchParams(endpoint, query),
+  };
+};
+
 export {
   buildOffsetListKey,
   buildOffsetListSearchParams,
   getSortKeys,
   parseOffsetListQuery,
+  resolveOffsetListRequest,
+  toParamSpec,
 };
 export type { OffsetListParams, OffsetListParamSpec };

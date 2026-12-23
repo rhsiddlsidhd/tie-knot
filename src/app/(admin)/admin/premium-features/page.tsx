@@ -13,12 +13,7 @@ import {
 } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
 import { parseAdminPremiumFeatureListQuery } from "@/domain/schemas/admin-premium-feature-list";
-import {
-  buildOffsetListKey,
-  buildOffsetListSearchParams,
-  getSortKeys,
-  parseOffsetListQuery,
-} from "@/lib/offset-list-query";
+import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { AdminDataTable } from "../_components/AdminDataTable";
@@ -32,19 +27,22 @@ const Page = async ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
   await verifySession("ADMIN");
-  const params = new URLSearchParams();
-  for (const [name, value] of Object.entries(await searchParams)) {
-    const firstValue = Array.isArray(value) ? value[0] : value;
-    if (firstValue !== undefined) params.set(name, firstValue);
-  }
-  const query = parseOffsetListQuery(params, {
-    sortKeys: getSortKeys(PREMIUM_FEATURE_TABLE_COLUMNS),
-    params: { status: PREMIUM_FEATURE_STATUSES },
-  });
-  const initialKey = buildOffsetListKey(ADMIN_PREMIUM_FEATURES_ENDPOINT, query);
-  const listInput = parseAdminPremiumFeatureListQuery(
-    buildOffsetListSearchParams(ADMIN_PREMIUM_FEATURES_ENDPOINT, query),
+  const filters = [
+    {
+      param: "status",
+      label: "상태",
+      options: PREMIUM_FEATURE_STATUSES.map((status) => ({
+        value: status,
+        label: PREMIUM_FEATURE_STATUS_LABELS[status],
+      })),
+    },
+  ];
+  const { initialKey, listSearchParams } = resolveOffsetListRequest(
+    ADMIN_PREMIUM_FEATURES_ENDPOINT,
+    await searchParams,
+    { columns: PREMIUM_FEATURE_TABLE_COLUMNS, filters },
   );
+  const listInput = parseAdminPremiumFeatureListQuery(listSearchParams);
   // 검증에 실패한 쿼리는 cacheData 없이 넘겨 클라이언트 조회의 인라인 오류로 보여준다.
   // 목록 조회 실패는 그대로 던져 error.tsx가 처리한다.
   const swrConfig: SWRConfigValue = listInput.success
@@ -72,16 +70,7 @@ const Page = async ({
           rowKey="_id"
           columns={PREMIUM_FEATURE_TABLE_COLUMNS}
           emptyMessage="등록된 프리미엄 기능이 없습니다"
-          filters={[
-            {
-              param: "status",
-              label: "상태",
-              options: PREMIUM_FEATURE_STATUSES.map((status) => ({
-                value: status,
-                label: PREMIUM_FEATURE_STATUS_LABELS[status],
-              })),
-            },
-          ]}
+          filters={filters}
           actions={{
             commands: [
               {

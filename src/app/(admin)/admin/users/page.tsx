@@ -14,12 +14,7 @@ import {
   type AdminUserListItem,
   type AdminUserSortKey,
 } from "@/domain/user";
-import {
-  buildOffsetListKey,
-  buildOffsetListSearchParams,
-  getSortKeys,
-  parseOffsetListQuery,
-} from "@/lib/offset-list-query";
+import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import { SWRConfig, type SWRConfigValue } from "swr";
 
 const ADMIN_USERS_ENDPOINT = "/api/admin/users";
@@ -30,19 +25,30 @@ const Page = async ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
   await verifySession("ADMIN");
-  const params = new URLSearchParams();
-  for (const [name, value] of Object.entries(await searchParams)) {
-    const firstValue = Array.isArray(value) ? value[0] : value;
-    if (firstValue !== undefined) params.set(name, firstValue);
-  }
-  const query = parseOffsetListQuery(params, {
-    sortKeys: getSortKeys(USER_TABLE_COLUMNS),
-    params: { role: USER_ROLES, status: USER_STATUSES },
-  });
-  const initialKey = buildOffsetListKey(ADMIN_USERS_ENDPOINT, query);
-  const listInput = parseAdminUserListQuery(
-    buildOffsetListSearchParams(ADMIN_USERS_ENDPOINT, query),
+  const filters = [
+    {
+      param: "role",
+      label: "역할",
+      options: USER_ROLES.map((role) => ({
+        value: role,
+        label: USER_ROLE_LABELS[role],
+      })),
+    },
+    {
+      param: "status",
+      label: "상태",
+      options: USER_STATUSES.map((status) => ({
+        value: status,
+        label: USER_STATUS_LABELS[status],
+      })),
+    },
+  ];
+  const { initialKey, listSearchParams } = resolveOffsetListRequest(
+    ADMIN_USERS_ENDPOINT,
+    await searchParams,
+    { columns: USER_TABLE_COLUMNS, filters },
   );
+  const listInput = parseAdminUserListQuery(listSearchParams);
   // 검증에 실패한 쿼리는 cacheData 없이 넘겨 클라이언트 조회의 인라인 오류로 보여준다.
   // 목록 조회 실패는 그대로 던져 error.tsx가 처리한다.
   const swrConfig: SWRConfigValue = listInput.success
@@ -57,24 +63,7 @@ const Page = async ({
           rowKey="id"
           columns={USER_TABLE_COLUMNS}
           emptyMessage="가입한 회원이 없습니다"
-          filters={[
-            {
-              param: "role",
-              label: "역할",
-              options: USER_ROLES.map((role) => ({
-                value: role,
-                label: USER_ROLE_LABELS[role],
-              })),
-            },
-            {
-              param: "status",
-              label: "상태",
-              options: USER_STATUSES.map((status) => ({
-                value: status,
-                label: USER_STATUS_LABELS[status],
-              })),
-            },
-          ]}
+          filters={filters}
           search={{
             label: "이름 또는 이메일 검색",
             placeholder: "이름 또는 이메일을 입력하세요.",

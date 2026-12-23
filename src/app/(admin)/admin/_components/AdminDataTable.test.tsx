@@ -234,6 +234,68 @@ describe("AdminDataTable", () => {
     expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/rows?page=2");
   });
 
+  it("검색창에는 100자를 넘겨 입력할 수 없다", async () => {
+    await renderTable({ "/api/admin/rows?page=1": buildPage() });
+    const user = userEvent.setup();
+    const searchbox = screen.getByRole("searchbox", { name: "이름 검색" });
+
+    await user.type(searchbox, "a".repeat(101));
+
+    expect(searchbox).toHaveValue("a".repeat(100));
+  });
+
+  it("검색 조건 검증 오류 화면에서 조건 초기화를 누르면 URL 조건을 모두 지우고 목록과 검색창을 다시 보여준다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    navigation.searchParams = new URLSearchParams(
+      `q=${"a".repeat(101)}&status=hidden&sort=name&direction=asc&page=2`,
+    );
+    fetcherMock.mockImplementation(async (key: string) => {
+      if (key.includes("q=")) {
+        throw {
+          category: "VALIDATION",
+          message: "검색어는 100자 이하로 입력해주세요.",
+        };
+      }
+      return buildPage();
+    });
+    await renderTable(undefined, { filters });
+
+    expect(
+      await screen.findByText("검색어는 100자 이하로 입력해주세요."),
+    ).toBeVisible();
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "조건 초기화" })),
+    );
+
+    expect(await screen.findByRole("cell", { name: "청첩장" })).toBeVisible();
+    expect(replaceStateSpy).toHaveBeenLastCalledWith(null, "", "/admin/rows");
+    expect(screen.getByRole("searchbox", { name: "이름 검색" })).toHaveValue(
+      "",
+    );
+    expect(screen.getByRole("combobox", { name: "상태" })).toHaveTextContent(
+      "전체",
+    );
+    expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/rows?page=1");
+  });
+
+  it("URL에 목록 조건이 없으면 오류 화면에 조건 초기화를 보여주지 않는다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    fetcherMock.mockRejectedValueOnce({
+      category: "INTERNAL",
+      message: "목록을 불러오지 못했습니다.",
+    });
+    await renderTable();
+
+    await screen.findByText("목록을 불러오지 못했습니다.");
+
+    expect(screen.getByRole("button", { name: "다시 시도" })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "조건 초기화" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("filters를 넘기면 필터마다 선택 상자를 표시하고, 고르면 1페이지로 URL과 조회 key에 반영한다", async () => {
     navigation.searchParams = new URLSearchParams("page=2");
     fetcherMock.mockImplementation(async (key: string) =>

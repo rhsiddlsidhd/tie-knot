@@ -1,6 +1,12 @@
 "use client";
 
-import { Component, Suspense, type ReactNode } from "react";
+import {
+  Component,
+  Suspense,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useSWRConfig } from "swr";
 
 import { useOffsetListKey } from "@/client/hooks/useOffsetListKey";
@@ -11,7 +17,12 @@ import type {
 } from "@/client/stores/slices/create-admin-modal-slice";
 import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
 import type { PremiumFeature } from "@/domain/premium-feature";
-import { getSortKeys, type OffsetListParamSpec } from "@/lib/offset-list-query";
+import { SEARCH_TERM_MAX_LENGTH } from "@/domain/search";
+import {
+  getSortKeys,
+  toParamSpec,
+  type OffsetListParamSpec,
+} from "@/lib/offset-list-query";
 import { DataTableSkeleton } from "@/ui/components/atoms/DataTableSkeleton";
 import { Button } from "@/ui/components/ui/button";
 import { Empty, EmptyDescription } from "@/ui/components/ui/empty";
@@ -99,20 +110,11 @@ const toDataTableActions = <T,>(
   }),
 });
 
-// 필터 선택지를 URL 허용값 사양으로 바꾼다.
-const toParamSpec = (
-  filters: readonly DataTableFilter[] = [],
-): OffsetListParamSpec =>
-  Object.fromEntries(
-    filters.map(({ param, options }) => [
-      param,
-      options.map(({ value }) => value),
-    ]),
-  );
-
 interface ListErrorBoundaryProps {
   resetKey: string;
   onRetry: () => void;
+  /** 있으면 URL의 목록 조건을 지우는 버튼을 함께 보여준다. */
+  onReset?: (() => void) | undefined;
   children: ReactNode;
 }
 
@@ -126,7 +128,7 @@ const getErrorMessage = (error: unknown) =>
     ? error.message
     : LIST_ERROR_MESSAGE;
 
-// 조회 오류를 표 자리에 인라인으로 보여주고, 다시 시도하거나 URL이 바뀌면 표를 다시 그린다.
+// 조회 오류를 표 자리에 인라인으로 보여주고, 다시 시도·조건 초기화하거나 URL이 바뀌면 표를 다시 그린다.
 class ListErrorBoundary extends Component<
   ListErrorBoundaryProps,
   { error: unknown; hasError: boolean }
@@ -146,16 +148,30 @@ class ListErrorBoundary extends Component<
   override render() {
     if (!this.state.hasError) return this.props.children;
 
+    const { onRetry, onReset } = this.props;
     const retry = () => {
-      this.props.onRetry();
+      onRetry();
       this.setState({ error: undefined, hasError: false });
     };
+    const reset =
+      onReset &&
+      (() => {
+        onReset();
+        this.setState({ error: undefined, hasError: false });
+      });
     return (
       <Empty>
         <EmptyDescription>{getErrorMessage(this.state.error)}</EmptyDescription>
-        <Button type="button" variant="outline" onClick={retry}>
-          다시 시도
-        </Button>
+        <div className="flex gap-2">
+          <Button type="button" variant="outline" onClick={retry}>
+            다시 시도
+          </Button>
+          {reset && (
+            <Button type="button" variant="outline" onClick={reset}>
+              조건 초기화
+            </Button>
+          )}
+        </div>
       </Empty>
     );
   }
@@ -196,6 +212,7 @@ const AdminDataTableContent = <T, S extends string>({
   columns,
   filters,
   actions,
+  search,
   ...props
 }: AdminDataTableProps<T, S>) => {
   const list = useOffsetTableList<T, S, OffsetListParamSpec>({
@@ -206,6 +223,7 @@ const AdminDataTableContent = <T, S extends string>({
   const tableProps = {
     list,
     columns,
+    search: { ...search, maxLength: SEARCH_TERM_MAX_LENGTH },
     ...(filters?.length
       ? {
           filterGroup: {
@@ -236,12 +254,18 @@ const AdminDataTable = <T, S extends string>(
 ) => {
   const { endpoint, columns, filters, actions } = props;
   const { mutate } = useSWRConfig();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [, startTransition] = useTransition();
   // 훅과 같은 key로, 다시 시도할 때 그 key의 오류 캐시만 비운다.
   const key = useOffsetListKey({
     endpoint,
     sortKeys: getSortKeys(columns),
     params: toParamSpec(filters),
   });
+  // 검색어·필터·정렬·페이지를 모두 지워 조건 없는 목록으로 돌아간다.
+  const resetQuery = () =>
+    startTransition(() => window.history.replaceState(null, "", pathname));
   const headings = columns.map((column) => column.label);
   if (actions?.commands.length) headings.push(actions.label ?? "관리");
 
@@ -249,6 +273,7 @@ const AdminDataTable = <T, S extends string>(
     <ListErrorBoundary
       resetKey={key}
       onRetry={() => void mutate(key, undefined, { revalidate: false })}
+      onReset={searchParams.toString() ? resetQuery : undefined}
     >
       <Suspense fallback={<DataTableSkeleton headings={headings} />}>
         <AdminDataTableContent<T, S> {...props} />

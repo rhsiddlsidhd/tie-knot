@@ -14,12 +14,7 @@ import {
 } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
 import { parseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
-import {
-  buildOffsetListKey,
-  buildOffsetListSearchParams,
-  getSortKeys,
-  parseOffsetListQuery,
-} from "@/lib/offset-list-query";
+import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { ListPage } from "@/ui/components/templates/ListPage";
@@ -58,19 +53,22 @@ const FeatureProductsPage = async ({
     ...FEATURE_PRODUCT_BINDING_TABLE_COLUMNS,
   ];
 
-  const urlParams = new URLSearchParams();
-  for (const [name, value] of Object.entries(await searchParams)) {
-    const firstValue = Array.isArray(value) ? value[0] : value;
-    if (firstValue !== undefined) urlParams.set(name, firstValue);
-  }
-  const query = parseOffsetListQuery(urlParams, {
-    sortKeys: getSortKeys(columns),
-    params: { attached: FEATURE_PRODUCT_BINDING_STATUS_FILTERS },
-  });
-  const initialKey = buildOffsetListKey(endpoint, query);
-  const listInput = parseFeatureProductBindingListQuery(
-    buildOffsetListSearchParams(endpoint, query),
+  const filters = [
+    {
+      param: "attached",
+      label: "연결 여부",
+      options: FEATURE_PRODUCT_BINDING_STATUS_FILTERS.map((value) => ({
+        value,
+        label: FEATURE_PRODUCT_BINDING_STATUS_FILTER_LABELS[value],
+      })),
+    },
+  ];
+  const { initialKey, listSearchParams } = resolveOffsetListRequest(
+    endpoint,
+    await searchParams,
+    { columns, filters },
   );
+  const listInput = parseFeatureProductBindingListQuery(listSearchParams);
   // 검증에 실패한 쿼리는 cacheData 없이 넘겨 클라이언트 조회의 인라인 오류로 보여준다.
   // 목록 조회 실패는 그대로 던져 error.tsx가 처리한다.
   const swrConfig: SWRConfigValue = listInput.success
@@ -105,16 +103,7 @@ const FeatureProductsPage = async ({
           rowKey="_id"
           columns={columns}
           emptyMessage="연결할 수 있는 프리미엄 상품이 없습니다"
-          filters={[
-            {
-              param: "attached",
-              label: "연결 여부",
-              options: FEATURE_PRODUCT_BINDING_STATUS_FILTERS.map((value) => ({
-                value,
-                label: FEATURE_PRODUCT_BINDING_STATUS_FILTER_LABELS[value],
-              })),
-            },
-          ]}
+          filters={filters}
           search={{
             label: "상품명 검색",
             placeholder: "상품명을 입력하세요.",
