@@ -12,7 +12,8 @@ import { ProductModel } from "@/server/db/product";
 import { ReviewModel } from "@/server/db/review";
 import { UserModel } from "@/server/db/user";
 import { createProductService } from "@/server/data/product";
-import type * as AuthModule from "@/server/data/auth";
+import { getCookie } from "@/server/data/cookie";
+import { encrypt } from "@/server/data/jwt/encrypt";
 import {
   createReviewService,
   deleteReviewByAdminService,
@@ -22,19 +23,20 @@ import {
   updateReviewService,
 } from "@/server/data/review";
 
-// deleteReviewByAdminService가 자체적으로 requireAdmin()을 호출한다 — 세션
-// 조회만 대체하고 나머지 auth 구현(getUser 등)은 그대로 둔다(partial mock).
-vi.mock("@/server/data/auth", async (importOriginal) => {
-  const actual = await importOriginal<typeof AuthModule>();
-  return {
-    ...actual,
-    requireAdmin: async () => ({
-      userId: "admin",
-      email: "admin@example.com",
-      role: "ADMIN" as const,
-    }),
-  };
-});
+// requireAdmin은 대체하지 않는다. 세션 입력(쿠키)만 제공한다.
+vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
+
+const signIn = async (role: "ADMIN" | "USER") => {
+  const user = await UserModel.create(
+    buildUserDocumentInput({ name: "세션 사용자", role }),
+  );
+  const token = await encrypt({
+    id: user._id.toString(),
+    role,
+    type: "REFRESH",
+  });
+  vi.mocked(getCookie).mockResolvedValue({ name: "token", value: token });
+};
 
 describe("review", () => {
   let productId: string;
@@ -42,6 +44,7 @@ describe("review", () => {
   beforeEach(async () => {
     await dbConnect();
     await clearCollections();
+    vi.mocked(getCookie).mockReset().mockResolvedValue(undefined);
 
     const productInput = buildProductInput({ title: "리뷰 대상 상품" });
     await createProductService(productInput);
@@ -243,10 +246,39 @@ describe("review", () => {
         images: [],
       });
 
+      await signIn("ADMIN");
+
       await deleteReviewByAdminService(review._id);
 
       expect(await ReviewModel.findById(review._id).lean()).toBeNull();
     });
+
+    it.each([
+      [undefined, "UNAUTHENTICATED"],
+      ["USER", "FORBIDDEN"],
+    ] as const)(
+      "세션 역할이 %s이면 어드민 삭제를 %s로 거부하고 리뷰를 남긴다",
+      async (role, category) => {
+        const { order, userId } = await createOrder();
+        const review = await createReviewService({
+          orderId: order._id.toString(),
+          userId,
+          rating: 5,
+          content: "남아야 할 리뷰",
+          images: [],
+        });
+        if (role) await signIn(role);
+
+        await expect(
+          deleteReviewByAdminService(review._id),
+        ).rejects.toMatchObject({ category } satisfies Partial<AppError>);
+
+        expect(await ReviewModel.findById(review._id).lean()).not.toBeNull();
+        const product = await ProductModel.findById(productId).lean().orFail();
+        expect(product.ratingAverage).toBe(5);
+        expect(product.ratingCount).toBe(1);
+      },
+    );
   });
 
   describe("getProductReviewsPageService", () => {
@@ -324,6 +356,25 @@ describe("review", () => {
   });
 
   describe("listAdminReviews", () => {
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
+    it.each([
+      [undefined, "UNAUTHENTICATED"],
+      ["USER", "FORBIDDEN"],
+    ] as const)(
+      "세션 역할이 %s이면 목록 조회를 %s로 거부한다",
+      async (role, category) => {
+        vi.mocked(getCookie).mockResolvedValue(undefined);
+        if (role) await signIn(role);
+
+        await expect(listAdminReviews({})).rejects.toMatchObject({
+          category,
+        } satisfies Partial<AppError>);
+      },
+    );
+
     const createReviewFixture = async (overrides?: {
       userInput?: Parameters<typeof buildUserDocumentInput>[0];
       productInput?: Parameters<typeof buildProductInput>[0];

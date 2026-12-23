@@ -94,7 +94,6 @@ export {
   type FeatureProductBinding,
   type FeatureProductBindingPage,
   type FeatureProductBindingSortKey,
-  type FeatureProductBindingStatusFilter,
   type ImplementedPremiumFeatureCode,
   type PremiumFeature,
   type AdminPremiumFeatureListPage,

@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { offsetListRequestSchema } from "./offset-list";
+import { offsetListQuerySchema } from "./offset-list";
 
-describe("offsetListRequestSchema", () => {
-  it("목록 기본값을 적용한다", () => {
-    expect(offsetListRequestSchema.parse({})).toEqual({
-      page: 1,
-      limit: 10,
+describe("offsetListQuerySchema", () => {
+  it("값이 없으면 조건을 채우지 않는다", () => {
+    expect(offsetListQuerySchema.parse({})).toEqual({
+      page: undefined,
+      limit: undefined,
       q: undefined,
-      direction: "desc",
+      direction: undefined,
     });
   });
 
   it("문자열 page와 limit을 정수로 변환한다", () => {
     expect(
-      offsetListRequestSchema.parse({ page: "2", limit: "50" }),
+      offsetListQuerySchema.parse({ page: "2", limit: "50" }),
     ).toMatchObject({ page: 2, limit: 50 });
   });
 
@@ -24,29 +24,34 @@ describe("offsetListRequestSchema", () => {
     { limit: "51" },
     { limit: "1.5" },
   ])("페이지 범위를 벗어난 입력을 거부한다: %o", (input) => {
-    expect(offsetListRequestSchema.safeParse(input).success).toBe(false);
+    expect(offsetListQuerySchema.safeParse(input).success).toBe(false);
   });
 
   it("검색어를 정규화하고 정렬 방향을 통과시킨다", () => {
     expect(
-      offsetListRequestSchema.parse({ q: "  상품  ", direction: "asc" }),
+      offsetListQuerySchema.parse({ q: "  상품  ", direction: "asc" }),
     ).toMatchObject({ q: "상품", direction: "asc" });
   });
 
-  it("빈 문자열을 기본값 또는 조건 없음으로 정규화한다", () => {
+  it("빈 문자열을 조건 없음으로 정규화한다", () => {
     expect(
-      offsetListRequestSchema.parse({
+      offsetListQuerySchema.parse({
         page: "",
         limit: "",
         q: "",
         direction: "",
       }),
-    ).toEqual({ page: 1, limit: 10, q: undefined, direction: "desc" });
+    ).toEqual({
+      page: undefined,
+      limit: undefined,
+      q: undefined,
+      direction: undefined,
+    });
   });
 
   it("허용되지 않은 정렬 방향을 거부한다", () => {
     expect(
-      offsetListRequestSchema.safeParse({ direction: "sideways" }).success,
+      offsetListQuerySchema.safeParse({ direction: "sideways" }).success,
     ).toBe(false);
   });
 });

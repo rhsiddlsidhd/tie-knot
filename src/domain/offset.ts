@@ -6,6 +6,4 @@ interface OffsetPage<T> {
   totalPages: number;
 }
 
-type OffsetPageInfo = Pick<OffsetPage<unknown>, "total" | "totalPages">;
-
-export type { OffsetPage, OffsetPageInfo };
+export type { OffsetPage };

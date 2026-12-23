@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "@/domain/cursor";
+import { MAX_PAGE_SIZE } from "@/domain/cursor";
 import { searchTermSchema } from "./product-search";
 
 const emptyToUndefined = (value: unknown) =>
@@ -16,17 +16,4 @@ const offsetListQuerySchema = z.object({
   direction: z.preprocess(emptyToUndefined, directionSchema.optional()),
 });
 
-const offsetListRequestSchema = offsetListQuerySchema.extend({
-  page: z.preprocess(emptyToUndefined, pageSchema.default(1)),
-  limit: z.preprocess(emptyToUndefined, limitSchema.default(DEFAULT_PAGE_SIZE)),
-  direction: z.preprocess(emptyToUndefined, directionSchema.default("desc")),
-});
-
-type OffsetListRequest = z.infer<typeof offsetListRequestSchema>;
-
-export {
-  emptyToUndefined,
-  offsetListQuerySchema,
-  offsetListRequestSchema,
-  type OffsetListRequest,
-};
+export { emptyToUndefined, offsetListQuerySchema };

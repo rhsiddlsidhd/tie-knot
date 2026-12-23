@@ -3,7 +3,7 @@
 ## 조회 경로
 
 서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 관리자 목록 페이지는 첫 요청의 URL 조건으로 목록을 조회하고 같은 조회 키에 해당하는 초기값을 `SWRConfig`의 `cacheData`로 전달한다. 같은 키의 SWR 캐시가 이미 있으면 그 값이 먼저 보이고 재조회로 바로잡힌다.
-표 안에서 페이지를 이동하거나 검색·정렬을 바꾸면 브라우저가 URL을 갱신한다. [useOffsetTableList](../../src/client/hooks/useOffsetTableList.ts)가 새 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/client/fetcher.ts)가 목록 API를 호출한다. 아직 이관하지 않은 관리자 목록은 브라우저에서 첫 조회를 시작한다.
+표 안에서 페이지를 이동하거나 검색·정렬을 바꾸면 브라우저가 URL을 갱신한다. [useOffsetTableList](../../src/client/hooks/useOffsetTableList.ts)가 새 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/client/fetcher.ts)가 목록 API를 호출한다.
 
 ## DB와 외부 연동
 
