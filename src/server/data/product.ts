@@ -9,11 +9,9 @@ import type {
   AdminProductListPage,
   PublicProductListPage,
 } from "@/domain/product";
-import type {
-  FeatureProductBindingPage,
-  FeatureProductBindingSortKey,
-} from "@/domain/premium-feature";
+import type { FeatureProductBindingPage } from "@/domain/premium-feature";
 import { FEATURE_PRODUCT_BINDING_SORT_KEYS } from "@/domain/premium-feature";
+import type { FeatureProductBindingListRequest } from "@/domain/schemas/feature-product-binding-list";
 import { FeatureModel } from "@/server/db/feature";
 import {
   ProductModel,
@@ -325,16 +323,6 @@ const getAdminProductsPageService = async ({
   };
 };
 
-interface FeatureProductBindingsQuery {
-  featureId: string;
-  attached?: "attached" | "unattached";
-  q?: string;
-  page?: number;
-  limit?: number;
-  sort?: FeatureProductBindingSortKey;
-  direction?: "asc" | "desc";
-}
-
 interface LeanBindableProduct {
   _id: mongoose.Types.ObjectId;
   title: string;
@@ -351,16 +339,18 @@ interface LeanBindableProduct {
  * 서비스가 featureIds를 강제로 비우므로 붙여도 조용히 사라지고, 휴지통 상품에 붙이는
  * 것은 복구 시점에 결정할 일이다.
  */
-const getFeatureProductBindingsPageService = async ({
-  featureId,
-  attached,
-  q,
-  page = 1,
-  limit = DEFAULT_PAGE_SIZE,
-  sort = "createdAt",
-  direction = "desc",
-}: FeatureProductBindingsQuery): Promise<FeatureProductBindingPage> => {
-  await dbConnect();
+const listAdminFeatureProductBindings = async (
+  featureId: string,
+  {
+    attached,
+    q,
+    page = 1,
+    limit = DEFAULT_PAGE_SIZE,
+    sort = "createdAt",
+    direction = "desc",
+  }: FeatureProductBindingListRequest,
+): Promise<FeatureProductBindingPage> => {
+  await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -371,6 +361,8 @@ const getFeatureProductBindingsPageService = async ({
   if (direction !== "asc" && direction !== "desc") {
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
+
+  await dbConnect();
 
   const filter: mongoose.FilterQuery<ProductDocument> = {
     isPremium: true,
@@ -445,6 +437,7 @@ const attachPremiumFeatureToProductService = async (
   productId: string,
   featureId: string,
 ): Promise<void> => {
+  await requireAdmin();
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(featureId)) {
@@ -476,6 +469,7 @@ const detachPremiumFeatureFromProductService = async (
   productId: string,
   featureId: string,
 ): Promise<void> => {
+  await requireAdmin();
   await dbConnect();
 
   const product = await findBindableProduct(productId);
@@ -995,7 +989,7 @@ export {
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
   searchProductsService,
-  getFeatureProductBindingsPageService,
+  listAdminFeatureProductBindings,
   attachPremiumFeatureToProductService,
   detachPremiumFeatureFromProductService,
   getPopularProductsService,

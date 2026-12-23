@@ -21,11 +21,11 @@ describe("setProductPremiumFeatureAction", () => {
   });
 
   it("attached가 true면 연결 서비스를 호출한다", async () => {
-    const result = await setProductPremiumFeatureAction({
-      productId: "product-1",
-      featureId: "feature-1",
-      attached: true,
-    });
+    const result = await setProductPremiumFeatureAction(
+      "feature-1",
+      "product-1",
+      true,
+    );
 
     expect(attachPremiumFeatureToProductService).toHaveBeenCalledWith(
       "product-1",
@@ -36,11 +36,11 @@ describe("setProductPremiumFeatureAction", () => {
   });
 
   it("attached가 false면 해제 서비스를 호출한다", async () => {
-    const result = await setProductPremiumFeatureAction({
-      productId: "product-1",
-      featureId: "feature-1",
-      attached: false,
-    });
+    const result = await setProductPremiumFeatureAction(
+      "feature-1",
+      "product-1",
+      false,
+    );
 
     expect(detachPremiumFeatureFromProductService).toHaveBeenCalledWith(
       "product-1",
@@ -51,11 +51,11 @@ describe("setProductPremiumFeatureAction", () => {
   });
 
   it("성공하면 기능별 상품 연결 경로를 재검증한다", async () => {
-    await setProductPremiumFeatureAction({
-      productId: "product-1",
-      featureId: "feature-1",
-      attached: true,
-    });
+    await setProductPremiumFeatureAction(
+      "feature-1",
+      "product-1",
+      true,
+    );
 
     expect(revalidatePath).toHaveBeenCalledWith(
       "/admin/premium-features/feature-1/products",
@@ -67,11 +67,11 @@ describe("setProductPremiumFeatureAction", () => {
       new AppError("VALIDATION", "마지막 프리미엄 기능이라 뗄 수 없습니다."),
     );
 
-    const result = await setProductPremiumFeatureAction({
-      productId: "product-1",
-      featureId: "feature-1",
-      attached: false,
-    });
+    const result = await setProductPremiumFeatureAction(
+      "feature-1",
+      "product-1",
+      false,
+    );
 
     expect(result.success).toBe(false);
     expect(result.success === false && result.error.message).toBe(

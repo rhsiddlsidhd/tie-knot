@@ -228,7 +228,7 @@ productDocumentSchema.index({
   _id: -1,
 });
 
-// 기능-상품 연결 목록(getFeatureProductBindingsPageService)의 attached 필터 전용.
+// 기능-상품 연결 목록(listAdminFeatureProductBindings)의 attached 필터 전용.
 // featureIds가 multikey라 같은 index에 array 필드는 이것 하나까지만 둘 수 있다
 // (MongoDB 제약) — isPremium/deletedAt은 scalar라 함께 둬도 문제없다.
 productDocumentSchema.index({

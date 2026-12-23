@@ -12,20 +12,17 @@ import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
 
 /**
- * 기능↔상품 연결을 행 단위로 즉시 반영한다. 목록이 URL(`?q=`/`?cursor=`)로 페이징되어
+ * 기능↔상품 연결을 행 단위로 즉시 반영한다. 목록이 URL(`?q=`/`?page=`)로 페이징되어
  * 선택 상태를 클라이언트에 모아둘 수 없기 때문이다 — 서버가 유일한 진실이다.
  *
+ * 화면은 featureId를 bind해 표의 토글 셀 동작 `(productId, attached)`으로 넘긴다.
  * 상품 문서 하나만 쓰므로 트랜잭션이 필요 없다.
  */
-const setProductPremiumFeatureAction = async ({
-  productId,
-  featureId,
-  attached,
-}: {
-  productId: string;
-  featureId: string;
-  attached: boolean;
-}): Promise<ApiResponse<{ message: string }>> => {
+const setProductPremiumFeatureAction = async (
+  featureId: string,
+  productId: string,
+  attached: boolean,
+): Promise<ApiResponse<{ message: string }>> => {
   try {
     if (attached) {
       await attachPremiumFeatureToProductService(productId, featureId);

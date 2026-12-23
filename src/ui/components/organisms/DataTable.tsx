@@ -73,7 +73,13 @@ type DataTableCell<T> =
       options: readonly SelectOption[];
       action: DataTableInlineAction<string>;
     }
-  | { type: "toggle"; label: string; action: DataTableInlineAction<boolean> };
+  | {
+      type: "toggle";
+      label: string;
+      /** 지정하면 체크박스 이름 앞에 이 행 필드 값을 붙여 행마다 구별한다. */
+      labelKey?: Extract<keyof T, string>;
+      action: DataTableInlineAction<boolean>;
+    };
 
 interface DataTableColumn<S extends string, T> {
   key: keyof T;
@@ -290,7 +296,11 @@ function renderCell<T, S extends string>(
       return (
         <InlineToggleCell
           rowId={rowId}
-          label={cell.label}
+          label={
+            cell.labelKey
+              ? `${String(item[cell.labelKey] ?? "")} ${cell.label}`
+              : cell.label
+          }
           serverValue={value === true}
           action={cell.action}
           onChanged={onChanged}

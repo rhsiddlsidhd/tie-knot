@@ -77,6 +77,10 @@ const FEATURE_PRODUCT_BINDING_STATUS_FILTERS = [
 ] as const;
 type FeatureProductBindingStatusFilter =
   (typeof FEATURE_PRODUCT_BINDING_STATUS_FILTERS)[number];
+const FEATURE_PRODUCT_BINDING_STATUS_FILTER_LABELS = {
+  attached: "연결됨",
+  unattached: "미연결",
+} as const satisfies Record<FeatureProductBindingStatusFilter, string>;
 
 export {
   IMPLEMENTED_PREMIUM_FEATURE_CODES,
@@ -86,6 +90,7 @@ export {
   PREMIUM_FEATURE_STATUS_LABELS,
   FEATURE_PRODUCT_BINDING_SORT_KEYS,
   FEATURE_PRODUCT_BINDING_STATUS_FILTERS,
+  FEATURE_PRODUCT_BINDING_STATUS_FILTER_LABELS,
   type FeatureProductBinding,
   type FeatureProductBindingPage,
   type FeatureProductBindingSortKey,

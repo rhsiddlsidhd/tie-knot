@@ -1,14 +1,43 @@
-import type { FeatureProductBindingSortKey } from "@/domain/premium-feature";
+import type {
+  FeatureProductBinding,
+  FeatureProductBindingSortKey,
+} from "@/domain/premium-feature";
+import { PRODUCT_STATUS_LABELS } from "@/domain/product";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
-type Column = DataTableColumn<FeatureProductBindingSortKey>;
-
+// 연결 열은 기능 id를 묶은 Action이 필요해 페이지가 앞에 붙인다.
 // createdAt은 열 없이 기본 정렬로만 쓴다.
-const FEATURE_PRODUCT_BINDING_TABLE_COLUMNS: readonly Column[] = [
-  { label: "연결", sort: null },
-  { label: "상품명", sort: "title" },
-  { label: "가격", sort: "price" },
-  { label: "상태", sort: null },
-];
+const FEATURE_PRODUCT_BINDING_TABLE_COLUMNS = [
+  {
+    key: "title",
+    label: "상품명",
+    sort: "title",
+    cell: { type: "text" },
+  },
+  {
+    key: "price",
+    label: "가격",
+    sort: "price",
+    cell: { type: "currency" },
+  },
+  {
+    key: "status",
+    label: "상태",
+    sort: null,
+    cell: {
+      type: "status",
+      labels: PRODUCT_STATUS_LABELS,
+      variants: {
+        active: "default",
+        inactive: "secondary",
+        soldOut: "secondary",
+        deleted: "secondary",
+      },
+    },
+  },
+] as const satisfies readonly DataTableColumn<
+  FeatureProductBindingSortKey,
+  FeatureProductBinding
+>[];
 
 export { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS };

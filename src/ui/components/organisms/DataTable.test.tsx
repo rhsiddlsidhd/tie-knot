@@ -732,6 +732,44 @@ describe("DataTable", () => {
       ).toHaveTextContent("비활성");
       expect(screen.getByRole("checkbox", { name: "연결 여부" })).toBeChecked();
     });
+
+    it("toggle 셀에 labelKey가 있으면 행 값을 앞에 붙여 체크박스 이름을 짓는다", () => {
+      const columns: readonly DataTableColumn<
+        never,
+        { id: string; title: string; attached: boolean }
+      >[] = [
+        {
+          key: "attached",
+          label: "연결",
+          sort: null,
+          cell: {
+            type: "toggle",
+            label: "연결",
+            labelKey: "title",
+            action: vi.fn(),
+          },
+        },
+      ];
+
+      render(
+        <DataTable
+          list={buildStaticList([
+            { id: "p-1", title: "봄 청첩장", attached: true },
+            { id: "p-2", title: "겨울 청첩장", attached: false },
+          ])}
+          rowKey="id"
+          columns={columns}
+          search={{ label: "검색", placeholder: "검색" }}
+        />,
+      );
+
+      expect(
+        screen.getByRole("checkbox", { name: "봄 청첩장 연결" }),
+      ).toBeChecked();
+      expect(
+        screen.getByRole("checkbox", { name: "겨울 청첩장 연결" }),
+      ).not.toBeChecked();
+    });
   });
 });
 
