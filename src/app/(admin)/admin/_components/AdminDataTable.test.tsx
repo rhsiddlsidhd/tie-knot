@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { SWRConfig, type SWRConfigValue } from "swr";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -64,7 +71,21 @@ const buildPage = (overrides: Partial<OffsetPage<Row>> = {}) => ({
   ...overrides,
 });
 
-const renderTable = (cacheData?: Record<string, OffsetPage<Row>>) => {
+const filters = [
+  {
+    param: "status",
+    label: "상태",
+    options: [
+      { value: "active", label: "활성" },
+      { value: "hidden", label: "숨김" },
+    ],
+  },
+];
+
+const renderTable = (
+  cacheData?: Record<string, OffsetPage<Row>>,
+  props: { filters?: typeof filters; emptyMessage?: string } = {},
+) => {
   const value: SWRConfigValue = {
     provider: () => new Map(),
     ...(cacheData ? { cacheData } : {}),
@@ -74,8 +95,10 @@ const renderTable = (cacheData?: Record<string, OffsetPage<Row>>) => {
       <SWRConfig value={value}>
         <AdminDataTable<Row, "name">
           endpoint="/api/admin/rows"
+          rowKey="id"
           columns={columns}
           search={{ label: "이름 검색" }}
+          {...props}
         />
       </SWRConfig>,
     ),
@@ -112,6 +135,7 @@ describe("AdminDataTable", () => {
       >
         <AdminDataTable<Row, "name">
           endpoint="/api/admin/rows"
+          rowKey="id"
           columns={columns}
           search={{ label: "이름 검색" }}
         />
@@ -205,5 +229,60 @@ describe("AdminDataTable", () => {
 
     expect(await screen.findByRole("cell", { name: "청첩장" })).toBeVisible();
     expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/rows?page=2");
+  });
+
+  it("filters를 넘기면 필터마다 선택 상자를 표시하고, 고르면 1페이지로 URL과 조회 key에 반영한다", async () => {
+    navigation.searchParams = new URLSearchParams("page=2");
+    fetcherMock.mockImplementation(async (key: string) =>
+      buildPage({
+        page: Number(new URL(key, "http://localhost").searchParams.get("page")),
+      }),
+    );
+    await renderTable(undefined, { filters });
+    const user = userEvent.setup();
+    const filter = await screen.findByRole("combobox", { name: "상태" });
+    expect(filter).toHaveTextContent("전체");
+
+    await user.click(filter);
+    await user.click(await screen.findByRole("option", { name: "숨김" }));
+
+    expect(replaceStateSpy).toHaveBeenLastCalledWith(
+      null,
+      "",
+      "/admin/rows?status=hidden",
+    );
+    await waitFor(() =>
+      expect(fetcherMock).toHaveBeenLastCalledWith(
+        "/api/admin/rows?page=1&status=hidden",
+      ),
+    );
+  });
+
+  it("허용값에 없는 URL 필터 값은 조회 key에서 뺀다", async () => {
+    navigation.searchParams = new URLSearchParams("status=deleted");
+
+    await renderTable(undefined, { filters });
+
+    expect(await screen.findByRole("cell", { name: "청첩장" })).toBeVisible();
+    expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/admin/rows?page=1",
+    );
+  });
+
+  it("빈 목록은 필터가 있으면 조건 결과 없음 문구를, 없으면 화면 문구를 보여준다", async () => {
+    const emptyPage = buildPage({ items: [], total: 0, totalPages: 0 });
+    const { unmount } = await renderTable(
+      { "/api/admin/rows?page=1": emptyPage },
+      { filters, emptyMessage: "등록된 행이 없습니다" },
+    );
+    expect(screen.getByText("등록된 행이 없습니다")).toBeVisible();
+    unmount();
+
+    navigation.searchParams = new URLSearchParams("status=active");
+    await renderTable(
+      { "/api/admin/rows?page=1&status=active": emptyPage },
+      { filters, emptyMessage: "등록된 행이 없습니다" },
+    );
+    expect(screen.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
   });
 });

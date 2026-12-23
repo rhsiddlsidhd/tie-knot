@@ -1,10 +1,18 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DataTable } from "@/ui/components/organisms/DataTable";
+import type { ApiResponse } from "@/domain/error";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableList,
+} from "@/ui/components/organisms/DataTable";
 import type { SortState } from "@/lib/sort-cycle";
+
+const toastMocks = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast: toastMocks }));
 
 interface Row {
   id: string;
@@ -21,6 +29,7 @@ const buildList = (
     pageInfo: { total: number; totalPages: number };
     isPending: boolean;
     q: string;
+    isFiltered: boolean;
     sortState: SortState<"name">;
   }> = {},
 ) => ({
@@ -30,6 +39,7 @@ const buildList = (
   mutate: vi.fn(),
   page: 1,
   q: "",
+  isFiltered: false,
   sortState: null,
   setPage: vi.fn(),
   setSearch: vi.fn(),
@@ -53,13 +63,19 @@ const renderTable = ({
           page: list.page,
           limit: 10,
         },
-        query: { page: list.page, q: list.q, sortState: list.sortState },
+        query: {
+          page: list.page,
+          q: list.q,
+          sortState: list.sortState,
+          isFiltered: list.isFiltered,
+        },
         status: { isPending: list.isPending },
         refresh: list.mutate,
         setPage: list.setPage,
         setSearch: list.setSearch,
         toggleSort: list.toggleSort,
       }}
+      rowKey="id"
       columns={columns}
       search={{ label: "이름 검색", placeholder: "이름" }}
       {...props}
@@ -67,6 +83,10 @@ const renderTable = ({
   );
 
 describe("DataTable", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("컬럼이 지정한 행 필드를 body에 표시한다", () => {
     renderTable();
 
@@ -94,26 +114,49 @@ describe("DataTable", () => {
     expect(screen.queryByLabelText("목록 불러오는 중")).not.toBeInTheDocument();
   });
 
-  it("검색어 없이 항목이 없으면 공통 빈 목록 문구를 보여준다", () => {
+  it("조건 없이 항목이 없으면 기본 빈 목록 문구를 보여준다", () => {
     renderTable({ list: buildList({ items: [] }) });
 
-    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
+    expect(screen.getByText("항목이 없습니다")).toBeVisible();
+    expect(
+      screen.queryByText("조건에 맞는 항목이 없습니다"),
+    ).not.toBeInTheDocument();
   });
 
-  it("검색어가 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
-    renderTable({ list: buildList({ items: [], q: "없는 이름" }) });
+  it("조건 없이 항목이 없으면 화면이 넘긴 빈 목록 문구를 보여준다", () => {
+    renderTable({
+      list: buildList({ items: [] }),
+      emptyMessage: "작성된 리뷰가 없습니다",
+    });
 
-    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
+    expect(screen.getByText("작성된 리뷰가 없습니다")).toBeVisible();
   });
 
-  it("필터와 현재 검색어가 채워진 검색 입력을 툴바에 보여준다", () => {
+  it("검색어나 필터 조건이 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+    renderTable({
+      list: buildList({ items: [], q: "없는 이름", isFiltered: true }),
+      emptyMessage: "작성된 리뷰가 없습니다",
+    });
+
+    expect(screen.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
+    expect(
+      screen.queryByText("작성된 리뷰가 없습니다"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("필터 묶음과 현재 검색어가 채워진 검색 입력을 표 위에 보여준다", () => {
     renderTable({
       list: buildList({ q: "청첩" }),
-      toolbar: {
-        filterLabel: "상태 필터",
-        options: [{ label: "활성", value: "active" }],
-        value: null,
-        onValueChange: vi.fn(),
+      filterGroup: {
+        filters: [
+          {
+            param: "status",
+            label: "상태 필터",
+            options: [{ label: "활성", value: "active" }],
+          },
+        ],
+        values: { status: null },
+        onFilterChange: vi.fn(),
       },
     });
 
@@ -200,6 +243,7 @@ describe("DataTable", () => {
     }
     render(
       <DataTable<TypedRow, "price">
+        rowKey="status"
         list={{
           data: {
             items: [
@@ -215,7 +259,7 @@ describe("DataTable", () => {
             page: 1,
             limit: 10,
           },
-          query: { page: 1, q: "", sortState: null },
+          query: { page: 1, q: "", sortState: null, isFiltered: false },
           status: { isPending: false },
           refresh: vi.fn(),
           setPage: vi.fn(),
@@ -261,6 +305,7 @@ describe("DataTable", () => {
   it("상태 라벨에 없는 값은 원래 값을 그대로 표시한다", () => {
     render(
       <DataTable<{ status: string }, string>
+        rowKey="status"
         list={{
           data: {
             items: [{ status: "UNKNOWN" }],
@@ -269,7 +314,7 @@ describe("DataTable", () => {
             page: 1,
             limit: 10,
           },
-          query: { page: 1, q: "", sortState: null },
+          query: { page: 1, q: "", sortState: null, isFiltered: false },
           status: { isPending: false },
           refresh: vi.fn(),
           setPage: vi.fn(),
@@ -308,8 +353,7 @@ describe("DataTable", () => {
     renderTable({
       list,
       actions: {
-        idKey: "id",
-        commands: [{ key: "run", label: "실행", action }],
+        commands: [{ kind: "action", key: "run", label: "실행", action }],
       },
     });
 
@@ -325,8 +369,9 @@ describe("DataTable", () => {
     renderTable({
       actions: {
         label: "작업",
-        idKey: "id",
-        commands: [{ key: "run", label: "실행", action: vi.fn() }],
+        commands: [
+          { kind: "action", key: "run", label: "실행", action: vi.fn() },
+        ],
       },
     });
 
@@ -338,7 +383,7 @@ describe("DataTable", () => {
     expect(screen.getAllByRole("columnheader")).toHaveLength(1);
     unmount();
 
-    renderTable({ actions: { idKey: "id", commands: [] } });
+    renderTable({ actions: { commands: [] } });
     expect(screen.getAllByRole("columnheader")).toHaveLength(1);
   });
 
@@ -346,13 +391,315 @@ describe("DataTable", () => {
     renderTable({
       list: buildList({ items: [] }),
       actions: {
-        idKey: "id",
-        commands: [{ key: "run", label: "실행", action: vi.fn() }],
+        commands: [
+          { kind: "action", key: "run", label: "실행", action: vi.fn() },
+        ],
       },
     });
 
     expect(
-      screen.getByText("조건에 맞는 결과가 없습니다").closest("td"),
+      screen.getByText("항목이 없습니다").closest("td"),
     ).toHaveAttribute("colspan", "2");
   });
+
+  it("rowKey 필드 값을 관리 작업의 행 식별자로 쓴다", async () => {
+    const action = vi.fn().mockResolvedValue({
+      success: true,
+      data: { message: "처리했습니다." },
+    });
+    renderTable({
+      rowKey: "name",
+      actions: {
+        commands: [{ kind: "action", key: "run", label: "실행", action }],
+      },
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: "실행" }));
+
+    await waitFor(() =>
+      expect(action).toHaveBeenCalledExactlyOnceWith("청첩장"),
+    );
+  });
+
+  it("상태 셀은 불리언 값을 문자열 키로 찾아 표시한다", () => {
+    render(
+      <DataTable<{ id: string; isActive: boolean }, never>
+        rowKey="id"
+        list={buildStaticList([
+          { id: "1", isActive: true },
+          { id: "2", isActive: false },
+        ])}
+        columns={[
+          {
+            key: "isActive",
+            label: "등록 상태",
+            sort: null,
+            cell: {
+              type: "status",
+              labels: { true: "등록 가능", false: "등록 중단" },
+            },
+          },
+        ]}
+        search={{ label: "검색" }}
+      />,
+    );
+
+    expect(screen.getByRole("cell", { name: "등록 가능" })).toBeVisible();
+    expect(screen.getByRole("cell", { name: "등록 중단" })).toBeVisible();
+  });
+
+  it("text 셀에 secondaryKey가 있으면 같은 행의 다른 필드를 아래 줄에 표시한다", () => {
+    render(
+      <DataTable<{ id: string; title: string; description: string }, never>
+        rowKey="id"
+        list={buildStaticList([
+          { id: "1", title: "봄빛 청첩장", description: "꽃 무늬 카드" },
+        ])}
+        columns={[
+          {
+            key: "title",
+            label: "상품명",
+            sort: null,
+            cell: { type: "text", secondaryKey: "description" },
+          },
+        ]}
+        search={{ label: "검색" }}
+      />,
+    );
+
+    const cell = screen.getByRole("cell", { name: /봄빛 청첩장/ });
+    expect(cell).toHaveTextContent("봄빛 청첩장꽃 무늬 카드");
+    expect(screen.getByText("꽃 무늬 카드")).toHaveClass(
+      "text-muted-foreground",
+    );
+  });
+
+  it("image 셀은 altKey 필드 값을 대체 텍스트로 쓴 썸네일을 표시한다", () => {
+    render(
+      <DataTable<{ id: string; thumbnail: string; title: string }, never>
+        rowKey="id"
+        list={buildStaticList([
+          { id: "1", thumbnail: "/product.jpg", title: "봄빛 청첩장" },
+        ])}
+        columns={[
+          {
+            key: "thumbnail",
+            label: "썸네일",
+            sort: null,
+            cell: { type: "image", altKey: "title" },
+          },
+        ]}
+        search={{ label: "검색" }}
+      />,
+    );
+
+    const image = screen.getByRole("img", { name: "봄빛 청첩장" });
+    expect(decodeURIComponent(image.getAttribute("src") ?? "")).toContain(
+      "/product.jpg",
+    );
+  });
+
+  it("badges 셀은 값이 true인 불리언 필드의 라벨만 표시한다", () => {
+    render(
+      <DataTable<
+        { id: string; isPremium: boolean; isFeatured: boolean },
+        never
+      >
+        rowKey="id"
+        list={buildStaticList([
+          { id: "1", isPremium: true, isFeatured: false },
+        ])}
+        columns={[
+          {
+            key: "isPremium",
+            label: "표시",
+            sort: null,
+            cell: {
+              type: "badges",
+              items: [
+                { key: "isPremium", label: "프리미엄" },
+                { key: "isFeatured", label: "추천" },
+              ],
+            },
+          },
+        ]}
+        search={{ label: "검색" }}
+      />,
+    );
+
+    expect(screen.getByText("프리미엄")).toBeVisible();
+    expect(screen.queryByText("추천")).not.toBeInTheDocument();
+  });
+
+  describe("인라인 변경 셀", () => {
+    interface InlineRow {
+      id: string;
+      status: string;
+      attached: boolean;
+    }
+    type InlineAction<V> = (
+      id: string,
+      value: V,
+    ) => Promise<ApiResponse<{ message: string }>>;
+
+    const success: ApiResponse<{ message: string }> = {
+      success: true,
+      data: { message: "변경했습니다." },
+    };
+    const failure: ApiResponse<{ message: string }> = {
+      success: false,
+      error: { category: "FORBIDDEN", message: "권한이 없습니다." },
+    };
+
+    const buildInlineTable = (
+      items: InlineRow[],
+      {
+        selectAction = vi.fn(),
+        toggleAction = vi.fn(),
+        refresh = vi.fn(),
+      }: {
+        selectAction?: InlineAction<string>;
+        toggleAction?: InlineAction<boolean>;
+        refresh?: () => unknown;
+      } = {},
+    ) => {
+      const columns: readonly DataTableColumn<never, InlineRow>[] = [
+        {
+          key: "attached",
+          label: "연결",
+          sort: null,
+          cell: { type: "toggle", label: "연결 여부", action: toggleAction },
+        },
+        {
+          key: "status",
+          label: "판매 상태",
+          sort: null,
+          cell: {
+            type: "select",
+            options: [
+              { value: "active", label: "판매중" },
+              { value: "inactive", label: "비활성" },
+            ],
+            action: selectAction,
+          },
+        },
+      ];
+      return (
+        <DataTable<InlineRow, never>
+          rowKey="id"
+          list={{ ...buildStaticList(items), refresh }}
+          columns={columns}
+          search={{ label: "검색" }}
+        />
+      );
+    };
+
+    const deferred = () => {
+      let resolve!: (value: ApiResponse<{ message: string }>) => void;
+      let reject!: (error: unknown) => void;
+      const promise = new Promise<ApiResponse<{ message: string }>>(
+        (resolvePromise, rejectPromise) => {
+          resolve = resolvePromise;
+          reject = rejectPromise;
+        },
+      );
+      return { promise, resolve, reject };
+    };
+
+    const row: InlineRow = { id: "p-1", status: "active", attached: false };
+
+    it("서버 값을 표시하고, 요청 중에는 고른 값을 보여주며 입력을 막는다", async () => {
+      const request = deferred();
+      const selectAction = vi.fn().mockReturnValue(request.promise);
+      const user = userEvent.setup();
+      render(buildInlineTable([row], { selectAction }));
+
+      const select = screen.getByRole("combobox", { name: "판매 상태" });
+      expect(select).toHaveTextContent("판매중");
+
+      await user.click(select);
+      await user.click(await screen.findByRole("option", { name: "비활성" }));
+
+      expect(selectAction).toHaveBeenCalledExactlyOnceWith("p-1", "inactive");
+      expect(select).toHaveTextContent("비활성");
+      expect(select).toBeDisabled();
+
+      await act(async () => request.resolve(success));
+    });
+
+    it("성공하면 메시지를 알리고 목록을 다시 조회한다", async () => {
+      const toggleAction = vi.fn().mockResolvedValue(success);
+      const refresh = vi.fn();
+      const user = userEvent.setup();
+      render(buildInlineTable([row], { toggleAction, refresh }));
+
+      await user.click(screen.getByRole("checkbox", { name: "연결 여부" }));
+
+      await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
+      expect(toggleAction).toHaveBeenCalledExactlyOnceWith("p-1", true);
+      expect(toastMocks.success).toHaveBeenCalledWith("변경했습니다.");
+    });
+
+    it("실패 응답이면 오류를 알리고 서버 값으로 돌아간다", async () => {
+      const toggleAction = vi.fn().mockResolvedValue(failure);
+      const refresh = vi.fn();
+      const user = userEvent.setup();
+      render(buildInlineTable([row], { toggleAction, refresh }));
+      const checkbox = screen.getByRole("checkbox", { name: "연결 여부" });
+
+      await user.click(checkbox);
+
+      await waitFor(() =>
+        expect(toastMocks.error).toHaveBeenCalledWith("권한이 없습니다."),
+      );
+      await waitFor(() => expect(checkbox).not.toBeChecked());
+      expect(checkbox).toBeEnabled();
+      expect(refresh).not.toHaveBeenCalled();
+    });
+
+    it("요청이 예외로 끝나면 일반 오류를 알리고 서버 값으로 돌아간다", async () => {
+      const request = deferred();
+      const selectAction = vi.fn().mockReturnValue(request.promise);
+      const user = userEvent.setup();
+      render(buildInlineTable([row], { selectAction }));
+      const select = screen.getByRole("combobox", { name: "판매 상태" });
+
+      await user.click(select);
+      await user.click(await screen.findByRole("option", { name: "비활성" }));
+      await act(async () => request.reject(new Error("network")));
+
+      await waitFor(() =>
+        expect(toastMocks.error).toHaveBeenCalledWith(
+          "작업을 완료하지 못했습니다. 다시 시도해주세요.",
+        ),
+      );
+      expect(select).toHaveTextContent("판매중");
+      expect(select).toBeEnabled();
+    });
+
+    it("같은 행의 새 응답을 받으면 새 서버 값을 표시한다", () => {
+      const { rerender } = render(buildInlineTable([row]));
+
+      rerender(
+        buildInlineTable([{ ...row, status: "inactive", attached: true }]),
+      );
+
+      expect(
+        screen.getByRole("combobox", { name: "판매 상태" }),
+      ).toHaveTextContent("비활성");
+      expect(screen.getByRole("checkbox", { name: "연결 여부" })).toBeChecked();
+    });
+  });
 });
+
+function buildStaticList<T>(items: T[]): DataTableList<T, never> {
+  return {
+    data: { items, total: items.length, totalPages: 1, page: 1, limit: 10 },
+    query: { page: 1, q: "", sortState: null, isFiltered: false },
+    status: { isPending: false },
+    refresh: vi.fn(),
+    setPage: vi.fn(),
+    setSearch: vi.fn(),
+    toggleSort: vi.fn(),
+  };
+}

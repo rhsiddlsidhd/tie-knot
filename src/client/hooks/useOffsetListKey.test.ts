@@ -11,9 +11,15 @@ import { useOffsetListKey } from "./useOffsetListKey";
 
 const SORT_KEYS = ["createdAt", "rating"] as const;
 
+const PARAMS = { status: ["active", "hidden"] } as const;
+
 const renderKey = () =>
   renderHook(() =>
-    useOffsetListKey({ endpoint: "/api/admin/reviews", sortKeys: SORT_KEYS }),
+    useOffsetListKey({
+      endpoint: "/api/admin/reviews",
+      sortKeys: SORT_KEYS,
+      params: PARAMS,
+    }),
   ).result.current;
 
 describe("useOffsetListKey", () => {
@@ -38,6 +44,14 @@ describe("useOffsetListKey", () => {
   it("허용되지 않은 정렬 값은 key에서 뺀다", () => {
     navigation.searchParams = new URLSearchParams("sort=name&direction=asc");
 
+    expect(renderKey()).toBe("/api/admin/reviews?page=1");
+  });
+
+  it("허용된 필터 값만 key에 싣는다", () => {
+    navigation.searchParams = new URLSearchParams("status=active");
+    expect(renderKey()).toBe("/api/admin/reviews?page=1&status=active");
+
+    navigation.searchParams = new URLSearchParams("status=deleted");
     expect(renderKey()).toBe("/api/admin/reviews?page=1");
   });
 });

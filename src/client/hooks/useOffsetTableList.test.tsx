@@ -38,6 +38,7 @@ interface Row {
   id: string;
 }
 const SORT_KEYS = ["createdAt", "rating"] as const;
+const PARAMS = { status: ["active", "hidden"] } as const;
 
 const applyUrl = (url: string) => {
   navigation.searchParams = new URLSearchParams(url.split("?")[1] ?? "");
@@ -82,9 +83,10 @@ const renderList = ({
   );
   return renderHook(
     () =>
-      useOffsetTableList<Row, (typeof SORT_KEYS)[number]>({
+      useOffsetTableList<Row, (typeof SORT_KEYS)[number], typeof PARAMS>({
         endpoint: "/api/admin/reviews",
         sortKeys: SORT_KEYS,
+        params: PARAMS,
       }),
     { wrapper },
   );
@@ -128,7 +130,13 @@ describe("useOffsetTableList", () => {
     });
 
     expect(result.current.data).toEqual(page);
-    expect(result.current.query).toEqual({ page: 1, q: "", sortState: null });
+    expect(result.current.query).toEqual({
+      page: 1,
+      q: "",
+      sortState: null,
+      params: { status: null },
+      isFiltered: false,
+    });
     expect(result.current.status).toEqual({ isPending: false });
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 50));
@@ -339,5 +347,72 @@ describe("useOffsetTableList", () => {
         "/admin/reviews?q=%EC%B9%B4%EB%93%9C",
       ),
     );
+  });
+
+  it("URL의 허용된 필터 값을 조회 key에 싣고 조건이 있다고 알린다", async () => {
+    navigation.searchParams = new URLSearchParams("status=hidden");
+
+    const { result } = await renderLoadedList();
+
+    expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/admin/reviews?page=1&status=hidden",
+    );
+    expect(result.current.query.params).toEqual({ status: "hidden" });
+    expect(result.current.query.isFiltered).toBe(true);
+  });
+
+  it("검색어만 있어도 조건이 있다고 알린다", async () => {
+    navigation.searchParams = new URLSearchParams("q=카드");
+
+    const { result } = await renderLoadedList();
+
+    expect(result.current.query.isFiltered).toBe(true);
+  });
+
+  it("허용값에 없는 필터 값은 key에서 빼고 다음 URL 변경 때 지운다", async () => {
+    navigation.searchParams = new URLSearchParams("status=deleted&q=카드");
+    const { result } = await renderLoadedList();
+
+    expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/admin/reviews?page=1&q=%EC%B9%B4%EB%93%9C",
+    );
+    expect(result.current.query.isFiltered).toBe(true);
+    expect(result.current.query.params).toEqual({ status: null });
+
+    act(() => result.current.setPage(2));
+
+    expect(pushStateSpy).toHaveBeenCalledWith(
+      null,
+      "",
+      "/admin/reviews?q=%EC%B9%B4%EB%93%9C&page=2",
+    );
+  });
+
+  it("필터를 바꾸면 page를 지우고 갱신 중 상태로 replace하며, null이면 필터를 지운다", async () => {
+    navigation.searchParams = new URLSearchParams("q=카드&page=3");
+    fetcherMock.mockImplementation(async (key: string) =>
+      buildPage({ page: pageFromKey(key), total: 30, totalPages: 3 }),
+    );
+    const { result } = await renderLoadedList();
+
+    await act(async () => result.current.setParam("status", "active"));
+
+    expect(replaceStateSpy).toHaveBeenLastCalledWith(
+      null,
+      "",
+      "/admin/reviews?q=%EC%B9%B4%EB%93%9C&status=active",
+    );
+    await waitFor(() =>
+      expect(result.current.query.params).toEqual({ status: "active" }),
+    );
+
+    await act(async () => result.current.setParam("status", null));
+
+    expect(replaceStateSpy).toHaveBeenLastCalledWith(
+      null,
+      "",
+      "/admin/reviews?q=%EC%B9%B4%EB%93%9C",
+    );
+    expect(pushStateSpy).not.toHaveBeenCalled();
   });
 });

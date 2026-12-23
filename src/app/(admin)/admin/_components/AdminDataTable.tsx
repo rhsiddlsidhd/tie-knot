@@ -5,10 +5,14 @@ import { useSWRConfig } from "swr";
 
 import { useOffsetListKey } from "@/client/hooks/useOffsetListKey";
 import { useOffsetTableList } from "@/client/hooks/useOffsetTableList";
-import { getSortKeys } from "@/lib/offset-list-query";
+import {
+  getSortKeys,
+  type OffsetListParamSpec,
+} from "@/lib/offset-list-query";
 import { DataTableSkeleton } from "@/ui/components/atoms/DataTableSkeleton";
 import { Button } from "@/ui/components/ui/button";
 import { Empty, EmptyDescription } from "@/ui/components/ui/empty";
+import type { DataTableFilter } from "@/ui/components/molecules/DataTableFilterGroup";
 import {
   DataTable,
   type DataTableProps,
@@ -16,8 +20,23 @@ import {
 
 type AdminDataTableProps<T, S extends string> = Omit<
   DataTableProps<T, S>,
-  "list"
-> & { endpoint: string };
+  "list" | "filterGroup"
+> & {
+  endpoint: string;
+  /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
+  filters?: readonly DataTableFilter[];
+};
+
+// 필터 선택지를 URL 허용값 사양으로 바꾼다.
+const toParamSpec = (
+  filters: readonly DataTableFilter[] = [],
+): OffsetListParamSpec =>
+  Object.fromEntries(
+    filters.map(({ param, options }) => [
+      param,
+      options.map(({ value }) => value),
+    ]),
+  );
 
 interface ListErrorBoundaryProps {
   resetKey: string;
@@ -73,14 +92,31 @@ class ListErrorBoundary extends Component<
 const AdminDataTableContent = <T, S extends string>({
   endpoint,
   columns,
+  filters,
   ...props
 }: AdminDataTableProps<T, S>) => {
-  const list = useOffsetTableList<T, S>({
+  const list = useOffsetTableList<T, S, OffsetListParamSpec>({
     endpoint,
     sortKeys: getSortKeys(columns),
+    params: toParamSpec(filters),
   });
 
-  return <DataTable<T, S> list={list} columns={columns} {...props} />;
+  return (
+    <DataTable<T, S>
+      list={list}
+      columns={columns}
+      {...(filters?.length
+        ? {
+            filterGroup: {
+              filters,
+              values: list.query.params,
+              onFilterChange: list.setParam,
+            },
+          }
+        : {})}
+      {...props}
+    />
+  );
 };
 
 // 어드민 목록 표에 URL 상태와 SWR 조회를 연결한다.
@@ -88,10 +124,14 @@ const AdminDataTableContent = <T, S extends string>({
 const AdminDataTable = <T, S extends string>(
   props: AdminDataTableProps<T, S>,
 ) => {
-  const { endpoint, columns, actions } = props;
+  const { endpoint, columns, filters, actions } = props;
   const { mutate } = useSWRConfig();
   // 훅과 같은 key로, 다시 시도할 때 그 key의 오류 캐시만 비운다.
-  const key = useOffsetListKey({ endpoint, sortKeys: getSortKeys(columns) });
+  const key = useOffsetListKey({
+    endpoint,
+    sortKeys: getSortKeys(columns),
+    params: toParamSpec(filters),
+  });
   const headings = columns.map((column) => column.label);
   if (actions?.commands.length) headings.push(actions.label ?? "관리");
 
@@ -108,3 +148,4 @@ const AdminDataTable = <T, S extends string>(
 };
 
 export { AdminDataTable };
+export type { AdminDataTableProps };

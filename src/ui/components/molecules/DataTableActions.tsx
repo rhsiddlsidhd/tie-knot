@@ -1,31 +1,45 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { ApiResponse } from "@/domain/error";
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { Button } from "@/ui/components/ui/button";
-
-interface RowActionCommand<T> {
-  key: string;
-  label: string;
-  confirm?: {
-    title: string;
-    description: string;
-    fields?: readonly { key: Extract<keyof T, string>; label: string }[];
-  };
-  action: (id: string) => Promise<ApiResponse<{ message: string }>>;
-}
+import { Input } from "@/ui/components/ui/input";
 
 type StringField<T> = {
   [K in keyof T]-?: T[K] extends string ? K : never;
 }[keyof T] &
   string;
 
+interface DataTableActionCommand<T> {
+  kind: "action";
+  key: string;
+  label: string;
+  confirm?: {
+    title: string;
+    description: string;
+    fields?: readonly { key: Extract<keyof T, string>; label: string }[];
+    /** 지정하면 이 행 필드 값을 그대로 입력해야 확인 버튼이 열린다. */
+    typedField?: StringField<T>;
+  };
+  action: (id: string) => Promise<ApiResponse<{ message: string }>>;
+}
+
+interface DataTableLinkCommand {
+  kind: "link";
+  key: string;
+  label: string;
+  /** `{id}`는 인코딩한 행 식별자로 바뀐다. */
+  href: string;
+}
+
+type DataTableCommand<T> = DataTableActionCommand<T> | DataTableLinkCommand;
+
 interface DataTableActionsConfig<T> {
   label?: string;
-  idKey: StringField<T>;
-  commands: readonly RowActionCommand<T>[];
+  commands: readonly DataTableCommand<T>[];
 }
 
 const DataTableActions = <T,>({
@@ -36,14 +50,16 @@ const DataTableActions = <T,>({
 }: {
   id: string;
   item: T;
-  commands: readonly RowActionCommand<T>[];
+  commands: readonly DataTableCommand<T>[];
   onChanged: () => void;
 }) => {
+  const inputId = useId();
   const [selectedCommand, setSelectedCommand] =
-    useState<RowActionCommand<T> | null>(null);
+    useState<DataTableActionCommand<T> | null>(null);
+  const [confirmationText, setConfirmationText] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  const runCommand = (command: RowActionCommand<T>) => {
+  const runCommand = (command: DataTableActionCommand<T>) => {
     startTransition(async () => {
       try {
         const result = await command.action(id);
@@ -60,22 +76,42 @@ const DataTableActions = <T,>({
     });
   };
 
+  const typedField = selectedCommand?.confirm?.typedField;
+  const typedValue =
+    typedField === undefined ? undefined : String(item[typedField]);
+
   return (
     <div className="flex flex-wrap gap-2">
-      {commands.map((command) => (
-        <Button
-          key={command.key}
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={isPending}
-          onClick={() =>
-            command.confirm ? setSelectedCommand(command) : runCommand(command)
-          }
-        >
-          {command.label}
-        </Button>
-      ))}
+      {commands.map((command) =>
+        command.kind === "link" ? (
+          <LinkButton
+            key={command.key}
+            variant="outline"
+            size="sm"
+            href={command.href.replaceAll("{id}", encodeURIComponent(id))}
+          >
+            {command.label}
+          </LinkButton>
+        ) : (
+          <Button
+            key={command.key}
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isPending}
+            onClick={() => {
+              if (!command.confirm) {
+                runCommand(command);
+                return;
+              }
+              setConfirmationText("");
+              setSelectedCommand(command);
+            }}
+          >
+            {command.label}
+          </Button>
+        ),
+      )}
       {selectedCommand?.confirm && (
         <ConfirmDialog
           open
@@ -87,6 +123,9 @@ const DataTableActions = <T,>({
           confirmLabel={selectedCommand.label}
           pendingLabel="처리 중..."
           pending={isPending}
+          confirmDisabled={
+            typedValue !== undefined && confirmationText !== typedValue
+          }
           onConfirm={() => runCommand(selectedCommand)}
         >
           {selectedCommand.confirm.fields?.length ? (
@@ -101,6 +140,20 @@ const DataTableActions = <T,>({
               ))}
             </dl>
           ) : null}
+          {typedValue !== undefined && (
+            <div className="space-y-2">
+              <label htmlFor={inputId} className="text-sm font-medium">
+                확인을 위해 &quot;{typedValue}&quot;을(를) 입력하세요
+              </label>
+              <Input
+                id={inputId}
+                value={confirmationText}
+                disabled={isPending}
+                autoComplete="off"
+                onChange={(event) => setConfirmationText(event.target.value)}
+              />
+            </div>
+          )}
         </ConfirmDialog>
       )}
     </div>
@@ -108,4 +161,10 @@ const DataTableActions = <T,>({
 };
 
 export { DataTableActions };
-export type { DataTableActionsConfig };
+export type {
+  DataTableActionCommand,
+  DataTableActionsConfig,
+  DataTableCommand,
+  DataTableLinkCommand,
+  StringField,
+};

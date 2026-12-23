@@ -68,7 +68,7 @@ const pageData = {
   limit: 10,
   totalPages: 3,
 };
-const query = { page: 1, q: "", sortState: null };
+const query = { page: 1, q: "", sortState: null, params: {}, isFiltered: false };
 
 const createList = () => ({
   data: pageData,
@@ -78,6 +78,7 @@ const createList = () => ({
   setPage: vi.fn(),
   setSearch: vi.fn(),
   toggleSort: vi.fn(),
+  setParam: vi.fn(),
 });
 
 const renderPage = async (searchParams: Record<string, string> = {}) =>
@@ -270,14 +271,17 @@ describe("관리자 리뷰 목록 페이지", () => {
     expect(list.refresh).toHaveBeenCalledOnce();
   });
 
-  it.each(["", "없는 리뷰"])("빈 목록의 안내를 표시한다 (%s)", async (q) => {
+  it.each([
+    { q: "", message: "작성된 리뷰가 없습니다" },
+    { q: "없는 리뷰", message: "조건에 맞는 항목이 없습니다" },
+  ])("빈 목록의 안내를 표시한다 (검색어: $q)", async ({ q, message }) => {
     useOffsetTableListMock.mockReturnValue({
       ...createList(),
       data: { ...pageData, items: [], total: 0, totalPages: 0 },
-      query: { ...query, q },
+      query: { ...query, q, isFiltered: q !== "" },
     });
     await renderPage(q ? { q } : {});
 
-    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeInTheDocument();
+    expect(screen.getByText(message)).toBeInTheDocument();
   });
 });

@@ -1,15 +1,25 @@
 "use client";
 
+import { useOptimistic, useTransition } from "react";
+import { toast } from "sonner";
+
+import type { ApiResponse } from "@/domain/error";
 import type { OffsetPage } from "@/domain/offset";
 import type { SortState } from "@/lib/sort-cycle";
+import { AppImage } from "@/ui/components/atoms/AppImage";
+import {
+  BaseSelect,
+  type SelectOption,
+} from "@/ui/components/atoms/BaseSelect";
 import {
   DataTableActions,
   type DataTableActionsConfig,
+  type StringField,
 } from "@/ui/components/molecules/DataTableActions";
 import {
-  DataTableToolbar,
-  type DataTableToolbarProps,
-} from "@/ui/components/molecules/DataTableToolbar";
+  DataTableFilterGroup,
+  type DataTableFilterGroupProps,
+} from "@/ui/components/molecules/DataTableFilterGroup";
 import {
   SearchInputBar,
   type SearchInputBarProps,
@@ -17,6 +27,8 @@ import {
 import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination";
 import { TableColumnHeader } from "@/ui/components/molecules/TableColumnHeader";
 
+import { Badge } from "@/ui/components/ui/badge";
+import { Checkbox } from "@/ui/components/ui/checkbox";
 import {
   Table,
   TableBody,
@@ -30,25 +42,47 @@ import { RatingStars } from "./RatingStars";
 import { formatKstDate } from "@/lib/date";
 import { cn } from "@/lib/cn";
 
-type DataTableCell =
-  | { type: "text"; lineClamp?: boolean }
+type DataTableInlineAction<V> = (
+  id: string,
+  value: V,
+) => Promise<ApiResponse<{ message: string }>>;
+
+type DataTableCell<T> =
+  | { type: "text"; lineClamp?: boolean; secondaryKey?: Extract<keyof T, string> }
   | { type: "currency" }
   | { type: "date" }
   | { type: "rating"; max: number }
-  | { type: "status"; labels: Readonly<Record<string, string>> };
+  | { type: "status"; labels: Readonly<Record<string, string>> }
+  | { type: "image"; altKey: Extract<keyof T, string> }
+  | {
+      type: "badges";
+      items: readonly { key: Extract<keyof T, string>; label: string }[];
+    }
+  | {
+      type: "select";
+      options: readonly SelectOption[];
+      action: DataTableInlineAction<string>;
+    }
+  | { type: "toggle"; label: string; action: DataTableInlineAction<boolean> };
 
 interface DataTableColumn<S extends string, T> {
   key: keyof T;
   label: string;
   sort: S | null;
-  cell: DataTableCell;
+  cell: DataTableCell<T>;
 }
 
 // 조회·URL 상태는 호출부가 연결한다 — 표는 값과 동작만 받는다.
 // 첫 로딩과 오류는 호출부의 Suspense·Error Boundary가 맡는다.
 interface DataTableList<T, S extends string> {
   data: OffsetPage<T>;
-  query: { page: number; q: string; sortState: SortState<S> };
+  query: {
+    page: number;
+    q: string;
+    sortState: SortState<S>;
+    /** 검색어나 필터 중 하나라도 적용됐는지 여부 */
+    isFiltered: boolean;
+  };
   status: { isPending: boolean };
   setPage: (page: number) => void;
   setSearch: (search: string) => void;
@@ -58,15 +92,138 @@ interface DataTableList<T, S extends string> {
 
 interface DataTableProps<T, S extends string> {
   list: DataTableList<T, S>;
+  rowKey: StringField<T>;
   columns: readonly DataTableColumn<S, T>[];
   search: Omit<SearchInputBarProps, "query" | "onSearch">;
-  toolbar?: DataTableToolbarProps<string>;
+  filterGroup?: DataTableFilterGroupProps;
   actions?: DataTableActionsConfig<T>;
+  emptyMessage?: string;
 }
 
-const FILTERED_EMPTY_DESCRIPTION = "조건에 맞는 결과가 없습니다";
+const FILTERED_EMPTY_MESSAGE = "조건에 맞는 항목이 없습니다";
+const DEFAULT_EMPTY_MESSAGE = "항목이 없습니다";
+const INLINE_CHANGE_ERROR_MESSAGE =
+  "작업을 완료하지 못했습니다. 다시 시도해주세요.";
 
-function formatCellValue(value: unknown, cell: DataTableCell) {
+// 평소에는 서버 값을, 요청 중에만 사용자가 고른 값을 보여준다.
+// transition이 끝나면 낙관적 값이 사라져 실패 시 서버 값으로, 성공 시 재조회 값으로 돌아간다.
+function useInlineChange<V>(
+  rowId: string,
+  serverValue: V,
+  action: DataTableInlineAction<V>,
+  onChanged: () => unknown,
+) {
+  const [value, setOptimisticValue] = useOptimistic(serverValue);
+  const [isPending, startTransition] = useTransition();
+
+  const change = (nextValue: V) => {
+    startTransition(async () => {
+      setOptimisticValue(nextValue);
+      try {
+        const result = await action(rowId, nextValue);
+        if (!result.success) {
+          toast.error(result.error.message);
+          return;
+        }
+        toast.success(result.data.message);
+        await onChanged();
+      } catch {
+        toast.error(INLINE_CHANGE_ERROR_MESSAGE);
+      }
+    });
+  };
+
+  return { value, isPending, change };
+}
+
+const InlineSelectCell = ({
+  rowId,
+  label,
+  serverValue,
+  options,
+  action,
+  onChanged,
+}: {
+  rowId: string;
+  label: string;
+  serverValue: string;
+  options: readonly SelectOption[];
+  action: DataTableInlineAction<string>;
+  onChanged: () => unknown;
+}) => {
+  const { value, isPending, change } = useInlineChange(
+    rowId,
+    serverValue,
+    action,
+    onChanged,
+  );
+
+  return (
+    <BaseSelect
+      aria-label={label}
+      className="w-fit"
+      options={[...options]}
+      value={value}
+      disabled={isPending}
+      onValueChange={(nextValue) => {
+        if (nextValue !== value) change(nextValue);
+      }}
+    />
+  );
+};
+
+const InlineToggleCell = ({
+  rowId,
+  label,
+  serverValue,
+  action,
+  onChanged,
+}: {
+  rowId: string;
+  label: string;
+  serverValue: boolean;
+  action: DataTableInlineAction<boolean>;
+  onChanged: () => unknown;
+}) => {
+  const { value, isPending, change } = useInlineChange(
+    rowId,
+    serverValue,
+    action,
+    onChanged,
+  );
+
+  return (
+    <Checkbox
+      aria-label={label}
+      checked={value}
+      disabled={isPending}
+      onCheckedChange={(checked) => change(checked === true)}
+    />
+  );
+};
+
+function renderCell<T, S extends string>(
+  item: T,
+  column: DataTableColumn<S, T>,
+  rowId: string,
+  onChanged: () => unknown,
+) {
+  const { cell } = column;
+  if (cell.type === "badges") {
+    return (
+      <div className="flex flex-wrap gap-1">
+        {cell.items
+          .filter(({ key }) => item[key] === true)
+          .map(({ key, label }) => (
+            <Badge key={key} variant="secondary">
+              {label}
+            </Badge>
+          ))}
+      </div>
+    );
+  }
+
+  const value = item[column.key];
   if (value === null || value === undefined) return null;
 
   switch (cell.type) {
@@ -90,6 +247,40 @@ function formatCellValue(value: unknown, cell: DataTableCell) {
     case "status":
       return cell.labels[String(value)] ?? String(value);
 
+    case "image":
+      return (
+        <div className="relative size-12 overflow-hidden rounded-md">
+          <AppImage
+            src={String(value)}
+            alt={String(item[cell.altKey] ?? "")}
+            sizes="48px"
+          />
+        </div>
+      );
+
+    case "select":
+      return (
+        <InlineSelectCell
+          rowId={rowId}
+          label={column.label}
+          serverValue={String(value)}
+          options={cell.options}
+          action={cell.action}
+          onChanged={onChanged}
+        />
+      );
+
+    case "toggle":
+      return (
+        <InlineToggleCell
+          rowId={rowId}
+          label={cell.label}
+          serverValue={value === true}
+          action={cell.action}
+          onChanged={onChanged}
+        />
+      );
+
     case "text":
       return (
         <span
@@ -99,6 +290,11 @@ function formatCellValue(value: unknown, cell: DataTableCell) {
           )}
         >
           {String(value)}
+          {cell.secondaryKey !== undefined && (
+            <span className="text-muted-foreground block text-xs">
+              {String(item[cell.secondaryKey] ?? "")}
+            </span>
+          )}
         </span>
       );
   }
@@ -106,10 +302,12 @@ function formatCellValue(value: unknown, cell: DataTableCell) {
 
 const DataTable = <T, S extends string>({
   list,
+  rowKey,
   columns,
   search,
-  toolbar,
+  filterGroup,
   actions,
+  emptyMessage = DEFAULT_EMPTY_MESSAGE,
 }: DataTableProps<T, S>) => {
   const searchProps: SearchInputBarProps = {
     ...search,
@@ -126,7 +324,7 @@ const DataTable = <T, S extends string>({
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-4">
-        {toolbar && <DataTableToolbar {...toolbar} />}
+        {filterGroup && <DataTableFilterGroup {...filterGroup} />}
         <div className="ml-auto w-full min-w-0 sm:max-w-sm">
           <SearchInputBar {...searchProps} />
         </div>
@@ -157,32 +355,30 @@ const DataTable = <T, S extends string>({
               <TableCell colSpan={columnCount}>
                 <Empty>
                   <EmptyDescription>
-                    {FILTERED_EMPTY_DESCRIPTION}
+                    {query.isFiltered ? FILTERED_EMPTY_MESSAGE : emptyMessage}
                   </EmptyDescription>
                 </Empty>
               </TableCell>
             </TableRow>
           )}
 
-          {items.map((item, rowIndex) => {
-            const id = actions ? item[actions.idKey] : undefined;
+          {items.map((item) => {
+            const rowId = String(item[rowKey]);
             return (
-              <TableRow key={typeof id === "string" ? id : rowIndex}>
+              <TableRow key={rowId}>
                 {columns.map((column) => (
                   <TableCell key={String(column.key)}>
-                    {formatCellValue(item[column.key], column.cell)}
+                    {renderCell(item, column, rowId, list.refresh)}
                   </TableCell>
                 ))}
                 {hasActions && actions && (
                   <TableCell>
-                    {typeof id === "string" && (
-                      <DataTableActions
-                        id={id}
-                        item={item}
-                        commands={actions.commands}
-                        onChanged={refresh}
-                      />
-                    )}
+                    <DataTableActions
+                      id={rowId}
+                      item={item}
+                      commands={actions.commands}
+                      onChanged={refresh}
+                    />
                   </TableCell>
                 )}
               </TableRow>
@@ -202,4 +398,10 @@ const DataTable = <T, S extends string>({
 };
 
 export { DataTable };
-export type { DataTableCell, DataTableColumn, DataTableList, DataTableProps };
+export type {
+  DataTableCell,
+  DataTableColumn,
+  DataTableInlineAction,
+  DataTableList,
+  DataTableProps,
+};

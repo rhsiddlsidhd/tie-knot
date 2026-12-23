@@ -47,11 +47,13 @@ const ReviewsPage = async ({
       <SWRConfig value={swrConfig}>
         <AdminDataTable<AdminReviewListItem, AdminReviewSortKey>
           endpoint={ADMIN_REVIEWS_ENDPOINT}
+          rowKey="id"
           columns={REVIEW_TABLE_COLUMNS}
+          emptyMessage="작성된 리뷰가 없습니다"
           actions={{
-            idKey: "id",
             commands: [
               {
+                kind: "action",
                 key: "delete",
                 label: "삭제",
                 confirm: {

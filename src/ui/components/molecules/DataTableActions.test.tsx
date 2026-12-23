@@ -41,6 +41,7 @@ const renderActions = ({
       onChanged={onChanged}
       commands={[
         {
+          kind: "action",
           key: "delete",
           label: "삭제",
           action,
@@ -121,11 +122,13 @@ describe("DataTableActions", () => {
     expect(screen.getByRole("alertdialog")).toBeVisible();
   });
 
-  it("명령이 예외를 던지면 일반 오류 메시지를 알리고 갱신하지 않는다", async () => {
+  it("명령이 예외를 던지면 일반 오류 메시지를 알리고 갱신하지 않으며 확인창이 유지된다", async () => {
     const action = vi.fn().mockRejectedValue(new Error("network"));
-    const { onChanged } = renderActions({ action });
+    const { onChanged } = renderActions({ action, confirm: true });
 
     await userEvent.click(screen.getByRole("button", { name: "삭제" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
 
     await waitFor(() =>
       expect(toastMocks.error).toHaveBeenCalledWith(
@@ -133,5 +136,76 @@ describe("DataTableActions", () => {
       ),
     );
     expect(onChanged).not.toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog")).toBeVisible();
+    expect(
+      within(screen.getByRole("alertdialog")).getByRole("button", {
+        name: "삭제",
+      }),
+    ).toBeEnabled();
+  });
+
+  it("typedField를 지정하면 그 행 필드 값을 그대로 입력해야 확인 버튼이 활성화된다", async () => {
+    const action = vi.fn().mockResolvedValue(success);
+    const user = userEvent.setup();
+    render(
+      <DataTableActions<Row>
+        id={row.id}
+        item={row}
+        onChanged={vi.fn()}
+        commands={[
+          {
+            kind: "action",
+            key: "purge",
+            label: "영구 삭제",
+            confirm: {
+              title: "영구 삭제",
+              description: "복구할 수 없습니다.",
+              typedField: "title",
+            },
+            action,
+          },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "영구 삭제" }));
+    const dialog = within(await screen.findByRole("alertdialog"));
+    const confirmButton = dialog.getByRole("button", { name: "영구 삭제" });
+    const input = dialog.getByRole("textbox");
+    expect(confirmButton).toBeDisabled();
+
+    await user.type(input, "청첩");
+    expect(confirmButton).toBeDisabled();
+
+    await user.type(input, "장");
+    expect(confirmButton).toBeEnabled();
+
+    await user.click(confirmButton);
+    await waitFor(() =>
+      expect(action).toHaveBeenCalledExactlyOnceWith("review-1"),
+    );
+  });
+
+  it("link 명령은 href의 {id}를 인코딩한 행 식별자로 바꾼 링크로 표시한다", () => {
+    render(
+      <DataTableActions<Row>
+        id="a b/1"
+        item={row}
+        onChanged={vi.fn()}
+        commands={[
+          {
+            kind: "link",
+            key: "edit",
+            label: "수정",
+            href: "/admin/products/{id}/edit",
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "수정" })).toHaveAttribute(
+      "href",
+      "/admin/products/a%20b%2F1/edit",
+    );
   });
 });
