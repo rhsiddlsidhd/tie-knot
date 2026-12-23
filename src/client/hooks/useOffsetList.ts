@@ -23,7 +23,7 @@ interface UseOffsetListOptions<
 > {
   endpoint: string;
   sortKeys: readonly S[];
-  params: P;
+  params?: P | undefined;
 }
 
 const useOffsetList = <
@@ -37,9 +37,9 @@ const useOffsetList = <
 }: UseOffsetListOptions<S, P>) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const queryState = parseOffsetListQuery(searchParams, {
+  const queryState = parseOffsetListQuery<S, P>(searchParams, {
     sortKeys,
-    params: paramSpec,
+    ...(paramSpec === undefined ? {} : { params: paramSpec }),
   });
   const { page, q, sortState, params, namesToRemove } = queryState;
 

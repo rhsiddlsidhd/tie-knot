@@ -17,7 +17,7 @@ import {
   createReviewService,
   deleteReviewByAdminService,
   deleteReviewService,
-  getAdminReviewsPageService,
+  listAdminReviews,
   getProductReviewsPageService,
   updateReviewService,
 } from "@/server/data/review";
@@ -323,12 +323,13 @@ describe("review", () => {
     });
   });
 
-  describe("getAdminReviewsPageService", () => {
+  describe("listAdminReviews", () => {
     const createReviewFixture = async (overrides?: {
       userInput?: Parameters<typeof buildUserDocumentInput>[0];
       productInput?: Parameters<typeof buildProductInput>[0];
       rating?: number;
       content?: string;
+      authorName?: string;
     }) => {
       const user = await UserModel.create(
         buildUserDocumentInput(overrides?.userInput),
@@ -346,6 +347,7 @@ describe("review", () => {
         orderId: new mongoose.Types.ObjectId(),
         rating: overrides?.rating ?? 5,
         content: overrides?.content ?? "만족스러운 상품입니다.",
+        ...(overrides?.authorName ? { authorName: overrides.authorName } : {}),
       });
     };
 
@@ -353,60 +355,57 @@ describe("review", () => {
       await createReviewFixture({ productInput: { title: "상품A" } });
       await createReviewFixture({ productInput: { title: "상품B" } });
 
-      const result = await getAdminReviewsPageService({});
+      const result = await listAdminReviews({});
 
       expect(result.items).toHaveLength(2);
     });
 
-    it("작성자 이메일 부분일치로 찾는다", async () => {
+    it("작성자 이메일과 현재 이름으로는 검색하지 않는다", async () => {
       await createReviewFixture({
-        userInput: { email: "chulsoo@example.com" },
-      });
-      await createReviewFixture({
-        userInput: { email: "younghee@example.com" },
+        userInput: { email: "chulsoo@example.com", name: "ChulSoo" },
+        authorName: "C*****o",
       });
 
-      const result = await getAdminReviewsPageService({ q: "chulsoo" });
-
-      expect(result.items).toHaveLength(1);
+      expect((await listAdminReviews({ q: "chulsoo" })).items).toHaveLength(0);
+      expect((await listAdminReviews({ q: "C*****o" })).items).toHaveLength(1);
     });
 
     it("상품명 부분일치로 찾는다", async () => {
       await createReviewFixture({ productInput: { title: "봄맞이 한정판" } });
       await createReviewFixture({ productInput: { title: "가을 신상품" } });
 
-      const result = await getAdminReviewsPageService({ q: "봄맞이" });
+      const result = await listAdminReviews({ q: "봄맞이" });
 
       expect(result.items.map((r) => r.productTitle)).toEqual([
         "봄맞이 한정판",
       ]);
     });
 
-    it("작성자 이메일과 상품명 중 어느 쪽에 걸려도 찾는다", async () => {
+    it("작성자명과 상품명 중 어느 쪽에 걸려도 찾는다", async () => {
       await createReviewFixture({
-        userInput: { email: "match@example.com" },
+        authorName: "김*준",
         productInput: { title: "무관한 상품" },
       });
       await createReviewFixture({
-        userInput: { email: "unrelated@example.com" },
-        productInput: { title: "match 상품" },
+        userInput: { name: "다른 작성자" },
+        productInput: { title: "김*준 상품" },
       });
       await createReviewFixture({
-        userInput: { email: "unrelated2@example.com" },
+        userInput: { name: "또 다른 작성자" },
         productInput: { title: "무관한 상품2" },
       });
 
-      const result = await getAdminReviewsPageService({ q: "match" });
+      const result = await listAdminReviews({ q: "김*준" });
 
       expect(result.items).toHaveLength(2);
     });
 
-    it("대소문자를 무시한다", async () => {
+    it("작성자명 검색에서 영문 대소문자를 무시한다", async () => {
       await createReviewFixture({
-        userInput: { email: "ChulSoo@example.com" },
+        authorName: "C*****o",
       });
 
-      const result = await getAdminReviewsPageService({ q: "chulsoo" });
+      const result = await listAdminReviews({ q: "c*****O" });
 
       expect(result.items).toHaveLength(1);
     });
@@ -415,7 +414,7 @@ describe("review", () => {
       await createReviewFixture({ productInput: { title: "청첩장 (한정판)" } });
       await createReviewFixture({ productInput: { title: "청첩장 한정판" } });
 
-      const result = await getAdminReviewsPageService({ q: "(한정판)" });
+      const result = await listAdminReviews({ q: "(한정판)" });
 
       expect(result.items.map((r) => r.productTitle)).toEqual([
         "청첩장 (한정판)",
@@ -425,7 +424,7 @@ describe("review", () => {
     it("조건에 맞는 리뷰가 없으면 빈 배열을 리턴한다", async () => {
       await createReviewFixture({});
 
-      const result = await getAdminReviewsPageService({ q: "없는사람" });
+      const result = await listAdminReviews({ q: "없는사람" });
 
       expect(result.items).toEqual([]);
     });
@@ -433,23 +432,23 @@ describe("review", () => {
     it("검색어와 offset 페이지를 함께 적용한다", async () => {
       for (let i = 0; i < 3; i += 1) {
         await createReviewFixture({
-          userInput: { email: `match${i}@example.com` },
+          authorName: `김*${i}`,
         });
       }
       await createReviewFixture({
-        userInput: { email: "unrelated@example.com" },
+        authorName: "이*영",
       });
 
-      const first = await getAdminReviewsPageService({
-        q: "match",
+      const first = await listAdminReviews({
+        q: "김*",
         limit: 2,
         page: 1,
       });
       expect(first.items).toHaveLength(2);
       expect(first.total).toBe(3);
 
-      const second = await getAdminReviewsPageService({
-        q: "match",
+      const second = await listAdminReviews({
+        q: "김*",
         limit: 2,
         page: 2,
       });
@@ -460,7 +459,7 @@ describe("review", () => {
 
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
       await createReviewFixture({});
-      const result = await getAdminReviewsPageService({ page: 2 });
+      const result = await listAdminReviews({ page: 2 });
       expect(result.items).toEqual([]);
       expect(result).toMatchObject({ total: 1, page: 2, totalPages: 1 });
     });
@@ -482,11 +481,11 @@ describe("review", () => {
             { timestamps: false, overwriteImmutable: true },
           );
         }
-        const asc = await getAdminReviewsPageService({
+        const asc = await listAdminReviews({
           sort,
           direction: "asc",
         });
-        const desc = await getAdminReviewsPageService({
+        const desc = await listAdminReviews({
           sort,
           direction: "desc",
         });
@@ -504,40 +503,94 @@ describe("review", () => {
     it("같은 정렬 값이면 _id로 tie-break한다", async () => {
       const first = await createReviewFixture({ rating: 3 });
       const second = await createReviewFixture({ rating: 3 });
-      const result = await getAdminReviewsPageService({ sort: "rating" });
+      const result = await listAdminReviews({ sort: "rating" });
       expect(result.items.map((item) => item.id)).toEqual(
         [first._id.toString(), second._id.toString()].sort().reverse(),
       );
     });
 
-    it("rating 필터로 해당 평점의 리뷰만 좁힌다", async () => {
+    it("rating query 없이 모든 평점의 리뷰를 반환한다", async () => {
       const target = await createReviewFixture({ rating: 2 });
-      await createReviewFixture({ rating: 5 });
+      const other = await createReviewFixture({ rating: 5 });
 
-      const result = await getAdminReviewsPageService({ rating: 2 });
+      const result = await listAdminReviews({});
 
-      expect(result.items.map((item) => item.id)).toEqual([
-        target._id.toString(),
+      expect(result.items.map((item) => item.id).sort()).toEqual(
+        [target._id.toString(), other._id.toString()].sort(),
+      );
+    });
+
+    it("작성자명은 저장된 표시명을 우선하고 없으면 현재 이름을 마스킹한다", async () => {
+      await createReviewFixture({
+        userInput: { name: "김민준" },
+        authorName: "저*장",
+        productInput: { title: "상품A" },
+      });
+      await createReviewFixture({
+        userInput: { name: "이영희", email: "younghee@example.com" },
+        productInput: { title: "상품B" },
+      });
+
+      const result = await listAdminReviews({
+        sort: "createdAt",
+        direction: "asc",
+      });
+
+      expect(result.items.map((item) => item.authorName)).toEqual([
+        "저*장",
+        "이*희",
       ]);
     });
 
-    it("rating 필터와 검색어를 함께 적용한다", async () => {
-      const target = await createReviewFixture({
+    it("작성자 계정이 없고 표시명도 없으면 탈퇴한 회원으로 표시한다", async () => {
+      const review = await createReviewFixture();
+      await UserModel.deleteOne({ _id: review.userId });
+
+      const result = await listAdminReviews({});
+
+      expect(result.items.map((item) => item.authorName)).toEqual([
+        "탈퇴한 회원",
+      ]);
+    });
+
+    it("리뷰 작성 때 표시명을 저장해 이후 이름이 바뀌어도 유지한다", async () => {
+      const author = await UserModel.create(
+        buildUserDocumentInput({ name: "김민준" }),
+      );
+      const { order } = await createOrder({ userId: author._id.toString() });
+      await createReviewService({
+        orderId: order._id.toString(),
+        userId: author._id.toString(),
         rating: 4,
-        userInput: { email: "rated-match@example.com" },
+        content: "표시명 저장 확인용",
+        images: [],
       });
-      await createReviewFixture({
-        rating: 1,
-        userInput: { email: "rated-match2@example.com" },
+      await UserModel.updateOne({ _id: author._id }, { name: "박철수" });
+
+      const result = await listAdminReviews({});
+
+      expect(result.items.map((item) => item.authorName)).toEqual(["김*준"]);
+    });
+
+    it("검색어와 평점 정렬은 함께 적용한다", async () => {
+      const lower = await createReviewFixture({
+        rating: 2,
+        authorName: "김*준",
+      });
+      const higher = await createReviewFixture({
+        rating: 4,
+        authorName: "김*영",
       });
 
-      const result = await getAdminReviewsPageService({
-        rating: 4,
-        q: "rated-match",
+      const result = await listAdminReviews({
+        q: "김*",
+        sort: "rating",
+        direction: "asc",
       });
 
       expect(result.items.map((item) => item.id)).toEqual([
-        target._id.toString(),
+        lower._id.toString(),
+        higher._id.toString(),
       ]);
     });
   });

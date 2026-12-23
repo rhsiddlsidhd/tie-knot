@@ -1,149 +1,205 @@
 "use client";
 
-import type { ReactNode } from "react";
-
+import type { OffsetPage } from "@/domain/offset";
 import type { SortState } from "@/lib/sort-cycle";
-
-import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination";
+import {
+  DataTableActions,
+  type DataTableActionsConfig,
+} from "@/ui/components/molecules/DataTableActions";
+import {
+  DataTableToolbar,
+  type DataTableToolbarProps,
+} from "@/ui/components/molecules/DataTableToolbar";
 import {
   SearchInputBar,
   type SearchInputBarProps,
 } from "@/ui/components/molecules/SearchInputBar";
+import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination";
 import { TableColumnHeader } from "@/ui/components/molecules/TableColumnHeader";
-import { TableQueryState } from "@/ui/components/molecules/TableQueryState";
+
 import {
   Table,
   TableBody,
+  TableCell,
+  TableHead,
   TableHeader,
   TableRow,
 } from "@/ui/components/ui/table";
+import { Empty, EmptyDescription } from "../ui/empty";
+import { RatingStars } from "./RatingStars";
+import { formatKstDate } from "@/lib/date";
+import { cn } from "@/lib/cn";
 
-interface DataTableColumn<S extends string> {
+type DataTableCell =
+  | { type: "text"; lineClamp?: boolean }
+  | { type: "currency" }
+  | { type: "date" }
+  | { type: "rating"; max: number }
+  | { type: "status"; labels: Readonly<Record<string, string>> };
+
+interface DataTableColumn<S extends string, T> {
+  key: keyof T;
   label: string;
   sort: S | null;
-  className?: string;
+  cell: DataTableCell;
 }
 
-// 서버 페이지네이션 목록의 controlled state다. useOffsetList의 반환값을 그대로 넘길 수 있게
-// 필요한 필드만 구조적으로 정의한다 — 골격은 이 값이 URL이나 SWR에서 왔는지 모른다.
+// 조회·URL 상태는 호출부가 연결한다 — 표는 값과 동작만 받는다.
+// 첫 로딩과 오류는 호출부의 Suspense·Error Boundary가 맡는다.
 interface DataTableList<T, S extends string> {
-  // SWR에서 아직 받지 않은 목록과 발생하지 않은 오류는 undefined다.
-  items?: readonly T[] | undefined;
-  pageInfo: { total: number; totalPages: number } | null;
-  isLoading: boolean;
-  isValidating: boolean;
-  error?: { message: string } | undefined;
-  mutate: () => unknown;
-  page: number;
-  q: string;
-  sortState: SortState<S>;
+  data: OffsetPage<T>;
+  query: { page: number; q: string; sortState: SortState<S> };
+  status: { isPending: boolean };
   setPage: (page: number) => void;
-  setSearch: (q: string) => void;
-  toggleSort: (key: S) => void;
+  setSearch: (search: string) => void;
+  toggleSort: (sortKey: S) => void;
+  refresh: () => unknown;
 }
-
-type DataTableSearch = Pick<
-  SearchInputBarProps,
-  "label" | "placeholder" | "options"
->;
 
 interface DataTableProps<T, S extends string> {
   list: DataTableList<T, S>;
-  columns: readonly DataTableColumn<S>[];
-  filters?: ReactNode;
-  search: DataTableSearch;
-  emptyDescription: string;
-  // 검색어 없이 필터만 걸린 빈 목록을 "데이터 없음"과 구분하기 위한 값이다.
-  isFiltered?: boolean;
-  renderRow: (item: T) => ReactNode;
+  columns: readonly DataTableColumn<S, T>[];
+  search: Omit<SearchInputBarProps, "query" | "onSearch">;
+  toolbar?: DataTableToolbarProps<string>;
+  actions?: DataTableActionsConfig<T>;
 }
 
 const FILTERED_EMPTY_DESCRIPTION = "조건에 맞는 결과가 없습니다";
 
+function formatCellValue(value: unknown, cell: DataTableCell) {
+  if (value === null || value === undefined) return null;
+
+  switch (cell.type) {
+    case "currency":
+      return typeof value === "number"
+        ? `${value.toLocaleString("ko-KR")}원`
+        : String(value);
+
+    case "date":
+      return typeof value === "string" || value instanceof Date
+        ? formatKstDate(value)
+        : String(value);
+
+    case "rating":
+      return typeof value === "number" ? (
+        <RatingStars max={cell.max} value={value} size="sm" />
+      ) : (
+        String(value)
+      );
+
+    case "status":
+      return cell.labels[String(value)] ?? String(value);
+
+    case "text":
+      return (
+        <span
+          className={cn(
+            "wrap-break-word whitespace-pre-wrap",
+            cell.lineClamp && "line-clamp-2 max-w-xs",
+          )}
+        >
+          {String(value)}
+        </span>
+      );
+  }
+}
+
 const DataTable = <T, S extends string>({
   list,
   columns,
-  filters,
   search,
-  emptyDescription,
-  isFiltered = false,
-  renderRow,
+  toolbar,
+  actions,
 }: DataTableProps<T, S>) => {
-  const items = list.items ?? [];
-  const hasItems = items.length > 0;
-  // 오류를 로딩·재검증보다 먼저 판정한다. TableQueryState도 오류를 먼저 보므로 같은 값을 넘긴다.
-  const isLoading = !list.error && list.isLoading;
-  const isRefreshing = !list.error && list.isValidating && hasItems;
-  // 첫 로딩·오류 중에는 건수를 모른다 — "총 0건"으로 보이지 않게 숨긴다.
-  const pageInfo = list.error ? null : list.pageInfo;
-  const refresh = () => {
-    void list.mutate();
+  const searchProps: SearchInputBarProps = {
+    ...search,
+    query: list.query.q,
+    onSearch: list.setSearch,
   };
+  const { data, query, status } = list;
+  const { items } = data;
+  const { isPending } = status;
+  const refresh = () => void list.refresh();
+  const hasActions = Boolean(actions?.commands.length);
+  const columnCount = columns.length + Number(hasActions);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-wrap gap-4">{filters}</div>
-        <div className="w-full sm:max-w-sm">
-          <SearchInputBar
-            {...search}
-            query={list.q}
-            onSearch={list.setSearch}
-          />
+      <div className="flex items-end justify-between gap-4">
+        {toolbar && <DataTableToolbar {...toolbar} />}
+        <div className="ml-auto w-full min-w-0 sm:max-w-sm">
+          <SearchInputBar {...searchProps} />
         </div>
       </div>
 
       <Table>
         <TableHeader className="bg-muted border-b">
           <TableRow>
-            {columns.map((column, index) => (
+            {columns.map((column) => (
               <TableColumnHeader
-                key={index}
+                key={String(column.key)}
                 label={column.label}
                 sortKey={column.sort}
-                sortState={list.sortState}
+                sortState={query.sortState}
                 onSort={list.toggleSort}
-                {...(column.className !== undefined
-                  ? { className: column.className }
-                  : {})}
               />
             ))}
+            {hasActions && <TableHead>{actions?.label ?? "관리"}</TableHead>}
           </TableRow>
         </TableHeader>
-
         <TableBody
-          aria-label={isLoading ? "목록 불러오는 중" : "목록"}
-          aria-busy={isLoading || isRefreshing ? "true" : undefined}
-          className={isRefreshing ? "opacity-50" : undefined}
+          aria-label="목록"
+          aria-busy={isPending ? "true" : undefined}
+          className={isPending ? "opacity-50" : undefined}
         >
-          <TableQueryState
-            columnsCount={columns.length}
-            {...(list.error !== undefined ? { error: list.error } : {})}
-            isLoading={isLoading}
-            hasItems={hasItems}
-            emptyDescription={
-              list.q || isFiltered
-                ? FILTERED_EMPTY_DESCRIPTION
-                : emptyDescription
-            }
-            onRetry={refresh}
-          >
-            {items.map(renderRow)}
-          </TableQueryState>
+          {items.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={columnCount}>
+                <Empty>
+                  <EmptyDescription>
+                    {FILTERED_EMPTY_DESCRIPTION}
+                  </EmptyDescription>
+                </Empty>
+              </TableCell>
+            </TableRow>
+          )}
+
+          {items.map((item, rowIndex) => {
+            const id = actions ? item[actions.idKey] : undefined;
+            return (
+              <TableRow key={typeof id === "string" ? id : rowIndex}>
+                {columns.map((column) => (
+                  <TableCell key={String(column.key)}>
+                    {formatCellValue(item[column.key], column.cell)}
+                  </TableCell>
+                ))}
+                {hasActions && actions && (
+                  <TableCell>
+                    {typeof id === "string" && (
+                      <DataTableActions
+                        id={id}
+                        item={item}
+                        commands={actions.commands}
+                        onChanged={refresh}
+                      />
+                    )}
+                  </TableCell>
+                )}
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
 
-      {pageInfo && (
-        <OffsetPagination
-          page={list.page}
-          totalPages={pageInfo.totalPages}
-          total={pageInfo.total}
-          onPageChange={list.setPage}
-        />
-      )}
+      <OffsetPagination
+        page={query.page}
+        totalPages={data.totalPages}
+        total={data.total}
+        onPageChange={list.setPage}
+      />
     </div>
   );
 };
 
 export { DataTable };
-export type { DataTableColumn, DataTableList, DataTableProps, DataTableSearch };
+export type { DataTableCell, DataTableColumn, DataTableList, DataTableProps };

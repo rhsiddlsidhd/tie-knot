@@ -2,8 +2,8 @@
 
 ## 조회 경로
 
-서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 페이지 이동·검색·정렬·필터에 따라 바뀌는 관리자 목록은 첫 조회부터 브라우저에서 불러온다.
-[useOffsetList](../../src/client/hooks/useOffsetList.ts)가 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/client/fetcher.ts)가 목록 API를 호출한다.
+서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 관리자 목록 페이지는 첫 요청의 URL 조건으로 목록을 조회하고 같은 조회 키에 해당하는 초기값을 `SWRConfig`의 `cacheData`로 전달한다. 같은 키의 SWR 캐시가 이미 있으면 그 값이 먼저 보이고 재조회로 바로잡힌다.
+표 안에서 페이지를 이동하거나 검색·정렬을 바꾸면 브라우저가 URL을 갱신한다. [useOffsetTableList](../../src/client/hooks/useOffsetTableList.ts)가 새 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/client/fetcher.ts)가 목록 API를 호출한다. 아직 이관하지 않은 관리자 목록은 브라우저에서 첫 조회를 시작한다.
 
 ## DB와 외부 연동
 
@@ -13,7 +13,7 @@
 
 ## 변경 후 캐시 갱신
 
-서버 렌더링 결과와 브라우저 목록이 모두 바뀌면 Server Action은 관련 경로를 재검증하고 목록은 성공 후 현재 SWR 키의 `mutate()`를 호출한다. 서버 재검증만으로는 SWR 캐시가 갱신되지 않는다.
+서버 렌더링 결과와 브라우저 목록이 모두 바뀌면 Server Action은 관련 경로를 재검증하고 목록은 성공 후 현재 SWR 키의 `mutate()`를 호출한다. 서버 재검증만으로는 SWR 캐시가 갱신되지 않는다. `cacheData`는 같은 마운트에서 서버 데이터가 바뀌어도 반영되지 않으므로 목록 갱신에 `router.refresh()`를 쓰지 않는다.
 [공개 초대장 조회](../../src/server/data/mobile-invitation.ts)는 공개 키별로 캐시하므로 [저장](../../src/server/actions/save-mobile-invitation-action.ts)과 [발행 상태 변경](../../src/server/actions/set-mobile-invitation-status-action.ts) 양쪽에서 해당 키의 태그를 만료시킨다.
 
 ## 권한 경계
@@ -25,4 +25,4 @@ API와 Server Action은 페이지를 거치지 않고 호출할 수 있으므로
 ## 오류가 화면에 도달하는 경로
 
 - Server Action에서 [actionError](../../src/server/http/response.ts)가 반환한 실패 결과를 폼이 `useActionState`로 받아 메시지와 필드 오류를 표시한다.
-- HTTP API에서 [routeError](../../src/server/http/response.ts)가 반환한 JSON 응답의 `error`를 `fetcher`가 던지면 목록이 SWR의 `error`로 받는다.
+- HTTP API에서 [routeError](../../src/server/http/response.ts)가 반환한 JSON 응답의 `error`를 `fetcher`가 던지면 목록의 Error Boundary가 받아 인라인 메시지와 다시 시도 버튼으로 표시한다. 서버 조회가 실패하면 `error.tsx`가 받는다.

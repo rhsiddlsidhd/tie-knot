@@ -1,27 +1,32 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { TableCell, TableRow } from "@/ui/components/ui/table";
 import { DataTable } from "@/ui/components/organisms/DataTable";
-import type { DataTableList } from "@/ui/components/organisms/DataTable";
+import type { SortState } from "@/lib/sort-cycle";
 
 interface Row {
   id: string;
   name: string;
 }
 
-const columns = [{ label: "이름", sort: "name" as const }];
+const columns = [
+  { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
+] as const;
 
 const buildList = (
-  overrides: Partial<DataTableList<Row, "name">> = {},
-): DataTableList<Row, "name"> => ({
+  overrides: Partial<{
+    items: Row[] | undefined;
+    pageInfo: { total: number; totalPages: number };
+    isPending: boolean;
+    q: string;
+    sortState: SortState<"name">;
+  }> = {},
+) => ({
   items: [{ id: "1", name: "청첩장" }],
   pageInfo: { total: 1, totalPages: 1 },
-  isLoading: false,
-  isValidating: false,
-  error: undefined,
+  isPending: false,
   mutate: vi.fn(),
   page: 1,
   q: "",
@@ -32,26 +37,37 @@ const buildList = (
   ...overrides,
 });
 
-const renderTable = (
-  props: Partial<ComponentProps<typeof DataTable<Row, "name">>> = {},
-) =>
+const renderTable = ({
+  list = buildList(),
+  ...props
+}: Partial<Omit<ComponentProps<typeof DataTable<Row, "name">>, "list">> & {
+  list?: ReturnType<typeof buildList>;
+} = {}) =>
   render(
     <DataTable<Row, "name">
-      list={buildList()}
+      list={{
+        data: {
+          items: list.items ?? [],
+          total: list.pageInfo.total,
+          totalPages: list.pageInfo.totalPages,
+          page: list.page,
+          limit: 10,
+        },
+        query: { page: list.page, q: list.q, sortState: list.sortState },
+        status: { isPending: list.isPending },
+        refresh: list.mutate,
+        setPage: list.setPage,
+        setSearch: list.setSearch,
+        toggleSort: list.toggleSort,
+      }}
       columns={columns}
       search={{ label: "이름 검색", placeholder: "이름" }}
-      emptyDescription="등록된 항목이 없습니다"
-      renderRow={(row) => (
-        <TableRow key={row.id}>
-          <TableCell>{row.name}</TableCell>
-        </TableRow>
-      )}
       {...props}
     />,
   );
 
 describe("DataTable", () => {
-  it("항목마다 renderRow 결과를 body에 배치한다", () => {
+  it("컬럼이 지정한 행 필드를 body에 표시한다", () => {
     renderTable();
 
     expect(screen.getByRole("cell", { name: "청첩장" })).toBeVisible();
@@ -60,53 +76,28 @@ describe("DataTable", () => {
     );
   });
 
-  it("첫 로딩 중에는 body를 불러오는 중으로 알린다", () => {
-    renderTable({ list: buildList({ items: undefined, isLoading: true }) });
-
-    expect(screen.getByLabelText("목록 불러오는 중")).toHaveAttribute(
-      "aria-busy",
-      "true",
-    );
-  });
-
-  it("오류가 있으면 로딩 중이어도 오류와 다시 시도 버튼을 보여주고, 다시 시도하면 목록을 다시 불러온다", async () => {
-    const list = buildList({
-      items: undefined,
-      isLoading: true,
-      error: { message: "목록을 불러오지 못했습니다." },
-    });
-    renderTable({ list });
-
-    expect(screen.getByText("목록을 불러오지 못했습니다.")).toBeVisible();
-    expect(screen.getByRole("rowgroup", { name: "목록" })).not.toHaveAttribute(
-      "aria-busy",
-    );
-
-    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
-
-    expect(list.mutate).toHaveBeenCalledOnce();
-  });
-
-  it("항목이 있는 상태로 재검증 중이면 body를 busy로 알리고 항목을 유지한다", () => {
-    renderTable({ list: buildList({ isValidating: true }) });
+  it("갱신 중이면 body를 busy로 알리고 이전 항목을 흐리게 유지한다", () => {
+    renderTable({ list: buildList({ isPending: true }) });
 
     const body = screen.getByRole("rowgroup", { name: "목록" });
     expect(body).toHaveAttribute("aria-busy", "true");
+    expect(body).toHaveClass("opacity-50");
     expect(screen.getByText("청첩장")).toBeVisible();
   });
 
-  it("항목이 없는 상태로 재검증 중이면 body를 busy로 알리지 않는다", () => {
-    renderTable({ list: buildList({ items: [], isValidating: true }) });
+  it("오류와 로딩 행은 표가 직접 그리지 않는다", () => {
+    renderTable();
 
-    expect(screen.getByRole("rowgroup", { name: "목록" })).not.toHaveAttribute(
-      "aria-busy",
-    );
+    expect(
+      screen.queryByRole("button", { name: "다시 시도" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("목록 불러오는 중")).not.toBeInTheDocument();
   });
 
-  it("검색어 없이 항목이 없으면 화면별 빈 목록 문구를 보여준다", () => {
+  it("검색어 없이 항목이 없으면 공통 빈 목록 문구를 보여준다", () => {
     renderTable({ list: buildList({ items: [] }) });
 
-    expect(screen.getByText("등록된 항목이 없습니다")).toBeVisible();
+    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
   });
 
   it("검색어가 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
@@ -118,10 +109,15 @@ describe("DataTable", () => {
   it("필터와 현재 검색어가 채워진 검색 입력을 툴바에 보여준다", () => {
     renderTable({
       list: buildList({ q: "청첩" }),
-      filters: <button type="button">상태 필터</button>,
+      toolbar: {
+        filterLabel: "상태 필터",
+        options: [{ label: "활성", value: "active" }],
+        value: null,
+        onValueChange: vi.fn(),
+      },
     });
 
-    expect(screen.getByRole("button", { name: "상태 필터" })).toBeVisible();
+    expect(screen.getByRole("combobox", { name: "상태 필터" })).toBeVisible();
     expect(screen.getByLabelText("이름 검색")).toHaveValue("청첩");
     expect(screen.getByPlaceholderText("이름")).toBeVisible();
   });
@@ -163,25 +159,11 @@ describe("DataTable", () => {
     expect(list.setPage).toHaveBeenCalledWith(2);
   });
 
-  it("건수를 모르거나 오류가 있으면 총 건수를 숨긴다", () => {
-    const { unmount } = renderTable({ list: buildList({ pageInfo: null }) });
-    expect(screen.queryByText(/^총 /)).not.toBeInTheDocument();
-    unmount();
-
-    renderTable({
-      list: buildList({
-        pageInfo: { total: 0, totalPages: 0 },
-        error: { message: "목록을 불러오지 못했습니다." },
-      }),
-    });
-    expect(screen.queryByText(/^총 /)).not.toBeInTheDocument();
-  });
-
   it("정렬 키가 null인 열은 정렬 버튼 없이 표시하고 활성 열에 방향을 표시한다", () => {
     renderTable({
       columns: [
-        { label: "이름", sort: "name" },
-        { label: "메모", sort: null },
+        { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
+        { key: "id", label: "메모", sort: null, cell: { type: "text" } },
       ],
       list: buildList({ sortState: { key: "name", direction: "desc" } }),
     });
@@ -199,8 +181,8 @@ describe("DataTable", () => {
   it("같은 label의 열이 있어도 각 열을 렌더링한다", () => {
     renderTable({
       columns: [
-        { label: "관리", sort: null },
-        { label: "관리", sort: null },
+        { key: "name", label: "관리", sort: null, cell: { type: "text" } },
+        { key: "id", label: "관리", sort: null, cell: { type: "text" } },
       ],
     });
 
@@ -209,18 +191,168 @@ describe("DataTable", () => {
     );
   });
 
-  it("필터가 걸린 채 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
-    renderTable({ list: buildList({ items: [] }), isFiltered: true });
+  it("셀 타입에 맞게 금액·날짜·평점·상태 값을 표시한다", () => {
+    interface TypedRow {
+      price: number;
+      createdAt: string;
+      rating: number;
+      status: string;
+    }
+    render(
+      <DataTable<TypedRow, "price">
+        list={{
+          data: {
+            items: [
+              {
+                price: 12000,
+                createdAt: "2026-09-01T00:00:00.000Z",
+                rating: 4,
+                status: "PAID",
+              },
+            ],
+            total: 1,
+            totalPages: 1,
+            page: 1,
+            limit: 10,
+          },
+          query: { page: 1, q: "", sortState: null },
+          status: { isPending: false },
+          refresh: vi.fn(),
+          setPage: vi.fn(),
+          setSearch: vi.fn(),
+          toggleSort: vi.fn(),
+        }}
+        columns={[
+          {
+            key: "price",
+            label: "금액",
+            sort: null,
+            cell: { type: "currency" },
+          },
+          {
+            key: "createdAt",
+            label: "작성일",
+            sort: null,
+            cell: { type: "date" },
+          },
+          {
+            key: "rating",
+            label: "평점",
+            sort: null,
+            cell: { type: "rating", max: 5 },
+          },
+          {
+            key: "status",
+            label: "상태",
+            sort: null,
+            cell: { type: "status", labels: { PAID: "결제 완료" } },
+          },
+        ]}
+        search={{ label: "검색" }}
+      />,
+    );
 
-    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
+    expect(screen.getByRole("cell", { name: "12,000원" })).toBeVisible();
+    expect(screen.getByRole("cell", { name: "2026.9.1" })).toBeVisible();
+    expect(screen.getByLabelText("평점 4점")).toBeVisible();
+    expect(screen.getByRole("cell", { name: "결제 완료" })).toBeVisible();
   });
 
-  it("검색어와 필터가 함께 있으면 조건 결과 없음 문구를 보여준다", () => {
+  it("상태 라벨에 없는 값은 원래 값을 그대로 표시한다", () => {
+    render(
+      <DataTable<{ status: string }, string>
+        list={{
+          data: {
+            items: [{ status: "UNKNOWN" }],
+            total: 1,
+            totalPages: 1,
+            page: 1,
+            limit: 10,
+          },
+          query: { page: 1, q: "", sortState: null },
+          status: { isPending: false },
+          refresh: vi.fn(),
+          setPage: vi.fn(),
+          setSearch: vi.fn(),
+          toggleSort: vi.fn(),
+        }}
+        columns={[
+          {
+            key: "status",
+            label: "상태",
+            sort: null,
+            cell: { type: "status", labels: { PAID: "결제 완료" } },
+          },
+        ]}
+        search={{ label: "검색" }}
+      />,
+    );
+
+    expect(screen.getByRole("cell", { name: "UNKNOWN" })).toBeVisible();
+  });
+
+  it("값이 없는 셀은 비워 둔다", () => {
     renderTable({
-      list: buildList({ items: [], q: "없는 이름" }),
-      isFiltered: true,
+      list: buildList({ items: [{ id: "1", name: undefined as never }] }),
     });
 
-    expect(screen.getByText("조건에 맞는 결과가 없습니다")).toBeVisible();
+    expect(screen.getAllByRole("cell")[0]).toBeEmptyDOMElement();
+  });
+
+  it("actions를 지정하면 관리 열과 행별 명령 버튼을 보여주고, 누르면 그 행의 id로 실행한다", async () => {
+    const action = vi.fn().mockResolvedValue({
+      success: true,
+      data: { message: "처리했습니다." },
+    });
+    const list = buildList();
+    renderTable({
+      list,
+      actions: {
+        idKey: "id",
+        commands: [{ key: "run", label: "실행", action }],
+      },
+    });
+
+    expect(screen.getByRole("columnheader", { name: "관리" })).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: "실행" }));
+
+    await waitFor(() => expect(list.mutate).toHaveBeenCalledOnce());
+    expect(action).toHaveBeenCalledExactlyOnceWith("1");
+  });
+
+  it("actions.label이 있으면 관리 열 제목으로 쓴다", () => {
+    renderTable({
+      actions: {
+        label: "작업",
+        idKey: "id",
+        commands: [{ key: "run", label: "실행", action: vi.fn() }],
+      },
+    });
+
+    expect(screen.getByRole("columnheader", { name: "작업" })).toBeVisible();
+  });
+
+  it("actions가 없거나 명령이 비어 있으면 관리 열을 만들지 않는다", () => {
+    const { unmount } = renderTable();
+    expect(screen.getAllByRole("columnheader")).toHaveLength(1);
+    unmount();
+
+    renderTable({ actions: { idKey: "id", commands: [] } });
+    expect(screen.getAllByRole("columnheader")).toHaveLength(1);
+  });
+
+  it("빈 목록 행은 관리 열까지 포함해 가로로 채운다", () => {
+    renderTable({
+      list: buildList({ items: [] }),
+      actions: {
+        idKey: "id",
+        commands: [{ key: "run", label: "실행", action: vi.fn() }],
+      },
+    });
+
+    expect(
+      screen.getByText("조건에 맞는 결과가 없습니다").closest("td"),
+    ).toHaveAttribute("colspan", "2");
   });
 });

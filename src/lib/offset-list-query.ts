@@ -1,4 +1,4 @@
-import type { SortState } from "./sort-cycle";
+import type { SortDirection, SortState } from "./sort-cycle";
 
 type OffsetListParamSpec = Record<string, readonly string[]>;
 
@@ -13,6 +13,7 @@ interface OffsetListQueryState<
   page: number;
   q: string;
   sortState: SortState<S>;
+  defaultSortDirection?: SortDirection;
   params: OffsetListParams<P>;
   namesToRemove: readonly string[];
 }
@@ -22,10 +23,14 @@ interface ParseOffsetListQueryOptions<
   P extends OffsetListParamSpec,
 > {
   sortKeys: readonly S[];
-  params: P;
+  params?: P;
 }
 
 type SearchParamsReader = Pick<URLSearchParams, "get" | "has">;
+
+const getSortKeys = <S extends string>(
+  columns: readonly { sort: S | null }[],
+): S[] => columns.flatMap(({ sort }) => (sort === null ? [] : [sort]));
 
 const getPage = (value: string | null): number => {
   const page = Number(value);
@@ -40,14 +45,23 @@ const getAllowedValue = <V extends string>(
   return allowedValues.find((allowed) => allowed === trimmedValue) ?? null;
 };
 
-const parseOffsetListQuery = <S extends string, P extends OffsetListParamSpec>(
+const parseOffsetListQuery = <
+  S extends string,
+  P extends OffsetListParamSpec = Record<never, never>,
+>(
   searchParams: SearchParamsReader,
   { sortKeys, params: paramSpec }: ParseOffsetListQueryOptions<S, P>,
 ): OffsetListQueryState<S, P> => {
   const page = getPage(searchParams.get("page"));
   const q = searchParams.get("q")?.trim() ?? "";
-  const sortKey = getAllowedValue(searchParams.get("sort"), sortKeys);
+  const rawSort = searchParams.get("sort");
+  const sortKey = getAllowedValue(rawSort, sortKeys);
   const directionValue = searchParams.get("direction");
+  const defaultSortDirection =
+    (rawSort === null || rawSort === "") &&
+    (directionValue === "asc" || directionValue === "desc")
+      ? directionValue
+      : undefined;
   const hasInvalidDirection =
     directionValue !== null &&
     directionValue !== "asc" &&
@@ -58,7 +72,7 @@ const parseOffsetListQuery = <S extends string, P extends OffsetListParamSpec>(
         direction: directionValue === "asc" ? "asc" : "desc",
       }
     : null;
-  const paramEntries = Object.entries(paramSpec);
+  const paramEntries = Object.entries(paramSpec ?? {});
   const params = Object.fromEntries(
     paramEntries.map(([name, allowedValues]) => [
       name,
@@ -71,30 +85,63 @@ const parseOffsetListQuery = <S extends string, P extends OffsetListParamSpec>(
       ? hasInvalidDirection
         ? ["direction"]
         : []
-      : ["sort", "direction"]),
+      : defaultSortDirection
+        ? ["sort"]
+        : ["sort", "direction"]),
     ...Object.keys(params).filter((name) => params[name] === null),
   ].filter((name) => searchParams.has(name));
 
-  return { page, q, sortState, params, namesToRemove };
+  return {
+    page,
+    q,
+    sortState,
+    ...(defaultSortDirection === undefined ? {} : { defaultSortDirection }),
+    params,
+    namesToRemove,
+  };
 };
 
-const buildOffsetListKey = <S extends string, P extends OffsetListParamSpec>(
+const buildOffsetListSearchParams = <
+  S extends string,
+  P extends OffsetListParamSpec,
+>(
   endpoint: string,
   state: OffsetListQueryState<S, P>,
-): string => {
+): URLSearchParams => {
+  const separator = endpoint.indexOf("?");
+  const endpointParams = new URLSearchParams(
+    separator === -1 ? "" : endpoint.slice(separator + 1),
+  );
   const keyParams = new URLSearchParams();
   keyParams.set("page", String(state.page));
   if (state.q) keyParams.set("q", state.q);
   if (state.sortState) {
     keyParams.set("sort", state.sortState.key);
     keyParams.set("direction", state.sortState.direction);
+  } else if (state.defaultSortDirection) {
+    keyParams.set("direction", state.defaultSortDirection);
   }
   Object.entries(state.params).forEach(([name, value]) => {
     if (value !== null) keyParams.set(name, value);
   });
 
-  return `${endpoint}?${keyParams.toString()}`;
+  endpointParams.forEach((value, name) => keyParams.set(name, value));
+  return keyParams;
 };
 
-export { buildOffsetListKey, parseOffsetListQuery };
+const buildOffsetListKey = <S extends string, P extends OffsetListParamSpec>(
+  endpoint: string,
+  state: OffsetListQueryState<S, P>,
+): string => {
+  const separator = endpoint.indexOf("?");
+  const pathname = separator === -1 ? endpoint : endpoint.slice(0, separator);
+  return `${pathname}?${buildOffsetListSearchParams(endpoint, state).toString()}`;
+};
+
+export {
+  buildOffsetListKey,
+  buildOffsetListSearchParams,
+  getSortKeys,
+  parseOffsetListQuery,
+};
 export type { OffsetListParams, OffsetListParamSpec };

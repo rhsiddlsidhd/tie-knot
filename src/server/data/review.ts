@@ -5,7 +5,6 @@ import type { OrderDocument } from "@/server/db/order";
 import { ReviewModel } from "@/server/db/review";
 import { OrderModel } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
-import { UserModel } from "@/server/db/user";
 import { dbConnect } from "@/server/db/connect";
 import {
   decodeCursor,
@@ -16,15 +15,24 @@ import {
 import { escapeRegExp } from "@/lib/escape-reg-exp";
 import { maskName } from "@/lib/mask-name";
 import { AppError } from "@/domain/error";
+import type { AdminReviewListRequest } from "@/domain/schemas/admin-review-list";
 import type {
   AdminReviewListPage,
-  AdminReviewSortKey,
   ReviewJson,
   ReviewListPage,
   ReviewSortType,
 } from "@/domain/review";
 import { ADMIN_REVIEW_SORT_KEYS, REVIEW_PAGE_SIZE } from "@/domain/review";
 import { getUser, requireAdmin, requireAuth } from "./auth";
+
+// 작성 시점 표시명(스냅샷)을 우선하고, 없으면 현재 이름을 마스킹해 쓴다.
+const resolveReviewAuthorName = ({
+  snapshot,
+  name,
+}: {
+  snapshot?: string | undefined;
+  name?: string | undefined;
+}) => snapshot || (name ? maskName(name) : "탈퇴한 회원");
 
 const REVIEW_SORT_SPEC: Record<ReviewSortType, Record<string, 1 | -1>> = {
   LATEST: { createdAt: -1, _id: -1 },
@@ -192,7 +200,10 @@ const getProductReviewsPageService = async ({
     items: reviews.map((review) =>
       toReviewJSON(
         { ...review, userId: review.userId?._id ?? "" },
-        review.userId ? maskName(review.userId.name) : "탈퇴한 회원",
+        resolveReviewAuthorName({
+          snapshot: review.authorName,
+          name: review.userId?.name,
+        }),
         viewerUserId,
       ),
     ),
@@ -242,10 +253,14 @@ const createReviewService = async ({
     );
   }
 
+  const author = await getUser({ id: userId });
+  const authorName = author?.name ? maskName(author.name) : undefined;
+
   const review = await ReviewModel.create({
     productId: order.product.productId,
     userId,
     orderId,
+    ...(authorName === undefined ? {} : { authorName }),
     rating,
     content,
     images,
@@ -269,8 +284,11 @@ const createReviewService = async ({
 
   await recomputeProductRating(review.productId);
 
-  const author = await getUser({ id: userId });
-  return toReviewJSON(review, maskName(author?.name ?? ""), userId);
+  return toReviewJSON(
+    review,
+    resolveReviewAuthorName({ snapshot: authorName }),
+    userId,
+  );
 };
 
 const createReviewForCurrentUserService = async (
@@ -334,8 +352,15 @@ const updateReviewService = async ({
     await recomputeProductRating(updated.productId);
   }
 
-  const author = await getUser({ id: userId });
-  return toReviewJSON(updated, maskName(author?.name ?? ""), userId);
+  const author = updated.authorName ? null : await getUser({ id: userId });
+  return toReviewJSON(
+    updated,
+    resolveReviewAuthorName({
+      snapshot: updated.authorName,
+      name: author?.name,
+    }),
+    userId,
+  );
 };
 
 const updateReviewForCurrentUserService = async (
@@ -413,24 +438,14 @@ type LeanAdminReview = Omit<ReviewDocument, "userId" | "productId"> & {
   productId: { title: string } | null;
 };
 
-interface AdminReviewsQuery {
-  q?: string;
-  rating?: number;
-  page?: number;
-  limit?: number;
-  sort?: AdminReviewSortKey;
-  direction?: "asc" | "desc";
-}
-
-const getAdminReviewsPageService = async ({
+const listAdminReviews = async ({
   q,
-  rating,
   page = 1,
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminReviewsQuery): Promise<AdminReviewListPage> => {
-  await dbConnect();
+}: AdminReviewListRequest): Promise<AdminReviewListPage> => {
+  await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -442,36 +457,21 @@ const getAdminReviewsPageService = async ({
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
 
+  await dbConnect();
+
   const filter: Record<string, unknown> = {};
-
-  if (rating) {
-    filter.rating = rating;
-  }
-
-  // 검색과 커서가 각자 최상위 $or를 쓰면 뒤에 쓴 쪽이 앞을 덮어써 한쪽이 조용히
-  // 무시된다 — 둘 다 $and 아래 독립 절로 넣어 함께 적용되게 한다.
-  const conditions: Record<string, unknown>[] = [];
 
   const term = q?.trim();
   if (term) {
-    // userId/productId가 ref라 리뷰 문서 자체엔 이메일·상품명이 없다 — 먼저
-    // User/Product에서 부분일치하는 id를 모은 뒤 $in으로 건다(2단계 역조회).
+    // 표시명 스냅샷과 상품명만 검색한다. 현재 계정 이름은 검색에 사용하지 않는다.
     const regex = { $regex: escapeRegExp(term), $options: "i" };
-    const [matchedUsers, matchedProducts] = await Promise.all([
-      UserModel.find({ email: regex }).select("_id").lean(),
-      ProductModel.find({ title: regex }).select("_id").lean(),
-    ]);
-
-    conditions.push({
-      $or: [
-        { userId: { $in: matchedUsers.map((u) => u._id) } },
-        { productId: { $in: matchedProducts.map((p) => p._id) } },
-      ],
-    });
-  }
-
-  if (conditions.length > 0) {
-    filter.$and = conditions;
+    const matchedProducts = await ProductModel.find({ title: regex })
+      .select("_id")
+      .lean();
+    filter.$or = [
+      { authorName: regex },
+      { productId: { $in: matchedProducts.map((product) => product._id) } },
+    ];
   }
 
   const sortDirection = direction === "asc" ? 1 : -1;
@@ -495,7 +495,10 @@ const getAdminReviewsPageService = async ({
     items: reviews.map((review) => ({
       id: review._id.toString(),
       productTitle: review.productId?.title ?? "삭제된 상품",
-      authorName: review.userId?.name ?? "탈퇴한 회원",
+      authorName: resolveReviewAuthorName({
+        snapshot: review.authorName,
+        name: review.userId?.name,
+      }),
       rating: review.rating,
       content: review.content,
       createdAt: review.createdAt,
@@ -516,5 +519,5 @@ export {
   deleteReviewService,
   deleteReviewForCurrentUserService,
   deleteReviewByAdminService,
-  getAdminReviewsPageService,
+  listAdminReviews,
 };

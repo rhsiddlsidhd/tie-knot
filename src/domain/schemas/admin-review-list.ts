@@ -1,27 +1,30 @@
 import * as z from "zod";
-import {
-  ADMIN_REVIEW_SORT_KEYS,
-  REVIEW_RATING_MAX,
-  REVIEW_RATING_MIN,
-} from "@/domain/review";
-import { emptyToUndefined, offsetListRequestSchema } from "./offset-list";
+import { ADMIN_REVIEW_SORT_KEYS } from "@/domain/review";
+import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { emptyToUndefined, offsetListQuerySchema } from "./offset-list";
 
-const adminReviewListRequestSchema = offsetListRequestSchema.extend({
+const adminReviewListRequestSchema = offsetListQuerySchema.extend({
   sort: z.preprocess(
     emptyToUndefined,
     z.enum(ADMIN_REVIEW_SORT_KEYS).optional(),
-  ),
-  rating: z.preprocess(
-    emptyToUndefined,
-    z.coerce
-      .number()
-      .int()
-      .min(REVIEW_RATING_MIN)
-      .max(REVIEW_RATING_MAX)
-      .optional(),
   ),
 });
 
 type AdminReviewListRequest = z.infer<typeof adminReviewListRequestSchema>;
 
-export { adminReviewListRequestSchema, type AdminReviewListRequest };
+const parseAdminReviewListQuery = (
+  searchParams: Pick<URLSearchParams, "get">,
+) =>
+  validateAndFlatten(adminReviewListRequestSchema, {
+    page: searchParams.get("page"),
+    limit: searchParams.get("limit"),
+    q: searchParams.get("q"),
+    sort: searchParams.get("sort"),
+    direction: searchParams.get("direction"),
+  });
+
+export {
+  adminReviewListRequestSchema,
+  parseAdminReviewListQuery,
+  type AdminReviewListRequest,
+};

@@ -20,6 +20,7 @@ interface FilterSelectProps<V extends string> {
   options: readonly FilterSelectOption<V>[];
   value: V | null;
   onValueChange: (value: V | null) => void;
+  disabled?: boolean;
 }
 
 const encodeOptionValue = (value: string) => `${OPTION_VALUE_PREFIX}${value}`;
@@ -30,8 +31,10 @@ const FilterSelect = <V extends string>({
   options,
   value,
   onValueChange,
+  disabled = false,
 }: FilterSelectProps<V>) => (
   <Select
+    disabled={disabled}
     value={value === null ? ALL_OPTION_VALUE : encodeOptionValue(value)}
     onValueChange={(nextValue) => {
       if (nextValue === ALL_OPTION_VALUE) {
@@ -49,11 +52,9 @@ const FilterSelect = <V extends string>({
       <SelectValue />
     </SelectTrigger>
     <SelectContent>
-      <SelectItem key={allOptionLabel} value={ALL_OPTION_VALUE}>
-        {allOptionLabel}
-      </SelectItem>
+      <SelectItem value={ALL_OPTION_VALUE}>{allOptionLabel}</SelectItem>
       {options.map((option) => (
-        <SelectItem key={option.label} value={encodeOptionValue(option.value)}>
+        <SelectItem key={option.value} value={encodeOptionValue(option.value)}>
           {option.label}
         </SelectItem>
       ))}

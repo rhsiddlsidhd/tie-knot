@@ -1,13 +1,11 @@
-import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
 import type { AdminReviewListPage } from "@/domain/review";
 import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
-import { adminReviewListRequestSchema } from "@/domain/schemas/admin-review-list";
-import { validateAndFlatten } from "@/lib/validate-and-flatten";
+import { parseAdminReviewListQuery } from "@/domain/schemas/admin-review-list";
 import { requireAdmin } from "@/server/data/auth";
-import { getAdminReviewsPageService } from "@/server/data/review";
+import { listAdminReviews } from "@/server/data/review";
 
 const GET = async (
   request: NextRequest,
@@ -15,20 +13,11 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(adminReviewListRequestSchema, {
-      page: searchParams.get("page"),
-      limit: searchParams.get("limit"),
-      q: searchParams.get("q"),
-      sort: searchParams.get("sort"),
-      direction: searchParams.get("direction"),
-      rating: searchParams.get("rating"),
-    });
+    const parsed = parseAdminReviewListQuery(searchParams);
     if (!parsed.success) {
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }
-    return routeSuccess(
-      await getAdminReviewsPageService(definedFields(parsed.data)),
-    );
+    return routeSuccess(await listAdminReviews(parsed.data));
   } catch (error) {
     return routeError(error);
   }

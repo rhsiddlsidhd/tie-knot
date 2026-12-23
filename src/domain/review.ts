@@ -34,7 +34,7 @@ interface ReviewJson {
 
 type ReviewListPage = CursorPage<ReviewJson>;
 
-// 어드민 리뷰 관리 목록 한 행 — 모더레이션 목적이라 작성자명은 마스킹하지 않는다.
+// 어드민 리뷰 관리 목록 한 행 — 탈퇴 후에도 리뷰 작성 당시 표시명을 유지한다.
 interface AdminReviewListItem {
   id: string;
   productTitle: string;
