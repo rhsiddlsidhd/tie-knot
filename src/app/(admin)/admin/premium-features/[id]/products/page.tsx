@@ -77,10 +77,11 @@ const FeatureProductsPage = async ({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title={`"${feature.label}" 연결 상품`}
+        title="연결 상품"
         description="체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다."
         links={links}
       />
+      <p className="font-medium">{`기능: ${feature.label}`}</p>
       <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
         endpoint={endpoint}
         initialList={featureProductBindingList}

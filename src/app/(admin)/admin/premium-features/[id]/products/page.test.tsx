@@ -258,12 +258,13 @@ describe("기능별 연결 상품 페이지", () => {
     expect(screen.getByText(testCase.message)).toBeInTheDocument();
   });
 
-  it("기능 이름이 들어간 제목·설명과 기능 수정 화면 이동 링크를 보여준다", async () => {
+  it("제목·설명과 기능 수정 화면 이동 링크를 보여주고, 기능 이름은 표 위에 표시한다", async () => {
     await renderPage();
 
     expect(
-      screen.getByRole("heading", { name: '"갤러리 확대 보기" 연결 상품' }),
+      screen.getByRole("heading", { name: "연결 상품" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("기능: 갤러리 확대 보기")).toBeVisible();
     expect(
       screen.getByText(
         "체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다.",
