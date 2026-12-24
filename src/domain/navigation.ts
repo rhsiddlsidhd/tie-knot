@@ -170,16 +170,10 @@ const adminNavigationLinks: NavigationItem[] = [
     order: 5,
   },
   {
-    id: "deleted-products",
-    label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.deletedProducts],
-    href: ROUTES.admin.deletedProducts,
-    order: 6,
-  },
-  {
     id: "settings",
     label: "설정",
     href: ROUTES.admin.settings,
-    order: 7,
+    order: 6,
   },
 ];
 
@@ -214,7 +208,7 @@ const NAVIGATION_BY_TYPE: Readonly<
   MY_PROFILE: { groups: [], links: authUserProfileNavigationLinks },
 };
 
-// 메뉴에 등록된 경로의 라벨이다. 브레드크럼과 목록 화면 제목이 같은 이름을 쓰도록 여기서 한 번 만든다.
+// 메뉴에 등록된 경로와 관리자 화면 제목의 라벨이다. 브레드크럼과 목록 화면 제목이 같은 이름을 쓰도록 여기서 한 번 만든다.
 const NAVIGATION_LABEL_BY_HREF: Readonly<Record<string, string>> =
   Object.values(NAVIGATION_BY_TYPE).reduce<Record<string, string>>(
     (labelByHref, section) => {
@@ -228,7 +222,7 @@ const NAVIGATION_LABEL_BY_HREF: Readonly<Record<string, string>> =
       });
       return labelByHref;
     },
-    {},
+    { ...ADMIN_PAGE_TITLE_BY_HREF },
   );
 
 const ADMIN_NAVIGATION_ITEMS: NavigationItem[] = [
