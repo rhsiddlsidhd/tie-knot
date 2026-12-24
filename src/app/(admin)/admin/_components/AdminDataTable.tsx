@@ -156,31 +156,27 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
     params: toParamSpec(filters),
   };
   const key = useOffsetListKey({ endpoint, ...queryOptions });
+  const defaultKey = buildOffsetListKey(
+    endpoint,
+    parseOffsetListQuery(new URLSearchParams(), queryOptions),
+  );
   // 검색어·필터·정렬·페이지를 모두 지워 조건 없는 목록으로 돌아간다.
   const resetQuery = () =>
     startTransition(() => window.history.replaceState(null, "", pathname));
   const headings = columns.map((column) => column.label);
   if (actions?.length) headings.push("관리");
 
-  const table = (
-    <ListErrorBoundary
-      resetKey={key}
-      onRetry={() => void mutate(key, undefined, { revalidate: false })}
-      onReset={searchParams.toString() ? resetQuery : undefined}
-    >
-      <Suspense fallback={<DataTableSkeleton headings={headings} />}>
-        <AdminDataTableContent<T, S> {...props} />
-      </Suspense>
-    </ListErrorBoundary>
-  );
-
-  const defaultKey = buildOffsetListKey(
-    endpoint,
-    parseOffsetListQuery(new URLSearchParams(), queryOptions),
-  );
   return (
     <SWRConfig value={{ fallback: { [defaultKey]: initialList } }}>
-      {table}
+      <ListErrorBoundary
+        resetKey={key}
+        onRetry={() => void mutate(key, undefined, { revalidate: false })}
+        onReset={searchParams.toString() ? resetQuery : undefined}
+      >
+        <Suspense fallback={<DataTableSkeleton headings={headings} />}>
+          <AdminDataTableContent<T, S> {...props} />
+        </Suspense>
+      </ListErrorBoundary>
     </SWRConfig>
   );
 };
