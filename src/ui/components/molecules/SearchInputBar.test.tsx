@@ -232,4 +232,21 @@ describe("SearchInputBar", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onSearch).toHaveBeenCalledExactlyOnceWith("카드");
   });
+
+  it("maxLength를 넘는 입력은 잘라서 받는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <SearchInputBar
+        query=""
+        label="상품 검색"
+        onSearch={vi.fn()}
+        maxLength={5}
+      />,
+    );
+    const input = screen.getByRole("searchbox", { name: "상품 검색" });
+
+    await user.type(input, "abcdef");
+
+    expect(input).toHaveValue("abcde");
+  });
 });

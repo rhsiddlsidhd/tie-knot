@@ -28,7 +28,7 @@ import type { CheckoutItem } from "@/domain/checkout";
 import { ProductLikeBadge } from "./ProductLikeBadge";
 import { ProductOptions } from "./ProductOptions";
 import { REVIEW_RATING_MAX } from "@/domain/review";
-import { RatingStars } from "@/ui/components/organisms/RatingStars";
+import { RatingStars } from "@/ui/components/molecules/RatingStars";
 const ProductSummary = ({
   product,
   options,
@@ -108,8 +108,9 @@ const ProductSummary = ({
 
               <div className="grid grid-cols-2 gap-2">
                 <ProductLikeBadge
-                  productLikes={product.likes}
-                  productId={product._id}
+                  productId={product.id}
+                  isLiked={product.isLiked}
+                  likesCount={product.likesCount}
                 />
                 <Badge variant="outline" className="aspect-square">
                   <Share2 />

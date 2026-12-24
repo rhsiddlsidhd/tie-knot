@@ -18,7 +18,7 @@ const ProductGrid = ({ data, onReset }: ProductGridProps) => {
     return (
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {data.map((item) => (
-          <ProductCard key={item._id} product={item} />
+          <ProductCard key={item.id} product={item} />
         ))}
       </section>
     );

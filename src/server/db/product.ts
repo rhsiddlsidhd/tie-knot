@@ -173,7 +173,7 @@ const productDocumentSchema = new Schema<ProductDocument>(
   },
 );
 
-// 공개 상품 목록 cursor 페이징(getPublicProductsPageService) 전용 — equality 필드
+// 공개 상품 목록 cursor 페이징(listPublicProducts) 전용 — equality 필드
 // (deletedAt/status/category)를 앞에, 정렬 필드(isFeatured/priority/createdAt/_id)를
 // 뒤에 두는 순서를 따른다(mongoose 공식 문서 compound index 가이드). subCategory는
 // 쿼리에 있을 때만 equality로 쓰여 아래 index만으로는 커버되지 않아, subCategory
@@ -199,8 +199,8 @@ productDocumentSchema.index({
   _id: -1,
 });
 
-// 관리자 상품 목록 cursor 페이징(getAdminProductsPageService) 전용 — active(deletedAt:null)
-// /trash(deletedAt:{$ne:null}) 두 view 모두 deletedAt이 leading field라 index 하나로
+// 관리자 상품 목록 cursor 페이징(listAdminProducts) 전용 — active(deletedAt:null)
+// /deleted(deletedAt:{$ne:null}) 두 view 모두 deletedAt이 leading field라 index 하나로
 // 커버된다(order.ts/user.ts와 동일하게 admin cursor 정렬을 인덱스로 전부
 // 커버하는 패턴).
 productDocumentSchema.index({ deletedAt: 1, createdAt: -1, _id: -1 });
@@ -228,7 +228,7 @@ productDocumentSchema.index({
   _id: -1,
 });
 
-// 기능-상품 연결 목록(getFeatureProductBindingsPageService)의 attached 필터 전용.
+// 기능-상품 연결 목록(listAdminFeatureProductBindings)의 attached 필터 전용.
 // featureIds가 multikey라 같은 index에 array 필드는 이것 하나까지만 둘 수 있다
 // (MongoDB 제약) — isPremium/deletedAt은 scalar라 함께 둬도 문제없다.
 productDocumentSchema.index({
@@ -239,7 +239,7 @@ productDocumentSchema.index({
   _id: -1,
 });
 
-// Home 인기 상품 섹션(getPopularProductsService) 전용 — deletedAt/status는 equality,
+// Home 인기 상품 섹션(listPopularProducts) 전용 — deletedAt/status는 equality,
 // likesCount는 $gt 필터와 정렬을 겸하고, 나머지는 정렬 전용 필드다(위 공개 목록
 // index들과 동일하게 equality → range/sort → 나머지 sort 순서를 따른다).
 productDocumentSchema.index({

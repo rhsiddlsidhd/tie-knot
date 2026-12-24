@@ -39,7 +39,7 @@ const PUBLIC_KEY = "public-key-1";
 const page1: GuestbookListResponse = {
   items: [
     {
-      _id: "entry-1",
+      id: "entry-1",
       author: "김철수",
       message: "결혼 축하합니다",
       isPrivate: false,

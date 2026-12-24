@@ -6,7 +6,7 @@ import { ReviewsSection } from "./ReviewsSection";
 const buildReviews = (overrides?: Partial<ReviewListPage>): ReviewListPage => ({
   items: [
     {
-      _id: "review-1",
+      id: "review-1",
       productId: "product-1",
       authorName: "김*준",
       rating: 5,

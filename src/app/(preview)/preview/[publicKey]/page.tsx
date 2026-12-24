@@ -1,5 +1,5 @@
 import { isMobileInvitationExpired } from "@/domain/mobile-invitation";
-import { getPublishedMobileInvitationByPublicKey } from "@/server/data/mobile-invitation";
+import { findPublishedMobileInvitationByPublicKey } from "@/server/data/mobile-invitation";
 import { MobileInvitation } from "../../../_components/MobileInvitation";
 import { MobileInvitationNotice } from "./_components/MobileInvitationNotice";
 
@@ -11,7 +11,7 @@ export default async function Page({
   params: Promise<{ publicKey: string }>;
 }) {
   const { publicKey } = await params;
-  const invitation = await getPublishedMobileInvitationByPublicKey(publicKey);
+  const invitation = await findPublishedMobileInvitationByPublicKey(publicKey);
 
   if (!invitation || invitation.status === "draft") {
     return (

@@ -1,9 +1,10 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
-import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
-import { createGuestbookWithPasswordService } from "@/server/data/guestbook";
+import { safeParseGuestbookFormData } from "@/domain/schemas/guestbook";
+import { createGuestbookEntry } from "@/server/data/guestbook";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
@@ -12,20 +13,17 @@ const createGuestbookAction = async (
   _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string }>> => {
-  const parsed = parseGuestbookFormData(formData);
+  const parsed = safeParseGuestbookFormData(formData);
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
-    await createGuestbookWithPasswordService(parsed.data);
+    await createGuestbookEntry(parsed.data);
 
     revalidatePath(ROUTES.preview.detail(parsed.data.publicKey));
 

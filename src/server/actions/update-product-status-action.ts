@@ -1,8 +1,9 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
-import { updateProductStatusAsAdminService } from "@/server/data/product";
+import { updateProductStatus } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 import { editableProductStatusSchema } from "@/domain/schemas/product";
@@ -15,20 +16,13 @@ const updateProductStatusAction = async (
 ): Promise<ApiResponse<{ message: string }>> => {
   const parsedStatus = editableProductStatusSchema.safeParse(status);
   if (!parsedStatus.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "변경할 수 없는 상품 상태입니다.",
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "변경할 수 없는 상품 상태입니다."),
+    );
   }
 
   try {
-    const updated = await updateProductStatusAsAdminService(
-      productId,
-      parsedStatus.data,
-    );
+    const updated = await updateProductStatus(productId, parsedStatus.data);
 
     revalidatePath(ROUTES.admin.products.root);
     revalidatePath(ROUTES.products.root);

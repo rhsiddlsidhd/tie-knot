@@ -34,7 +34,7 @@ interface UserFilter {
   _id?: mongoose.Types.ObjectId;
 }
 
-const getUser = async (query: UserQuery): Promise<LeanUser | null> => {
+const findUser = async (query: UserQuery): Promise<LeanUser | null> => {
   await dbConnect();
 
   const filter: UserFilter = { deletedAt: null };
@@ -67,11 +67,11 @@ const getAuth = async (): Promise<AuthResult> => {
   }
   if (!payload.id) return null;
 
-  // getUser 실패(DB 커넥션/타임아웃 등 인프라 예외)는 "미로그인"과 다르다 — 여기서
+  // findUser 실패(DB 커넥션/타임아웃 등 인프라 예외)는 "미로그인"과 다르다 — 여기서
   // null로 삼키면 DB 장애가 로그아웃 상태로 오분류돼 유효 세션 유저가 튕기고
   // 장애 자체도 로그에 안 잡힌다. AppError(INTERNAL)로 던져 상위(requireAuth/
   // verifySession 등)가 실제 예외로 다루게 한다.
-  const user = await getUser({ id: payload.id }).catch((err) => {
+  const user = await findUser({ id: payload.id }).catch((err) => {
     throw new AppError(
       "INTERNAL",
       err instanceof Error ? err.message : "세션 확인에 실패했습니다.",
@@ -104,15 +104,15 @@ const requireAdmin = async (): Promise<AuthSession> => {
  * 로그아웃 처리를 위해 서버의 인증 토큰 쿠키를 삭제합니다.
  */
 
-const logoutService = async () => {
+const logout = async () => {
   await deleteCookie("token");
 };
 
-const clearUserEmailCookieService = async () => {
+const clearUserEmailCookie = async () => {
   await deleteCookie("userEmail");
 };
 
-const loginUserService = async ({
+const loginUser = async ({
   email,
   password,
   remember,
@@ -121,7 +121,7 @@ const loginUserService = async ({
   password: string;
   remember: boolean;
 }): Promise<AuthSession> => {
-  const user = await getUser({ email });
+  const user = await findUser({ email });
   if (!user || !(await comparePasswords(password, user.password))) {
     throw new AppError(
       "UNAUTHENTICATED",
@@ -160,13 +160,13 @@ const verifySession = cache(
 );
 
 export {
-  getUser,
+  findUser,
   getAuth,
   requireAuth,
   requireAdmin,
-  logoutService,
-  clearUserEmailCookieService,
-  loginUserService,
+  logout,
+  clearUserEmailCookie,
+  loginUser,
   verifySession,
   type LeanUser,
   type AuthResult,

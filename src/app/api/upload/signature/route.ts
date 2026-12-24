@@ -1,12 +1,10 @@
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
 import { routeSuccess, routeError } from "@/server/http/response";
-import { createUploadSignatureForCurrentUser } from "@/server/data/upload";
+import { createUploadSignature } from "@/server/data/upload";
 import { AppError } from "@/domain/error";
 
-type UploadSignature = Awaited<
-  ReturnType<typeof createUploadSignatureForCurrentUser>
->;
+type UploadSignature = Awaited<ReturnType<typeof createUploadSignature>>;
 
 interface UploadSignatureRequestBody {
   folder?: string;
@@ -42,9 +40,7 @@ const POST = async (
         ? paramsToSign.folder
         : undefined);
 
-    return routeSuccess(
-      await createUploadSignatureForCurrentUser(folder, paramsToSign),
-    );
+    return routeSuccess(await createUploadSignature(folder, paramsToSign));
   } catch (error) {
     return routeError(error);
   }

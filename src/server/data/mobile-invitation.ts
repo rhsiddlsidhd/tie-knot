@@ -3,7 +3,10 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import { unstable_cache } from "next/cache";
-import type { MobileInvitationContent } from "@/domain/mobile-invitation";
+import type {
+  MobileInvitationContent,
+  MobileInvitationEditor,
+} from "@/domain/mobile-invitation";
 import type { MobileInvitationTheme } from "@/domain/theme";
 import { AppError } from "@/domain/error";
 import type { MobileInvitationContentInput } from "@/domain/schemas/mobile-invitation-content";
@@ -13,7 +16,7 @@ import { OrderModel } from "@/server/db/order";
 import { dbConnect } from "@/server/db/connect";
 import { requireAuth } from "./auth";
 import { isValidSubwayStationName } from "./subway";
-import { getProductService } from "./product";
+import { findProduct } from "./product";
 
 const mobileInvitationCacheTag = (publicKey: string) =>
   `mobile-invitation:${publicKey}`;
@@ -83,18 +86,18 @@ const requireOwnedEligibleOrder = async (orderId: string, userId: string) => {
   return order;
 };
 
-const saveMobileInvitationForOrder = async (
+const saveMobileInvitation = async (
   orderId: string,
-  userId: string,
   data: MobileInvitationContentInput,
-): Promise<MobileInvitationDocument> => {
+): Promise<{ publicKey: string }> => {
+  const { userId } = await requireAuth();
   await dbConnect();
   if (
     data.subwayStation &&
     !(await isValidSubwayStationName(data.subwayStation))
   ) {
     throw new AppError("VALIDATION", "존재하지 않는 지하철역입니다.", {
-      subwayStation: ["존재하지 않는 지하철역입니다."],
+      errors: { subwayStation: ["존재하지 않는 지하철역입니다."] },
     });
   }
   const order = await requireOwnedEligibleOrder(orderId, userId);
@@ -105,7 +108,7 @@ const saveMobileInvitationForOrder = async (
   };
   // 상품 theme을 저장 시점에 스냅샷한다 — 관리자가 나중에 상품 theme을 바꿔도
   // 이미 저장된 청첩장은 다시 저장하기 전까지 조용히 안 바뀐다.
-  const product = await getProductService(order.product.productId.toString());
+  const product = await findProduct(order.product.productId.toString());
   const theme: MobileInvitationTheme = product?.theme ?? "default";
   try {
     const existing = await MobileInvitationModel.findOne({
@@ -119,7 +122,7 @@ const saveMobileInvitationForOrder = async (
         productId: ids.productId,
       });
       await existing.save();
-      return existing.toObject();
+      return { publicKey: existing.publicKey };
     }
     const created = await MobileInvitationModel.create({
       ...ids,
@@ -127,37 +130,36 @@ const saveMobileInvitationForOrder = async (
       publicKey: createPublicKey(),
       status: "draft",
     });
-    return created.toObject();
+    return { publicKey: created.publicKey };
   } catch (error) {
     throw toInternalError(error, "청첩장 저장에 실패했습니다.");
   }
 };
 
-const saveMobileInvitationForCurrentUser = async (
-  orderId: string,
-  data: MobileInvitationContentInput,
-): Promise<MobileInvitationDocument> => {
-  const { userId } = await requireAuth();
-  return saveMobileInvitationForOrder(orderId, userId, data);
-};
-
-const getOwnedMobileInvitationByOrder = async (
+const findOwnedMobileInvitationByOrder = async (
   orderId: string,
   userId: string,
-): Promise<MobileInvitationDocument | null> => {
+): Promise<MobileInvitationEditor | null> => {
   await dbConnect();
-  await requireOwnedEligibleOrder(orderId, userId);
-  if (!mongoose.isObjectIdOrHexString(orderId)) return null;
-  return MobileInvitationModel.findOne({
-    orderId: new mongoose.Types.ObjectId(orderId),
+  const order = await requireOwnedEligibleOrder(orderId, userId);
+  const invitation = await MobileInvitationModel.findOne({
+    orderId: order._id,
   }).lean();
+  if (!invitation) return null;
+  return {
+    ...toContent(invitation),
+    publicKey: invitation.publicKey,
+    status: invitation.status,
+  };
 };
 
-const getOwnedMobileInvitationPreviewByOrder = async (
+const findOwnedMobileInvitationPreviewByOrder = async (
   orderId: string,
   userId: string,
 ): Promise<{
-  invitation: MobileInvitationDocument;
+  content: MobileInvitationContent;
+  publicKey: string;
+  productId: string;
   features: string[];
 } | null> => {
   await dbConnect();
@@ -167,12 +169,14 @@ const getOwnedMobileInvitationPreviewByOrder = async (
   }).lean();
   if (!invitation) return null;
   return {
-    invitation,
+    content: toContent(invitation),
+    publicKey: invitation.publicKey,
+    productId: invitation.productId.toString(),
     features: order.product.selectedFeatures.map((feature) => feature.code),
   };
 };
 
-const findPublishedMobileInvitationByPublicKey = async (
+const queryPublishedMobileInvitation = async (
   publicKey: string,
 ): Promise<
   | { status: "draft" }
@@ -200,14 +204,14 @@ const findPublishedMobileInvitationByPublicKey = async (
   };
 };
 
-const getPublishedMobileInvitationByPublicKey = async (publicKey: string) =>
+const findPublishedMobileInvitationByPublicKey = async (publicKey: string) =>
   unstable_cache(
-    () => findPublishedMobileInvitationByPublicKey(publicKey),
+    () => queryPublishedMobileInvitation(publicKey),
     ["published-invitation", publicKey],
     { tags: [mobileInvitationCacheTag(publicKey)], revalidate: 300 },
   )();
 
-const setMobileInvitationStatusForCurrentUser = async (
+const updateMobileInvitationStatus = async (
   orderId: string,
   status: "draft" | "published",
 ): Promise<{ publicKey: string; status: "draft" | "published" }> => {
@@ -246,10 +250,9 @@ const setMobileInvitationStatusForCurrentUser = async (
 
 export {
   mobileInvitationCacheTag,
-  saveMobileInvitationForOrder,
-  saveMobileInvitationForCurrentUser,
-  getOwnedMobileInvitationByOrder,
-  getOwnedMobileInvitationPreviewByOrder,
-  getPublishedMobileInvitationByPublicKey,
-  setMobileInvitationStatusForCurrentUser,
+  saveMobileInvitation,
+  findOwnedMobileInvitationByOrder,
+  findOwnedMobileInvitationPreviewByOrder,
+  findPublishedMobileInvitationByPublicKey,
+  updateMobileInvitationStatus,
 };

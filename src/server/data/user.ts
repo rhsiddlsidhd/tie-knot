@@ -2,15 +2,12 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type mongoose from "mongoose";
 import type { Types } from "mongoose";
-import type {
-  AdminUserListPage,
-  AdminUserSortKey,
-  AdminUserStatusFilter,
-  UserRole,
-} from "@/domain/user";
+import type { AdminUserList, UserRole } from "@/domain/user";
+import type { AdminUserListQuery } from "@/domain/schemas/admin-user-list";
 import { AppError } from "@/domain/error";
 import { DEFAULT_PAGE_SIZE, isValidPageLimit } from "@/domain/cursor";
-import { ADMIN_USER_SORT_KEYS, USER_ROLES } from "@/domain/user";
+import { ADMIN_USER_SORT_KEYS, USER_ROLES, USER_STATUSES } from "@/domain/user";
+import { requireAdmin } from "@/server/data/auth";
 import type { BaseUser, UserDocument } from "@/server/db/user";
 import { UserModel } from "@/server/db/user";
 import { dbConnect } from "@/server/db/connect";
@@ -53,40 +50,7 @@ const getUserEmail = async ({
   return user.email;
 };
 
-// 유저 ID로 유저 찾기
-const getUserById = async (id: string): Promise<UserDocument> => {
-  await dbConnect();
-  const user = await UserModel.findById(id).lean<UserDocument>();
-  if (!user) throw new AppError("NOT_FOUND", "유저를 찾을 수가 없습니다.");
-  return user;
-};
-
-// 비밀번호 변경 함수
-const changePassword = async (
-  email: string,
-  newPassword: string,
-): Promise<boolean> => {
-  await dbConnect();
-
-  // 새 비밀번호 해싱
-  const hashedNewPassword = await hashPassword(newPassword);
-
-  // 비밀번호 업데이트
-  const userBeforeUpdate = await UserModel.findOneAndUpdate(
-    { email, deletedAt: null },
-    { password: hashedNewPassword },
-    { runValidators: true },
-  ).catch((err) => {
-    throw new AppError(
-      "INTERNAL",
-      err instanceof Error ? err.message : "비밀번호 변경에 실패했습니다.",
-    );
-  });
-
-  return !!userBeforeUpdate;
-};
-
-const signupUserService = async ({
+const signupUser = async ({
   email,
   name,
   phone,
@@ -127,7 +91,7 @@ const consumePasswordResetToken = async ({
   return !!updated;
 };
 
-const requestPasswordResetService = async (email: string): Promise<void> => {
+const requestPasswordReset = async (email: string): Promise<void> => {
   if (!(await checkEmailDuplicate(email))) {
     throw new AppError("VALIDATION", "등록되지 않은 이메일입니다.");
   }
@@ -163,7 +127,7 @@ const requestPasswordResetService = async (email: string): Promise<void> => {
   await sendEmail({ email, path });
 };
 
-const resetUserPasswordService = async ({
+const resetUserPassword = async ({
   token,
   password,
 }: {
@@ -192,16 +156,6 @@ const resetUserPasswordService = async ({
   await deleteCookie("userEmail");
 };
 
-interface AdminUserListQuery {
-  q?: string;
-  role?: UserRole;
-  status?: AdminUserStatusFilter;
-  page?: number;
-  limit?: number;
-  sort?: AdminUserSortKey;
-  direction?: "asc" | "desc";
-}
-
 interface AdminUserListRow {
   _id: Types.ObjectId;
   name: string;
@@ -216,7 +170,7 @@ interface AdminUserListRow {
  * 대상으로 한다(deletedAt으로 걸러내지 않는다). 비밀번호·전화번호·인증 관련 필드는
  * select 단계에서부터 제외한다. 검색(q)은 이름/이메일 부분일치를 쓴다.
  */
-const getAdminUsersPageService = async ({
+const listAdminUsers = async ({
   q,
   role,
   status,
@@ -224,8 +178,8 @@ const getAdminUsersPageService = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminUserListQuery): Promise<AdminUserListPage> => {
-  await dbConnect();
+}: AdminUserListQuery): Promise<AdminUserList> => {
+  await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -233,12 +187,17 @@ const getAdminUsersPageService = async ({
   if (role && !USER_ROLES.includes(role)) {
     throw new AppError("VALIDATION", "잘못된 사용자 역할입니다.");
   }
+  if (status && !USER_STATUSES.includes(status)) {
+    throw new AppError("VALIDATION", "잘못된 계정 상태입니다.");
+  }
   if (!ADMIN_USER_SORT_KEYS.includes(sort)) {
     throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
   if (direction !== "asc" && direction !== "desc") {
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
+
+  await dbConnect();
 
   const filter: mongoose.FilterQuery<UserDocument> = {};
 
@@ -290,7 +249,7 @@ const getAdminUsersPageService = async ({
       email: user.email,
       createdAt: user.createdAt,
       role: user.role,
-      deletedAt: user.deletedAt,
+      status: user.deletedAt ? "withdrawn" : "active",
     })),
     total,
     page,
@@ -300,13 +259,9 @@ const getAdminUsersPageService = async ({
 };
 
 export {
-  createUser,
-  checkEmailDuplicate,
   getUserEmail,
-  getUserById,
-  changePassword,
-  signupUserService,
-  requestPasswordResetService,
-  resetUserPasswordService,
-  getAdminUsersPageService,
+  signupUser,
+  requestPasswordReset,
+  resetUserPassword,
+  listAdminUsers,
 };

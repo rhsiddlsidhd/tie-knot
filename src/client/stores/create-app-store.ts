@@ -5,22 +5,17 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { CheckoutItem } from "@/domain/checkout";
 import { createOrderSlice, type OrderSlice } from "./slices/create-order-slice";
 import {
-  createAdminModalSlice,
-  type AdminModalSlice,
-} from "./slices/create-admin-modal-slice";
-import {
   createGuestbookModalSlice,
   type GuestbookModalSlice,
 } from "./slices/create-guestbook-modal-slice";
 
-type AppStore = OrderSlice & AdminModalSlice & GuestbookModalSlice;
+type AppStore = OrderSlice & GuestbookModalSlice;
 
 const createAppStore = () =>
   createStore<AppStore>()(
     persist(
       (...a) => ({
         ...createOrderSlice(...a),
-        ...createAdminModalSlice(...a),
         ...createGuestbookModalSlice(...a),
       }),
       {

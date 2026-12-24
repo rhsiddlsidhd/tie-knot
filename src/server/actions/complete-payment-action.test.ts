@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { completePaymentAction } from "./complete-payment-action";
 
 vi.mock("@/server/data/payment", () => ({
-  completePaymentService: vi.fn().mockResolvedValue("PAID"),
+  completePayment: vi.fn().mockResolvedValue("PAID"),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 

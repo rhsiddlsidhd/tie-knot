@@ -45,7 +45,7 @@ describe("ProductSearch", () => {
   it("ERROR: 서버가 준 메시지를 그대로 렌더한다", () => {
     useProductSearchMock.mockReturnValue({
       products: undefined,
-      error: { category: "INTERNAL", message: "서버 오류가 발생했습니다." },
+      error: { status: 500, message: "서버 오류가 발생했습니다." },
       isLoading: false,
       isValidating: false,
       isIdle: false,
@@ -88,7 +88,7 @@ describe("ProductSearch", () => {
 
   it("SUCCESS: 결과가 있으면 ProductGrid를 렌더한다", () => {
     useProductSearchMock.mockReturnValue({
-      products: [{ _id: "1", price: 10000 }],
+      products: [{ id: "1", price: 10000 }],
       error: undefined,
       isLoading: false,
       isValidating: false,

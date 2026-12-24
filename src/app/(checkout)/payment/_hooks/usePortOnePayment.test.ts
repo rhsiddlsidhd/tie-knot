@@ -124,7 +124,7 @@ describe("usePortOnePayment", () => {
     requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
     vi.mocked(completePaymentAction).mockResolvedValue({
       success: false,
-      error: { category: "VALIDATION", message: "결제 검증에 실패했습니다." },
+      error: { status: 400, message: "결제 검증에 실패했습니다." },
     });
 
     const onSuccess = vi.fn();

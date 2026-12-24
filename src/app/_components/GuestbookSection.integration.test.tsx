@@ -39,7 +39,7 @@ const renderGuestbookSection = () =>
 const page1: GuestbookListResponse = {
   items: [
     {
-      _id: "entry-1",
+      id: "entry-1",
       author: "1페이지-작성자",
       message: "1페이지 메시지",
       isPrivate: false,
@@ -52,7 +52,7 @@ const page1: GuestbookListResponse = {
 const page2: GuestbookListResponse = {
   items: [
     {
-      _id: "entry-2",
+      id: "entry-2",
       author: "2페이지-작성자",
       message: "2페이지 메시지",
       isPrivate: false,

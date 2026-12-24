@@ -1,7 +1,7 @@
 import "server-only";
 import type { Types, Model } from "mongoose";
 import mongoose, { Schema } from "mongoose";
-import type { UserRole } from "@/domain/user";
+import { USER_ROLES, type UserRole } from "@/domain/user";
 
 interface BaseUser {
   email: string;
@@ -27,7 +27,7 @@ const userDocumentSchema = new Schema<UserDocument>(
     name: { type: String, required: true },
     phone: { type: String, required: true },
     password: { type: String, required: true },
-    role: { type: String, enum: ["USER", "ADMIN"], default: "USER" },
+    role: { type: String, enum: USER_ROLES, default: "USER" },
     deletedAt: { type: Date, default: null },
     passwordResetTokenId: { type: String, default: null },
     lastPasswordResetRequestedAt: { type: Date, default: null },
@@ -35,7 +35,7 @@ const userDocumentSchema = new Schema<UserDocument>(
   { timestamps: true },
 );
 
-// 관리자 전역 사용자 목록(전체) 전용 — getAdminUsersPageService의
+// 관리자 전역 사용자 목록(전체) 전용 — listAdminUsers의
 // (createdAt desc, _id desc) 정렬을 인덱스로 전부 커버한다. 이전엔 이 조회를
 // 지원하는 인덱스가 전혀 없어 COLLSCAN + blocking in-memory SORT로 떨어졌다.
 userDocumentSchema.index({ createdAt: -1, _id: -1 });

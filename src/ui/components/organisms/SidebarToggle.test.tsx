@@ -22,6 +22,19 @@ describe("SidebarToggle", () => {
     );
   });
 
+  it("메뉴에 없는 휴지통 경로도 화면 제목으로 breadcrumb을 표시한다", () => {
+    render(
+      <SidebarProvider isMobile={false}>
+        <SidebarToggle pathname="/admin/deleted-products" />
+      </SidebarProvider>,
+    );
+
+    expect(screen.getByRole("link", { name: "휴지통" })).toHaveAttribute(
+      "href",
+      "/admin/deleted-products",
+    );
+  });
+
   it("admin처럼 숨김 대상 segment는 breadcrumb에 표시하지 않는다", () => {
     render(
       <SidebarProvider isMobile={false}>

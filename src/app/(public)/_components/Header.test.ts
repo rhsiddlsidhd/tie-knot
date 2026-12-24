@@ -3,8 +3,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { AvailableSubCategory } from "@/domain/product-category";
 
-const { getAvailableSubCategoriesServiceMock } = vi.hoisted(() => ({
-  getAvailableSubCategoriesServiceMock: vi.fn(),
+const { listAvailableSubCategoriesMock } = vi.hoisted(() => ({
+  listAvailableSubCategoriesMock: vi.fn(),
 }));
 
 vi.mock("@/client/hooks/useAuth", () => ({
@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/server/data/product", () => ({
-  getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
+  listAvailableSubCategories: listAvailableSubCategoriesMock,
 }));
 
 import { Header } from "./Header";
@@ -29,7 +29,7 @@ const renderHeader = async () => render(await Header());
 describe("Header", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    getAvailableSubCategoriesServiceMock.mockResolvedValue(guestbookOnlyBook);
+    listAvailableSubCategoriesMock.mockResolvedValue(guestbookOnlyBook);
   });
 
   it("로고는 홈으로 이동하는 링크다", async () => {
@@ -105,9 +105,7 @@ describe("Header", () => {
   });
 
   it("서브카테고리 조회가 실패하면 정적 카테고리 목록으로 폴백한다", async () => {
-    getAvailableSubCategoriesServiceMock.mockRejectedValue(
-      new Error("db down"),
-    );
+    listAvailableSubCategoriesMock.mockRejectedValue(new Error("db down"));
     const user = userEvent.setup();
     await renderHeader();
 

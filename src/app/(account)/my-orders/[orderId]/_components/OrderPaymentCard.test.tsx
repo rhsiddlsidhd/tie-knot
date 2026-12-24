@@ -5,7 +5,7 @@ import type { PayStatus } from "@/domain/payment";
 import { OrderPaymentCard } from "./OrderPaymentCard";
 
 const order: OrderDetail["order"] = {
-  _id: "order-1",
+  id: "order-1",
   merchantUid: "merchant-1",
   userId: "user-1",
   buyerName: "홍길동",

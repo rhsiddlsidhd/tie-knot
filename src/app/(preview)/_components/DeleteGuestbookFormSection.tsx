@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { deleteGuestbookAction } from "@/server/actions/delete-guestbook-action";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
-import { parseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
-import { hasFieldErrors } from "@/domain/error";
+import { safeParseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
+import { AppError, hasFieldErrors, toErrorPayload } from "@/domain/error";
 import { useGuestbookDemo } from "@/client/context/guestbook-demo/useGuestbookDemo";
 import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
 import { DeleteGuestbookForm } from "./DeleteGuestbookForm";
@@ -42,21 +42,21 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   const [{ entries }, dispatchDemo] = useGuestbookDemo();
 
   // 데모 페이지에서는 실제 deleteGuestbookAction Server Action/DB를 호출하지 않는다 —
-  // 실제 Action과 같은 파싱+검증(parseDeleteGuestbookFormData)을 거친 뒤 Context가
+  // 실제 Action과 같은 파싱+검증(safeParseDeleteGuestbookFormData)을 거친 뒤 Context가
   // 들고 있는 해당 항목의 비밀번호를 직접 대조해 제거한다.
   const deleteDemoGuestbook = async (
     _prev: unknown,
     formData: FormData,
   ): Promise<ApiResponse<{ message: string }>> => {
-    const parsed = parseDeleteGuestbookFormData(formData);
+    const parsed = safeParseDeleteGuestbookFormData(formData);
     if (!parsed.success) {
       return {
         success: false,
-        error: {
-          category: "VALIDATION",
-          message: "비밀번호 또는 게시글 ID 형식이 올바르지 않습니다.",
-          fieldErrors: parsed.error,
-        },
+        error: toErrorPayload(
+          new AppError("VALIDATION", "입력값을 확인해주세요.", {
+            errors: parsed.error,
+          }),
+        ),
       };
     }
 
@@ -64,19 +64,17 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
     if (!entry) {
       return {
         success: false,
-        error: {
-          category: "NOT_FOUND",
-          message: "해당 게시글을 찾을 수 없습니다.",
-        },
+        error: toErrorPayload(
+          new AppError("NOT_FOUND", "해당 게시글을 찾을 수 없습니다."),
+        ),
       };
     }
     if (entry.password !== parsed.data.password) {
       return {
         success: false,
-        error: {
-          category: "UNAUTHENTICATED",
-          message: "비밀번호가 일치하지 않습니다.",
-        },
+        error: toErrorPayload(
+          new AppError("UNAUTHENTICATED", "비밀번호가 일치하지 않습니다."),
+        ),
       };
     }
 

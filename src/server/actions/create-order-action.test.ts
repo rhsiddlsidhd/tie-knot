@@ -4,7 +4,7 @@ import { AppError } from "@/domain/error";
 
 vi.mock("@/server/data/auth", () => ({ getAuth: vi.fn() }));
 vi.mock("@/server/data/order", () => ({
-  createOrderForCurrentUserService: vi.fn(),
+  createOrder: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   redirect: vi.fn(() => {
@@ -13,7 +13,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { getAuth } from "@/server/data/auth";
-import { createOrderForCurrentUserService } from "@/server/data/order";
+import { createOrder } from "@/server/data/order";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/domain/route";
 import { createOrderAction } from "./create-order-action";
@@ -40,15 +40,16 @@ const buildFormData = (overrides: Record<string, string> = {}): FormData => {
   return formData;
 };
 
-const buildOrder = () => ({
+const buildOrder = (): Awaited<ReturnType<typeof createOrder>> => ({
   merchantUid: "ORDER-1",
   finalPrice: 9000,
   payMethod: "CARD",
   buyerName: "홍길동",
   buyerEmail: "hong@example.com",
   buyerPhone: "010-1234-5678",
-  product: { title: "모바일 청첩장", productId: "507f1f77bcf86cd799439011" },
+  title: "모바일 청첩장",
   userId: "507f1f77bcf86cd799439099",
+  productId: "507f1f77bcf86cd799439011",
 });
 
 describe("createOrderAction", () => {
@@ -69,7 +70,7 @@ describe("createOrderAction", () => {
     );
 
     expect(redirect).toHaveBeenCalledWith(ROUTES.login);
-    expect(createOrderForCurrentUserService).not.toHaveBeenCalled();
+    expect(createOrder).not.toHaveBeenCalled();
   });
 
   it("입력값이 유효하지 않으면 VALIDATION 오류를 반환하고 서비스를 호출하지 않는다", async () => {
@@ -81,14 +82,14 @@ describe("createOrderAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
-        message: "입력값이 올바르지 않습니다.",
-        fieldErrors: expect.objectContaining({
+        status: 400,
+        message: "입력값을 확인해주세요.",
+        errors: expect.objectContaining({
           buyerEmail: expect.any(Array),
         }),
       },
     });
-    expect(createOrderForCurrentUserService).not.toHaveBeenCalled();
+    expect(createOrder).not.toHaveBeenCalled();
   });
 
   it("실물 카테고리인데 배송 정보가 없으면 VALIDATION 오류를 반환하고 서비스를 호출하지 않는다", async () => {
@@ -99,19 +100,17 @@ describe("createOrderAction", () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: { category: "VALIDATION" },
+      error: { status: 400 },
     });
-    expect(createOrderForCurrentUserService).not.toHaveBeenCalled();
+    expect(createOrder).not.toHaveBeenCalled();
   });
 
   it("모바일초대장 카테고리는 배송 정보 없이도 통과해 정규화한 입력을 서비스에 전달한다", async () => {
-    vi.mocked(createOrderForCurrentUserService).mockResolvedValue(
-      buildOrder() as never,
-    );
+    vi.mocked(createOrder).mockResolvedValue(buildOrder());
 
     await createOrderAction(null, buildFormData());
 
-    expect(createOrderForCurrentUserService).toHaveBeenCalledWith(
+    expect(createOrder).toHaveBeenCalledWith(
       expect.objectContaining({
         buyerName: "홍길동",
         buyerEmail: "hong@example.com",
@@ -129,9 +128,7 @@ describe("createOrderAction", () => {
   });
 
   it("실물 카테고리에 배송 정보를 채우면 shipping을 그대로 서비스에 전달한다", async () => {
-    vi.mocked(createOrderForCurrentUserService).mockResolvedValue(
-      buildOrder() as never,
-    );
+    vi.mocked(createOrder).mockResolvedValue(buildOrder());
 
     await createOrderAction(
       null,
@@ -144,7 +141,7 @@ describe("createOrderAction", () => {
       }),
     );
 
-    expect(createOrderForCurrentUserService).toHaveBeenCalledWith(
+    expect(createOrder).toHaveBeenCalledWith(
       expect.objectContaining({
         shipping: {
           receiver: "홍길동",
@@ -157,9 +154,7 @@ describe("createOrderAction", () => {
   });
 
   it("정상 입력이면 서비스 결과를 반환 계약으로 변환한다", async () => {
-    vi.mocked(createOrderForCurrentUserService).mockResolvedValue(
-      buildOrder() as never,
-    );
+    vi.mocked(createOrder).mockResolvedValue(buildOrder());
 
     const result = await createOrderAction(null, buildFormData());
 
@@ -181,7 +176,7 @@ describe("createOrderAction", () => {
   });
 
   it("서비스가 AppError를 던지면 실패 응답으로 변환한다", async () => {
-    vi.mocked(createOrderForCurrentUserService).mockRejectedValue(
+    vi.mocked(createOrder).mockRejectedValue(
       new AppError("NOT_FOUND", "상품을 찾을 수 없습니다."),
     );
 
@@ -190,9 +185,9 @@ describe("createOrderAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "NOT_FOUND",
+        status: 404,
         message: "상품을 찾을 수 없습니다.",
-        fieldErrors: undefined,
+        errors: undefined,
       },
     });
   });

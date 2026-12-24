@@ -18,7 +18,7 @@ const ProductCard = ({
   const { discountLabel, originalPriceLabel } = product;
 
   return (
-    <Link href={ROUTES.products.detail(product.category, product._id)}>
+    <Link href={ROUTES.products.detail(product.category, product.id)}>
       <article className="cursor-pointer">
         <PortraitImageCard
           src={product.thumbnail}

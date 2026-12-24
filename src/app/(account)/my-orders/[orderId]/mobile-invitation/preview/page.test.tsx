@@ -3,13 +3,13 @@ import { render, screen } from "@testing-library/react";
 
 const {
   verifySessionMock,
-  getOwnedMobileInvitationPreviewByOrderMock,
-  getProductServiceMock,
+  findOwnedMobileInvitationPreviewByOrderMock,
+  findProductMock,
   notFoundMock,
 } = vi.hoisted(() => ({
   verifySessionMock: vi.fn(),
-  getOwnedMobileInvitationPreviewByOrderMock: vi.fn(),
-  getProductServiceMock: vi.fn(),
+  findOwnedMobileInvitationPreviewByOrderMock: vi.fn(),
+  findProductMock: vi.fn(),
   notFoundMock: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
@@ -19,11 +19,11 @@ vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 vi.mock("@/server/data/mobile-invitation", () => ({
-  getOwnedMobileInvitationPreviewByOrder:
-    getOwnedMobileInvitationPreviewByOrderMock,
+  findOwnedMobileInvitationPreviewByOrder:
+    findOwnedMobileInvitationPreviewByOrderMock,
 }));
 vi.mock("@/server/data/product", () => ({
-  getProductService: getProductServiceMock,
+  findProduct: findProductMock,
 }));
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
@@ -56,16 +56,18 @@ describe("모바일 청첩장 미리보기 페이지", () => {
   });
 
   it("세션을 확인한 뒤 그 userId로 주문 소유 미리보기를 조회한다", async () => {
-    getOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue({
-      invitation: { productId: "prod-1", publicKey: "pub-1" },
+    findOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue({
+      productId: "prod-1",
+      publicKey: "pub-1",
+      content: {},
       features: [],
     });
-    getProductServiceMock.mockResolvedValue(null);
+    findProductMock.mockResolvedValue(null);
 
     await Page({ params: Promise.resolve({ orderId: "order-1" }) });
 
     expect(verifySessionMock).toHaveBeenCalled();
-    expect(getOwnedMobileInvitationPreviewByOrderMock).toHaveBeenCalledWith(
+    expect(findOwnedMobileInvitationPreviewByOrderMock).toHaveBeenCalledWith(
       "order-1",
       "user-1",
     );
@@ -78,40 +80,44 @@ describe("모바일 청첩장 미리보기 페이지", () => {
       Page({ params: Promise.resolve({ orderId: "order-1" }) }),
     ).rejects.toThrow();
 
-    expect(getOwnedMobileInvitationPreviewByOrderMock).not.toHaveBeenCalled();
+    expect(findOwnedMobileInvitationPreviewByOrderMock).not.toHaveBeenCalled();
   });
 
   it("미리보기가 없으면 notFound를 호출하고 상품 조회는 하지 않는다", async () => {
-    getOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue(null);
+    findOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue(null);
 
     await expect(
       Page({ params: Promise.resolve({ orderId: "order-1" }) }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
 
-    expect(getProductServiceMock).not.toHaveBeenCalled();
+    expect(findProductMock).not.toHaveBeenCalled();
   });
 
   it("미리보기가 있으면 상품을 조회해 테마를 초대장에 전달한다", async () => {
-    getOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue({
-      invitation: { productId: "prod-1", publicKey: "pub-1" },
+    findOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue({
+      productId: "prod-1",
+      publicKey: "pub-1",
+      content: {},
       features: ["GUESTBOOK"],
     });
-    getProductServiceMock.mockResolvedValue({ theme: "floral" });
+    findProductMock.mockResolvedValue({ theme: "floral" });
 
     render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
 
-    expect(getProductServiceMock).toHaveBeenCalledWith("prod-1");
+    expect(findProductMock).toHaveBeenCalledWith("prod-1");
     expect(
       screen.getByText("초대장:publicKey=pub-1:theme=floral:features=1"),
     ).toBeInTheDocument();
   });
 
   it("상품이 없으면 기본 테마 default를 사용한다", async () => {
-    getOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue({
-      invitation: { productId: "prod-1", publicKey: "pub-1" },
+    findOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue({
+      productId: "prod-1",
+      publicKey: "pub-1",
+      content: {},
       features: [],
     });
-    getProductServiceMock.mockResolvedValue(null);
+    findProductMock.mockResolvedValue(null);
 
     render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
 

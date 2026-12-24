@@ -25,7 +25,7 @@ import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildOrder = (overrides?: Partial<OrderListItem>): OrderListItem =>
   ({
-    _id: "order-1",
+    id: "order-1",
     merchantUid: "ORDER-1",
     userId: "user-1",
     buyerName: "김철수",
@@ -197,7 +197,7 @@ describe("OrderCard", () => {
   it("주문 취소에 실패하면 확인창을 열어둔 채 재시도할 수 있다", async () => {
     vi.mocked(cancelOrderAction).mockResolvedValue({
       success: false,
-      error: { category: "INTERNAL", message: "취소에 실패했습니다." },
+      error: { status: 500, message: "취소에 실패했습니다." },
     });
     const user = await openCancelConfirm();
 

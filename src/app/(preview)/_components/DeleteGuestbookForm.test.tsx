@@ -77,9 +77,9 @@ describe("DeleteGuestbookForm (프레젠테이션)", () => {
     const state: ApiResponse<{ message: string }> = {
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "비밀번호 또는 게시글 ID 형식이 올바르지 않습니다.",
-        fieldErrors: {
+        errors: {
           password: ["비밀번호는 최소 4자 이상이어야 합니다"],
         },
       },

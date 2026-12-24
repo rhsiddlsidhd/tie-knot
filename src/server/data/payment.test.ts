@@ -18,7 +18,7 @@ vi.mock("@portone/server-sdk", () => ({
 
 it("객체에서 상속된 이름이 결제 상태로 오면 외부 서비스 오류를 던진다", async () => {
   await expect(syncPayment("order-1")).rejects.toMatchObject({
-    category: "EXTERNAL_SERVICE",
+    code: "EXTERNAL_SERVICE",
     message: "알 수 없는 결제 상태: toString",
   });
 });

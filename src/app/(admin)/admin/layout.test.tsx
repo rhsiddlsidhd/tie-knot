@@ -4,9 +4,6 @@ import { render, screen, within } from "@testing-library/react";
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin",
 }));
-vi.mock("./_components/AdminModal", () => ({
-  AdminModal: (): null => null,
-}));
 
 import AdminLayout from "./layout";
 

@@ -6,10 +6,10 @@ import { ProductFeatures } from "./_components/ProductFeatures";
 import { ProductViewTracker } from "./_components/ProductViewTracker";
 import { ReviewsSection } from "./_components/ReviewsSection";
 import { getAuth } from "@/server/data/auth";
-import { getPremiumFeatureService } from "@/server/data/premium-feature";
-import { getProductReviewsPageService } from "@/server/data/review";
-import { getProductService } from "@/server/data/product";
-import { productReviewListRequestSchema } from "@/domain/schemas/product-review-list";
+import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
+import { listProductReviews } from "@/server/data/review";
+import { findProduct } from "@/server/data/product";
+import { productReviewListQuerySchema } from "@/domain/schemas/product-review-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
 import { notFound } from "next/navigation";
@@ -17,7 +17,7 @@ import { notFound } from "next/navigation";
 const resolveReviewQuery = (
   searchParams: Record<string, string | string[] | undefined>,
 ) => {
-  const parsed = validateAndFlatten(productReviewListRequestSchema, {
+  const parsed = validateAndFlatten(productReviewListQuerySchema, {
     sort: typeof searchParams.sort === "string" ? searchParams.sort : null,
     reviewCursor:
       typeof searchParams.reviewCursor === "string"
@@ -28,7 +28,7 @@ const resolveReviewQuery = (
   return parsed.success ? parsed.data : {};
 };
 
-// page와 같은 getProductService(id) 호출이라 cache()로 한 렌더 패스에 한 번만 조회된다.
+// 상품 DB 조회는 page와 cache()로 공유해 한 렌더 패스에 한 번만 실행된다.
 // openGraph/twitter는 상위 값을 통째로 대체(얕은 병합)하므로 공통 필드까지 다시 적는다.
 const generateMetadata = async ({
   params,
@@ -37,7 +37,7 @@ const generateMetadata = async ({
 }): Promise<Metadata> => {
   const { id } = await params;
 
-  const product = await getProductService(id);
+  const product = await findProduct(id);
 
   // 존재하지 않는 상품의 404는 page가 처리한다.
   if (!product) return {};
@@ -71,17 +71,17 @@ export default async function ProductDetailPage({
 }) {
   const { id } = await params;
 
-  const product = await getProductService(id);
+  const session = await getAuth();
+  const product = await findProduct(id, session?.userId);
 
   if (!product) notFound();
-  const options = await getPremiumFeatureService(product.featureIds);
+  const options = await listPremiumFeaturesByIds(product.featureIds);
 
   const { sort = "LATEST", reviewCursor } = resolveReviewQuery(
     await searchParams,
   );
-  const session = await getAuth();
-  const reviews = await getProductReviewsPageService({
-    productId: product._id,
+  const reviews = await listProductReviews({
+    productId: product.id,
     sort,
     ...(reviewCursor !== undefined ? { cursor: reviewCursor } : {}),
     ...(session ? { viewerUserId: session.userId } : {}),
@@ -89,7 +89,7 @@ export default async function ProductDetailPage({
 
   return (
     <main className="bg-background min-h-screen">
-      <ProductViewTracker productId={product._id} />
+      <ProductViewTracker productId={product.id} />
       <div className="container mx-auto px-4 pt-24 pb-16">
         <div className="mx-auto max-w-4xl">
           <ProductSummarySection product={product} options={options} />

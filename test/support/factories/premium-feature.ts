@@ -1,7 +1,7 @@
 import type { PremiumFeatureInput } from "@/domain/schemas/premium-feature";
 
 /**
- * 관리자 등록 경로(createPremiumFeatureService 등)에 넣는 입력. code는 구현된 기능만
+ * 관리자 등록 경로(createPremiumFeature 등)에 넣는 입력. code는 구현된 기능만
  * 허용하는 z.enum으로 좁혀져 있다.
  */
 const buildPremiumFeatureInput = (

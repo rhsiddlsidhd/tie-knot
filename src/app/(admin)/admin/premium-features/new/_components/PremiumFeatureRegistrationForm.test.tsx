@@ -54,7 +54,7 @@ describe("PremiumFeatureRegistrationForm", () => {
   it("등록에 실패하면 alert를 호출하지 않는다", async () => {
     vi.mocked(createPremiumFeatureAction).mockResolvedValue({
       success: false,
-      error: { category: "VALIDATION", message: "입력값을 확인해주세요" },
+      error: { status: 400, message: "입력값을 확인해주세요" },
     });
 
     await fillAndSubmit();

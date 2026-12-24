@@ -1,7 +1,7 @@
 import "server-only";
 import { expect, it, vi } from "vitest";
 import { buildProductInput } from "@test/support/factories/build-product-input";
-import { updateProductWorkflow } from "./product";
+import { updateProduct } from "./product";
 
 vi.mock("@/server/db/connect", () => ({ dbConnect: async () => {} }));
 vi.mock("./auth", () => ({ requireAdmin: async () => ({ userId: "admin" }) }));
@@ -21,7 +21,7 @@ vi.mock("@/server/db/product", () => ({
 }));
 
 it("미리보기 입력이 없는 상품 수정은 기존 미리보기 주소를 보존한다", async () => {
-  const product = await updateProductWorkflow(
+  const product = await updateProduct(
     "000000000000000000000001",
     buildProductInput(),
   );

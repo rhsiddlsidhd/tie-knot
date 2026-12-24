@@ -7,11 +7,11 @@ vi.mock("@/server/data/auth", () => ({
 }));
 
 vi.mock("@/server/data/mobile-invitation", () => ({
-  getOwnedMobileInvitationByOrder: vi.fn(),
+  findOwnedMobileInvitationByOrder: vi.fn(),
 }));
 
 import { requireAuth } from "@/server/data/auth";
-import { getOwnedMobileInvitationByOrder } from "@/server/data/mobile-invitation";
+import { findOwnedMobileInvitationByOrder } from "@/server/data/mobile-invitation";
 import { GET } from "./route";
 
 const buildParams = (orderId: string) => ({
@@ -35,7 +35,7 @@ describe("GET /api/mobile-invitations/[orderId]", () => {
     const body = await res.json();
 
     expect(body.success).toBe(false);
-    expect(getOwnedMobileInvitationByOrder).not.toHaveBeenCalled();
+    expect(findOwnedMobileInvitationByOrder).not.toHaveBeenCalled();
   });
 
   it("청첩장이 없으면 data null을 리턴한다", async () => {
@@ -44,7 +44,7 @@ describe("GET /api/mobile-invitations/[orderId]", () => {
       email: "a@b.com",
       userId: "u1",
     });
-    vi.mocked(getOwnedMobileInvitationByOrder).mockResolvedValue(null);
+    vi.mocked(findOwnedMobileInvitationByOrder).mockResolvedValue(null);
 
     const res = await GET(
       new Request("http://localhost"),
@@ -61,7 +61,7 @@ describe("GET /api/mobile-invitations/[orderId]", () => {
       email: "a@b.com",
       userId: "u1",
     });
-    vi.mocked(getOwnedMobileInvitationByOrder).mockResolvedValue({
+    vi.mocked(findOwnedMobileInvitationByOrder).mockResolvedValue({
       publicKey: "pub-1",
       status: "draft",
       groom: { name: "신랑", phone: "010-0000-0001" },
@@ -74,7 +74,7 @@ describe("GET /api/mobile-invitations/[orderId]", () => {
       thumbnailImages: [],
       galleryImages: [],
       theme: "blossom",
-    } as never);
+    });
 
     const res = await GET(
       new Request("http://localhost"),
@@ -84,6 +84,5 @@ describe("GET /api/mobile-invitations/[orderId]", () => {
 
     expect(body.success).toBe(true);
     expect(body.data.theme).toBe("blossom");
-    expect(body.data).not.toHaveProperty("subwayStation");
   });
 });

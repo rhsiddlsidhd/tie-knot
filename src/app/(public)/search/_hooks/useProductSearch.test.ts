@@ -91,7 +91,7 @@ describe("useProductSearch", () => {
   });
 
   it("응답 결과를 products로 노출한다", () => {
-    const products = [{ _id: "p1", title: "청첩장" }] as unknown as Product[];
+    const products = [{ id: "p1", title: "청첩장" }] as unknown as Product[];
     useSWRMock.mockReturnValue({
       data: products,
       error: undefined,
@@ -105,7 +105,7 @@ describe("useProductSearch", () => {
   });
 
   it("에러가 있으면 error로 노출한다", () => {
-    const error = { category: "INTERNAL", message: "검색 실패" };
+    const error = { status: 500, message: "검색 실패" };
     useSWRMock.mockReturnValue({
       data: undefined,
       error,

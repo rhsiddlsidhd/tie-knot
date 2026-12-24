@@ -17,8 +17,7 @@ vi.mock("next/navigation", () => ({
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
-    _id: "product-1",
-    authorId: "author-1",
+    id: "product-1",
     title: "봄맞이 청첩장",
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     thumbnail: "https://example.com/thumb.jpg",
@@ -30,7 +29,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     priority: 0,
     discount: { discountType: "rate", value: 0 },
     status: "active",
-    likes: [],
+    likesCount: 0,
     featureIds: [],
     isLiked: false,
     discountedPrice: 10000,
@@ -88,7 +87,7 @@ describe("ProductCatalogView", () => {
         products={[
           buildProduct({ title: "봄맞이 청첩장", subCategory: "wedding" }),
           buildProduct({
-            _id: "product-2",
+            id: "product-2",
             title: "또 다른 청첩장",
             subCategory: "wedding",
           }),

@@ -105,7 +105,7 @@ const OrderList = ({ firstPage, ...filters }: OrderListProps) => {
     <div className="space-y-4">
       {orders.map((order) => (
         <OrderCard
-          key={order._id}
+          key={order.id}
           order={order}
           onOrderChanged={() => mutate()}
         />

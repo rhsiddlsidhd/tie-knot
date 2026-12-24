@@ -1,16 +1,16 @@
 "use server";
 
 import "server-only";
-import { incrementProductViewsService } from "@/server/data/product";
+import { incrementProductViews } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import type { ApiResponse } from "@/domain/error";
 
 const incrementProductViewsAction = async (
   productId: string,
-): Promise<ApiResponse<{ success: boolean }>> => {
+): Promise<ApiResponse<null>> => {
   try {
-    const success = await incrementProductViewsService(productId);
-    return { success: true, data: { success } };
+    await incrementProductViews(productId);
+    return { success: true, data: null };
   } catch (e) {
     return actionError(e);
   }
