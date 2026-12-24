@@ -20,7 +20,7 @@ const {
       children,
     }: {
       children: ReactNode;
-      value: { cacheData: Record<string, unknown> };
+      value: { fallback: Record<string, unknown> };
     }) => children,
   ),
   verifySessionMock: vi.fn(),
@@ -44,6 +44,11 @@ vi.mock("@/client/hooks/useOffsetTableList", () => ({
 }));
 
 import UsersPage from "./page";
+
+// Next.js가 페이지에 전달하는 조건을 그대로 넘겨, 페이지가 읽지 않는지 확인한다.
+const Page: (props: {
+  searchParams: Promise<Record<string, string>>;
+}) => Promise<ReactNode> = UsersPage;
 
 const user = {
   id: "u1",
@@ -81,9 +86,9 @@ const createList = () => ({
 });
 
 const renderPage = async (searchParams: Record<string, string> = {}) =>
-  render(await UsersPage({ searchParams: Promise.resolve(searchParams) }));
+  render(await Page({ searchParams: Promise.resolve(searchParams) }));
 
-const getCachedData = () => swrConfigMock.mock.calls[0]?.[0].value.cacheData;
+const getFallback = () => swrConfigMock.mock.calls[0]?.[0].value.fallback;
 
 describe("관리자 사용자 목록 페이지", () => {
   beforeEach(() => {
@@ -117,7 +122,10 @@ describe("관리자 사용자 목록 페이지", () => {
     expect(screen.getByRole("cell", { name: "2026.9.1" })).toBeVisible();
     expect(screen.getByRole("cell", { name: "일반회원" })).toBeVisible();
     expect(screen.getByRole("cell", { name: "활동중" })).toBeVisible();
-    expect(screen.getByText("활동중")).toHaveAttribute("data-variant", "default");
+    expect(screen.getByText("활동중")).toHaveAttribute(
+      "data-variant",
+      "default",
+    );
     expect(screen.queryByRole("button", { name: "사용자 메뉴" })).toBeNull();
   });
 
@@ -171,76 +179,44 @@ describe("관리자 사용자 목록 페이지", () => {
     ).toEqual(options);
   });
 
-  it("URL 조건을 정규화한 요청 키로 첫 목록을 cacheData에 담는다", async () => {
-    await renderPage({
-      page: "02",
-      q: " kim ",
-      role: "ADMIN",
-      status: "active",
-      sort: "name",
-    });
-
-    expect(getCachedData()).toStrictEqual({
-      "/api/admin/users?page=2&q=kim&sort=name&direction=desc&role=ADMIN&status=active":
-        pageData,
-    });
-  });
-
-  it("URL의 조건으로 조회한 결과를 cacheData에 담는다", async () => {
-    // 서버 조회 입력을 응답에 그대로 싣는 stub. JSON은 undefined 값을 생략한다.
-    listAdminUsersMock.mockImplementation(async (input) => ({
-      ...pageData,
-      items: [{ ...user, name: JSON.stringify(input) }],
-    }));
-
-    await renderPage({ page: "2", status: "withdrawn", direction: "asc" });
-
-    const [cachedPage] = Object.values(
-      getCachedData() ?? {},
-    ) as (typeof pageData)[];
-    expect(JSON.parse(cachedPage?.items[0]?.name ?? "{}")).toStrictEqual({
-      page: 2,
-      status: "withdrawn",
-      direction: "asc",
-    });
-  });
-
-  it("같은 URL에서 서버 cacheData 키와 클라이언트 SWR 키가 일치한다", async () => {
-    const searchParams = { page: "02", q: " a b ", role: "USER" };
+  it("URL에 조회 조건이 있어도 기본 1페이지만 한 번 조회한다", async () => {
+    const searchParams = { page: "3", q: "봄", direction: "asc" };
     navigationMocks.searchParams = new URLSearchParams(searchParams);
+
+    await renderPage(searchParams);
+
+    // 페이지 번호를 포함한 기본 조건은 listAdminUsers가 정한다.
+    expect(listAdminUsersMock.mock.calls).toStrictEqual([[{}]]);
+  });
+
+  it("첫 목록을 조건 없는 클라이언트 SWR 키의 fallback으로 제공한다", async () => {
     const actual = await vi.importActual<typeof UseOffsetTableListModule>(
       "@/client/hooks/useOffsetTableList",
     );
     useOffsetTableListMock.mockImplementation(actual.useOffsetTableList);
 
-    await renderPage(searchParams);
+    await renderPage();
 
-    const [cacheKey] = Object.keys(getCachedData() ?? {});
-    expect(useSWRMock.mock.calls[0]?.[0]).toBe(cacheKey);
-    expect(cacheKey).toBe("/api/admin/users?page=2&q=a+b&role=USER");
-  });
-
-  it("검색어가 101자면 서버 조회 결과 없이 표를 렌더링한다", async () => {
-    await renderPage({ q: "가".repeat(101) });
-
-    expect(getCachedData()).toBeUndefined();
-    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(getFallback()).toStrictEqual({
+      "/api/admin/users?page=1": pageData,
+    });
+    expect(useSWRMock.mock.calls[0]?.[0]).toBe("/api/admin/users?page=1");
   });
 
   it("목록 조회가 실패하면 오류를 그대로 전파한다", async () => {
     listAdminUsersMock.mockRejectedValue(new Error("DB 오류"));
 
-    await expect(
-      UsersPage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("DB 오류");
+    await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+      "DB 오류",
+    );
   });
 
   it("인증에 실패하면(verifySession이 throw) 표를 렌더링하지 않는다", async () => {
     verifySessionMock.mockRejectedValue(new Error("redirect"));
 
-    await expect(
-      UsersPage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("redirect");
+    await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+      "redirect",
+    );
   });
 
   it.each([
