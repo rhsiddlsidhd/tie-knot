@@ -180,6 +180,10 @@ describe("관리자 휴지통 상품 페이지", () => {
     await renderPage();
 
     expect(screen.getByRole("heading", { name: "휴지통" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "상품 목록" })).toHaveAttribute(
+      "href",
+      "/admin/products",
+    );
     expect(
       screen.getByText(
         "삭제한 상품을 복구하거나 영구 삭제합니다. 영구 삭제한 상품은 되돌릴 수 없습니다.",

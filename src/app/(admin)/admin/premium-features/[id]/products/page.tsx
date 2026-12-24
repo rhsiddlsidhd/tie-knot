@@ -13,8 +13,10 @@ import {
 } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
-import { LinkButton } from "@/ui/components/atoms/LinkButton";
-import { AdminPageHeader } from "../../../_components/AdminPageHeader";
+import {
+  AdminPageHeader,
+  type AdminPageHeaderLink,
+} from "../../../_components/AdminPageHeader";
 import { AdminDataTable } from "../../../_components/AdminDataTable";
 import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "./_constants/table-columns";
 
@@ -63,21 +65,22 @@ const FeatureProductsPage = async ({
     {},
   );
 
+  // 기능 id가 들어가는 경로라 상수로 두지 못하고 여기서 만든다.
+  const links: readonly AdminPageHeaderLink[] = [
+    {
+      label: "기능 수정",
+      href: ROUTES.admin.premiumFeatures.edit(id),
+      icon: ArrowLeft,
+      variant: "ghost",
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title={`"${feature.label}" 연결 상품`}
         description="체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다."
-        actions={
-          <LinkButton
-            variant="ghost"
-            size="sm"
-            href={ROUTES.admin.premiumFeatures.edit(id)}
-          >
-            <ArrowLeft className="mr-1 h-4 w-4" />
-            기능 수정
-          </LinkButton>
-        }
+        links={links}
       />
       <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
         endpoint={endpoint}

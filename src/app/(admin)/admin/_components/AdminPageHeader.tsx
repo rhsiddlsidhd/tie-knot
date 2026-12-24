@@ -1,18 +1,28 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
+import type { LucideIcon } from "lucide-react";
 
+import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+
+interface AdminPageHeaderLink {
+  label: string;
+  href: string;
+  icon?: LucideIcon;
+  variant?: ComponentProps<typeof LinkButton>["variant"];
+}
 
 interface AdminPageHeaderProps {
   title: string;
   description?: string;
-  actions?: ReactNode;
+  /** 관련 화면으로 가는 링크. 넘긴 순서대로 제목 오른쪽에 놓인다. */
+  links?: readonly AdminPageHeaderLink[];
 }
 
 const AdminPageHeader = ({
   title,
   description,
-  actions,
+  links = [],
 }: AdminPageHeaderProps) => (
   <div
     data-slot="admin-page-header"
@@ -24,9 +34,18 @@ const AdminPageHeader = ({
       </TypographyH1>
       {description && <TypographyMuted>{description}</TypographyMuted>}
     </div>
-    {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
+    {links.length > 0 && (
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {links.map(({ label, href, icon: Icon, variant }) => (
+          <LinkButton key={href} href={href} variant={variant}>
+            {Icon && <Icon />}
+            {label}
+          </LinkButton>
+        ))}
+      </div>
+    )}
   </div>
 );
 
 export { AdminPageHeader };
-export type { AdminPageHeaderProps };
+export type { AdminPageHeaderLink, AdminPageHeaderProps };
