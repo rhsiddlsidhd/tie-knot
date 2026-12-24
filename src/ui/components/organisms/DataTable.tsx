@@ -38,7 +38,7 @@ import {
   TableRow,
 } from "@/ui/components/ui/table";
 import { Empty, EmptyDescription } from "../ui/empty";
-import { RatingStars } from "./RatingStars";
+import { RatingStars } from "@/ui/components/molecules/RatingStars";
 import { formatKstDate } from "@/lib/date";
 import { cn } from "@/lib/cn";
 

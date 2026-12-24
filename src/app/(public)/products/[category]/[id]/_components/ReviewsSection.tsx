@@ -3,7 +3,7 @@ import { AppImage } from "@/ui/components/atoms/AppImage";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import { RatingStars } from "@/ui/components/organisms/RatingStars";
+import { RatingStars } from "@/ui/components/molecules/RatingStars";
 import type { ReviewListPage, ReviewSortType } from "@/domain/review";
 import {
   REVIEW_RATING_MAX,

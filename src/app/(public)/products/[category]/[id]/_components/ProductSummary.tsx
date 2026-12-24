@@ -28,7 +28,7 @@ import type { CheckoutItem } from "@/domain/checkout";
 import { ProductLikeBadge } from "./ProductLikeBadge";
 import { ProductOptions } from "./ProductOptions";
 import { REVIEW_RATING_MAX } from "@/domain/review";
-import { RatingStars } from "@/ui/components/organisms/RatingStars";
+import { RatingStars } from "@/ui/components/molecules/RatingStars";
 const ProductSummary = ({
   product,
   options,
