@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useTransition, type ComponentProps } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 
 import type { ApiResponse } from "@/domain/error";
@@ -53,6 +54,8 @@ type DataTableCell<T> =
       type: "text";
       lineClamp?: boolean;
       secondaryKey?: Extract<keyof T, string>;
+      /** 지정하면 값을 링크로 표시한다. `{id}`는 인코딩한 행 id로 바뀐다. */
+      href?: string;
     }
   | { type: "currency" }
   | { type: "date" }
@@ -312,7 +315,16 @@ function renderCell<T, S extends string>(
             cell.lineClamp && "line-clamp-2 max-w-xs",
           )}
         >
-          {String(value)}
+          {cell.href === undefined ? (
+            String(value)
+          ) : (
+            <Link
+              className="underline underline-offset-4"
+              href={cell.href.replaceAll("{id}", encodeURIComponent(rowId))}
+            >
+              {String(value)}
+            </Link>
+          )}
           {cell.secondaryKey !== undefined && (
             <span className="text-muted-foreground block text-xs">
               {String(item[cell.secondaryKey] ?? "")}

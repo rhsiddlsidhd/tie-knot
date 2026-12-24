@@ -519,6 +519,47 @@ describe("DataTable", () => {
     );
   });
 
+  it("text 셀에 href가 있으면 {id}를 인코딩한 행 id로 바꾼 링크로 값만 감싼다", () => {
+    render(
+      <DataTable<Row & { summary: string }, "name">
+        list={{
+          data: {
+            items: [{ id: "a b/1", name: "봄 청첩장", summary: "봄 느낌" }],
+            total: 1,
+            totalPages: 1,
+            page: 1,
+            limit: 10,
+          },
+          query: { page: 1, q: "", sortState: null, isFiltered: false },
+          status: { isPending: false },
+          refresh: vi.fn(),
+          setPage: vi.fn(),
+          setSearch: vi.fn(),
+          toggleSort: vi.fn(),
+        }}
+        columns={[
+          {
+            key: "name",
+            label: "이름",
+            sort: null,
+            cell: {
+              type: "text",
+              secondaryKey: "summary",
+              href: "/items/{id}/edit",
+            },
+          },
+        ]}
+        search={{ label: "이름 검색", placeholder: "이름" }}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "봄 청첩장" })).toHaveAttribute(
+      "href",
+      "/items/a%20b%2F1/edit",
+    );
+    expect(screen.getByText("봄 느낌").closest("a")).toBeNull();
+  });
+
   it("image 셀은 altKey 필드 값을 대체 텍스트로 쓴 썸네일을 표시한다", () => {
     render(
       <DataTable<{ id: string; thumbnail: string; title: string }, never>
