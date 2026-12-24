@@ -135,17 +135,18 @@ describe("SidebarNavigationMenu", () => {
     expect(screen.queryByRole("link", { name: "휴지통" })).toBeNull();
   });
 
-  it("경로 일부만 겹치는 메뉴는 active로 표시하지 않는다", () => {
-    renderMenu("ADMIN", { pathname: "/admin/products-archive" });
+  it.each(["/admin/products-archive", "/admin/deleted-products"])(
+    "메뉴에 속하지 않는 경로(%s)에서는 대시보드를 포함해 아무 메뉴도 active로 표시하지 않는다",
+    (pathname) => {
+      renderMenu("ADMIN", { pathname });
 
-    expect(
-      screen.queryByRole("link", { name: "상품 목록" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /대시보드/ })).toHaveAttribute(
-      "data-active",
-      "true",
-    );
-  });
+      expect(
+        screen
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("data-active") === "true"),
+      ).toEqual([]);
+    },
+  );
 
   it("collapse(icon) 상태에서는 현재 메뉴가 속한 그룹 버튼을 active로 표시한다", () => {
     renderMenu("ADMIN", { open: false, pathname: "/admin/products" });
