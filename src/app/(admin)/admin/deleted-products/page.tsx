@@ -12,7 +12,7 @@ import type {
 import { ROUTES } from "@/domain/route";
 import { safeParseAdminDeletedProductListQuery } from "@/domain/schemas/admin-deleted-product-list";
 import { resolveOffsetListRequest } from "@/lib/offset-list-query";
-import { ListPage } from "@/ui/components/templates/ListPage";
+import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
 import { DELETED_PRODUCT_TABLE_COLUMNS } from "./_constants/tableColumns";
 
@@ -41,10 +41,11 @@ const DeletedProductsPage = async ({
     : {};
 
   return (
-    <ListPage
-      title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.deletedProducts]}
-      description="삭제한 상품을 복구하거나 영구 삭제합니다. 영구 삭제한 상품은 되돌릴 수 없습니다."
-    >
+    <div className="space-y-6">
+      <AdminPageHeader
+        title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.deletedProducts]}
+        description="삭제한 상품을 복구하거나 영구 삭제합니다. 영구 삭제한 상품은 되돌릴 수 없습니다."
+      />
       <SWRConfig value={swrConfig}>
         <AdminDataTable<AdminProductListItem, AdminDeletedProductSortKey>
           endpoint={ADMIN_DELETED_PRODUCTS_ENDPOINT}
@@ -85,7 +86,7 @@ const DeletedProductsPage = async ({
           }}
         />
       </SWRConfig>
-    </ListPage>
+    </div>
   );
 };
 

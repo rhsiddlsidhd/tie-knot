@@ -3,7 +3,7 @@ import { AppError } from "@/domain/error";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
 import { safeParseAdminReviewListQuery } from "@/domain/schemas/admin-review-list";
-import { ListPage } from "@/ui/components/templates/ListPage";
+import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { listAdminReviews } from "@/server/data/review";
 import { deleteReviewByAdminAction } from "@/server/actions/delete-review-by-admin-action";
 import { AdminDataTable } from "../_components/AdminDataTable";
@@ -25,7 +25,8 @@ const ReviewsPage = async () => {
   const initialPage = await listAdminReviews({ ...listInput.data, page: 1 });
 
   return (
-    <ListPage title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.reviews]}>
+    <div className="space-y-6">
+      <AdminPageHeader title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.reviews]} />
       <AdminDataTable<AdminReviewListItem, AdminReviewSortKey>
         endpoint={ADMIN_REVIEWS_ENDPOINT}
         initialPage={initialPage}
@@ -57,7 +58,7 @@ const ReviewsPage = async () => {
           placeholder: "작성자 표시명(예: 김*준) 또는 상품명을 입력하세요.",
         }}
       />
-    </ListPage>
+    </div>
   );
 };
 

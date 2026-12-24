@@ -15,7 +15,7 @@ import { ROUTES } from "@/domain/route";
 import { safeParseAdminProductListQuery } from "@/domain/schemas/admin-product-list";
 import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
-import { ListPage } from "@/ui/components/templates/ListPage";
+import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
 import { PRODUCT_TABLE_COLUMNS } from "./_constants/tableColumns";
 
@@ -54,16 +54,17 @@ const ProductsPage = async ({
     : {};
 
   return (
-    <ListPage
-      title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.products.root]}
-      description="등록된 템플릿 상품을 관리합니다."
-      actions={
-        <LinkButton href={ROUTES.admin.products.new}>
-          <Plus className="mr-2 h-5 w-5" />
-          상품 등록
-        </LinkButton>
-      }
-    >
+    <div className="space-y-6">
+      <AdminPageHeader
+        title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.products.root]}
+        description="등록된 템플릿 상품을 관리합니다."
+        actions={
+          <LinkButton href={ROUTES.admin.products.new}>
+            <Plus className="mr-2 h-5 w-5" />
+            상품 등록
+          </LinkButton>
+        }
+      />
       <SWRConfig value={swrConfig}>
         <AdminDataTable<AdminProductListItem, AdminProductSortKey>
           endpoint={ADMIN_PRODUCTS_ENDPOINT}
@@ -99,7 +100,7 @@ const ProductsPage = async ({
           }}
         />
       </SWRConfig>
-    </ListPage>
+    </div>
   );
 };
 

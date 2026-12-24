@@ -2,7 +2,7 @@ import { verifySession } from "@/server/data/auth";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
 import { safeParseAdminOrderListQuery } from "@/domain/schemas/admin-order-list";
-import { ListPage } from "@/ui/components/templates/ListPage";
+import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { listAdminOrders } from "@/server/data/order";
 import { AdminDataTable } from "../_components/AdminDataTable";
 import { ORDER_TABLE_COLUMNS } from "./_constants/tableColumns";
@@ -46,10 +46,11 @@ const Page = async ({
     : {};
 
   return (
-    <ListPage
-      title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.orders]}
-      description="주문 목록과 상태를 확인합니다."
-    >
+    <div className="space-y-6">
+      <AdminPageHeader
+        title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.orders]}
+        description="주문 목록과 상태를 확인합니다."
+      />
       <SWRConfig value={swrConfig}>
         <AdminDataTable<AdminOrderListItem, AdminOrderSortKey>
           endpoint={ADMIN_ORDERS_ENDPOINT}
@@ -63,7 +64,7 @@ const Page = async ({
           }}
         />
       </SWRConfig>
-    </ListPage>
+    </div>
   );
 };
 

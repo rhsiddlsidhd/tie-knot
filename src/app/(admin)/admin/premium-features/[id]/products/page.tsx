@@ -17,7 +17,7 @@ import { safeParseFeatureProductBindingListQuery } from "@/domain/schemas/featur
 import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
-import { ListPage } from "@/ui/components/templates/ListPage";
+import { AdminPageHeader } from "../../../_components/AdminPageHeader";
 import { AdminDataTable } from "../../../_components/AdminDataTable";
 import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "./_constants/tableColumns";
 
@@ -83,20 +83,21 @@ const FeatureProductsPage = async ({
     : {};
 
   return (
-    <ListPage
-      title={`"${feature.label}" 연결 상품`}
-      description="체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다."
-      actions={
-        <LinkButton
-          variant="ghost"
-          size="sm"
-          href={ROUTES.admin.premiumFeatures.root}
-        >
-          <ArrowLeft className="mr-1 h-4 w-4" />
-          기능 목록
-        </LinkButton>
-      }
-    >
+    <div className="space-y-6">
+      <AdminPageHeader
+        title={`"${feature.label}" 연결 상품`}
+        description="체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다."
+        actions={
+          <LinkButton
+            variant="ghost"
+            size="sm"
+            href={ROUTES.admin.premiumFeatures.root}
+          >
+            <ArrowLeft className="mr-1 h-4 w-4" />
+            기능 목록
+          </LinkButton>
+        }
+      />
       <SWRConfig value={swrConfig}>
         <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
           endpoint={endpoint}
@@ -110,7 +111,7 @@ const FeatureProductsPage = async ({
           }}
         />
       </SWRConfig>
-    </ListPage>
+    </div>
   );
 };
 
