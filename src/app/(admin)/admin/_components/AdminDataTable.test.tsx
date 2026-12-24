@@ -8,6 +8,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { SWRConfig, type SWRConfigValue } from "swr";
+import type * as SwrModule from "swr";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OffsetPage } from "@/domain/offset";
@@ -39,6 +40,10 @@ vi.mock("next/navigation", async () => {
   };
 });
 vi.mock("@/client/fetcher", () => ({ fetcher: fetcherMock }));
+vi.mock("swr", async (importOriginal) => {
+  const swr = await importOriginal<typeof SwrModule>();
+  return { ...swr, SWRConfig: vi.fn(swr.SWRConfig) };
+});
 
 import { AdminDataTable } from "./AdminDataTable";
 
@@ -87,7 +92,12 @@ const filters = [
 
 const renderTable = (
   cacheData?: Record<string, OffsetPage<Row>>,
-  props: { filters?: typeof filters; emptyMessage?: string } = {},
+  props: {
+    endpoint?: string;
+    initialPage?: OffsetPage<Row>;
+    filters?: typeof filters;
+    emptyMessage?: string;
+  } = {},
 ) => {
   const value: SWRConfigValue = {
     provider: () => new Map(),
@@ -118,6 +128,39 @@ describe("AdminDataTable", () => {
   afterAll(() => {
     pushStateSpy.mockRestore();
     replaceStateSpy.mockRestore();
+  });
+
+  it.each([
+    {
+      endpoint: "/api/admin/rows",
+      defaultKey: "/api/admin/rows?page=1",
+    },
+    {
+      endpoint: "/api/admin/rows?scope=public",
+      defaultKey: "/api/admin/rows?page=1&scope=public",
+      filters,
+    },
+  ])(
+    "initialPage가 있으면 $defaultKey 하나에만 fallback을 제공한다",
+    async ({ defaultKey, ...props }) => {
+      navigation.searchParams = new URLSearchParams("page=2&status=hidden");
+      const initialPage = buildPage();
+
+      await renderTable(undefined, { ...props, initialPage });
+
+      const configs = vi.mocked(SWRConfig).mock.calls;
+      expect(configs).toHaveLength(2);
+      expect(configs[1]?.[0].value).toStrictEqual({
+        fallback: { [defaultKey]: initialPage },
+      });
+    },
+  );
+
+  it("initialPage가 없으면 바깥 SWRConfig만 사용한다", async () => {
+    await renderTable({ "/api/admin/rows?page=1": buildPage() });
+
+    expect(SWRConfig).toHaveBeenCalledOnce();
+    expect(screen.getByRole("cell", { name: "청첩장" })).toBeVisible();
   });
 
   it("cacheData가 있으면 조회 없이 첫 렌더에 행을 표시한다", async () => {

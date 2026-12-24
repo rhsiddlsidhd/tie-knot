@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useSWRConfig } from "swr";
+import { SWRConfig, useSWRConfig } from "swr";
 
 import { useOffsetListKey } from "@/client/hooks/useOffsetListKey";
 import { useOffsetTableList } from "@/client/hooks/useOffsetTableList";
@@ -16,10 +16,13 @@ import type {
   AdminModalType,
 } from "@/client/stores/slices/create-admin-modal-slice";
 import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
+import type { OffsetPage } from "@/domain/offset";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import { SEARCH_TERM_MAX_LENGTH } from "@/domain/search";
 import {
+  buildOffsetListKey,
   getSortKeys,
+  parseOffsetListQuery,
   toParamSpec,
   type OffsetListParamSpec,
 } from "@/lib/offset-list-query";
@@ -80,6 +83,7 @@ type AdminDataTableProps<T, S extends string> = Omit<
   "list" | "filterGroup" | "actions"
 > & {
   endpoint: string;
+  initialPage?: OffsetPage<T>;
   /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
   filters?: readonly DataTableFilter[];
   actions?: AdminDataTableActionsConfig<T>;
@@ -249,27 +253,28 @@ const AdminDataTableContent = <T, S extends string>({
 
 // 어드민 목록 표에 URL 상태와 SWR 조회를 연결한다.
 // 첫 로딩은 Suspense, 조회 오류는 Error Boundary가 맡는다.
-const AdminDataTable = <T, S extends string>(
-  props: AdminDataTableProps<T, S>,
-) => {
+const AdminDataTable = <T, S extends string>({
+  initialPage,
+  ...props
+}: AdminDataTableProps<T, S>) => {
   const { endpoint, columns, filters, actions } = props;
   const { mutate } = useSWRConfig();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
   // 훅과 같은 key로, 다시 시도할 때 그 key의 오류 캐시만 비운다.
-  const key = useOffsetListKey({
-    endpoint,
+  const queryOptions = {
     sortKeys: getSortKeys(columns),
     params: toParamSpec(filters),
-  });
+  };
+  const key = useOffsetListKey({ endpoint, ...queryOptions });
   // 검색어·필터·정렬·페이지를 모두 지워 조건 없는 목록으로 돌아간다.
   const resetQuery = () =>
     startTransition(() => window.history.replaceState(null, "", pathname));
   const headings = columns.map((column) => column.label);
   if (actions?.commands.length) headings.push(actions.label ?? "관리");
 
-  return (
+  const table = (
     <ListErrorBoundary
       resetKey={key}
       onRetry={() => void mutate(key, undefined, { revalidate: false })}
@@ -279,6 +284,17 @@ const AdminDataTable = <T, S extends string>(
         <AdminDataTableContent<T, S> {...props} />
       </Suspense>
     </ListErrorBoundary>
+  );
+  if (initialPage === undefined) return table;
+
+  const defaultKey = buildOffsetListKey(
+    endpoint,
+    parseOffsetListQuery(new URLSearchParams(), queryOptions),
+  );
+  return (
+    <SWRConfig value={{ fallback: { [defaultKey]: initialPage } }}>
+      {table}
+    </SWRConfig>
   );
 };
 

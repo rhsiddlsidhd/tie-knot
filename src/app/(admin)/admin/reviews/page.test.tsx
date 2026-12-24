@@ -3,10 +3,9 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 
-import type * as UseOffsetTableListModule from "@/client/hooks/useOffsetTableList";
+import * as adminReviewList from "@/domain/schemas/admin-review-list";
 
 const {
-  useSWRMock,
   navigationMocks,
   swrConfigMock,
   verifySessionMock,
@@ -14,14 +13,13 @@ const {
   useOffsetTableListMock,
   deleteReviewAsAdminMock,
 } = vi.hoisted(() => ({
-  useSWRMock: vi.fn(),
   navigationMocks: { searchParams: new URLSearchParams() },
   swrConfigMock: vi.fn(
     ({
       children,
     }: {
       children: ReactNode;
-      value: { cacheData: Record<string, unknown> };
+      value: { fallback: Record<string, unknown> };
     }) => children,
   ),
   verifySessionMock: vi.fn(),
@@ -30,7 +28,6 @@ const {
   deleteReviewAsAdminMock: vi.fn(),
 }));
 vi.mock("swr", () => ({
-  default: useSWRMock,
   SWRConfig: swrConfigMock,
   useSWRConfig: () => ({ mutate: vi.fn() }),
 }));
@@ -38,7 +35,6 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/reviews",
   useSearchParams: () => navigationMocks.searchParams,
 }));
-vi.mock("@/client/fetcher", () => ({ fetcher: vi.fn() }));
 vi.mock("@/server/data/auth", () => ({ verifySession: verifySessionMock }));
 vi.mock("@/server/data/review", () => ({
   listAdminReviews: listAdminReviewsMock,
@@ -68,7 +64,13 @@ const pageData = {
   limit: 10,
   totalPages: 3,
 };
-const query = { page: 1, q: "", sortState: null, params: {}, isFiltered: false };
+const query = {
+  page: 1,
+  q: "",
+  sortState: null,
+  params: {},
+  isFiltered: false,
+};
 
 const createList = () => ({
   data: pageData,
@@ -81,8 +83,15 @@ const createList = () => ({
   setParam: vi.fn(),
 });
 
-const renderPage = async (searchParams: Record<string, string> = {}) =>
-  render(await ReviewsPage({ searchParams: Promise.resolve(searchParams) }));
+// Next.js가 페이지에 전달하는 조건과 브라우저에서 읽는 조건을 맞춘다.
+const Page: (props: {
+  searchParams: Promise<Record<string, string>>;
+}) => Promise<ReactNode> = ReviewsPage;
+
+const renderPage = async (searchParams: Record<string, string> = {}) => {
+  navigationMocks.searchParams = new URLSearchParams(searchParams);
+  return render(await Page({ searchParams: Promise.resolve(searchParams) }));
+};
 
 afterEach(() => vi.useRealTimers());
 
@@ -96,13 +105,6 @@ describe("관리자 리뷰 목록 페이지", () => {
     });
     listAdminReviewsMock.mockResolvedValue(pageData);
     useOffsetTableListMock.mockReturnValue(createList());
-    useSWRMock.mockReturnValue({
-      data: pageData,
-      error: undefined,
-      isLoading: false,
-      isValidating: false,
-      mutate: vi.fn(),
-    });
   });
 
   it("ADMIN 권한을 확인한 뒤 리뷰 테이블을 렌더링한다", async () => {
@@ -124,93 +126,55 @@ describe("관리자 리뷰 목록 페이지", () => {
     expect(screen.queryByRole("button", { name: "작성자 정렬" })).toBeNull();
   });
 
-  it("URL의 페이지로 조회한 목록을 cacheData에 담는다", async () => {
-    listAdminReviewsMock.mockImplementation(async ({ page }) => ({
-      ...pageData,
-      page,
-    }));
+  it("URL에 조회 조건이 있어도 관리자 인증 후 기본 1페이지만 한 번 조회한다", async () => {
+    await renderPage({ page: "3", q: "김", sort: "rating", direction: "asc" });
 
-    await renderPage({ page: "2" });
-
-    const [cachedPage] = Object.values(
-      swrConfigMock.mock.calls[0]?.[0].value.cacheData ?? {},
-    ) as (typeof pageData)[];
-    expect(cachedPage?.page).toBe(2);
-  });
-
-  it("빈 검색어를 API와 동일하게 조건 없음으로 조회한다", async () => {
-    // 서버 조회 입력을 응답에 그대로 싣는 stub. JSON은 undefined 값을 생략한다.
-    listAdminReviewsMock.mockImplementation(async (input) => ({
-      ...pageData,
-      items: [{ ...review, content: JSON.stringify(input) }],
-    }));
-
-    await renderPage({ page: "2", q: " ", sort: "rating", direction: "asc" });
-
-    const [cachedPage] = Object.values(
-      swrConfigMock.mock.calls[0]?.[0].value.cacheData ?? {},
-    ) as (typeof pageData)[];
-    expect(JSON.parse(cachedPage?.items[0]?.content ?? "{}")).toStrictEqual({
-      page: 2,
-      sort: "rating",
-      direction: "asc",
+    expect(verifySessionMock).toHaveBeenCalledExactlyOnceWith("ADMIN");
+    expect(verifySessionMock).toHaveBeenCalledBefore(listAdminReviewsMock);
+    expect(listAdminReviewsMock).toHaveBeenCalledExactlyOnceWith({
+      page: 1,
+      limit: undefined,
+      q: undefined,
+      sort: undefined,
+      direction: undefined,
     });
   });
 
-  it("정규화한 요청 키로 초기 목록을 cacheData에 담아 제공한다", async () => {
-    await renderPage({ page: "02", q: " a b ", sort: "rating" });
+  it("URL에 페이지와 검색어가 있어도 기본 키 하나에만 조회 결과를 제공한다", async () => {
+    await renderPage({ page: "3", q: "김" });
 
-    expect(swrConfigMock.mock.calls[0]?.[0]).toStrictEqual({
-      children: expect.anything(),
-      value: {
-        cacheData: {
-          "/api/admin/reviews?page=2&q=a+b&sort=rating&direction=desc":
-            pageData,
-        },
-      },
+    expect(swrConfigMock).toHaveBeenCalledOnce();
+    expect(swrConfigMock.mock.calls[0]?.[0].value.fallback).toStrictEqual({
+      "/api/admin/reviews?page=1": pageData,
     });
   });
 
-  it("같은 URL에서 서버 cacheData 키와 클라이언트 SWR 키가 일치한다", async () => {
-    const searchParams = { page: "02", q: " a b ", sort: "rating" };
-    navigationMocks.searchParams = new URLSearchParams(searchParams);
-    const actual = await vi.importActual<typeof UseOffsetTableListModule>(
-      "@/client/hooks/useOffsetTableList",
-    );
-    useOffsetTableListMock.mockImplementation(actual.useOffsetTableList);
+  it("기본 조건 파싱이 실패하면 조회 없이 검증 오류를 전파한다", async () => {
+    vi.spyOn(adminReviewList, "parseAdminReviewListQuery").mockReturnValueOnce({
+      success: false,
+      error: { page: ["잘못된 페이지입니다."] },
+    });
 
-    await renderPage(searchParams);
-
-    const [cacheKey] = Object.keys(
-      swrConfigMock.mock.calls[0]?.[0].value.cacheData ?? {},
-    );
-    expect(useSWRMock.mock.calls[0]?.[0]).toBe(cacheKey);
-    expect(cacheKey).toBe(
-      "/api/admin/reviews?page=2&q=a+b&sort=rating&direction=desc",
-    );
+    await expect(renderPage()).rejects.toMatchObject({
+      name: "AppError",
+      category: "VALIDATION",
+      message: "요청 값을 확인해주세요.",
+      fieldErrors: { page: ["잘못된 페이지입니다."] },
+    });
+    expect(listAdminReviewsMock).not.toHaveBeenCalled();
   });
 
   it("목록 조회가 실패하면 오류를 그대로 전파한다", async () => {
-    listAdminReviewsMock.mockRejectedValue(new Error("DB 오류"));
+    const error = new Error("DB 오류");
+    listAdminReviewsMock.mockRejectedValue(error);
 
-    await expect(
-      ReviewsPage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("DB 오류");
+    await expect(renderPage()).rejects.toBe(error);
   });
 
-  it("검색어가 101자면 서버 조회와 cacheData 없이 표를 렌더링한다", async () => {
-    await renderPage({ q: "가".repeat(101) });
-
-    expect(swrConfigMock.mock.calls[0]?.[0].value.cacheData).toBeUndefined();
-    expect(screen.getByRole("table")).toBeInTheDocument();
-  });
-
-  it("인증에 실패하면(verifySession이 throw) 테이블을 렌더링하지 않는다", async () => {
+  it("인증에 실패하면 목록을 조회하지 않는다", async () => {
     verifySessionMock.mockRejectedValue(new Error("redirect"));
 
-    await expect(
-      ReviewsPage({ searchParams: Promise.resolve({}) }),
-    ).rejects.toThrow("redirect");
+    await expect(renderPage()).rejects.toThrow("redirect");
     expect(listAdminReviewsMock).not.toHaveBeenCalled();
   });
 
