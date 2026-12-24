@@ -81,7 +81,7 @@ const ProductsPage = async ({
               },
               {
                 kind: "action",
-                key: "trash",
+                key: "delete",
                 label: "휴지통으로 이동",
                 confirm: {
                   title: "상품을 휴지통으로 이동",

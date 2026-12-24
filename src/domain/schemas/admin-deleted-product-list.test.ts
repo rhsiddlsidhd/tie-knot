@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
-  adminTrashProductListQuerySchema,
-  safeParseAdminTrashProductListQuery,
-} from "./admin-trash-product-list";
+  adminDeletedProductListQuerySchema,
+  safeParseAdminDeletedProductListQuery,
+} from "./admin-deleted-product-list";
 
 const parse = (input: Record<string, unknown>) =>
-  adminTrashProductListQuerySchema.safeParse(input);
+  adminDeletedProductListQuerySchema.safeParse(input);
 
-describe("adminTrashProductListQuerySchema", () => {
+describe("adminDeletedProductListQuerySchema", () => {
   it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
-    const query = adminTrashProductListQuerySchema.parse({});
+    const query = adminDeletedProductListQuerySchema.parse({});
 
     expect(query.page).toBeUndefined();
     expect(query.limit).toBeUndefined();
@@ -41,13 +41,13 @@ describe("adminTrashProductListQuerySchema", () => {
   );
 });
 
-describe("safeParseAdminTrashProductListQuery", () => {
+describe("safeParseAdminDeletedProductListQuery", () => {
   it("URL의 목록 조건을 읽어 정규화하고 상태 필터는 읽지 않는다", () => {
     const params = new URLSearchParams(
       "page=3&limit=20&q=+card+&sort=deletedAt&direction=asc&status=inactive",
     );
 
-    expect(safeParseAdminTrashProductListQuery(params)).toStrictEqual({
+    expect(safeParseAdminDeletedProductListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: 3,
@@ -61,7 +61,7 @@ describe("safeParseAdminTrashProductListQuery", () => {
 
   it("허용되지 않은 sort는 검증 실패로 반환한다", () => {
     expect(
-      safeParseAdminTrashProductListQuery(new URLSearchParams("sort=views"))
+      safeParseAdminDeletedProductListQuery(new URLSearchParams("sort=views"))
         .success,
     ).toBe(false);
   });

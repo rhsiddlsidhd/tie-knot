@@ -21,7 +21,7 @@ const NAVIGATION_ICONS_BY_ID: Partial<
   orders: ShoppingCart,
   reviews: MessageSquareText,
   users: Users,
-  trash: Trash2,
+  "deleted-products": Trash2,
   settings: Settings,
   profile: User,
 };

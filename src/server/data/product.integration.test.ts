@@ -38,17 +38,17 @@ import {
   getProductService,
   incrementProductViewsService,
   listAdminProducts,
-  listAdminTrashProducts,
+  listAdminDeletedProducts,
   findAdminProduct,
   restoreProductAsAdminService,
-  permanentlyDeleteProductAsAdminService,
+  forceDeleteProductAsAdminService,
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
   getPopularProductsService,
   updateProductService,
   deleteProductService,
   restoreProductService,
-  permanentlyDeleteProductService,
+  forceDeleteProductService,
   updateProductLikeService,
   searchProductsService,
   getProductOrderTermsService,
@@ -238,7 +238,7 @@ describe("product", () => {
   });
 
   describe("휴지통 상품 관리자 변경", () => {
-    const createTrashedProduct = async () => {
+    const createDeletedProduct = async () => {
       await createProductService(buildProductInput({ title: "휴지통 상품" }));
       const product = await ProductModel.findOne({ title: "휴지통 상품" })
         .lean()
@@ -253,7 +253,7 @@ describe("product", () => {
     ] as const)(
       "$condition 복구를 $category로 거절하고 상품을 휴지통에 남긴다",
       async ({ role, category }) => {
-        const productId = await createTrashedProduct();
+        const productId = await createDeletedProduct();
         if (role) await signIn(role);
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
@@ -272,12 +272,12 @@ describe("product", () => {
     ] as const)(
       "$condition 영구 삭제를 $category로 거절하고 문서와 이미지를 남긴다",
       async ({ role, category }) => {
-        const productId = await createTrashedProduct();
+        const productId = await createDeletedProduct();
         if (role) await signIn(role);
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
         await expect(
-          permanentlyDeleteProductAsAdminService(productId),
+          forceDeleteProductAsAdminService(productId),
         ).rejects.toMatchObject({ category });
         expect(await ProductModel.findById(productId).lean()).not.toBeNull();
         expect(deleteProductAsset).not.toHaveBeenCalled();
@@ -285,7 +285,7 @@ describe("product", () => {
     );
 
     it("관리자면 휴지통 상품을 복구한다", async () => {
-      const productId = await createTrashedProduct();
+      const productId = await createDeletedProduct();
       await signIn("ADMIN");
 
       await restoreProductAsAdminService(productId);
@@ -295,10 +295,10 @@ describe("product", () => {
     });
 
     it("관리자면 휴지통 상품을 영구 삭제한다", async () => {
-      const productId = await createTrashedProduct();
+      const productId = await createDeletedProduct();
       await signIn("ADMIN");
 
-      await permanentlyDeleteProductAsAdminService(productId);
+      await forceDeleteProductAsAdminService(productId);
 
       expect(await ProductModel.findById(productId).lean()).toBeNull();
     });
@@ -690,8 +690,8 @@ describe("product", () => {
 
     it("휴지통으로 옮긴 상품은 목록과 건수에서 제외한다", async () => {
       const active = await createAndFetch("정상상품");
-      const trashed = await createAndFetch("삭제될상품");
-      await deleteProductService(trashed._id.toString());
+      const deletedProduct = await createAndFetch("삭제될상품");
+      await deleteProductService(deletedProduct._id.toString());
 
       const result = await listAdminProducts({});
 
@@ -852,8 +852,8 @@ describe("product", () => {
     );
   });
 
-  describe("listAdminTrashProducts", () => {
-    const createTrashed = async (title: string, deletedAt: Date) => {
+  describe("listAdminDeletedProducts", () => {
+    const createDeleted = async (title: string, deletedAt: Date) => {
       await createProductService(
         buildProductInput({ title, subCategory: "first-birthday" }),
       );
@@ -876,36 +876,38 @@ describe("product", () => {
       if (role) await signIn(role);
       else vi.mocked(getCookie).mockResolvedValue(undefined);
 
-      await expect(listAdminTrashProducts({})).rejects.toMatchObject({
+      await expect(listAdminDeletedProducts({})).rejects.toMatchObject({
         category,
       });
     });
 
     it("휴지통으로 옮긴 상품만 목록과 건수에 담는다", async () => {
       await createProductService(buildProductInput({ title: "판매 중 상품" }));
-      const trashed = await createTrashed(
+      const deletedProduct = await createDeleted(
         "삭제한 상품",
         new Date("2026-03-01T00:00:00.000Z"),
       );
 
-      const result = await listAdminTrashProducts({});
+      const result = await listAdminDeletedProducts({});
 
-      expect(result.items.map((p) => p._id)).toEqual([trashed._id.toString()]);
+      expect(result.items.map((p) => p._id)).toEqual([
+        deletedProduct._id.toString(),
+      ]);
       expect(result.items[0]?.deletedAt).toBe("2026-03-01T00:00:00.000Z");
       expect(result).toMatchObject({ total: 1, page: 1, totalPages: 1 });
     });
 
     it("기본 정렬은 최근 삭제순이다", async () => {
-      const older = await createTrashed(
+      const older = await createDeleted(
         "먼저 삭제",
         new Date("2026-01-01T00:00:00.000Z"),
       );
-      const newer = await createTrashed(
+      const newer = await createDeleted(
         "나중 삭제",
         new Date("2026-02-01T00:00:00.000Z"),
       );
 
-      const result = await listAdminTrashProducts({});
+      const result = await listAdminDeletedProducts({});
 
       expect(result.items.map((p) => p._id)).toEqual([
         newer._id.toString(),
@@ -915,8 +917,8 @@ describe("product", () => {
 
     it("상품명과 카테고리 라벨로 검색한다", async () => {
       const deletedAt = new Date("2026-01-01T00:00:00.000Z");
-      await createTrashed("봄맞이 카드", deletedAt);
-      await createTrashed("겨울 카드", deletedAt);
+      await createDeleted("봄맞이 카드", deletedAt);
+      await createDeleted("겨울 카드", deletedAt);
       await createProductService(
         buildProductInput({
           title: "삭제 안 한 봄맞이",
@@ -935,8 +937,8 @@ describe("product", () => {
         .orFail();
       await deleteProductService(favor._id.toString());
 
-      const byTitle = await listAdminTrashProducts({ q: "봄맞이" });
-      const byCategory = await listAdminTrashProducts({ q: "답례품" });
+      const byTitle = await listAdminDeletedProducts({ q: "봄맞이" });
+      const byCategory = await listAdminDeletedProducts({ q: "답례품" });
 
       expect(byTitle.items.map((p) => p.title)).toEqual(["봄맞이 카드"]);
       expect(byCategory.items.map((p) => p.title)).toEqual(["삭제한 답례품"]);
@@ -944,11 +946,11 @@ describe("product", () => {
 
     it("상품명 오름차순으로 정렬하고 offset 페이지를 적용한다", async () => {
       const deletedAt = new Date("2026-01-01T00:00:00.000Z");
-      await createTrashed("다 상품", deletedAt);
-      await createTrashed("가 상품", deletedAt);
-      await createTrashed("나 상품", deletedAt);
+      await createDeleted("다 상품", deletedAt);
+      await createDeleted("가 상품", deletedAt);
+      await createDeleted("나 상품", deletedAt);
 
-      const result = await listAdminTrashProducts({
+      const result = await listAdminDeletedProducts({
         sort: "title",
         direction: "asc",
         limit: 2,
@@ -999,12 +1001,12 @@ describe("product", () => {
     });
 
     it("휴지통으로 옮긴 상품이나 없는 id면 null을 반환한다", async () => {
-      const trashed = await createAndFetch("삭제될 상품");
-      await deleteProductService(trashed._id.toString());
+      const deletedProduct = await createAndFetch("삭제될 상품");
+      await deleteProductService(deletedProduct._id.toString());
       await signIn("ADMIN");
 
       await expect(
-        findAdminProduct(trashed._id.toString()),
+        findAdminProduct(deletedProduct._id.toString()),
       ).resolves.toBeNull();
       await expect(
         findAdminProduct("64b0000000000000000000ff"),
@@ -1687,7 +1689,7 @@ describe("product", () => {
     });
   });
 
-  describe("permanentlyDeleteProductService", () => {
+  describe("forceDeleteProductService", () => {
     it("소프트 삭제된 상품을 영구 삭제하면 true를 리턴하고 문서를 지우고 Cloudinary 이미지를 정리한다", async () => {
       const input = buildProductInput({
         title: "영구삭제될상품",
@@ -1703,9 +1705,7 @@ describe("product", () => {
         .orFail();
       await deleteProductService(saved._id.toString());
 
-      const result = await permanentlyDeleteProductService(
-        saved._id.toString(),
-      );
+      const result = await forceDeleteProductService(saved._id.toString());
 
       expect(result).toBe(true);
       expect(await ProductModel.findById(saved._id).lean()).toBeNull();
@@ -1722,9 +1722,7 @@ describe("product", () => {
         .lean()
         .orFail();
 
-      const result = await permanentlyDeleteProductService(
-        saved._id.toString(),
-      );
+      const result = await forceDeleteProductService(saved._id.toString());
 
       expect(result).toBe(false);
       expect(await ProductModel.findById(saved._id).lean()).not.toBeNull();
@@ -1734,13 +1732,13 @@ describe("product", () => {
     it("존재하지 않는 id면 false를 리턴한다", async () => {
       const missingId = new mongoose.Types.ObjectId().toString();
 
-      const result = await permanentlyDeleteProductService(missingId);
+      const result = await forceDeleteProductService(missingId);
 
       expect(result).toBe(false);
     });
 
     it("id 형식이 잘못되면 false를 리턴한다", async () => {
-      const result = await permanentlyDeleteProductService("not-a-valid-id");
+      const result = await forceDeleteProductService("not-a-valid-id");
 
       expect(result).toBe(false);
     });
@@ -1761,7 +1759,7 @@ describe("product", () => {
       );
 
       await expect(
-        permanentlyDeleteProductService(saved._id.toString()),
+        forceDeleteProductService(saved._id.toString()),
       ).rejects.toMatchObject({ category: "EXTERNAL_SERVICE" });
       expect(await ProductModel.findById(saved._id).lean()).not.toBeNull();
     });

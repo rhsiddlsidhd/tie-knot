@@ -41,11 +41,11 @@ import type {
   SubCategory,
 } from "@/domain/product-category";
 import type { AdminProductListQuery } from "@/domain/schemas/admin-product-list";
-import type { AdminTrashProductListQuery } from "@/domain/schemas/admin-trash-product-list";
+import type { AdminDeletedProductListQuery } from "@/domain/schemas/admin-deleted-product-list";
 import type { MobileInvitationTheme } from "@/domain/theme";
 import {
   ADMIN_PRODUCT_SORT_KEYS,
-  ADMIN_TRASH_PRODUCT_SORT_KEYS,
+  ADMIN_DELETED_PRODUCT_SORT_KEYS,
   POPULAR_PRODUCTS_LIMIT,
 } from "@/domain/product";
 import type { Model, Types } from "mongoose";
@@ -365,16 +365,16 @@ const listAdminProducts = async ({
 };
 
 /** 휴지통 상품 목록 한 페이지. 휴지통으로 옮긴 상품만 최근 삭제순으로 조회한다. */
-const listAdminTrashProducts = async ({
+const listAdminDeletedProducts = async ({
   q,
   page = 1,
   limit = DEFAULT_PAGE_SIZE,
   sort = "deletedAt",
   direction = "desc",
-}: AdminTrashProductListQuery): Promise<AdminProductList> => {
+}: AdminDeletedProductListQuery): Promise<AdminProductList> => {
   await requireAdmin();
 
-  if (!ADMIN_TRASH_PRODUCT_SORT_KEYS.includes(sort)) {
+  if (!ADMIN_DELETED_PRODUCT_SORT_KEYS.includes(sort)) {
     throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
 
@@ -884,7 +884,7 @@ const restoreProductService = async (productId: string): Promise<boolean> => {
 // 아니라 이 시점에 Cloudinary 이미지 정리를 건다(#135, #136 관계 정의 참고).
 // Cloudinary 정리가 실패하면 DB 문서를 지우지 않는다 — 고아 에셋보다 고아 문서(다시
 // 삭제를 시도할 수 있음)가 낫다.
-const permanentlyDeleteProductService = async (
+const forceDeleteProductService = async (
   productId: string,
 ): Promise<boolean> => {
   await dbConnect();
@@ -1016,11 +1016,11 @@ const restoreProductAsAdminService = async (
   }
 };
 
-const permanentlyDeleteProductAsAdminService = async (
+const forceDeleteProductAsAdminService = async (
   productId: string,
 ): Promise<void> => {
   await requireAdmin();
-  if (!(await permanentlyDeleteProductService(productId))) {
+  if (!(await forceDeleteProductService(productId))) {
     throw new AppError("NOT_FOUND", "삭제된 상품을 찾을 수 없습니다.");
   }
 };
@@ -1055,7 +1055,7 @@ export {
   getProductService,
   incrementProductViewsService,
   listAdminProducts,
-  listAdminTrashProducts,
+  listAdminDeletedProducts,
   findAdminProduct,
   getPublicProductsPageService,
   getAvailableSubCategoriesService,
@@ -1067,13 +1067,13 @@ export {
   updateProductService,
   deleteProductService,
   restoreProductService,
-  permanentlyDeleteProductService,
+  forceDeleteProductService,
   updateProductLikeService,
   createProductWorkflow,
   updateProductWorkflow,
   deleteProductAsAdminService,
   restoreProductAsAdminService,
-  permanentlyDeleteProductAsAdminService,
+  forceDeleteProductAsAdminService,
   updateProductStatusAsAdminService,
   toggleProductLikeForCurrentUserService,
 };

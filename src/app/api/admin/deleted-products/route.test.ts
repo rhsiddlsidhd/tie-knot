@@ -6,17 +6,17 @@ import type { AdminProductList } from "@/domain/product";
 
 vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/server/data/product", () => ({
-  listAdminTrashProducts: vi.fn(),
+  listAdminDeletedProducts: vi.fn(),
 }));
 
 import { requireAdmin } from "@/server/data/auth";
-import { listAdminTrashProducts } from "@/server/data/product";
+import { listAdminDeletedProducts } from "@/server/data/product";
 import { GET } from "./route";
 
 const buildRequest = (query = "") =>
-  new NextRequest(`http://localhost/api/admin/trash/products${query}`);
+  new NextRequest(`http://localhost/api/admin/deleted-products${query}`);
 
-const trashPage: AdminProductList = {
+const deletedProductList: AdminProductList = {
   items: [],
   total: 0,
   page: 1,
@@ -24,7 +24,7 @@ const trashPage: AdminProductList = {
   totalPages: 0,
 };
 
-describe("GET /api/admin/trash/products", () => {
+describe("GET /api/admin/deleted-products", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(requireAdmin).mockResolvedValue({
@@ -47,7 +47,7 @@ describe("GET /api/admin/trash/products", () => {
       const response = await GET(buildRequest());
 
       expect(response.status).toBe(status);
-      expect(listAdminTrashProducts).not.toHaveBeenCalled();
+      expect(listAdminDeletedProducts).not.toHaveBeenCalled();
     },
   );
 
@@ -57,12 +57,12 @@ describe("GET /api/admin/trash/products", () => {
       const response = await GET(buildRequest(query));
 
       expect(response.status).toBe(400);
-      expect(listAdminTrashProducts).not.toHaveBeenCalled();
+      expect(listAdminDeletedProducts).not.toHaveBeenCalled();
     },
   );
 
   it("정규화한 요청으로 휴지통 목록을 조회하고 상태 조건은 전달하지 않는다", async () => {
-    vi.mocked(listAdminTrashProducts).mockResolvedValue(trashPage);
+    vi.mocked(listAdminDeletedProducts).mockResolvedValue(deletedProductList);
 
     const response = await GET(
       buildRequest(
@@ -73,9 +73,11 @@ describe("GET /api/admin/trash/products", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toStrictEqual({
       success: true,
-      data: trashPage,
+      data: deletedProductList,
     });
-    expect(vi.mocked(listAdminTrashProducts).mock.calls[0]?.[0]).toStrictEqual({
+    expect(
+      vi.mocked(listAdminDeletedProducts).mock.calls[0]?.[0],
+    ).toStrictEqual({
       page: 2,
       limit: 25,
       q: "card",

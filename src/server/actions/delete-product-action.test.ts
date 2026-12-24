@@ -26,7 +26,7 @@ describe("deleteProductAction", () => {
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.admin.products.root);
-    expect(revalidatePath).toHaveBeenCalledWith("/admin/trash/products");
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/deleted-products");
     expect(result.success).toBe(true);
   });
 

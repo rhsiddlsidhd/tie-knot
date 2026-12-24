@@ -104,7 +104,7 @@ const ADMIN_PAGE_TITLE_BY_HREF = {
   [ROUTES.admin.users]: "회원 관리",
   [ROUTES.admin.products.root]: "상품 목록",
   [ROUTES.admin.premiumFeatures.root]: "프리미엄 기능 목록",
-  [ROUTES.admin.trash.root]: "휴지통",
+  [ROUTES.admin.deletedProducts]: "휴지통",
 } as const;
 
 const adminNavigationGroups: NavigationGroup[] = [
@@ -170,9 +170,9 @@ const adminNavigationLinks: NavigationItem[] = [
     order: 5,
   },
   {
-    id: "trash",
-    label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.trash.root],
-    href: ROUTES.admin.trash.root,
+    id: "deleted-products",
+    label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.deletedProducts],
+    href: ROUTES.admin.deletedProducts,
     order: 6,
   },
   {

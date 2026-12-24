@@ -128,13 +128,18 @@ describe("SidebarNavigationMenu", () => {
     ).toHaveAttribute("data-active", "true");
   });
 
-  it("휴지통 하위 경로에서는 별도 메뉴인 휴지통 링크를 active로 표시한다", () => {
-    renderMenu("ADMIN", { pathname: "/admin/trash/products" });
+  it("삭제된 상품 경로에서는 별도 메뉴인 휴지통 링크를 active로 표시한다", () => {
+    renderMenu("ADMIN", { pathname: "/admin/deleted-products" });
 
-    const trashLink = screen.getByRole("link", { name: "휴지통" });
-    expect(trashLink).toHaveAttribute("href", "/admin/trash");
-    expect(trashLink).toHaveAttribute("data-active", "true");
-    expect(trashLink.querySelector("svg")).toHaveClass("lucide-trash-2");
+    const deletedProductsLink = screen.getByRole("link", { name: "휴지통" });
+    expect(deletedProductsLink).toHaveAttribute(
+      "href",
+      "/admin/deleted-products",
+    );
+    expect(deletedProductsLink).toHaveAttribute("data-active", "true");
+    expect(deletedProductsLink.querySelector("svg")).toHaveClass(
+      "lucide-trash-2",
+    );
   });
 
   it("경로 일부만 겹치는 메뉴는 active로 표시하지 않는다", () => {

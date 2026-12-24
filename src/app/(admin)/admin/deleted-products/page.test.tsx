@@ -10,9 +10,9 @@ const {
   navigationMocks,
   swrConfigMock,
   verifySessionMock,
-  listAdminTrashProductsMock,
+  listAdminDeletedProductsMock,
   restoreProductActionMock,
-  permanentlyDeleteProductActionMock,
+  forceDeleteProductActionMock,
   useOffsetTableListMock,
 } = vi.hoisted(() => ({
   useSWRMock: vi.fn(),
@@ -26,9 +26,9 @@ const {
     }) => children,
   ),
   verifySessionMock: vi.fn(),
-  listAdminTrashProductsMock: vi.fn(),
+  listAdminDeletedProductsMock: vi.fn(),
   restoreProductActionMock: vi.fn(),
-  permanentlyDeleteProductActionMock: vi.fn(),
+  forceDeleteProductActionMock: vi.fn(),
   useOffsetTableListMock: vi.fn(),
 }));
 vi.mock("swr", () => ({
@@ -37,26 +37,26 @@ vi.mock("swr", () => ({
   useSWRConfig: () => ({ mutate: vi.fn() }),
 }));
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/admin/trash/products",
+  usePathname: () => "/admin/deleted-products",
   useSearchParams: () => navigationMocks.searchParams,
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/client/fetcher", () => ({ fetcher: vi.fn() }));
 vi.mock("@/server/data/auth", () => ({ verifySession: verifySessionMock }));
 vi.mock("@/server/data/product", () => ({
-  listAdminTrashProducts: listAdminTrashProductsMock,
+  listAdminDeletedProducts: listAdminDeletedProductsMock,
 }));
 vi.mock("@/server/actions/restore-product-action", () => ({
   restoreProductAction: restoreProductActionMock,
 }));
-vi.mock("@/server/actions/permanently-delete-product-action", () => ({
-  permanentlyDeleteProductAction: permanentlyDeleteProductActionMock,
+vi.mock("@/server/actions/force-delete-product-action", () => ({
+  forceDeleteProductAction: forceDeleteProductActionMock,
 }));
 vi.mock("@/client/hooks/useOffsetTableList", () => ({
   useOffsetTableList: useOffsetTableListMock,
 }));
 
-import TrashProductsPage from "./page";
+import DeletedProductsPage from "./page";
 
 const product = {
   _id: "product-1",
@@ -105,7 +105,7 @@ const createList = () => ({
 
 const renderPage = async (searchParams: Record<string, string> = {}) =>
   render(
-    await TrashProductsPage({ searchParams: Promise.resolve(searchParams) }),
+    await DeletedProductsPage({ searchParams: Promise.resolve(searchParams) }),
   );
 
 const getCachedData = () => swrConfigMock.mock.calls[0]?.[0].value.cacheData;
@@ -119,7 +119,7 @@ describe("관리자 휴지통 상품 페이지", () => {
       email: "a@x.com",
       userId: "1",
     });
-    listAdminTrashProductsMock.mockResolvedValue(pageData);
+    listAdminDeletedProductsMock.mockResolvedValue(pageData);
     useOffsetTableListMock.mockReturnValue(createList());
     useSWRMock.mockReturnValue({
       data: pageData,
@@ -194,14 +194,14 @@ describe("관리자 휴지통 상품 페이지", () => {
     });
 
     expect(getCachedData()).toStrictEqual({
-      "/api/admin/trash/products?page=2&q=%EC%B2%AD%EC%B2%A9%EC%9E%A5&sort=deletedAt&direction=asc":
+      "/api/admin/deleted-products?page=2&q=%EC%B2%AD%EC%B2%A9%EC%9E%A5&sort=deletedAt&direction=asc":
         pageData,
     });
   });
 
   it("URL의 조건으로 조회한 결과를 cacheData에 담는다", async () => {
     // 서버 조회 입력을 응답에 그대로 싣는 stub. JSON은 undefined 값을 생략한다.
-    listAdminTrashProductsMock.mockImplementation(async (input) => ({
+    listAdminDeletedProductsMock.mockImplementation(async (input) => ({
       ...pageData,
       items: [{ ...product, title: JSON.stringify(input) }],
     }));
@@ -231,7 +231,7 @@ describe("관리자 휴지통 상품 페이지", () => {
     const [cacheKey] = Object.keys(getCachedData() ?? {});
     expect(useSWRMock.mock.calls[0]?.[0]).toBe(cacheKey);
     expect(cacheKey).toBe(
-      "/api/admin/trash/products?page=2&q=a+b&sort=title&direction=desc",
+      "/api/admin/deleted-products?page=2&q=a+b&sort=title&direction=desc",
     );
   });
 
@@ -243,10 +243,10 @@ describe("관리자 휴지통 상품 페이지", () => {
   });
 
   it("목록 조회가 실패하면 오류를 그대로 전파한다", async () => {
-    listAdminTrashProductsMock.mockRejectedValue(new Error("DB 오류"));
+    listAdminDeletedProductsMock.mockRejectedValue(new Error("DB 오류"));
 
     await expect(
-      TrashProductsPage({ searchParams: Promise.resolve({}) }),
+      DeletedProductsPage({ searchParams: Promise.resolve({}) }),
     ).rejects.toThrow("DB 오류");
   });
 
@@ -254,7 +254,7 @@ describe("관리자 휴지통 상품 페이지", () => {
     verifySessionMock.mockRejectedValue(new Error("redirect"));
 
     await expect(
-      TrashProductsPage({ searchParams: Promise.resolve({}) }),
+      DeletedProductsPage({ searchParams: Promise.resolve({}) }),
     ).rejects.toThrow("redirect");
   });
 
@@ -302,7 +302,7 @@ describe("관리자 휴지통 상품 페이지", () => {
   });
 
   it("영구 삭제는 상품명을 그대로 입력해야 실행되고, 확인하면 행 식별자로 영구 삭제한다", async () => {
-    permanentlyDeleteProductActionMock.mockResolvedValue({
+    forceDeleteProductActionMock.mockResolvedValue({
       success: true,
       data: { message: "상품이 영구적으로 삭제되었습니다." },
     });
@@ -332,9 +332,9 @@ describe("관리자 휴지통 상품 페이지", () => {
     await user.click(confirmButton);
 
     await waitFor(() =>
-      expect(
-        permanentlyDeleteProductActionMock,
-      ).toHaveBeenCalledExactlyOnceWith("product-1"),
+      expect(forceDeleteProductActionMock).toHaveBeenCalledExactlyOnceWith(
+        "product-1",
+      ),
     );
   });
 });

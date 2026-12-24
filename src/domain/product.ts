@@ -96,14 +96,15 @@ const ADMIN_PRODUCT_SORT_KEYS = [
 
 type AdminProductSortKey = (typeof ADMIN_PRODUCT_SORT_KEYS)[number];
 
-const ADMIN_TRASH_PRODUCT_SORT_KEYS = [
+const ADMIN_DELETED_PRODUCT_SORT_KEYS = [
   "deletedAt",
   "createdAt",
   "title",
   "price",
 ] as const;
 
-type AdminTrashProductSortKey = (typeof ADMIN_TRASH_PRODUCT_SORT_KEYS)[number];
+type AdminDeletedProductSortKey =
+  (typeof ADMIN_DELETED_PRODUCT_SORT_KEYS)[number];
 
 /**
  * 관리자 상품 목록의 행. 표와 행 작업에 필요한 필드만 담는다 —
@@ -186,7 +187,7 @@ export {
   PRODUCT_SORT_OPTIONS,
   PRODUCT_PRICE_OPTIONS,
   ADMIN_PRODUCT_SORT_KEYS,
-  ADMIN_TRASH_PRODUCT_SORT_KEYS,
+  ADMIN_DELETED_PRODUCT_SORT_KEYS,
   type DiscountType,
   type Discount,
   type ProductStatus,
@@ -195,7 +196,7 @@ export {
   type Product,
   type AdminProductList,
   type AdminProductSortKey,
-  type AdminTrashProductSortKey,
+  type AdminDeletedProductSortKey,
   type AdminProductListItem,
   type PublicProductListPage,
   type ProductSortType,

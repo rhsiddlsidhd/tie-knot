@@ -1,11 +1,11 @@
 import type {
   AdminProductListItem,
-  AdminTrashProductSortKey,
+  AdminDeletedProductSortKey,
 } from "@/domain/product";
 import { PRODUCT_CATEGORY_LABELS } from "@/domain/product-category";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
-const TRASH_PRODUCT_TABLE_COLUMNS = [
+const DELETED_PRODUCT_TABLE_COLUMNS = [
   {
     key: "thumbnail",
     label: "썸네일",
@@ -43,8 +43,8 @@ const TRASH_PRODUCT_TABLE_COLUMNS = [
     cell: { type: "date" },
   },
 ] as const satisfies readonly DataTableColumn<
-  AdminTrashProductSortKey,
+  AdminDeletedProductSortKey,
   AdminProductListItem
 >[];
 
-export { TRASH_PRODUCT_TABLE_COLUMNS };
+export { DELETED_PRODUCT_TABLE_COLUMNS };
