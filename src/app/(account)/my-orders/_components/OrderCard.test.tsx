@@ -25,7 +25,7 @@ import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildOrder = (overrides?: Partial<OrderListItem>): OrderListItem =>
   ({
-    _id: "order-1",
+    id: "order-1",
     merchantUid: "ORDER-1",
     userId: "user-1",
     buyerName: "김철수",

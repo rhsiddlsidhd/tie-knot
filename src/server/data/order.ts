@@ -349,12 +349,12 @@ const createOrderListItemMapper = async (orders: OrderDocument[]) => {
         ? payment.methodDetail?.virtualAccount
         : undefined;
 
-    const { paymentId, product, ...orderFields } = order;
+    const { _id, paymentId, product, ...orderFields } = order;
     const productId = product.productId.toString();
     const category = categories.get(productId);
     return {
       ...orderFields,
-      _id: order._id.toString(),
+      id: _id.toString(),
       ...definedFields({
         paymentId: paymentId?.toString(),
         mobileInvitationStatus: invitation?.status,
@@ -459,6 +459,7 @@ const getOrdersPageForUser = async ({
 };
 
 interface AdminOrderListRow {
+  _id: mongoose.Types.ObjectId;
   merchantUid: string;
   product: { title: string };
   orderStatus: OrderStatus;
@@ -525,6 +526,7 @@ const listAdminOrders = async ({
 
   return {
     items: orders.map((order) => ({
+      id: order._id.toString(),
       merchantUid: order.merchantUid,
       productTitle: order.product.title,
       orderStatus: order.orderStatus,

@@ -92,7 +92,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     expect(res.status).toBe(200);
     expect(body.success).toBe(true);
     expect(body.data.items).toHaveLength(1);
-    expect(body.data.items[0]._id).toBe(order._id.toString());
+    expect(body.data.items[0].id).toBe(order._id.toString());
     expect(body.data.nextCursor).toBe(null);
   });
 

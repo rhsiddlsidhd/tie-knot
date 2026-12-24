@@ -36,7 +36,7 @@ import { PaymentButton } from "./PaymentButton";
 
 const buildOrder = (): OrderJson =>
   ({
-    _id: "order-1",
+    id: "order-1",
     merchantUid: "order-merchant-1",
     userId: "user-1",
     buyerName: "홍길동",

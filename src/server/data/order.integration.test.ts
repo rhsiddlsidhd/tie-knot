@@ -1125,7 +1125,9 @@ describe("order", () => {
 
       const result = await getOrdersPageForUser({ userId });
 
-      expect(result.items).toMatchObject([{ _id: created._id.toString() }]);
+      expect(result.items).toMatchObject([{ id: created._id.toString() }]);
+      // DB의 ObjectId가 남으면 Client Component로 직렬화하지 못한다.
+      expect(result.items[0]).not.toHaveProperty("_id");
       expect(result.nextCursor).toBe(null);
     });
 
@@ -1148,7 +1150,7 @@ describe("order", () => {
 
       const result = await getOrdersPageForUser({ userId });
 
-      const byId = new Map(result.items.map((item) => [item._id, item.review]));
+      const byId = new Map(result.items.map((item) => [item.id, item.review]));
       expect(byId.get(reviewed._id.toString())).toEqual({
         id: review._id.toString(),
         rating: 5,
@@ -1173,7 +1175,7 @@ describe("order", () => {
 
       const result = await getOrdersPageForUser({ userId, status: "PENDING" });
 
-      expect(result.items.map((item) => item._id)).toEqual([
+      expect(result.items.map((item) => item.id)).toEqual([
         pending._id.toString(),
       ]);
     });
@@ -1220,7 +1222,7 @@ describe("order", () => {
 
       expect(result.items).toMatchObject([
         {
-          _id: invitationOrder._id.toString(),
+          id: invitationOrder._id.toString(),
           product: { category: MOBILE_INVITATION_CATEGORY },
         },
       ]);
@@ -1253,7 +1255,7 @@ describe("order", () => {
       expect(secondPage.nextCursor).toBe(null);
 
       const paged = [...firstPage.items, ...secondPage.items].map(
-        (item) => item._id,
+        (item) => item.id,
       );
       expect(new Set(paged).size).toBe(3);
       expect(paged.sort()).toEqual([...created].sort());
@@ -1702,8 +1704,8 @@ describe("order", () => {
       },
     );
 
-    it("DTO는 내부 ID와 구매자 정보를 제외하고 productTitle을 평탄화한다", async () => {
-      await createOrderService(
+    it("DTO는 구매자 정보를 제외하고 productTitle을 평탄화한다", async () => {
+      const created = await createOrderService(
         buildOrderInputForTest({
           product: {
             ...buildOrderInput().product,
@@ -1718,11 +1720,13 @@ describe("order", () => {
       expect(result.items).toHaveLength(1);
       const [order] = result.items;
       assert.isDefined(order);
+      expect(order.id).toBe(created._id.toString());
       expect(order.productTitle).toBe("특별한 청첩장");
       expect(Object.keys(order).sort()).toEqual(
         [
           "createdAt",
           "finalPrice",
+          "id",
           "merchantUid",
           "orderStatus",
           "productTitle",

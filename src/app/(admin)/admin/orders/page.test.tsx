@@ -53,6 +53,7 @@ const Page: (props: {
 }) => Promise<ReactNode> = OrdersPage;
 
 const order = {
+  id: "order-1",
   merchantUid: "ORD-20260901-0001",
   productTitle: "봄빛 청첩장",
   orderStatus: "CONFIRMED",
@@ -131,7 +132,12 @@ describe("관리자 주문 목록 페이지", () => {
         ...pageData,
         items: [
           order,
-          { ...order, merchantUid: "ORD-2", orderStatus: "CANCELLED" },
+          {
+            ...order,
+            id: "order-2",
+            merchantUid: "ORD-2",
+            orderStatus: "CANCELLED",
+          },
         ],
       },
     });

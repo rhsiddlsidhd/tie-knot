@@ -37,7 +37,7 @@ const Page = async () => {
       <AdminDataTable<AdminOrderListItem, AdminOrderSortKey>
         endpoint={ADMIN_ORDERS_ENDPOINT}
         initialPage={orderList}
-        rowKey="merchantUid"
+        rowKey="id"
         columns={ORDER_TABLE_COLUMNS}
         emptyMessage="주문이 없습니다"
         filters={filters}
