@@ -68,7 +68,7 @@ const FEATURE_PRODUCT_BINDING_SORT_KEYS = [
 ] as const;
 type FeatureProductBindingSortKey =
   (typeof FEATURE_PRODUCT_BINDING_SORT_KEYS)[number];
-type FeatureProductBindingPage = OffsetList<FeatureProductBinding>;
+type FeatureProductBindingList = OffsetList<FeatureProductBinding>;
 
 // 기능-상품 연결 목록의 연결 여부 필터 — attached(파생 필드)를 단일값으로 노출한다.
 const FEATURE_PRODUCT_BINDING_STATUS_FILTERS = [
@@ -92,7 +92,7 @@ export {
   FEATURE_PRODUCT_BINDING_STATUS_FILTERS,
   FEATURE_PRODUCT_BINDING_STATUS_FILTER_LABELS,
   type FeatureProductBinding,
-  type FeatureProductBindingPage,
+  type FeatureProductBindingList,
   type FeatureProductBindingSortKey,
   type ImplementedPremiumFeatureCode,
   type PremiumFeature,

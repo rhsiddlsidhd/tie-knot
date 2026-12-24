@@ -9,7 +9,7 @@ import type {
   AdminProductList,
   PublicProductListPage,
 } from "@/domain/product";
-import type { FeatureProductBindingPage } from "@/domain/premium-feature";
+import type { FeatureProductBindingList } from "@/domain/premium-feature";
 import { FEATURE_PRODUCT_BINDING_SORT_KEYS } from "@/domain/premium-feature";
 import type { FeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
 import { FeatureModel } from "@/server/db/feature";
@@ -418,7 +418,7 @@ const listAdminFeatureProductBindings = async (
     sort = "createdAt",
     direction = "desc",
   }: FeatureProductBindingListQuery,
-): Promise<FeatureProductBindingPage> => {
+): Promise<FeatureProductBindingList> => {
   await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {

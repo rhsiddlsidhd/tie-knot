@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { SWRConfig, type SWRConfigValue } from "swr";
 
 import { verifySession } from "@/server/data/auth";
 import { getPremiumFeatureService } from "@/server/data/premium-feature";
@@ -13,8 +12,6 @@ import {
   type FeatureProductBindingSortKey,
 } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
-import { safeParseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
-import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { AdminPageHeader } from "../../../_components/AdminPageHeader";
@@ -23,10 +20,8 @@ import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "./_constants/tableColumns
 
 const FeatureProductsPage = async ({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
   await verifySession("ADMIN");
 
@@ -63,24 +58,10 @@ const FeatureProductsPage = async ({
       })),
     },
   ];
-  const { initialKey, listSearchParams } = resolveOffsetListRequest(
-    endpoint,
-    await searchParams,
-    { columns, filters },
+  const featureProductBindingList = await listAdminFeatureProductBindings(
+    id,
+    {},
   );
-  const listInput = safeParseFeatureProductBindingListQuery(listSearchParams);
-  // 검증에 실패한 쿼리는 cacheData 없이 넘겨 클라이언트 조회의 인라인 오류로 보여준다.
-  // 목록 조회 실패는 그대로 던져 error.tsx가 처리한다.
-  const swrConfig: SWRConfigValue = listInput.success
-    ? {
-        cacheData: {
-          [initialKey]: await listAdminFeatureProductBindings(
-            id,
-            listInput.data,
-          ),
-        },
-      }
-    : {};
 
   return (
     <div className="space-y-6">
@@ -98,19 +79,18 @@ const FeatureProductsPage = async ({
           </LinkButton>
         }
       />
-      <SWRConfig value={swrConfig}>
-        <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
-          endpoint={endpoint}
-          rowKey="_id"
-          columns={columns}
-          emptyMessage="연결할 수 있는 프리미엄 상품이 없습니다"
-          filters={filters}
-          search={{
-            label: "상품명 검색",
-            placeholder: "상품명을 입력하세요.",
-          }}
-        />
-      </SWRConfig>
+      <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
+        endpoint={endpoint}
+        initialPage={featureProductBindingList}
+        rowKey="_id"
+        columns={columns}
+        emptyMessage="연결할 수 있는 프리미엄 상품이 없습니다"
+        filters={filters}
+        search={{
+          label: "상품명 검색",
+          placeholder: "상품명을 입력하세요.",
+        }}
+      />
     </div>
   );
 };

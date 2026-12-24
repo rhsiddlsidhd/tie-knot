@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
-import type { FeatureProductBindingPage } from "@/domain/premium-feature";
+import type { FeatureProductBindingList } from "@/domain/premium-feature";
 import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
 import { safeParseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
@@ -12,7 +12,7 @@ import { listAdminFeatureProductBindings } from "@/server/data/product";
 const GET = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
-): Promise<ApiRouteResponse<FeatureProductBindingPage>> => {
+): Promise<ApiRouteResponse<FeatureProductBindingList>> => {
   try {
     await requireAdmin();
     const { id } = await params;
@@ -26,12 +26,21 @@ const GET = async (
     }
 
     const { searchParams } = new URL(request.url);
-    const parsed = safeParseFeatureProductBindingListQuery(searchParams);
-    if (!parsed.success) {
-      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
+    const featureProductBindingListQueryResult =
+      safeParseFeatureProductBindingListQuery(searchParams);
+    if (!featureProductBindingListQueryResult.success) {
+      throw new AppError(
+        "VALIDATION",
+        "요청 값을 확인해주세요.",
+        featureProductBindingListQueryResult.error,
+      );
     }
 
-    return routeSuccess(await listAdminFeatureProductBindings(id, parsed.data));
+    const featureProductBindingListQuery =
+      featureProductBindingListQueryResult.data;
+    return routeSuccess(
+      await listAdminFeatureProductBindings(id, featureProductBindingListQuery),
+    );
   } catch (error) {
     return routeError(error);
   }

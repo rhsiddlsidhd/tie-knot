@@ -23,7 +23,7 @@ const {
       children,
     }: {
       children: ReactNode;
-      value: { cacheData: Record<string, unknown> };
+      value: { fallback: Record<string, unknown> };
     }) => children,
   ),
   verifySessionMock: vi.fn(),
@@ -62,6 +62,12 @@ vi.mock("@/client/hooks/useOffsetTableList", () => ({
 }));
 
 import FeatureProductsPage from "./page";
+
+// Next.js가 페이지에 전달하는 조건을 그대로 넘겨, 페이지가 읽지 않는지 확인한다.
+const Page: (props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string>>;
+}) => Promise<ReactNode> = FeatureProductsPage;
 
 const attachedProduct = {
   _id: "product-1",
@@ -105,7 +111,7 @@ const createList = () => ({
 });
 
 const callPage = (searchParams: Record<string, string> = {}) =>
-  FeatureProductsPage({
+  Page({
     params: Promise.resolve({ id: "feature-1" }),
     searchParams: Promise.resolve(searchParams),
   });
@@ -113,7 +119,7 @@ const callPage = (searchParams: Record<string, string> = {}) =>
 const renderPage = async (searchParams: Record<string, string> = {}) =>
   render(await callPage(searchParams));
 
-const getCachedData = () => swrConfigMock.mock.calls[0]?.[0].value.cacheData;
+const getFallback = () => swrConfigMock.mock.calls[0]?.[0].value.fallback;
 
 describe("기능별 연결 상품 페이지", () => {
   beforeEach(() => {
@@ -165,7 +171,9 @@ describe("기능별 연결 상품 페이지", () => {
     const user = userEvent.setup();
     await renderPage();
 
-    await user.click(screen.getByRole("checkbox", { name: "겨울 청첩장 연결" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: "겨울 청첩장 연결" }),
+    );
 
     await waitFor(() =>
       expect(
@@ -202,64 +210,32 @@ describe("기능별 연결 상품 페이지", () => {
     ).toEqual(["전체", "연결됨", "미연결"]);
   });
 
-  it("URL 조건을 정규화한 요청 키로 첫 목록을 cacheData에 담는다", async () => {
-    await renderPage({
-      page: "02",
-      q: " card ",
-      attached: "unattached",
-      sort: "price",
-    });
+  it("URL에 조회 조건이 있어도 기본 1페이지만 한 번 조회한다", async () => {
+    const searchParams = { page: "3", q: "봄", direction: "asc" };
+    navigationMocks.searchParams = new URLSearchParams(searchParams);
 
-    expect(getCachedData()).toStrictEqual({
-      "/api/admin/premium-features/feature-1/products?page=2&q=card&sort=price&direction=desc&attached=unattached":
-        pageData,
-    });
-  });
+    await renderPage(searchParams);
 
-  it("기능 id와 URL의 조건으로 조회한 결과를 cacheData에 담는다", async () => {
-    // 서버 조회 입력을 응답에 그대로 싣는 stub. JSON은 undefined 값을 생략한다.
-    listAdminFeatureProductBindingsMock.mockImplementation(
-      async (featureId, input) => ({
-        ...pageData,
-        items: [
-          { ...attachedProduct, title: JSON.stringify([featureId, input]) },
-        ],
-      }),
-    );
-
-    await renderPage({ page: "2", attached: "attached", direction: "asc" });
-
-    const [cachedPage] = Object.values(
-      getCachedData() ?? {},
-    ) as (typeof pageData)[];
-    expect(JSON.parse(cachedPage?.items[0]?.title ?? "[]")).toStrictEqual([
-      "feature-1",
-      { page: 2, attached: "attached", direction: "asc" },
+    // 페이지 번호를 포함한 기본 조건은 listAdminFeatureProductBindings가 정한다.
+    expect(listAdminFeatureProductBindingsMock.mock.calls).toStrictEqual([
+      ["feature-1", {}],
     ]);
   });
 
-  it("같은 URL에서 서버 cacheData 키와 클라이언트 SWR 키가 일치한다", async () => {
-    const searchParams = { page: "02", q: " a b ", attached: "attached" };
-    navigationMocks.searchParams = new URLSearchParams(searchParams);
+  it("첫 목록을 조건 없는 클라이언트 SWR 키의 fallback으로 제공한다", async () => {
     const actual = await vi.importActual<typeof UseOffsetTableListModule>(
       "@/client/hooks/useOffsetTableList",
     );
     useOffsetTableListMock.mockImplementation(actual.useOffsetTableList);
 
-    await renderPage(searchParams);
+    await renderPage();
 
-    const [cacheKey] = Object.keys(getCachedData() ?? {});
-    expect(useSWRMock.mock.calls[0]?.[0]).toBe(cacheKey);
-    expect(cacheKey).toBe(
-      "/api/admin/premium-features/feature-1/products?page=2&q=a+b&attached=attached",
+    expect(getFallback()).toStrictEqual({
+      "/api/admin/premium-features/feature-1/products?page=1": pageData,
+    });
+    expect(useSWRMock.mock.calls[0]?.[0]).toBe(
+      "/api/admin/premium-features/feature-1/products?page=1",
     );
-  });
-
-  it("검색어가 101자면 서버 조회 결과 없이 표를 렌더링한다", async () => {
-    await renderPage({ q: "가".repeat(101) });
-
-    expect(getCachedData()).toBeUndefined();
-    expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
   it("목록 조회가 실패하면 오류를 그대로 전파한다", async () => {
