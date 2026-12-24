@@ -29,12 +29,12 @@ describe("AdminPageHeader", () => {
     expect(container).toHaveTextContent(/^리뷰 관리$/);
   });
 
-  it("links를 머리말 안에 넘긴 순서대로 링크로 배치한다", () => {
+  it("links를 머리말 안에 넘긴 순서대로 같은 모양의 링크로 배치한다", () => {
     const { container } = render(
       <AdminPageHeader
         title="상품 목록"
         links={[
-          { label: "휴지통", href: "/deleted", variant: "outline" },
+          { label: "휴지통", href: "/deleted" },
           { label: "상품 등록", href: "/new", icon: Plus },
         ]}
       />,
@@ -51,6 +51,8 @@ describe("AdminPageHeader", () => {
       ["휴지통", "/deleted"],
       ["상품 등록", "/new"],
     ]);
+    expect(links[0]?.className).toBe(links[1]?.className);
+    expect(links[0]).toHaveClass("border");
     expect(links[0]?.querySelector("svg")).toBeNull();
     expect(links[1]?.querySelector("svg")).toHaveClass("lucide-plus");
   });

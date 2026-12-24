@@ -28,12 +28,10 @@ const PremiumFeatureEditPage = async ({
       label: "기능 목록",
       href: ROUTES.admin.premiumFeatures.root,
       icon: ArrowLeft,
-      variant: "ghost",
     },
     {
       label: "연결 상품",
       href: ROUTES.admin.premiumFeatures.products(premiumFeature.id),
-      variant: "outline",
     },
   ];
 

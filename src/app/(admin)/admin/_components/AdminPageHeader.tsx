@@ -1,4 +1,3 @@
-import type { ComponentProps } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
@@ -9,7 +8,6 @@ interface AdminPageHeaderLink {
   label: string;
   href: string;
   icon?: LucideIcon;
-  variant?: ComponentProps<typeof LinkButton>["variant"];
 }
 
 interface AdminPageHeaderProps {
@@ -36,8 +34,8 @@ const AdminPageHeader = ({
     </div>
     {links.length > 0 && (
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        {links.map(({ label, href, icon: Icon, variant }) => (
-          <LinkButton key={href} href={href} variant={variant}>
+        {links.map(({ label, href, icon: Icon }) => (
+          <LinkButton key={href} href={href} variant="outline">
             {Icon && <Icon />}
             {label}
           </LinkButton>

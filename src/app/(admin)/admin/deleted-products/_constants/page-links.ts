@@ -8,7 +8,6 @@ const DELETED_PRODUCT_PAGE_LINKS = [
     label: "상품 목록",
     href: ROUTES.admin.products.root,
     icon: ArrowLeft,
-    variant: "ghost",
   },
 ] as const satisfies readonly AdminPageHeaderLink[];
 

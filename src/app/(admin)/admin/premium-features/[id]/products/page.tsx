@@ -71,7 +71,6 @@ const FeatureProductsPage = async ({
       label: "기능 수정",
       href: ROUTES.admin.premiumFeatures.edit(id),
       icon: ArrowLeft,
-      variant: "ghost",
     },
   ];
 
