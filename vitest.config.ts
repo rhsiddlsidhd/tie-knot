@@ -46,7 +46,7 @@ export default defineConfig({
           include: unit([
             ...server,
             "src/{domain,lib}/**/*",
-            "src/app/**/_utils/**/*",
+            "src/app/**/{_constants,_utils}/**/*",
             "src/proxy",
           ]),
           exclude: unitExclude,
