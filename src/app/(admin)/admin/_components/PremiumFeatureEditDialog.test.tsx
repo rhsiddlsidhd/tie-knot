@@ -17,7 +17,7 @@ import { PremiumFeatureEditDialog } from "./PremiumFeatureEditDialog";
 const onRefreshed = vi.fn();
 
 const feature: PremiumFeature = {
-  _id: "feature-1",
+  id: "feature-1",
   code: "GUESTBOOK",
   label: "방명록",
   description: "방명록 기능",

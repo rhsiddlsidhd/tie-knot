@@ -396,7 +396,7 @@ describe("AdminDataTable", () => {
 
   it("modal 명령을 누르면 행 데이터와 목록 재조회 콜백으로 지정한 모달을 연다", async () => {
     const feature: PremiumFeature = {
-      _id: "feature-1",
+      id: "feature-1",
       code: "GALLERY_LIGHTBOX",
       label: "갤러리 확대",
       description: "사진을 크게 봅니다.",
@@ -428,7 +428,7 @@ describe("AdminDataTable", () => {
           >
             <AdminDataTable<PremiumFeature, "label">
               endpoint="/api/admin/premium-features"
-              rowKey="_id"
+              rowKey="id"
               columns={[
                 {
                   key: "label",

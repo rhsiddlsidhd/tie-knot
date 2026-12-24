@@ -17,14 +17,14 @@ describe("usePremiumFeature", () => {
 
   it("정상 응답이면 premiumFeatures 목록을 리턴한다", () => {
     useSWRMock.mockReturnValue({
-      data: { features: [{ _id: "1" }] },
+      data: { features: [{ id: "1" }] },
       error: undefined,
       isLoading: false,
     });
 
     const { result } = renderHook(() => usePremiumFeature());
 
-    expect(result.current.premiumFeatures).toEqual([{ _id: "1" }]);
+    expect(result.current.premiumFeatures).toEqual([{ id: "1" }]);
     expect(result.current.loading).toBe(false);
     expect(toast.error).not.toHaveBeenCalled();
   });

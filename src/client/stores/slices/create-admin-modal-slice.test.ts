@@ -13,7 +13,7 @@ const createAdminModalStore = () =>
   );
 
 const premiumFeature = {
-  _id: "feature-1",
+  id: "feature-1",
   code: "GALLERY_LIGHTBOX",
   label: "갤러리 확대 보기",
   description: "사진을 크게 볼 수 있습니다.",

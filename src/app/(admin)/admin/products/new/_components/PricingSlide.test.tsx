@@ -6,7 +6,7 @@ import { PricingSlide } from "./PricingSlide";
 
 const premiumFeatures = [
   {
-    _id: "feature-1",
+    id: "feature-1",
     code: "music",
     label: "배경 음악",
     price: 5000,

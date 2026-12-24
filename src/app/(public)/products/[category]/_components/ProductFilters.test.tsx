@@ -284,7 +284,7 @@ describe("ProductFilters", () => {
         {...defaultProps}
         premiumFeatures={[
           {
-            _id: "feat-1",
+            id: "feat-1",
             code: "VIDEO",
             label: "비디오",
             description: "",
@@ -315,7 +315,7 @@ describe("ProductFilters", () => {
         {...defaultProps}
         premiumFeatures={[
           {
-            _id: "feat-2",
+            id: "feat-2",
             code: "UNKNOWN_CODE",
             label: "커스텀 라벨",
             description: "",

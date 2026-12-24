@@ -74,7 +74,7 @@ describe("premiumFeature", () => {
       expect(result).toHaveLength(2);
       expect(result.map((f) => f.code).sort()).toEqual(["GUESTBOOK", "MAP"]);
       for (const feature of result) {
-        expect(typeof feature._id).toBe("string");
+        expect(typeof feature.id).toBe("string");
         expect(typeof feature.createdAt).toBe("string");
       }
     });
@@ -206,10 +206,7 @@ describe("premiumFeature", () => {
 
       const result = await listAdminPremiumFeatures({});
 
-      expect(result.items.map((feature) => feature._id)).toEqual([
-        newer,
-        older,
-      ]);
+      expect(result.items.map((feature) => feature.id)).toEqual([newer, older]);
     });
 
     it("offset 페이지가 total과 totalPages를 반환하고 행이 중복/누락되지 않는다", async () => {
@@ -235,7 +232,7 @@ describe("premiumFeature", () => {
       expect(secondPage.totalPages).toBe(2);
 
       const paged = [...firstPage.items, ...secondPage.items].map(
-        (feature) => feature._id,
+        (feature) => feature.id,
       );
       expect(new Set(paged).size).toBe(3);
       expect(paged.sort()).toEqual([...created].sort());
@@ -272,10 +269,10 @@ describe("premiumFeature", () => {
         status: "inactive",
       });
 
-      expect(activeResult.items.map((f) => f._id)).toEqual([
+      expect(activeResult.items.map((f) => f.id)).toEqual([
         active._id.toString(),
       ]);
-      expect(inactiveResult.items.map((f) => f._id)).toEqual([
+      expect(inactiveResult.items.map((f) => f.id)).toEqual([
         inactive._id.toString(),
       ]);
     });
@@ -309,11 +306,11 @@ describe("premiumFeature", () => {
           sort,
           direction: "desc",
         });
-        expect(asc.items.map((item) => item._id)).toEqual([
+        expect(asc.items.map((item) => item.id)).toEqual([
           first._id.toString(),
           second._id.toString(),
         ]);
-        expect(desc.items.map((item) => item._id)).toEqual([
+        expect(desc.items.map((item) => item.id)).toEqual([
           second._id.toString(),
           first._id.toString(),
         ]);

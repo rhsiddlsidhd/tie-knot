@@ -94,7 +94,7 @@ const PremiumFeatureEditForm = ({
           type="hidden"
           id="featureId"
           name="featureId"
-          value={feature._id}
+          value={feature.id}
         />
 
         <SwitchField

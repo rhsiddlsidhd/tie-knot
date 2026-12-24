@@ -276,11 +276,11 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
                 >
                   <Checkbox
                     id={`edit-feature-${feature.code}`}
-                    checked={form.featureIds.includes(feature._id)}
+                    checked={form.featureIds.includes(feature.id)}
                     onCheckedChange={(checked) =>
                       dispatch({
                         type: "TOGGLE_PREMIUM_FEATURE",
-                        payload: { id: feature._id, checked: !!checked },
+                        payload: { id: feature.id, checked: !!checked },
                       })
                     }
                   />

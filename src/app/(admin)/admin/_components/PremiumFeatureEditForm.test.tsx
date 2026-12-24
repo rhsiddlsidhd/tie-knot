@@ -5,7 +5,7 @@ import type { PremiumFeature } from "@/domain/premium-feature";
 import { PremiumFeatureEditForm } from "./PremiumFeatureEditForm";
 
 const buildFeature = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
-  _id: "feature-1",
+  id: "feature-1",
   code: "GALLERY_LIGHTBOX",
   label: "방명록",
   description: "방명록 기능",

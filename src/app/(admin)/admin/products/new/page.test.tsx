@@ -31,7 +31,7 @@ vi.mock("./_components/ProductRegistrationForm", () => ({
 import NewProductPage from "./page";
 
 const feature: PremiumFeature = {
-  _id: "feature-1",
+  id: "feature-1",
   code: "GUESTBOOK",
   label: "방명록",
   description: "방명록 기능",

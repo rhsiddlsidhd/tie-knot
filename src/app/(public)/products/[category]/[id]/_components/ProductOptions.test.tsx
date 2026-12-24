@@ -7,7 +7,7 @@ import { ProductOptions } from "./ProductOptions";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildOption = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
-  _id: "feature-1",
+  id: "feature-1",
   code: "GUEST_BOOK",
   label: "방명록",
   description: "모바일 방명록",
@@ -215,7 +215,7 @@ describe("ProductOptions — 프리미엄 옵션 선택/해제", () => {
         product={buildProduct({ minQuantity: 1, maxQuantity: 1 })}
         options={[
           buildOption(),
-          buildOption({ _id: "feature-2", code: "PHOTO", label: "포토북" }),
+          buildOption({ id: "feature-2", code: "PHOTO", label: "포토북" }),
         ]}
         onPurchase={vi.fn()}
       />,

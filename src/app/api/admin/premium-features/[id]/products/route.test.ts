@@ -28,9 +28,7 @@ describe("GET /api/admin/premium-features/[id]/products", () => {
       role: "ADMIN",
       email: "a@x.com",
     });
-    vi.mocked(getPremiumFeatureService).mockResolvedValue([
-      { _id: id } as never,
-    ]);
+    vi.mocked(getPremiumFeatureService).mockResolvedValue([{ id } as never]);
     vi.mocked(listAdminFeatureProductBindings).mockResolvedValue({
       items: [],
       total: 0,

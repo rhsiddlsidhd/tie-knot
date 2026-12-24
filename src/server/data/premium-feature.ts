@@ -19,7 +19,7 @@ import { requireAdmin } from "./auth";
 // FeatureJSON을 재사용
 // Mapper 함수: DB 결과를 PremiumFeature로 변환
 const mapToPremiumFeature = (doc: FeatureDocument): PremiumFeature => ({
-  _id: String(doc._id),
+  id: String(doc._id),
   code: doc.code,
   label: doc.label,
   description: doc.description ?? "",

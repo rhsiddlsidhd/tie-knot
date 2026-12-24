@@ -61,7 +61,7 @@ const Page: (props: {
 }) => Promise<ReactNode> = PremiumFeaturesPage;
 
 const feature = {
-  _id: "feature-1",
+  id: "feature-1",
   code: "GALLERY_LIGHTBOX",
   label: "갤러리 확대",
   description: "사진을 눌러 크게 봅니다.",

@@ -127,7 +127,7 @@ describe("기능별 연결 상품 페이지", () => {
     navigationMocks.searchParams = new URLSearchParams();
     verifySessionMock.mockResolvedValue({ role: "ADMIN" });
     getPremiumFeatureServiceMock.mockResolvedValue([
-      { _id: "feature-1", label: "갤러리 확대 보기" },
+      { id: "feature-1", label: "갤러리 확대 보기" },
     ]);
     listAdminFeatureProductBindingsMock.mockResolvedValue(pageData);
     useOffsetTableListMock.mockReturnValue(createList());

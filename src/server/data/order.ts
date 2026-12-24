@@ -56,7 +56,7 @@ const resolveSelectedFeatures = async (
   const features = await getPremiumFeatureService(
     requested.map((f) => f.featureId),
   );
-  const featuresById = new Map(features.map((f) => [f._id, f]));
+  const featuresById = new Map(features.map((f) => [f.id, f]));
 
   return requested.map(({ featureId, price }) => {
     const feature = featuresById.get(featureId);

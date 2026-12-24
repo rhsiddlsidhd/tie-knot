@@ -5,7 +5,7 @@ import type { PremiumFeature } from "@/domain/premium-feature";
 import { ProductFeatures } from "./ProductFeatures";
 
 const buildFeature = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
-  _id: "feature-1",
+  id: "feature-1",
   code: "CUSTOM_FONT",
   label: "나만의 폰트",
   description: "원하는 폰트를 직접 지정할 수 있습니다.",
@@ -25,7 +25,7 @@ describe("ProductFeatures", () => {
             description: "원하는 폰트를 직접 지정할 수 있습니다.",
           }),
           buildFeature({
-            _id: "feature-2",
+            id: "feature-2",
             label: "비디오 추가",
             description: "영상을 추가할 수 있습니다.",
           }),

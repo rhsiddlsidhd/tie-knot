@@ -104,11 +104,11 @@ const PricingSlide = memo(
                 >
                   <Checkbox
                     id={`feature-${feature.code}`}
-                    checked={featureIds.includes(feature._id)}
+                    checked={featureIds.includes(feature.id)}
                     onCheckedChange={(checked) =>
                       dispatch({
                         type: "TOGGLE_PREMIUM_FEATURE",
-                        payload: { id: feature._id, checked: !!checked },
+                        payload: { id: feature.id, checked: !!checked },
                       })
                     }
                   />

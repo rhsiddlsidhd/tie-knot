@@ -207,7 +207,7 @@ describe("상품 상세 페이지", () => {
     );
     getPremiumFeatureServiceMock.mockResolvedValue([
       {
-        _id: "feature-1",
+        id: "feature-1",
         code: "CUSTOM_FONT",
         label: "나만의 폰트",
         description: "",

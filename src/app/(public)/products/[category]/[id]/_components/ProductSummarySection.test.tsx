@@ -61,7 +61,7 @@ describe("ProductSummarySection", () => {
 
   it("product/options를 순수 컴포넌트에 그대로 전달한다", () => {
     const product = { _id: "product-1", title: "봄맞이 청첩장" } as never;
-    const options = [{ _id: "feature-1" }] as never;
+    const options = [{ id: "feature-1" }] as never;
 
     render(<ProductSummarySection product={product} options={options} />);
 
