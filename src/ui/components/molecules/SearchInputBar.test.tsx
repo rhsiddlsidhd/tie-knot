@@ -8,22 +8,28 @@ import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar";
 afterEach(() => vi.useRealTimers());
 
 describe("SearchInputBar", () => {
-  it("처음 받은 검색어의 양끝 공백은 바로 정리해 전달한다", () => {
+  it("처음 받은 검색어를 표시하고 검색을 호출하지 않는다", () => {
+    vi.useFakeTimers();
     const onSearch = vi.fn();
     render(
-      <SearchInputBar value=" 카드 " label="상품 검색" onSearch={onSearch} />,
+      <SearchInputBar query=" 카드 " label="상품 검색" onSearch={onSearch} />,
     );
-    expect(onSearch).toHaveBeenCalledWith("카드");
+    expect(screen.getByRole("searchbox", { name: "상품 검색" })).toHaveValue(
+      " 카드 ",
+    );
+    act(() => vi.advanceTimersByTime(300));
+    expect(onSearch).not.toHaveBeenCalled();
   });
 
   it("입력값을 trim해 300ms 뒤 한 번 검색한다", () => {
     vi.useFakeTimers();
     const onSearch = vi.fn();
-    render(<SearchInputBar value="" label="상품 검색" onSearch={onSearch} />);
+    render(<SearchInputBar query="" label="상품 검색" onSearch={onSearch} />);
 
-    fireEvent.change(screen.getByRole("searchbox", { name: "상품 검색" }), {
-      target: { value: "  카드  " },
-    });
+    const input = screen.getByRole("searchbox", { name: "상품 검색" });
+    fireEvent.change(input, { target: { value: "  카" } });
+    act(() => vi.advanceTimersByTime(150));
+    fireEvent.change(input, { target: { value: "  카드  " } });
     act(() => vi.advanceTimersByTime(299));
     expect(onSearch).not.toHaveBeenCalled();
 
@@ -33,11 +39,11 @@ describe("SearchInputBar", () => {
     expect(onSearch).toHaveBeenCalledWith("카드");
   });
 
-  it("trim한 값이 현재 value와 같으면 검색하지 않는다", () => {
+  it("trim한 값이 현재 query와 같으면 검색하지 않는다", () => {
     vi.useFakeTimers();
     const onSearch = vi.fn();
     render(
-      <SearchInputBar value="카드" label="상품 검색" onSearch={onSearch} />,
+      <SearchInputBar query="카드" label="상품 검색" onSearch={onSearch} />,
     );
 
     const input = screen.getByRole("searchbox", { name: "상품 검색" });
@@ -47,11 +53,11 @@ describe("SearchInputBar", () => {
     expect(onSearch).not.toHaveBeenCalled();
   });
 
-  it("보낸 검색값이 돌아와도 그 뒤에 입력한 내용을 유지한다", () => {
+  it("보낸 검색값이 돌아와도 이후 입력값과 검색 예약을 유지한다", () => {
     vi.useFakeTimers();
     const onSearch = vi.fn();
     const { rerender } = render(
-      <SearchInputBar value="" label="상품 검색" onSearch={onSearch} />,
+      <SearchInputBar query="" label="상품 검색" onSearch={onSearch} />,
     );
     const input = screen.getByRole("searchbox", { name: "상품 검색" });
 
@@ -60,18 +66,22 @@ describe("SearchInputBar", () => {
     expect(onSearch).toHaveBeenCalledWith("abc");
 
     fireEvent.change(input, { target: { value: "abcd" } });
+    act(() => vi.advanceTimersByTime(150));
     rerender(
-      <SearchInputBar value="abc" label="상품 검색" onSearch={onSearch} />,
+      <SearchInputBar query="abc" label="상품 검색" onSearch={onSearch} />,
     );
 
     expect(input).toHaveValue("abcd");
+    act(() => vi.advanceTimersByTime(150));
+    expect(onSearch).toHaveBeenCalledTimes(2);
+    expect(onSearch).toHaveBeenLastCalledWith("abcd");
   });
 
   it("trim한 검색값이 돌아와도 입력 끝의 공백을 유지한다", () => {
     vi.useFakeTimers();
     const onSearch = vi.fn();
     const { rerender } = render(
-      <SearchInputBar value="" label="상품 검색" onSearch={onSearch} />,
+      <SearchInputBar query="" label="상품 검색" onSearch={onSearch} />,
     );
     const input = screen.getByRole("searchbox", { name: "상품 검색" });
 
@@ -80,30 +90,38 @@ describe("SearchInputBar", () => {
     expect(onSearch).toHaveBeenCalledWith("청첩장");
 
     rerender(
-      <SearchInputBar value="청첩장" label="상품 검색" onSearch={onSearch} />,
+      <SearchInputBar query="청첩장" label="상품 검색" onSearch={onSearch} />,
     );
 
     expect(input).toHaveValue("청첩장 ");
   });
 
-  it("외부 value 변경을 입력에 반영하고 검색을 다시 호출하지 않는다", () => {
+  it("외부 query 변경을 입력에 반영하고 대기 중인 검색을 취소한다", () => {
     vi.useFakeTimers();
     const onSearch = vi.fn();
     const { rerender } = render(
       <SearchInputBar
-        value="이전 검색"
+        query="이전 검색"
         label="상품 검색"
         onSearch={onSearch}
       />,
     );
 
+    fireEvent.change(screen.getByRole("searchbox", { name: "상품 검색" }), {
+      target: { value: "대기 중인 검색" },
+    });
+    act(() => vi.advanceTimersByTime(150));
     rerender(
-      <SearchInputBar value="새 검색" label="상품 검색" onSearch={onSearch} />,
+      <SearchInputBar
+        query=" 새 검색 "
+        label="상품 검색"
+        onSearch={onSearch}
+      />,
     );
     act(() => vi.advanceTimersByTime(300));
 
     expect(screen.getByRole("searchbox", { name: "상품 검색" })).toHaveValue(
-      "새 검색",
+      " 새 검색 ",
     );
     expect(onSearch).not.toHaveBeenCalled();
   });
@@ -113,14 +131,14 @@ describe("SearchInputBar", () => {
     const previousOnSearch = vi.fn();
     const nextOnSearch = vi.fn();
     const { rerender } = render(
-      <SearchInputBar value="" label="상품 검색" onSearch={previousOnSearch} />,
+      <SearchInputBar query="" label="상품 검색" onSearch={previousOnSearch} />,
     );
 
     fireEvent.change(screen.getByRole("searchbox", { name: "상품 검색" }), {
       target: { value: "카드" },
     });
     rerender(
-      <SearchInputBar value="" label="상품 검색" onSearch={nextOnSearch} />,
+      <SearchInputBar query="" label="상품 검색" onSearch={nextOnSearch} />,
     );
     act(() => vi.advanceTimersByTime(300));
 
@@ -135,11 +153,11 @@ describe("SearchInputBar", () => {
     vi.useFakeTimers();
     const onSearch = vi.fn();
     const { rerender } = render(
-      <SearchInputBar value="카드" label="상품 검색" onSearch={vi.fn()} />,
+      <SearchInputBar query="카드" label="상품 검색" onSearch={vi.fn()} />,
     );
 
-    rerender(<SearchInputBar value="" label="상품 검색" onSearch={vi.fn()} />);
-    rerender(<SearchInputBar value="" label="상품 검색" onSearch={onSearch} />);
+    rerender(<SearchInputBar query="" label="상품 검색" onSearch={vi.fn()} />);
+    rerender(<SearchInputBar query="" label="상품 검색" onSearch={onSearch} />);
     act(() => vi.advanceTimersByTime(300));
 
     expect(screen.getByRole("searchbox", { name: "상품 검색" })).toHaveValue(
@@ -154,7 +172,7 @@ describe("SearchInputBar", () => {
     const user = userEvent.setup();
     render(
       <form onSubmit={onSubmit}>
-        <SearchInputBar value="" label="상품 검색" onSearch={onSearch} />
+        <SearchInputBar query="" label="상품 검색" onSearch={onSearch} />
       </form>,
     );
 
@@ -164,5 +182,71 @@ describe("SearchInputBar", () => {
     );
 
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("enter 방식은 입력이 멈춰도 기다리다가 Enter에서만 검색한다", () => {
+    vi.useFakeTimers();
+    const onSearch = vi.fn();
+    render(
+      <SearchInputBar
+        query=""
+        label="상품 검색"
+        onSearch={onSearch}
+        options={{ trigger: "enter" }}
+      />,
+    );
+
+    const input = screen.getByRole("searchbox", { name: "상품 검색" });
+    fireEvent.change(input, { target: { value: " 카드 " } });
+    act(() => vi.advanceTimersByTime(300));
+    expect(onSearch).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(onSearch).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith("카드");
+  });
+
+  it("enter 방식으로 바꾸면 대기 중인 검색을 취소하고 입력값은 유지한다", () => {
+    vi.useFakeTimers();
+    const onSearch = vi.fn();
+    const { rerender } = render(
+      <SearchInputBar query="" label="상품 검색" onSearch={onSearch} />,
+    );
+    const input = screen.getByRole("searchbox", { name: "상품 검색" });
+    fireEvent.change(input, { target: { value: "카드" } });
+
+    rerender(
+      <SearchInputBar
+        query=""
+        label="상품 검색"
+        onSearch={onSearch}
+        options={{ trigger: "enter" }}
+      />,
+    );
+    act(() => vi.advanceTimersByTime(300));
+    expect(onSearch).not.toHaveBeenCalled();
+    expect(input).toHaveValue("카드");
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith("카드");
+  });
+
+  it("maxLength를 넘는 입력은 잘라서 받는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <SearchInputBar
+        query=""
+        label="상품 검색"
+        onSearch={vi.fn()}
+        maxLength={5}
+      />,
+    );
+    const input = screen.getByRole("searchbox", { name: "상품 검색" });
+
+    await user.type(input, "abcdef");
+
+    expect(input).toHaveValue("abcde");
   });
 });

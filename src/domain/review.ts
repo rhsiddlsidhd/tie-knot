@@ -1,5 +1,5 @@
 import type { CursorPage } from "./cursor";
-import type { OffsetPage } from "./offset";
+import type { OffsetList } from "./offset";
 import { DEFAULT_PAGE_SIZE } from "./cursor";
 
 const REVIEW_RATING_MIN = 1;
@@ -19,7 +19,7 @@ const REVIEW_SORT_OPTIONS: Record<ReviewSortType, string> = {
 const REVIEW_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 interface ReviewJson {
-  _id: string;
+  id: string;
   productId: string;
   // 실명이 아니라 마스킹된 표시용 이름("김*준") — server/data/review.ts가 채운다.
   authorName: string;
@@ -34,7 +34,7 @@ interface ReviewJson {
 
 type ReviewListPage = CursorPage<ReviewJson>;
 
-// 어드민 리뷰 관리 목록 한 행 — 모더레이션 목적이라 작성자명은 마스킹하지 않는다.
+// 어드민 리뷰 관리 목록 한 행 — 탈퇴 후에도 리뷰 작성 당시 표시명을 유지한다.
 interface AdminReviewListItem {
   id: string;
   productTitle: string;
@@ -46,7 +46,7 @@ interface AdminReviewListItem {
 
 const ADMIN_REVIEW_SORT_KEYS = ["createdAt", "rating"] as const;
 type AdminReviewSortKey = (typeof ADMIN_REVIEW_SORT_KEYS)[number];
-type AdminReviewListPage = OffsetPage<AdminReviewListItem>;
+type AdminReviewList = OffsetList<AdminReviewListItem>;
 
 export {
   REVIEW_RATING_MIN,
@@ -59,6 +59,6 @@ export {
   type ReviewJson,
   type ReviewListPage,
   type AdminReviewListItem,
-  type AdminReviewListPage,
+  type AdminReviewList,
   type AdminReviewSortKey,
 };

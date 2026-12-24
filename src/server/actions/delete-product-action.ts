@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { deleteProductAsAdminService } from "@/server/data/product";
+import { deleteProduct } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 
@@ -12,9 +12,10 @@ const deleteProductAction = async (
   productId: string,
 ): Promise<ApiResponse<{ message: string }>> => {
   try {
-    await deleteProductAsAdminService(productId);
+    await deleteProduct(productId);
 
     revalidatePath(ROUTES.admin.products.root);
+    revalidatePath(ROUTES.admin.deletedProducts);
     revalidatePath(ROUTES.products.root);
     // 가용 서브카테고리 집합이 바뀌면 홈의 카테고리 둘러보기와 헤더 nav가
     // 같이 틀어진다 — 홈은 ISR(600초)이라 재검증하지 않으면 그동안 죽은
@@ -23,7 +24,7 @@ const deleteProductAction = async (
 
     return {
       success: true,
-      data: { message: "상품이 성공적으로 삭제되었습니다." },
+      data: { message: "상품을 휴지통으로 옮겼습니다." },
     };
   } catch (e) {
     return actionError(e);

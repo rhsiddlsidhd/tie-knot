@@ -1,9 +1,10 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { createReviewSchema } from "@/domain/schemas/review";
-import { createReviewForCurrentUserService } from "@/server/data/review";
+import { createReview } from "@/server/data/review";
 import { actionError } from "@/server/http/response";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { ROUTES } from "@/domain/route";
@@ -22,18 +23,15 @@ const createReviewAction = async (
 
   const parsed = validateAndFlatten(createReviewSchema, data);
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
-    await createReviewForCurrentUserService(parsed.data);
+    await createReview(parsed.data);
 
     revalidatePath(ROUTES.myOrders.root);
 

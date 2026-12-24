@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { deleteReviewAction } from "./delete-review-action";
 
 vi.mock("@/server/data/review", () => ({
-  deleteReviewForCurrentUserService: vi.fn().mockResolvedValue(undefined),
+  deleteReview: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 

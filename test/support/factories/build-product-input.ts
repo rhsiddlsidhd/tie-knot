@@ -2,7 +2,7 @@ import type { ProductInput } from "@/domain/schemas/product";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { nextObjectId } from "../setup/input-sequence";
 
-type CreateProductServiceInput = Omit<ProductInput, "thumbnail" | "images"> & {
+type CreateProductInput = Omit<ProductInput, "thumbnail" | "images"> & {
   thumbnail: string;
   images: string[];
   authorId: string;
@@ -14,8 +14,8 @@ type CreateProductServiceInput = Omit<ProductInput, "thumbnail" | "images"> & {
 // 우연히 걸려, title 매칭만 보려던 테스트가 의도치 않게 카테고리 매칭까지
 // 검증하게 된다(관리자 상품 검색 #314 작업 중 실제로 발생).
 const buildProductInput = (
-  overrides?: Partial<CreateProductServiceInput>,
-): CreateProductServiceInput => ({
+  overrides?: Partial<CreateProductInput>,
+): CreateProductInput => ({
   authorId: nextObjectId(),
   title: "테스트 샘플 상품",
   description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",

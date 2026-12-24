@@ -1,11 +1,12 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { redirect } from "next/navigation";
 
 import { getAuth } from "@/server/data/auth";
-import { createOrderForCurrentUserService } from "@/server/data/order";
+import { createOrder } from "@/server/data/order";
 import { actionError } from "@/server/http/response";
 
 import { categoryRequiresShipping } from "@/domain/product-category";
@@ -64,31 +65,20 @@ const createOrderAction = async (
   const parsed = validateAndFlatten(createOrderSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값이 올바르지 않습니다.",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
-    const order = await createOrderForCurrentUserService(parsed.data);
+    const order = await createOrder(parsed.data);
 
     return {
       success: true,
       data: {
-        merchantUid: order.merchantUid,
-        finalPrice: order.finalPrice,
-        payMethod: order.payMethod,
-        buyerName: order.buyerName,
-        buyerEmail: order.buyerEmail,
-        buyerPhone: order.buyerPhone,
-        title: order.product.title,
-        userId: order.userId.toString(),
-        productId: order.product.productId.toString(),
+        ...order,
         message: "주문이 성공적으로 생성되었습니다. 결제를 진행해주세요.",
       },
     };

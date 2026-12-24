@@ -11,7 +11,7 @@ import {
   GENERAL_NAVIGATION_ITEMS,
   buildCategoryNavigationItems,
 } from "@/domain/navigation";
-import { getAvailableSubCategoriesService } from "@/server/data/product";
+import { listAvailableSubCategories } from "@/server/data/product";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { Logo } from "@/ui/components/atoms/Logo";
 
@@ -19,7 +19,7 @@ const Header = async () => {
   // 조회가 실패하면 nav를 비우는 대신 정적 전체 목록으로 폴백한다(홈의 인기 상품
   // 조회와 같은 방침 — 헤더 하나 때문에 페이지 전체가 죽지 않게 한다).
   const availableSubCategories: AvailableSubCategory[] | null =
-    await getAvailableSubCategoriesService().catch((): null => null);
+    await listAvailableSubCategories().catch((): null => null);
   const categoryGroups = availableSubCategories
     ? buildCategoryNavigationItems(availableSubCategories)
     : CATEGORY_NAVIGATION_ITEMS;

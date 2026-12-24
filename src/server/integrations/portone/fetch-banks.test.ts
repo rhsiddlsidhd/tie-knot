@@ -40,7 +40,7 @@ describe("fetchBanks", () => {
 
     await expect(fetchBanks()).rejects.toBeInstanceOf(AppError);
     await expect(fetchBanks()).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 
@@ -50,7 +50,7 @@ describe("fetchBanks", () => {
     );
 
     await expect(fetchBanks()).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 
@@ -60,7 +60,7 @@ describe("fetchBanks", () => {
     );
 
     await expect(fetchBanks()).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 
@@ -70,7 +70,7 @@ describe("fetchBanks", () => {
     );
 
     await expect(fetchBanks()).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 });

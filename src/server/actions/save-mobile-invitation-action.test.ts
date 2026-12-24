@@ -8,10 +8,10 @@ vi.mock("next/cache", () => ({
 vi.mock("@/server/data/mobile-invitation", () => ({
   mobileInvitationCacheTag: (publicKey: string) =>
     `mobile-invitation:${publicKey}`,
-  saveMobileInvitationForCurrentUser: vi.fn(),
+  saveMobileInvitation: vi.fn(),
 }));
 
-import { saveMobileInvitationForCurrentUser } from "@/server/data/mobile-invitation";
+import { saveMobileInvitation } from "@/server/data/mobile-invitation";
 import { saveMobileInvitationAction } from "./save-mobile-invitation-action";
 
 const THUMB = "https://example.com/thumb.jpg";
@@ -58,9 +58,9 @@ describe("saveMobileInvitationAction", () => {
 
     expect(result.success).toBe(false);
     if (result.success === false) {
-      expect(result.error.category).toBe("VALIDATION");
+      expect(result.error.status).toBe(400);
     }
-    expect(saveMobileInvitationForCurrentUser).not.toHaveBeenCalled();
+    expect(saveMobileInvitation).not.toHaveBeenCalled();
   });
 
   it("orderId가 없으면 VALIDATION 에러를 리턴한다", async () => {
@@ -70,15 +70,15 @@ describe("saveMobileInvitationAction", () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: { category: "VALIDATION" },
+      error: { status: 400 },
     });
-    expect(saveMobileInvitationForCurrentUser).not.toHaveBeenCalled();
+    expect(saveMobileInvitation).not.toHaveBeenCalled();
   });
 
   it("정상 입력이면 저장하고 publicKey를 리턴한다", async () => {
-    vi.mocked(saveMobileInvitationForCurrentUser).mockResolvedValue({
+    vi.mocked(saveMobileInvitation).mockResolvedValue({
       publicKey: "pub-1",
-    } as never);
+    });
     const formData = buildFormData();
 
     const result = await saveMobileInvitationAction(null, formData);

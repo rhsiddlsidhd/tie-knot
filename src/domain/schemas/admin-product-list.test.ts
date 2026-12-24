@@ -1,114 +1,104 @@
 import { describe, it, expect } from "vitest";
-import { adminProductListRequestSchema } from "./admin-product-list";
+import {
+  adminProductListQuerySchema,
+  safeParseAdminProductListQuery,
+} from "./admin-product-list";
 
 const parse = (input: Record<string, unknown>) =>
-  adminProductListRequestSchema.safeParse(input);
+  adminProductListQuerySchema.safeParse(input);
 
-describe("adminProductListRequestSchema", () => {
-  it("목록 기본값을 적용한다", () => {
-    expect(parse({}).data).toMatchObject({
-      page: 1,
-      limit: 10,
-      direction: "desc",
-      softDeleted: false,
-    });
+describe("adminProductListQuerySchema", () => {
+  it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
+    const query = adminProductListQuerySchema.parse({});
+
+    expect(query.page).toBeUndefined();
+    expect(query.limit).toBeUndefined();
+    expect(query.direction).toBeUndefined();
+    expect(query.sort).toBeUndefined();
   });
 
   it("검색어 앞뒤 공백을 제거한다", () => {
-    const result = parse({ q: "  청첩장  " });
-
-    expect(result.success && result.data.q).toBe("청첩장");
+    expect(parse({ q: "  청첩장  " }).data?.q).toBe("청첩장");
   });
 
   it("빈 검색어는 조건 없음으로 정규화한다", () => {
-    expect(adminProductListRequestSchema.parse({ q: "" }).q).toBeUndefined();
-    expect(adminProductListRequestSchema.parse({ q: "   " }).q).toBeUndefined();
+    expect(parse({ q: "" }).data?.q).toBeUndefined();
+    expect(parse({ q: "   " }).data?.q).toBeUndefined();
   });
 
   it("검색어가 100자를 넘으면 거부한다", () => {
     expect(parse({ q: "가".repeat(101) }).success).toBe(false);
   });
 
-  it("검색어와 softDeleted 스위치를 함께 통과시킨다", () => {
-    const result = parse({ q: "청첩장", softDeleted: "true" });
-
-    expect(result.success && result.data).toMatchObject({
-      q: "청첩장",
-      softDeleted: true,
-    });
-  });
-
-  it("softDeleted=false 문자열은 boolean false로 변환한다", () => {
-    const result = parse({ softDeleted: "false" });
-
-    expect(result.success && result.data.softDeleted).toBe(false);
-  });
-
-  it("허용되지 않은 softDeleted 값은 거부한다", () => {
-    expect(parse({ softDeleted: "yes" }).success).toBe(false);
-    expect(parse({ softDeleted: "trash" }).success).toBe(false);
-  });
-
-  it("status·type 필터를 함께 통과시킨다", () => {
-    const result = parse({ status: "inactive", type: "premium" });
-
-    expect(result.success && result.data).toMatchObject({
-      status: "inactive",
-      type: "premium",
-    });
-  });
+  it.each(["active", "inactive", "soldOut"])(
+    "status 필터 %s를 통과시킨다",
+    (status) => {
+      expect(parse({ status }).data).toMatchObject({ status });
+    },
+  );
 
   it("허용되지 않은 status를 거부한다", () => {
     expect(parse({ status: "deleted" }).success).toBe(false);
     expect(parse({ status: "NOT_A_STATUS" }).success).toBe(false);
   });
 
-  it("허용되지 않은 type을 거부한다", () => {
-    expect(parse({ type: "NOT_A_TYPE" }).success).toBe(false);
+  it.each([
+    "createdAt",
+    "title",
+    "price",
+    "views",
+    "likesCount",
+    "salesCount",
+    "priority",
+  ])("sort %s를 통과시킨다", (sort) => {
+    expect(parse({ sort }).data).toMatchObject({ sort });
   });
 
-  it("빈 status·type은 조건 없음으로 정규화한다", () => {
-    const result = parse({ status: "", type: "" });
-
-    expect(result.success && result.data.status).toBeUndefined();
-    expect(result.success && result.data.type).toBeUndefined();
-  });
-
-  it("page·limit·sort·direction을 정규화한다", () => {
-    const result = parse({
-      page: "2",
-      limit: "25",
-      sort: "price",
-      direction: "asc",
-    });
-
-    expect(result.success && result.data).toMatchObject({
-      page: 2,
-      limit: 25,
-      sort: "price",
-      direction: "asc",
-    });
-  });
-
-  it("허용되지 않은 sort를 거부한다", () => {
+  it("삭제일 등 허용되지 않은 sort를 거부한다", () => {
+    expect(parse({ sort: "deletedAt" }).success).toBe(false);
     expect(parse({ sort: "unknown" }).success).toBe(false);
   });
+});
 
-  it("빈 목록 파라미터를 기본값 또는 조건 없음으로 정규화한다", () => {
-    const result = parse({
-      page: "",
-      limit: "",
-      sort: "",
-      direction: "",
-      softDeleted: "",
-    });
+describe("safeParseAdminProductListQuery", () => {
+  it("URL의 목록 조건을 읽어 정규화한다", () => {
+    const params = new URLSearchParams(
+      "page=3&limit=20&q=+card+&status=inactive&sort=price&direction=asc",
+    );
 
-    expect(result.success && result.data).toMatchObject({
-      page: 1,
-      limit: 10,
-      sort: undefined,
-      direction: "desc",
-      softDeleted: false,
+    expect(safeParseAdminProductListQuery(params)).toStrictEqual({
+      success: true,
+      data: {
+        page: 3,
+        limit: 20,
+        q: "card",
+        status: "inactive",
+        sort: "price",
+        direction: "asc",
+      },
     });
+  });
+
+  it("휴지통·타입 조건은 읽지 않는다", () => {
+    const params = new URLSearchParams("softDeleted=true&type=premium");
+
+    expect(safeParseAdminProductListQuery(params)).toStrictEqual({
+      success: true,
+      data: {
+        page: undefined,
+        limit: undefined,
+        q: undefined,
+        status: undefined,
+        sort: undefined,
+        direction: undefined,
+      },
+    });
+  });
+
+  it("허용되지 않은 status 필터를 거부한다", () => {
+    expect(
+      safeParseAdminProductListQuery(new URLSearchParams("status=deleted"))
+        .success,
+    ).toBe(false);
   });
 });

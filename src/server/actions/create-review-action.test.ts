@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { createReviewAction } from "./create-review-action";
 
 vi.mock("@/server/data/review", () => ({
-  createReviewForCurrentUserService: vi.fn(),
+  createReview: vi.fn(),
 }));
 
 it("후기 평점이 5점을 넘으면 평점 오류를 반환한다", async () => {
@@ -16,8 +16,8 @@ it("후기 평점이 5점을 넘으면 평점 오류를 반환한다", async () 
   expect(result).toMatchObject({
     success: false,
     error: {
-      category: "VALIDATION",
-      fieldErrors: { rating: [expect.any(String)] },
+      status: 400,
+      errors: { rating: [expect.any(String)] },
     },
   });
 });

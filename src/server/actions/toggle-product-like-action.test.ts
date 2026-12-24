@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { toggleProductLikeAction } from "./toggle-product-like-action";
 
 vi.mock("@/server/data/product", () => ({
-  toggleProductLikeForCurrentUserService: vi.fn().mockResolvedValue(undefined),
+  toggleProductLike: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 

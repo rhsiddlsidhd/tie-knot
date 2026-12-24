@@ -1,6 +1,7 @@
 import "server-only";
 import { definedFields } from "@/lib/defined-fields";
 import mongoose from "mongoose";
+import type { CreateOrderResult } from "@/domain/checkout";
 import type { OrderDocument } from "@/server/db/order";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import { OrderModel } from "@/server/db/order";
@@ -8,6 +9,7 @@ import { PaymentModel } from "@/server/db/payment";
 import { ProductModel } from "@/server/db/product";
 import { ReviewModel } from "@/server/db/review";
 import type { CreateOrderInput } from "@/domain/schemas/order";
+import type { AdminOrderListQuery } from "@/domain/schemas/admin-order-list";
 import { categoryRequiresShipping } from "@/domain/product-category";
 import {
   encodeCursor,
@@ -15,12 +17,10 @@ import {
   isValidPageLimit,
   DEFAULT_PAGE_SIZE,
 } from "@/domain/cursor";
-import { escapeRegExp } from "@/lib/escape-reg-exp";
 import { generateUid } from "@/domain/id";
 import { dbConnect } from "@/server/db/connect";
 import type {
-  AdminOrderListPage,
-  AdminOrderSortKey,
+  AdminOrderList,
   OrderDetail,
   OrderListItem,
   OrderListPage,
@@ -36,9 +36,9 @@ import {
   ORDER_STATUSES,
   PENDING_ORDER_EXPIRE_HOURS,
 } from "@/domain/order";
-import { getPremiumFeatureService } from "./premium-feature";
-import { getProductOrderTermsService } from "./product";
-import { requireAuth } from "./auth";
+import { listPremiumFeaturesByIds } from "./premium-feature";
+import { findProductOrderTerms } from "./product";
+import { requireAdmin, requireAuth } from "./auth";
 
 const assertObjectIdLike = (id: string, label: string): void => {
   if (!mongoose.isObjectIdOrHexString(id)) {
@@ -54,10 +54,10 @@ const resolveSelectedFeatures = async (
   requested: CreateOrderInput["product"]["selectedFeatures"],
   allowedFeatureIds: string[],
 ): Promise<CreateOrderInput["product"]["selectedFeatures"]> => {
-  const features = await getPremiumFeatureService(
+  const features = await listPremiumFeaturesByIds(
     requested.map((f) => f.featureId),
   );
-  const featuresById = new Map(features.map((f) => [f._id, f]));
+  const featuresById = new Map(features.map((f) => [f.id, f]));
 
   return requested.map(({ featureId, price }) => {
     const feature = featuresById.get(featureId);
@@ -82,12 +82,13 @@ const resolveSelectedFeatures = async (
   });
 };
 
-const createOrderService = async (
-  data: CreateOrderInput & { userId: string },
-): Promise<OrderDocument> => {
+const createOrder = async (
+  data: CreateOrderInput,
+): Promise<Omit<CreateOrderResult, "message">> => {
+  const { userId } = await requireAuth();
   await dbConnect();
 
-  assertObjectIdLike(data.userId, "사용자 ID");
+  assertObjectIdLike(userId, "사용자 ID");
   assertObjectIdLike(data.product.productId, "상품 ID");
   data.product.selectedFeatures.forEach((f) =>
     assertObjectIdLike(f.featureId, "옵션 ID"),
@@ -95,7 +96,7 @@ const createOrderService = async (
 
   // REQ-5: 클라이언트가 보낸 수량을 신뢰하지 않고 DB에서 minQuantity/maxQuantity를
   // 다시 읽어 범위를 검증한다(요청 본문에는 이 두 값이 애초에 실리지 않는다).
-  const terms = await getProductOrderTermsService(data.product.productId);
+  const terms = await findProductOrderTerms(data.product.productId);
   if (!terms) {
     throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }
@@ -157,7 +158,7 @@ const createOrderService = async (
   // DB 저장을 위한 최종 데이터 가공(Trans)
   const orderData = {
     ...data,
-    userId: new mongoose.Types.ObjectId(data.userId),
+    userId: new mongoose.Types.ObjectId(userId),
     merchantUid,
     finalPrice,
     product: {
@@ -182,14 +183,17 @@ const createOrderService = async (
     );
   });
 
-  return order.toObject();
-};
-
-const createOrderForCurrentUserService = async (
-  data: CreateOrderInput,
-): Promise<OrderDocument> => {
-  const { userId } = await requireAuth();
-  return createOrderService({ ...data, userId });
+  return {
+    merchantUid: order.merchantUid,
+    finalPrice: order.finalPrice,
+    payMethod: order.payMethod,
+    buyerName: order.buyerName,
+    buyerEmail: order.buyerEmail,
+    buyerPhone: order.buyerPhone,
+    title: order.product.title,
+    userId,
+    productId: order.product.productId.toString(),
+  };
 };
 
 /**
@@ -199,7 +203,7 @@ const createOrderForCurrentUserService = async (
  * import하면 순환 의존이 생기므로, 오케스트레이션은 호출부에서 두 함수를
  * 조합한다).
  */
-const findExpiredAwaitingMobileInvitationOrders = async (
+const listExpiredAwaitingMobileInvitationOrders = async (
   userId: string | mongoose.Types.ObjectId,
 ): Promise<OrderDocument[]> => {
   await dbConnect();
@@ -223,7 +227,7 @@ const findExpiredAwaitingMobileInvitationOrders = async (
 };
 
 /**
- * findExpiredAwaitingMobileInvitationOrders의 전체 유저 스캔 버전 — 스케줄러 배치
+ * listExpiredAwaitingMobileInvitationOrders의 전체 유저 스캔 버전 — 스케줄러 배치
  * (/api/cron/expired-orders)가 쓴다. 판정 조건(CONFIRMED + MobileInvitation 미생성 +
  * confirmedAt 기한 초과)은 동일하고 userId 스코프만 없다.
  *
@@ -239,7 +243,7 @@ const findExpiredAwaitingMobileInvitationOrders = async (
  * 실제 CONFIRMED+기한초과 규모에 비례하므로(MobileInvitation 전체 컬렉션과 달리)
  * 상한 없이 조회해도 무제한 증가하지 않는다.
  */
-const findExpiredAwaitingMobileInvitationOrdersForAllUsers = async (): Promise<
+const listExpiredAwaitingMobileInvitationOrdersForAllUsers = async (): Promise<
   OrderDocument[]
 > => {
   await dbConnect();
@@ -271,7 +275,7 @@ const findExpiredAwaitingMobileInvitationOrdersForAllUsers = async (): Promise<
     .slice(0, EXPIRED_ORDER_BATCH_LIMIT);
 };
 
-const getOrderSeviceByMerchantUid = async (
+const findOrderByMerchantUid = async (
   merchantUid: string,
 ): Promise<OrderDocument | null> => {
   await dbConnect();
@@ -350,12 +354,12 @@ const createOrderListItemMapper = async (orders: OrderDocument[]) => {
         ? payment.methodDetail?.virtualAccount
         : undefined;
 
-    const { paymentId, product, ...orderFields } = order;
+    const { _id, paymentId, product, ...orderFields } = order;
     const productId = product.productId.toString();
     const category = categories.get(productId);
     return {
       ...orderFields,
-      _id: order._id.toString(),
+      id: _id.toString(),
       ...definedFields({
         paymentId: paymentId?.toString(),
         mobileInvitationStatus: invitation?.status,
@@ -381,7 +385,7 @@ const createOrderListItemMapper = async (orders: OrderDocument[]) => {
   };
 };
 
-interface OrderListQuery {
+interface OrderListInput {
   userId: string | mongoose.Types.ObjectId;
   status?: OrderStatus;
   category?: ProductCategory;
@@ -394,13 +398,13 @@ interface OrderListQuery {
  * 다음 페이지가 있으면 마지막 행 기준 커서를 함께 리턴한다. 같은 createdAt을 가진
  * 주문이 있어도 _id를 tie-breaker로 써서 행이 중복되거나 건너뛰어지지 않는다.
  */
-const getOrdersPageForUser = async ({
+const listOrdersForUser = async ({
   userId,
   status,
   category,
   cursor,
   limit = ORDER_PAGE_SIZE,
-}: OrderListQuery): Promise<OrderListPage> => {
+}: OrderListInput): Promise<OrderListPage> => {
   await dbConnect();
 
   const filter: mongoose.FilterQuery<OrderDocument> = { userId };
@@ -459,19 +463,9 @@ const getOrdersPageForUser = async ({
   };
 };
 
-interface AdminOrderListQuery {
-  q?: string;
-  status?: OrderStatus;
-  page?: number;
-  limit?: number;
-  sort?: AdminOrderSortKey;
-  direction?: "asc" | "desc";
-}
-
 interface AdminOrderListRow {
   _id: mongoose.Types.ObjectId;
   merchantUid: string;
-  buyerName: string;
   product: { title: string };
   orderStatus: OrderStatus;
   finalPrice: number;
@@ -482,15 +476,15 @@ interface AdminOrderListRow {
  * 관리자 전역 주문 목록 한 페이지 — 소유자 스코프 없이 전체 주문을 대상으로 하고,
  * MobileInvitation/Payment 조인 없이 주문 스냅샷만으로 채울 수 있는 필드만 select한다.
  */
-const getAdminOrdersPageService = async ({
+const listAdminOrders = async ({
   q,
   status,
   page = 1,
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminOrderListQuery): Promise<AdminOrderListPage> => {
-  await dbConnect();
+}: AdminOrderListQuery): Promise<AdminOrderList> => {
+  await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -505,37 +499,24 @@ const getAdminOrdersPageService = async ({
     throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
   }
 
+  await dbConnect();
+
   const filter: mongoose.FilterQuery<OrderDocument> = {};
 
   if (status) {
     filter.orderStatus = status;
   }
 
-  const conditions: mongoose.FilterQuery<OrderDocument>[] = [];
-
   const term = q?.trim();
   if (term) {
-    conditions.push({
-      $or: [
-        // 주문번호는 유일 식별자다 — 부분일치로 흩뿌리지 않고 완전일치로만 찾는다.
-        { merchantUid: term },
-        { buyerName: { $regex: escapeRegExp(term), $options: "i" } },
-        { buyerEmail: { $regex: escapeRegExp(term), $options: "i" } },
-        { buyerPhone: { $regex: escapeRegExp(term), $options: "i" } },
-      ],
-    });
-  }
-
-  if (conditions.length > 0) {
-    filter.$and = conditions;
+    // 주문번호는 유일 식별자다 — 부분일치로 흩뿌리지 않고 완전일치로만 찾는다.
+    filter.merchantUid = term;
   }
 
   const sortDirection = direction === "asc" ? 1 : -1;
   const [orders, total] = await Promise.all([
     OrderModel.find(filter)
-      .select(
-        "merchantUid buyerName product.title orderStatus finalPrice createdAt",
-      )
+      .select("merchantUid product.title orderStatus finalPrice createdAt")
       .sort({ [sort]: sortDirection, _id: sortDirection })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -552,7 +533,6 @@ const getAdminOrdersPageService = async ({
     items: orders.map((order) => ({
       id: order._id.toString(),
       merchantUid: order.merchantUid,
-      buyerName: order.buyerName,
       productTitle: order.product.title,
       orderStatus: order.orderStatus,
       finalPrice: order.finalPrice,
@@ -634,9 +614,7 @@ const PENDING_ORDER_CANCEL_REASONS = {
  * 있음)은 이 경로로 취소하지 않는다 — 입금이 이미 진행 중일 수 있어 PortOne 취소를
  * 거쳐야 하고, 그 흐름은 개별 입금기한 만료가 담당한다.
  */
-const cancelPendingOrderForCurrentUser = async (
-  orderId: string,
-): Promise<void> => {
+const cancelPendingOrder = async (orderId: string): Promise<void> => {
   await dbConnect();
 
   const { userId } = await requireAuth();
@@ -677,11 +655,11 @@ const cancelPendingOrderForCurrentUser = async (
  * PENDING만 대상이다. 가상계좌 발급 주문(paymentId 있음)은 입금 대기 중인 정상
  * 주문이므로 제외한다, 여기 끌어들이면 입금받고 주문을 죽이는 결과가 된다.
  * 순수 조회만 담당하고 취소 전 PG 실제 상태 확인은 payment.service의
- * 오케스트레이션이 맡는다(findExpiredAwaitingMobileInvitationOrders와 대칭 — order.service가
+ * 오케스트레이션이 맡는다(listExpiredAwaitingMobileInvitationOrders와 대칭 — order.service가
  * payment.service를 import하면 순환 의존이 생긴다). 오케스트레이션 쪽이 같은
  * `deadline`으로 취소 대상을 다시 걸러야 하므로 함께 리턴한다.
  */
-const findExpiredPendingOrders = async (
+const listExpiredPendingOrders = async (
   userId: string | mongoose.Types.ObjectId,
 ): Promise<{ orders: OrderDocument[]; deadline: Date }> => {
   await dbConnect();
@@ -704,12 +682,12 @@ const findExpiredPendingOrders = async (
 };
 
 /**
- * findExpiredPendingOrders의 전체 유저 스캔 버전 — 스케줄러 배치
+ * listExpiredPendingOrders의 전체 유저 스캔 버전 — 스케줄러 배치
  * (/api/cron/expired-orders)가 쓴다. 판정 조건은 동일하고 userId 스코프만 없다.
  * 반환 shape을 per-user와 맞춰(orders + deadline) payment.ts의 공통 취소
  * 실행부가 두 진입점을 그대로 공유한다.
  */
-const findExpiredPendingOrdersForAllUsers = async (): Promise<{
+const listExpiredPendingOrdersForAllUsers = async (): Promise<{
   orders: OrderDocument[];
   deadline: Date;
 }> => {
@@ -733,16 +711,15 @@ const findExpiredPendingOrdersForAllUsers = async (): Promise<{
 };
 
 export {
-  createOrderService,
-  createOrderForCurrentUserService,
-  findExpiredAwaitingMobileInvitationOrders,
-  findExpiredAwaitingMobileInvitationOrdersForAllUsers,
-  getOrderSeviceByMerchantUid,
-  getOrdersPageForUser,
-  getAdminOrdersPageService,
+  createOrder,
+  listExpiredAwaitingMobileInvitationOrders,
+  listExpiredAwaitingMobileInvitationOrdersForAllUsers,
+  findOrderByMerchantUid,
+  listOrdersForUser,
+  listAdminOrders,
   getOwnedOrderDetail,
   PENDING_ORDER_CANCEL_REASONS,
-  cancelPendingOrderForCurrentUser,
-  findExpiredPendingOrders,
-  findExpiredPendingOrdersForAllUsers,
+  cancelPendingOrder,
+  listExpiredPendingOrders,
+  listExpiredPendingOrdersForAllUsers,
 };

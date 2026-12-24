@@ -9,11 +9,11 @@ vi.mock("@/server/data/auth", () => ({
 }));
 
 vi.mock("@/server/data/order", () => ({
-  getOrdersPageForUser: vi.fn(),
+  listOrdersForUser: vi.fn(),
 }));
 
 import { requireAuth } from "@/server/data/auth";
-import { getOrdersPageForUser } from "@/server/data/order";
+import { listOrdersForUser } from "@/server/data/order";
 import { GET } from "./route";
 
 const buildRequest = (query: string) =>
@@ -38,19 +38,19 @@ describe("GET /api/orders", () => {
 
     expect(res.status).toBe(401);
     expect(body.success).toBe(false);
-    expect(body.error.category).toBe("UNAUTHENTICATED");
-    expect(getOrdersPageForUser).not.toHaveBeenCalled();
+    expect(body.error.status).toBe(401);
+    expect(listOrdersForUser).not.toHaveBeenCalled();
   });
 
   it("필터가 없으면 세션 userId만 담아 서비스를 호출하고 200을 리턴한다", async () => {
-    vi.mocked(getOrdersPageForUser).mockResolvedValue(emptyPage);
+    vi.mocked(listOrdersForUser).mockResolvedValue(emptyPage);
 
     const res = await GET(buildRequest(""));
     const body = await res.json();
 
     expect(res.status).toBe(200);
     expect(body).toEqual({ success: true, data: emptyPage });
-    expect(vi.mocked(getOrdersPageForUser).mock.calls[0]).toStrictEqual([
+    expect(vi.mocked(listOrdersForUser).mock.calls[0]).toStrictEqual([
       {
         userId: "user-1",
       },
@@ -58,14 +58,14 @@ describe("GET /api/orders", () => {
   });
 
   it("status·category·cursor를 정규화해 세션 userId와 함께 서비스에 전달한다", async () => {
-    vi.mocked(getOrdersPageForUser).mockResolvedValue(emptyPage);
+    vi.mocked(listOrdersForUser).mockResolvedValue(emptyPage);
 
     const res = await GET(
       buildRequest("?status=CONFIRMED&category=favor&cursor=abc"),
     );
 
     expect(res.status).toBe(200);
-    expect(getOrdersPageForUser).toHaveBeenCalledWith({
+    expect(listOrdersForUser).toHaveBeenCalledWith({
       userId: "user-1",
       status: "CONFIRMED",
       category: "favor",
@@ -74,11 +74,11 @@ describe("GET /api/orders", () => {
   });
 
   it("빈 문자열 필터는 필터 해제로 정규화한다", async () => {
-    vi.mocked(getOrdersPageForUser).mockResolvedValue(emptyPage);
+    vi.mocked(listOrdersForUser).mockResolvedValue(emptyPage);
 
     await GET(buildRequest("?status=&category=&cursor="));
 
-    expect(vi.mocked(getOrdersPageForUser).mock.calls[0]).toStrictEqual([
+    expect(vi.mocked(listOrdersForUser).mock.calls[0]).toStrictEqual([
       {
         userId: "user-1",
       },
@@ -91,12 +91,12 @@ describe("GET /api/orders", () => {
 
     expect(res.status).toBe(400);
     expect(body.success).toBe(false);
-    expect(body.error.category).toBe("VALIDATION");
-    expect(getOrdersPageForUser).not.toHaveBeenCalled();
+    expect(body.error.status).toBe(400);
+    expect(listOrdersForUser).not.toHaveBeenCalled();
   });
 
   it("서비스가 AppError(INTERNAL)를 던지면 500을 리턴한다", async () => {
-    vi.mocked(getOrdersPageForUser).mockRejectedValue(
+    vi.mocked(listOrdersForUser).mockRejectedValue(
       new AppError("INTERNAL", "DB 오류"),
     );
 

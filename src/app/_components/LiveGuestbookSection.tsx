@@ -49,9 +49,7 @@ const LiveGuestbookSection = ({ publicKey }: { publicKey: string }) => {
   }, [isOpen, modalType, mutate]);
 
   const pages = data ?? [];
-  const items = pages
-    .flatMap((page) => page.items)
-    .map(({ _id, author, message }) => ({ id: _id, author, message }));
+  const items = pages.flatMap((page) => page.items);
   const hasMore = Boolean(pages.at(-1)?.nextCursor);
 
   const sentinelRef = useRef<HTMLDivElement>(null);

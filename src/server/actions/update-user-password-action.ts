@@ -3,8 +3,9 @@
 import "server-only";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { passwordConfirmationSchema } from "@/domain/schemas/password-confirmation";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
-import { resetUserPasswordService } from "@/server/data/user";
+import { resetUserPassword } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
 
 // 유저가 비밀번호를 기억하지 못할 때 로그인하지 않은 상태에서 이메일로 비밀번호 변경
@@ -21,18 +22,15 @@ const updateUserPasswordAction = async (
   const parsed = validateAndFlatten(passwordConfirmationSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력한 정보가 올바르지 않습니다. 다시 확인해주세요.",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
-    await resetUserPasswordService(parsed.data);
+    await resetUserPassword(parsed.data);
     return {
       success: true,
       data: { message: "비밀번호가 성공적으로 변경되었습니다." },

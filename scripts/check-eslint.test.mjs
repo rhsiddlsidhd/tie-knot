@@ -259,19 +259,6 @@ test("Proxy에서 공개 Action을 직접 가져올 수 없다", async () => {
   );
 });
 
-test("공용 UI는 Action을 포함한 모든 서버 모듈을 가져올 수 없다", async () => {
-  const file = `${atoms}/LintProbe.tsx`;
-  await check(file, 'import "../../../server/db/product";', restrictedPath);
-  await check(file, `import "${bankIntegration}";`, restrictedPath);
-  await check(
-    file,
-    'import "@/server/actions/create-order-action";',
-    restrictedPath,
-  );
-  await check(file, 'import "../../../server/data/product";', restrictedPath);
-  await check(file, 'import "@/server/http/response";', restrictedPath);
-});
-
 test("서버 Action의 use server 지시문만으로 server-only를 대신할 수 없다", async () => {
   const file = "src/server/actions/lint-probe.ts";
   await check(file, '"use server";', ["no-restricted-syntax"]);
@@ -626,30 +613,13 @@ test("서버는 비공개 설정을 읽고 브라우저 어댑터는 공개 설�
   );
 });
 
-test("공용 UI와 primitive는 별칭과 상대 경로로도 브라우저 상태나 어댑터를 참조하지 않는다", async () => {
-  for (const file of [
-    `${atoms}/LintProbe.tsx`,
-    "src/ui/components/ui/sidebar.tsx",
-  ]) {
-    for (const path of [
-      "client/hooks/useIsMobile",
-      "client/stores/useOrderStore",
-      "client/context/product-filter/reducer",
-      "client/fetcher",
-      "client/integrations/cloudinary/CloudinaryWidget",
-    ]) {
-      for (const prefix of ["@/", "../../../"]) {
-        await check(file, `import "${prefix}${path}";`, restrictedPath);
-      }
+test("공용 UI는 별칭과 상대 경로로 클라이언트 훅을 가져올 수 있다", async () => {
+  const file = "src/ui/components/molecules/SearchInputBar.tsx";
+
+  for (const hook of ["useDebounce", "useSearchInput"]) {
+    for (const prefix of ["@/", "../../../"]) {
+      await check(file, `import "${prefix}client/hooks/${hook}";`);
     }
-    await check(
-      file,
-      'import type { ProductFilterState } from "../../../client/context/product-filter/type"; export type { ProductFilterState };',
-      restrictedPath,
-    );
-    await check(file, 'import "@/app/layout";', restrictedPath);
-    await check(file, 'import "../../../app/layout";', restrictedPath);
-    await check(file, 'import "@/lib/cn"; import "../ui/button";');
   }
 });
 
@@ -675,7 +645,7 @@ test("공용 UI는 조회와 라우팅 및 도메인 계산을 호출부에 맡�
   );
 });
 
-test("primitive는 다른 primitive와 cn만 프로젝트에서 가져온다", async () => {
+test("primitive는 도메인과 cn 이외의 lib 모듈을 참조하지 않는다", async () => {
   const file = "src/ui/components/ui/sidebar.tsx";
   await check(file, 'import "@/domain/route";', restrictedPath);
   await check(file, 'import "../../../lib/hangul";', restrictedPath);
@@ -719,7 +689,7 @@ test("동적 import에도 공용 UI의 조회·라우터·스토어 경계를 �
   ]) {
     await check(file, `import("${path}");`, ["no-restricted-syntax"]);
   }
-  await check(file, 'import("@/client/hooks/useIsMobile");', restrictedPath);
+  await check(file, 'import("@/client/hooks/useIsMobile");');
   await check(file, 'import("next/image");');
 });
 

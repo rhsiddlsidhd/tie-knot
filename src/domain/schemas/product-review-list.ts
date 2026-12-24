@@ -6,11 +6,11 @@ import { REVIEW_SORT_KEYS } from "@/domain/review";
 const emptyToUndefined = (value: unknown) =>
   value === "" || value === null ? undefined : value;
 
-const productReviewListRequestSchema = z.object({
+const productReviewListQuerySchema = z.object({
   sort: z.preprocess(emptyToUndefined, z.enum(REVIEW_SORT_KEYS).optional()),
   reviewCursor: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
 });
 
-type ProductReviewListRequest = z.infer<typeof productReviewListRequestSchema>;
+type ProductReviewListQuery = z.infer<typeof productReviewListQuerySchema>;
 
-export { productReviewListRequestSchema, type ProductReviewListRequest };
+export { productReviewListQuerySchema, type ProductReviewListQuery };

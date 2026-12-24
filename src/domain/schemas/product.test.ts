@@ -396,8 +396,7 @@ describe("productSchema", () => {
 });
 
 const buildValidProduct = (overrides?: Record<string, unknown>) => ({
-  _id: "507f1f77bcf86cd799439011",
-  authorId: "507f1f77bcf86cd799439012",
+  id: "507f1f77bcf86cd799439011",
   title: "봄맞이 청첩장",
   description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
   thumbnail: "https://example.com/thumbnail.jpg",
@@ -408,7 +407,7 @@ const buildValidProduct = (overrides?: Record<string, unknown>) => ({
   featureIds: [] as string[],
   isFeatured: false,
   priority: 0,
-  likes: [] as string[],
+  likesCount: 0,
   views: 0,
   salesCount: 0,
   discount: { discountType: "rate", value: 0 },
@@ -535,9 +534,9 @@ describe("productResponseSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("likes 원소가 문자열이 아니면 실패한다", () => {
+  it("likesCount가 숫자가 아니면 실패한다", () => {
     const result = productResponseSchema.safeParse(
-      buildValidProduct({ likes: [123] }),
+      buildValidProduct({ likesCount: "1" }),
     );
 
     expect(result.success).toBe(false);

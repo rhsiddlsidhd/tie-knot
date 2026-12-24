@@ -3,7 +3,7 @@ import { AppImage } from "@/ui/components/atoms/AppImage";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import { RatingStars } from "@/ui/components/organisms/RatingStars";
+import { RatingStars } from "@/ui/components/molecules/RatingStars";
 import type { ReviewListPage, ReviewSortType } from "@/domain/review";
 import {
   REVIEW_RATING_MAX,
@@ -56,7 +56,7 @@ const ReviewsSection = ({ reviews, sort }: ReviewsSectionProps) => {
         <ul className="space-y-6">
           {reviews.items.map((review) => (
             <li
-              key={review._id}
+              key={review.id}
               className="border-border space-y-2 border-b pb-6 last:border-b-0"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">

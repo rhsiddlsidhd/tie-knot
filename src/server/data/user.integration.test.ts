@@ -20,15 +20,21 @@ import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/domain/error";
 import { UserModel } from "@/server/db/user";
 import {
-  createUser,
-  checkEmailDuplicate,
   getUserEmail,
-  getUserById,
-  changePassword,
-  signupUserService,
-  requestPasswordResetService,
-  getAdminUsersPageService,
+  signupUser,
+  requestPasswordReset,
+  resetUserPassword,
+  listAdminUsers,
 } from "@/server/data/user";
+import { getCookie } from "@/server/data/cookie";
+import { comparePasswords } from "@/server/data/password";
+import { encrypt } from "@/server/data/jwt/encrypt";
+
+// requireAdmin은 대체하지 않는다. 세션 입력(쿠키)만 제공한다.
+vi.mock("@/server/data/cookie", () => ({
+  getCookie: vi.fn(),
+  deleteCookie: vi.fn(),
+}));
 
 const sendEmailMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock("@/server/integrations/nodemailer/send-email", () => ({
@@ -45,23 +51,11 @@ describe("user", () => {
     await mongoose.disconnect();
   });
 
-  describe("createUser", () => {
-    it("유저를 생성한다", async () => {
-      const input = buildUserInput({ email: "new@example.com" });
-
-      const created = await createUser(input);
-
-      expect(created.email).toBe("new@example.com");
-      const saved = await UserModel.findOne({ email: input.email });
-      expect(saved).not.toBeNull();
-    });
-  });
-
-  describe("signupUserService", () => {
+  describe("signupUser", () => {
     it("비밀번호를 해싱해 신규 유저를 생성한다", async () => {
       const input = buildUserInput();
 
-      await signupUserService({ ...input, password: "pw1234!" });
+      await signupUser({ ...input, password: "pw1234!" });
 
       const saved = await UserModel.findOne({ email: input.email });
       expect(saved).not.toBeNull();
@@ -73,12 +67,12 @@ describe("user", () => {
       await UserModel.create(input);
 
       await expect(
-        signupUserService({ ...input, password: "pw1234!" }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+        signupUser({ ...input, password: "pw1234!" }),
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
   });
 
-  describe("requestPasswordResetService", () => {
+  describe("requestPasswordReset", () => {
     afterEach(() => {
       vi.unstubAllEnvs();
       sendEmailMock.mockClear();
@@ -89,7 +83,7 @@ describe("user", () => {
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
-      await requestPasswordResetService(input.email);
+      await requestPasswordReset(input.email);
 
       expect(sendEmailMock).toHaveBeenCalledOnce();
       expect(sendEmailMock).toHaveBeenCalledWith(
@@ -103,8 +97,8 @@ describe("user", () => {
 
     it("등록되지 않은 이메일이면 VALIDATION을 던진다", async () => {
       await expect(
-        requestPasswordResetService("no-such-user@example.com"),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+        requestPasswordReset("no-such-user@example.com"),
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
 
     it("APP_URL에 로컬 주소를 지정하면 해당 origin으로 시작하는 링크를 메일로 보낸다", async () => {
@@ -112,7 +106,7 @@ describe("user", () => {
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
-      await requestPasswordResetService(input.email);
+      await requestPasswordReset(input.email);
 
       expect(sendEmailMock).toHaveBeenCalledOnce();
       expect(sendEmailMock).toHaveBeenCalledWith(
@@ -154,10 +148,8 @@ describe("user", () => {
         async ({ requestedAt }) => {
           const email = await createUserRequestedAt(requestedAt);
 
-          await expect(
-            requestPasswordResetService(email),
-          ).rejects.toMatchObject({
-            category: "VALIDATION",
+          await expect(requestPasswordReset(email)).rejects.toMatchObject({
+            code: "VALIDATION",
             message: "잠시 후 다시 시도해주세요.",
           });
           expect(sendEmailMock).not.toHaveBeenCalled();
@@ -169,7 +161,7 @@ describe("user", () => {
           "2026-08-10T11:59:59.999+09:00",
         );
 
-        await requestPasswordResetService(email);
+        await requestPasswordReset(email);
 
         expect(sendEmailMock).toHaveBeenCalledOnce();
         const saved = await UserModel.findOne({ email }).lean();
@@ -182,28 +174,9 @@ describe("user", () => {
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
-      await expect(
-        requestPasswordResetService(input.email),
-      ).rejects.toMatchObject({
-        category: "INTERNAL",
+      await expect(requestPasswordReset(input.email)).rejects.toMatchObject({
+        code: "INTERNAL",
       });
-    });
-  });
-
-  describe("checkEmailDuplicate", () => {
-    it("이미 존재하는 이메일이면 true를 리턴한다", async () => {
-      const input = buildUserDocumentInput();
-      await UserModel.create(input);
-
-      const result = await checkEmailDuplicate(input.email);
-
-      expect(result).toBe(true);
-    });
-
-    it("존재하지 않는 이메일이면 false를 리턴한다", async () => {
-      const result = await checkEmailDuplicate("no-such-user@example.com");
-
-      expect(result).toBe(false);
     });
   });
 
@@ -229,7 +202,7 @@ describe("user", () => {
       );
 
       await expect(getUserEmail(input)).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -239,68 +212,57 @@ describe("user", () => {
       ).rejects.toBeInstanceOf(AppError);
       await expect(
         getUserEmail({ name: "없는사람", phone: "010-0000-0000" }),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
     });
   });
 
-  describe("getUserById", () => {
-    it("id로 유저를 조회한다", async () => {
-      const input = buildUserDocumentInput({ email: "found@example.com" });
-      const saved = await UserModel.create(input);
-
-      const result = await getUserById(saved._id.toString());
-
-      expect(result.email).toBe("found@example.com");
-    });
-
-    it("존재하지 않는 id면 AppError(NOT_FOUND)를 던진다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      await expect(getUserById(missingId)).rejects.toBeInstanceOf(AppError);
-      await expect(getUserById(missingId)).rejects.toMatchObject({
-        category: "NOT_FOUND",
-      });
-    });
-  });
-
-  describe("changePassword", () => {
-    it("비밀번호를 해싱해 갱신하고 true를 리턴한다", async () => {
-      const input = buildUserDocumentInput({ password: "old-hashed" });
-      await UserModel.create(input);
-
-      const result = await changePassword(input.email, "new-plain-password");
-
-      expect(result).toBe(true);
-      const updated = await UserModel.findOne({ email: input.email });
-      expect(updated?.password).not.toBe("old-hashed");
-      expect(updated?.password).not.toBe("new-plain-password");
-    });
-
-    it("존재하지 않는 이메일이면 false를 리턴한다", async () => {
-      const result = await changePassword(
-        "no-such-user@example.com",
-        "new-password",
+  describe("resetUserPassword", () => {
+    const requestToken = async (email: string) => {
+      await UserModel.create(
+        buildUserDocumentInput({ email, password: "old-hashed" }),
       );
+      await requestPasswordReset(email);
+      const { passwordResetTokenId } = await UserModel.findOne({ email })
+        .lean()
+        .orFail();
+      assert(passwordResetTokenId !== null);
+      return encrypt({ id: email, type: "ENTRY", jti: passwordResetTokenId });
+    };
 
-      expect(result).toBe(false);
+    beforeEach(() => {
+      vi.stubEnv("APP_URL", "https://example.com");
     });
 
-    it("탈퇴(deletedAt: 비-null)한 유저는 갱신되지 않는다", async () => {
-      const input = buildUserDocumentInput({
-        deletedAt: new Date(),
-        password: "old-hashed",
-      });
-      await UserModel.create(input);
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
 
-      const result = await changePassword(input.email, "new-password");
+    it("발급한 토큰으로 비밀번호를 해싱해 바꾼다", async () => {
+      const email = "reset@example.com";
+      const token = await requestToken(email);
 
-      expect(result).toBe(false);
-      const saved = await UserModel.findOne({ email: input.email }).lean();
-      expect(saved?.password).toBe("old-hashed");
+      await resetUserPassword({ token, password: "new-password" });
+
+      const saved = await UserModel.findOne({ email }).lean().orFail();
+      expect(await comparePasswords("new-password", saved.password)).toBe(true);
+    });
+
+    it("이미 쓴 토큰은 UNAUTHENTICATED로 거절하고 비밀번호를 유지한다", async () => {
+      const email = "reused@example.com";
+      const token = await requestToken(email);
+      await resetUserPassword({ token, password: "first-password" });
+
+      await expect(
+        resetUserPassword({ token, password: "second-password" }),
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+      const saved = await UserModel.findOne({ email }).lean().orFail();
+      expect(await comparePasswords("first-password", saved.password)).toBe(
+        true,
+      );
     });
   });
 
-  describe("getAdminUsersPageService", () => {
+  describe("listAdminUsers", () => {
     // createdAt은 timestamps가 자동으로 채우고 immutable로 잠그므로, 순서 검증을
     // 위해 덮어쓰려면 두 보호를 모두 풀어야 한다(order.integration.test.ts와 동일 패턴).
     const setCreatedAt = async (
@@ -314,6 +276,62 @@ describe("user", () => {
       );
     };
 
+    // 세션 주인도 목록에 나타난다. 고정된 과거 가입일을 줘서 정렬 검증에서는
+    // 항상 가장 오래된 행이 되게 한다.
+    const signIn = async (role: "ADMIN" | "USER") => {
+      const user = await UserModel.create(
+        buildUserDocumentInput({ name: "세션 관리자", role }),
+      );
+      await setCreatedAt(user._id, new Date("2020-01-01T00:00:00.000Z"));
+      const token = await encrypt({
+        id: user._id.toString(),
+        role,
+        type: "REFRESH",
+      });
+      vi.mocked(getCookie).mockResolvedValue({ name: "token", value: token });
+      return user._id.toString();
+    };
+
+    let adminId: string;
+
+    beforeEach(async () => {
+      adminId = await signIn("ADMIN");
+    });
+
+    it("세션이 없으면 UNAUTHENTICATED를 던진다", async () => {
+      vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(listAdminUsers({})).rejects.toMatchObject({
+        code: "UNAUTHENTICATED",
+      });
+    });
+
+    it("관리자가 아니면 FORBIDDEN을 던진다", async () => {
+      await signIn("USER");
+
+      await expect(listAdminUsers({})).rejects.toMatchObject({
+        code: "FORBIDDEN",
+      });
+    });
+
+    it("deletedAt 유무를 status로 계산해 반환한다", async () => {
+      await UserModel.create(
+        buildUserDocumentInput({ name: "활동 회원", deletedAt: null }),
+      );
+      await UserModel.create(
+        buildUserDocumentInput({
+          name: "탈퇴 회원",
+          deletedAt: new Date("2026-03-01T00:00:00.000Z"),
+        }),
+      );
+
+      const result = await listAdminUsers({ q: "회원" });
+
+      expect(
+        Object.fromEntries(result.items.map((u) => [u.name, u.status])),
+      ).toEqual({ "활동 회원": "active", "탈퇴 회원": "withdrawn" });
+    });
+
     describe("검색(q)", () => {
       it("이름 부분일치로 찾는다", async () => {
         await UserModel.create(buildUserDocumentInput({ name: "김철수" }));
@@ -324,7 +342,7 @@ describe("user", () => {
           }),
         );
 
-        const result = await getAdminUsersPageService({ q: "철수" });
+        const result = await listAdminUsers({ q: "철수" });
 
         expect(result.items.map((u) => u.name)).toEqual(["김철수"]);
       });
@@ -340,7 +358,7 @@ describe("user", () => {
           }),
         );
 
-        const result = await getAdminUsersPageService({ q: "chulsoo" });
+        const result = await listAdminUsers({ q: "chulsoo" });
 
         expect(result.items).toHaveLength(1);
       });
@@ -350,7 +368,7 @@ describe("user", () => {
           buildUserDocumentInput({ email: "ChulSoo@example.com" }),
         );
 
-        const result = await getAdminUsersPageService({ q: "chulsoo" });
+        const result = await listAdminUsers({ q: "chulsoo" });
 
         expect(result.items).toHaveLength(1);
       });
@@ -364,7 +382,7 @@ describe("user", () => {
           }),
         );
 
-        const result = await getAdminUsersPageService({ q: "(철수)" });
+        const result = await listAdminUsers({ q: "(철수)" });
 
         expect(result.items.map((u) => u.name)).toEqual(["김(철수)"]);
       });
@@ -372,7 +390,7 @@ describe("user", () => {
       it("조건에 맞는 사용자가 없으면 빈 배열을 리턴한다", async () => {
         await UserModel.create(buildUserDocumentInput());
 
-        const result = await getAdminUsersPageService({ q: "없는사용자" });
+        const result = await listAdminUsers({ q: "없는사용자" });
 
         expect(result.items).toEqual([]);
       });
@@ -387,7 +405,7 @@ describe("user", () => {
           buildUserDocumentInput({ name: "김철수", role: "USER" }),
         );
 
-        const result = await getAdminUsersPageService({
+        const result = await listAdminUsers({
           q: "철수",
           role: "ADMIN",
         });
@@ -406,7 +424,7 @@ describe("user", () => {
           }),
         );
 
-        const first = await getAdminUsersPageService({
+        const first = await listAdminUsers({
           q: "철수",
           limit: 2,
           page: 1,
@@ -414,7 +432,7 @@ describe("user", () => {
         expect(first.items).toHaveLength(2);
         expect(first.total).toBe(3);
 
-        const second = await getAdminUsersPageService({
+        const second = await listAdminUsers({
           q: "철수",
           limit: 2,
           page: 2,
@@ -434,11 +452,12 @@ describe("user", () => {
       await setCreatedAt(older._id, new Date("2026-01-01T00:00:00.000Z"));
       await setCreatedAt(newer._id, new Date("2026-02-01T00:00:00.000Z"));
 
-      const result = await getAdminUsersPageService({});
+      const result = await listAdminUsers({});
 
       expect(result.items.map((u) => u.id)).toEqual([
         newer._id.toString(),
         older._id.toString(),
+        adminId,
       ]);
     });
 
@@ -451,11 +470,12 @@ describe("user", () => {
         created.push(user._id.toString());
       }
 
-      const result = await getAdminUsersPageService({});
+      const result = await listAdminUsers({});
 
-      expect(result.items.map((u) => u.id)).toEqual(
-        [...created].sort().reverse(),
-      );
+      expect(result.items.map((u) => u.id)).toEqual([
+        ...[...created].sort().reverse(),
+        adminId,
+      ]);
     });
 
     it("offset 페이지가 total과 totalPages를 반환하고 행이 중복/누락되지 않는다", async () => {
@@ -466,7 +486,11 @@ describe("user", () => {
         created.push(user._id.toString());
       }
 
-      const firstPage = await getAdminUsersPageService({ limit: 2, page: 1 });
+      const firstPage = await listAdminUsers({
+        role: "USER",
+        limit: 2,
+        page: 1,
+      });
       expect(firstPage.items).toHaveLength(2);
       expect(firstPage).toMatchObject({
         total: 3,
@@ -475,7 +499,8 @@ describe("user", () => {
         totalPages: 2,
       });
 
-      const secondPage = await getAdminUsersPageService({
+      const secondPage = await listAdminUsers({
+        role: "USER",
         limit: 2,
         page: 2,
       });
@@ -493,7 +518,7 @@ describe("user", () => {
       );
       await UserModel.create(buildUserDocumentInput({ role: "ADMIN" }));
 
-      const result = await getAdminUsersPageService({ role: "USER" });
+      const result = await listAdminUsers({ role: "USER" });
 
       expect(result.items.map((u) => u.id)).toEqual([user._id.toString()]);
     });
@@ -509,7 +534,7 @@ describe("user", () => {
       }
       await UserModel.create(buildUserDocumentInput({ role: "ADMIN" }));
 
-      const secondPage = await getAdminUsersPageService({
+      const secondPage = await listAdminUsers({
         role: "USER",
         limit: 2,
         page: 2,
@@ -526,10 +551,10 @@ describe("user", () => {
         buildUserDocumentInput({ deletedAt: new Date() }),
       );
 
-      const result = await getAdminUsersPageService({});
+      const result = await listAdminUsers({});
 
       expect(result.items.map((u) => u.id).sort()).toEqual(
-        [active._id.toString(), deleted._id.toString()].sort(),
+        [adminId, active._id.toString(), deleted._id.toString()].sort(),
       );
     });
 
@@ -541,15 +566,16 @@ describe("user", () => {
         buildUserDocumentInput({ deletedAt: new Date() }),
       );
 
-      const activeResult = await getAdminUsersPageService({
+      const activeResult = await listAdminUsers({
         status: "active",
       });
-      const withdrawnResult = await getAdminUsersPageService({
+      const withdrawnResult = await listAdminUsers({
         status: "withdrawn",
       });
 
       expect(activeResult.items.map((u) => u.id)).toEqual([
         active._id.toString(),
+        adminId,
       ]);
       expect(withdrawnResult.items.map((u) => u.id)).toEqual([
         withdrawn._id.toString(),
@@ -567,16 +593,19 @@ describe("user", () => {
         buildUserDocumentInput({ role: "USER", deletedAt: null }),
       );
 
-      const result = await getAdminUsersPageService({
+      const result = await listAdminUsers({
         role: "ADMIN",
         status: "active",
       });
 
-      expect(result.items.map((u) => u.id)).toEqual([target._id.toString()]);
+      expect(result.items.map((u) => u.id)).toEqual([
+        target._id.toString(),
+        adminId,
+      ]);
     });
 
-    it("빈 DB면 빈 offset 페이지를 리턴한다", async () => {
-      const result = await getAdminUsersPageService({});
+    it("조건에 맞는 사용자가 없으면 빈 offset 페이지를 리턴한다", async () => {
+      const result = await listAdminUsers({ q: "없는사용자" });
 
       expect(result).toEqual({
         items: [],
@@ -589,21 +618,21 @@ describe("user", () => {
 
     it("잘못된 role은 서비스가 방어적으로 VALIDATION을 던진다", async () => {
       await expect(
-        getAdminUsersPageService({ role: "SUPERADMIN" as never }),
+        listAdminUsers({ role: "SUPERADMIN" as never }),
       ).rejects.toBeInstanceOf(AppError);
     });
 
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
       await UserModel.create(buildUserDocumentInput());
-      const result = await getAdminUsersPageService({ page: 2 });
+      const result = await listAdminUsers({ page: 2 });
       expect(result.items).toEqual([]);
-      expect(result).toMatchObject({ total: 1, page: 2, totalPages: 1 });
+      expect(result).toMatchObject({ total: 2, page: 2, totalPages: 1 });
     });
 
     it("잘못된 limit(0)은 VALIDATION을 던진다", async () => {
-      await expect(
-        getAdminUsersPageService({ limit: 0 }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      await expect(listAdminUsers({ limit: 0 })).rejects.toMatchObject({
+        code: "VALIDATION",
+      });
     });
 
     it.each(["createdAt", "name"] as const)(
@@ -619,8 +648,13 @@ describe("user", () => {
           await setCreatedAt(first._id, new Date("2026-01-01"));
           await setCreatedAt(second._id, new Date("2026-02-01"));
         }
-        const asc = await getAdminUsersPageService({ sort, direction: "asc" });
-        const desc = await getAdminUsersPageService({
+        const asc = await listAdminUsers({
+          role: "USER",
+          sort,
+          direction: "asc",
+        });
+        const desc = await listAdminUsers({
+          role: "USER",
           sort,
           direction: "desc",
         });
@@ -638,15 +672,15 @@ describe("user", () => {
     it("DTO에 password/phone 등 인증 관련 필드가 없다", async () => {
       await UserModel.create(buildUserDocumentInput());
 
-      const result = await getAdminUsersPageService({});
+      const result = await listAdminUsers({});
 
-      expect(result.items).toHaveLength(1);
+      expect(result.items).toHaveLength(2);
       const [user] = result.items;
       assert.isDefined(user);
       expect(user).not.toHaveProperty("password");
       expect(user).not.toHaveProperty("phone");
       expect(Object.keys(user).sort()).toEqual(
-        ["createdAt", "deletedAt", "email", "id", "name", "role"].sort(),
+        ["createdAt", "email", "id", "name", "role", "status"].sort(),
       );
     });
   });

@@ -84,7 +84,7 @@ describe("premiumFeatureSchema", () => {
 
 it("프리미엄 기능 응답에서 잘못된 생성일을 거부한다", () => {
   const feature = {
-    _id: "f1",
+    id: "f1",
     code: "feature",
     label: "기능",
     description: "설명",

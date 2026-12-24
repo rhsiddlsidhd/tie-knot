@@ -29,7 +29,7 @@ type DeleteGuestbookInput = z.infer<typeof deleteGuestbookSchema>;
 
 // createGuestbook 실제 Server Action과 데모(로컬 상태) 작성 경로가 같은 FormData
 // shape을 공유하므로, 파싱+검증을 여기 한 곳에 모아 두 경로가 어긋나지 않게 한다.
-const parseGuestbookFormData = (formData: FormData) =>
+const safeParseGuestbookFormData = (formData: FormData) =>
   validateAndFlatten(guestbookSchema, {
     publicKey: formData.get("publicKey") as string,
     author: formData.get("author") as string,
@@ -40,7 +40,7 @@ const parseGuestbookFormData = (formData: FormData) =>
 
 // deleteGuestbook 실제 Server Action과 데모 삭제 경로가 같은 FormData shape을
 // 공유하므로, 파싱+검증을 여기 한 곳에 모아 둔다.
-const parseDeleteGuestbookFormData = (formData: FormData) =>
+const safeParseDeleteGuestbookFormData = (formData: FormData) =>
   validateAndFlatten(deleteGuestbookSchema, {
     password: formData.get("password") as string,
     guestbookId: formData.get("guestbookId") as string,
@@ -51,11 +51,11 @@ const isoDateStringSchema = z.string().refine((v) => !isNaN(Date.parse(v)), {
   message: "ISO date string이 아님",
 });
 
-// password는 응답에 포함되지 않는다(getGuestbookService의 select 제외) — z.strictObject로 막아서
+// password는 응답에 포함되지 않는다(listGuestbookEntries의 select 제외) — z.strictObject로 막아서
 // 나중에 password 같은 필드가 실수로 다시 새면 파싱 단계에서 걸리게 한다.
 // (.strict()는 Zod 4에서 deprecated, z.strictObject()가 공식 대체)
 const guestbookEntryResponseSchema = z.strictObject({
-  _id: z.string(),
+  id: z.string(),
   author: z.string(),
   message: z.string(),
   isPrivate: z.boolean(),
@@ -72,8 +72,8 @@ type GuestbookListResponse = z.infer<typeof guestbookListPageResponseSchema>;
 export {
   guestbookSchema,
   deleteGuestbookSchema,
-  parseGuestbookFormData,
-  parseDeleteGuestbookFormData,
+  safeParseGuestbookFormData,
+  safeParseDeleteGuestbookFormData,
   type CreateGuestbookInput,
   type DeleteGuestbookInput,
   guestbookEntryResponseSchema,

@@ -1,9 +1,10 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
-import { parseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
-import { deleteGuestbookWithPasswordService } from "@/server/data/guestbook";
+import { safeParseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
+import { deleteGuestbookEntry } from "@/server/data/guestbook";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
@@ -12,21 +13,18 @@ const deleteGuestbookAction = async (
   _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string }>> => {
-  const parsed = parseDeleteGuestbookFormData(formData);
+  const parsed = safeParseDeleteGuestbookFormData(formData);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "비밀번호 또는 게시글 ID 형식이 올바르지 않습니다.",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
-    await deleteGuestbookWithPasswordService(parsed.data);
+    await deleteGuestbookEntry(parsed.data);
 
     revalidatePath(ROUTES.preview.detail(parsed.data.publicKey));
 

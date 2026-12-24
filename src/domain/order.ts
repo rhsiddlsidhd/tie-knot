@@ -1,7 +1,7 @@
 import type { PayMethod, PayStatus } from "./payment";
 import type { ProductCategory } from "./product-category";
 import type { CursorPage } from "./cursor";
-import type { OffsetPage } from "./offset";
+import type { OffsetList } from "./offset";
 import { DEFAULT_PAGE_SIZE } from "./cursor";
 
 // 결제완료 후 청첩장 콘텐츠를 이 기간(일) 안에 입력하지 않으면
@@ -64,7 +64,7 @@ const ORDER_STATUS_BADGE_VARIANTS: Record<
 };
 
 interface OrderJson {
-  _id: string;
+  id: string;
   merchantUid: string;
   mobileInvitationStatus?: "draft" | "published";
   userId: string;
@@ -137,7 +137,6 @@ const ORDER_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 interface AdminOrderListItem {
   id: string;
   merchantUid: string;
-  buyerName: string;
   productTitle: string;
   orderStatus: OrderStatus;
   finalPrice: number;
@@ -146,7 +145,7 @@ interface AdminOrderListItem {
 
 const ADMIN_ORDER_SORT_KEYS = ["createdAt", "finalPrice"] as const;
 type AdminOrderSortKey = (typeof ADMIN_ORDER_SORT_KEYS)[number];
-type AdminOrderListPage = OffsetPage<AdminOrderListItem>;
+type AdminOrderList = OffsetList<AdminOrderListItem>;
 
 // 주문 상세의 결제 내역 — Payment 문서에서 화면이 실제로 그리는 필드만 추린다.
 interface OrderPaymentSummary {
@@ -188,7 +187,7 @@ export {
   type OrderListItem,
   type OrderListPage,
   type AdminOrderListItem,
-  type AdminOrderListPage,
+  type AdminOrderList,
   type AdminOrderSortKey,
   type OrderPaymentSummary,
   type OrderDetail,

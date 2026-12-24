@@ -39,7 +39,7 @@ describe("ProductGrid", () => {
       <ProductGrid
         data={[
           buildProductCardInput(),
-          buildProductCardInput({ _id: "product-2", title: "두 번째 상품" }),
+          buildProductCardInput({ id: "product-2", title: "두 번째 상품" }),
         ]}
       />,
     );

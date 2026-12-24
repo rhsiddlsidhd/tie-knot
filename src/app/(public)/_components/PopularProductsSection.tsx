@@ -29,7 +29,7 @@ const PopularProductsSection = ({ products }: PopularProductsSectionProps) => {
       >
         {products.map((product, index) => (
           <ProductCard
-            key={product._id}
+            key={product.id}
             product={getProductCardData(product)}
             rank={index + 1}
           />

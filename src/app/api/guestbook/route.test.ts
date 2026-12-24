@@ -3,10 +3,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 
-vi.mock("@/server/data/guestbook", () => ({ getGuestbookService: vi.fn() }));
+vi.mock("@/server/data/guestbook", () => ({ listGuestbookEntries: vi.fn() }));
 vi.mock("@/server/data/auth", () => ({ getAuth: vi.fn() }));
 
-import { getGuestbookService } from "@/server/data/guestbook";
+import { listGuestbookEntries } from "@/server/data/guestbook";
 import { getAuth } from "@/server/data/auth";
 import { GET } from "./route";
 
@@ -32,15 +32,15 @@ describe("GET /api/guestbook", () => {
     expect(json).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "publicKey가 필요합니다.",
       },
     });
-    expect(getGuestbookService).not.toHaveBeenCalled();
+    expect(listGuestbookEntries).not.toHaveBeenCalled();
   });
 
   it("비로그인 상태에서는 viewerUserId 없이 서비스를 호출하고 createdAt을 ISO 문자열로 변환해 응답한다", async () => {
-    vi.mocked(getGuestbookService).mockResolvedValue({
+    vi.mocked(listGuestbookEntries).mockResolvedValue({
       items: [
         {
           id: "gb-1",
@@ -56,7 +56,7 @@ describe("GET /api/guestbook", () => {
     const res = await GET(buildRequest({ publicKey: "pub-1" }));
     const json = await res.json();
 
-    expect(vi.mocked(getGuestbookService).mock.calls[0]).toStrictEqual([
+    expect(vi.mocked(listGuestbookEntries).mock.calls[0]).toStrictEqual([
       "pub-1",
       {},
     ]);
@@ -66,7 +66,7 @@ describe("GET /api/guestbook", () => {
       data: {
         items: [
           {
-            _id: "gb-1",
+            id: "gb-1",
             author: "홍길동",
             message: "축하합니다",
             isPrivate: false,
@@ -84,14 +84,14 @@ describe("GET /api/guestbook", () => {
       email: "hong@example.com",
       role: "USER",
     });
-    vi.mocked(getGuestbookService).mockResolvedValue({
+    vi.mocked(listGuestbookEntries).mockResolvedValue({
       items: [],
       nextCursor: null,
     });
 
     await GET(buildRequest({ publicKey: "pub-1" }));
 
-    expect(vi.mocked(getGuestbookService).mock.calls[0]).toStrictEqual([
+    expect(vi.mocked(listGuestbookEntries).mock.calls[0]).toStrictEqual([
       "pub-1",
       {
         viewerUserId: "user-1",
@@ -100,14 +100,14 @@ describe("GET /api/guestbook", () => {
   });
 
   it("cursor 쿼리 파라미터를 그대로 서비스에 전달한다", async () => {
-    vi.mocked(getGuestbookService).mockResolvedValue({
+    vi.mocked(listGuestbookEntries).mockResolvedValue({
       items: [],
       nextCursor: null,
     });
 
     await GET(buildRequest({ publicKey: "pub-1", cursor: "cursor-abc" }));
 
-    expect(vi.mocked(getGuestbookService).mock.calls[0]).toStrictEqual([
+    expect(vi.mocked(listGuestbookEntries).mock.calls[0]).toStrictEqual([
       "pub-1",
       {
         cursor: "cursor-abc",
@@ -116,7 +116,7 @@ describe("GET /api/guestbook", () => {
   });
 
   it("서비스가 AppError를 던지면 매핑된 HTTP status로 변환한다", async () => {
-    vi.mocked(getGuestbookService).mockRejectedValue(
+    vi.mocked(listGuestbookEntries).mockRejectedValue(
       new AppError("VALIDATION", "잘못된 페이지 커서입니다."),
     );
 
@@ -129,20 +129,20 @@ describe("GET /api/guestbook", () => {
     expect(json).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "잘못된 페이지 커서입니다.",
       },
     });
   });
 
   it("알 수 없는 오류는 500 INTERNAL로 정규화한다", async () => {
-    vi.mocked(getGuestbookService).mockRejectedValue(new Error("boom"));
+    vi.mocked(listGuestbookEntries).mockRejectedValue(new Error("boom"));
 
     const res = await GET(buildRequest({ publicKey: "pub-1" }));
     const json = await res.json();
 
     expect(res.status).toBe(500);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("INTERNAL");
+    expect(json.error.status).toBe(500);
   });
 });

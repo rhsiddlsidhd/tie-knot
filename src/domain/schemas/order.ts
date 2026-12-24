@@ -59,7 +59,7 @@ const createOrderSchema = buyerInfoSchema.extend({
 
   // 실물 카테고리만 필수 — 모바일초대장은 배송이 필요 없어 폼에 입력 자체가 없다.
   // "카테고리별 필수 여부"라는 교차 필드 규칙은 여기서 강제하지 않고 서비스
-  // 레이어(createOrderService)가 맡는다(REQ-5 수량 검증과 같은 패턴).
+  // 레이어(createOrder)가 맡는다(REQ-5 수량 검증과 같은 패턴).
   shipping: shippingInfoSchema.optional(),
 });
 

@@ -4,14 +4,14 @@ import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/server/data/premium-feature", () => ({
-  getPremiumFeatureService: vi.fn(),
+  listPremiumFeaturesByIds: vi.fn(),
 }));
 vi.mock("@/server/data/product", () => ({
-  getFeatureProductBindingsPageService: vi.fn(),
+  listAdminFeatureProductBindings: vi.fn(),
 }));
 import { requireAdmin } from "@/server/data/auth";
-import { getPremiumFeatureService } from "@/server/data/premium-feature";
-import { getFeatureProductBindingsPageService } from "@/server/data/product";
+import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
+import { listAdminFeatureProductBindings } from "@/server/data/product";
 import { GET } from "./route";
 
 const id = "507f1f77bcf86cd799439011";
@@ -28,10 +28,8 @@ describe("GET /api/admin/premium-features/[id]/products", () => {
       role: "ADMIN",
       email: "a@x.com",
     });
-    vi.mocked(getPremiumFeatureService).mockResolvedValue([
-      { _id: id } as never,
-    ]);
-    vi.mocked(getFeatureProductBindingsPageService).mockResolvedValue({
+    vi.mocked(listPremiumFeaturesByIds).mockResolvedValue([{ id } as never]);
+    vi.mocked(listAdminFeatureProductBindings).mockResolvedValue({
       items: [],
       total: 0,
       page: 1,
@@ -48,36 +46,80 @@ describe("GET /api/admin/premium-features/[id]/products", () => {
   });
   it("ObjectId 형식이 아니면 400을 반환한다", async () => {
     expect((await GET(request(), context("bad-id"))).status).toBe(400);
-    expect(getFeatureProductBindingsPageService).not.toHaveBeenCalled();
+    expect(listAdminFeatureProductBindings).not.toHaveBeenCalled();
   });
   it("기능이 없으면 404를 반환한다", async () => {
-    vi.mocked(getPremiumFeatureService).mockResolvedValue([]);
+    vi.mocked(listPremiumFeaturesByIds).mockResolvedValue([]);
     expect((await GET(request(), context())).status).toBe(404);
   });
   it("정규화한 요청과 featureId로 서비스를 호출한다", async () => {
     await GET(
-      request("?page=2&limit=20&q=%20card%20&sort=price&direction=asc"),
+      request(
+        "?page=2&limit=20&q=%20card%20&attached=unattached&sort=price&direction=asc",
+      ),
       context(),
     );
-    expect(getFeatureProductBindingsPageService).toHaveBeenCalledWith({
-      featureId: id,
-      page: 2,
-      limit: 20,
-      q: "card",
-      sort: "price",
-      direction: "asc",
-    });
+    expect(
+      vi.mocked(listAdminFeatureProductBindings).mock.calls[0],
+    ).toStrictEqual([
+      id,
+      {
+        page: 2,
+        limit: 20,
+        q: "card",
+        attached: "unattached",
+        sort: "price",
+        direction: "asc",
+      },
+    ]);
   });
 
-  it("attached 파라미터를 서비스에 그대로 전달한다", async () => {
-    await GET(request("?attached=unattached"), context());
-    expect(getFeatureProductBindingsPageService).toHaveBeenCalledWith(
-      expect.objectContaining({ attached: "unattached" }),
-    );
+  it("생략한 조건은 비워 서비스에 전달한다", async () => {
+    await GET(request("?q=+"), context());
+    expect(
+      vi.mocked(listAdminFeatureProductBindings).mock.calls[0],
+    ).toStrictEqual([
+      id,
+      {
+        page: undefined,
+        limit: undefined,
+        q: undefined,
+        attached: undefined,
+        sort: undefined,
+        direction: undefined,
+      },
+    ]);
   });
 
-  it("허용되지 않은 attached는 400을 반환한다", async () => {
-    expect((await GET(request("?attached=yes"), context())).status).toBe(400);
-    expect(getFeatureProductBindingsPageService).not.toHaveBeenCalled();
+  it("서비스 결과를 성공 응답으로 반환한다", async () => {
+    const page = {
+      items: [
+        {
+          id: "p1",
+          title: "봄 청첩장",
+          price: 1000,
+          status: "active" as const,
+          attached: true,
+        },
+      ],
+      total: 1,
+      page: 1,
+      limit: 10,
+      totalPages: 1,
+    };
+    vi.mocked(listAdminFeatureProductBindings).mockResolvedValue(page);
+
+    const response = await GET(request(), context());
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toStrictEqual({ success: true, data: page });
   });
+
+  it.each(["?attached=yes", "?sort=status", "?page=0"])(
+    "허용되지 않은 조건 %s는 400을 반환한다",
+    async (query) => {
+      expect((await GET(request(query), context())).status).toBe(400);
+      expect(listAdminFeatureProductBindings).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -1,10 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { FilterSelectOption } from "@/ui/components/atoms/FilterSelect";
 import { FilterSelect } from "@/ui/components/atoms/FilterSelect";
 
-const options: readonly FilterSelectOption<"USER" | "ADMIN">[] = [
+const options = [
   { value: "USER", label: "일반회원" },
   { value: "ADMIN", label: "관리자" },
 ];
@@ -13,7 +12,7 @@ describe("FilterSelect", () => {
   it("label을 접근 가능한 이름으로 노출하고 현재 선택값을 표시한다", () => {
     render(
       <FilterSelect
-        ariaLabel="역할 필터"
+        aria-label="역할 필터"
         allOptionLabel="전체"
         options={options}
         value="USER"
@@ -32,7 +31,7 @@ describe("FilterSelect", () => {
     const onValueChange = vi.fn();
     render(
       <FilterSelect
-        ariaLabel="역할 필터"
+        aria-label="역할 필터"
         allOptionLabel="전체"
         options={options}
         value={null}
@@ -51,7 +50,7 @@ describe("FilterSelect", () => {
     const onValueChange = vi.fn();
     render(
       <FilterSelect
-        ariaLabel="역할 필터"
+        aria-label="역할 필터"
         allOptionLabel="전체"
         options={options}
         value="ADMIN"
@@ -70,7 +69,7 @@ describe("FilterSelect", () => {
     const onValueChange = vi.fn();
     render(
       <FilterSelect
-        ariaLabel="예약값 필터"
+        aria-label="예약값 필터"
         allOptionLabel="전체"
         options={[{ value: "__all__", label: "예약값" }]}
         value={null}
