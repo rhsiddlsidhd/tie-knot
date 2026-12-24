@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { useId, useState } from "react";
+
+import { useRowAction } from "@/client/hooks/useRowAction";
 import type { ApiResponse } from "@/domain/error";
 import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { Button } from "@/ui/components/ui/button";
@@ -35,30 +36,19 @@ const DataTableActions = <T,>({
   id: string;
   item: T;
   actions: readonly DataTableAction<T>[];
-  onChanged: () => void;
+  onChanged: () => unknown;
 }) => {
   const inputId = useId();
   const [selectedAction, setSelectedAction] =
     useState<DataTableAction<T> | null>(null);
   const [confirmationText, setConfirmationText] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const { isPending, runAction } = useRowAction(onChanged);
 
-  const runAction = ({ action }: DataTableAction<T>) => {
-    startTransition(async () => {
-      try {
-        const result = await action(id);
-        if (!result.success) {
-          toast.error(result.error.message);
-          return;
-        }
-        setSelectedAction(null);
-        toast.success(result.data.message);
-        onChanged();
-      } catch {
-        toast.error("작업을 완료하지 못했습니다. 다시 시도해주세요.");
-      }
-    });
-  };
+  const run = ({ action }: DataTableAction<T>) =>
+    runAction(
+      () => action(id),
+      () => setSelectedAction(null),
+    );
 
   const typedField = selectedAction?.confirm?.typedField;
   const typedValue =
@@ -75,7 +65,7 @@ const DataTableActions = <T,>({
           disabled={isPending}
           onClick={() => {
             if (!action.confirm) {
-              runAction(action);
+              run(action);
               return;
             }
             setConfirmationText("");
@@ -99,7 +89,7 @@ const DataTableActions = <T,>({
           confirmDisabled={
             typedValue !== undefined && confirmationText !== typedValue
           }
-          onConfirm={() => runAction(selectedAction)}
+          onConfirm={() => run(selectedAction)}
         >
           {selectedAction.confirm.fields?.length ? (
             <dl className="max-h-[45vh] space-y-3 overflow-y-auto text-sm">

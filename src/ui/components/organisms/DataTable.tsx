@@ -1,9 +1,9 @@
 "use client";
 
-import { useOptimistic, useTransition, type ComponentProps } from "react";
+import { useOptimistic, type ComponentProps } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
 
+import { useRowAction } from "@/client/hooks/useRowAction";
 import type { ApiResponse } from "@/domain/error";
 import type { OffsetList } from "@/domain/offset";
 import type { SortState } from "@/lib/sort-cycle";
@@ -123,8 +123,6 @@ interface DataTableProps<T extends { id: string }, S extends string> {
 
 const FILTERED_EMPTY_MESSAGE = "조건에 맞는 항목이 없습니다";
 const EMPTY_MESSAGE = "항목이 없습니다";
-const INLINE_CHANGE_ERROR_MESSAGE =
-  "작업을 완료하지 못했습니다. 다시 시도해주세요.";
 
 // 평소에는 서버 값을, 요청 중에만 사용자가 고른 값을 보여준다.
 // transition이 끝나면 낙관적 값이 사라져 실패 시 서버 값으로, 성공 시 재조회 값으로 돌아간다.
@@ -135,24 +133,13 @@ function useInlineChange<V>(
   onChanged: () => unknown,
 ) {
   const [value, setOptimisticValue] = useOptimistic(serverValue);
-  const [isPending, startTransition] = useTransition();
+  const { isPending, runAction } = useRowAction(onChanged);
 
-  const change = (nextValue: V) => {
-    startTransition(async () => {
+  const change = (nextValue: V) =>
+    runAction(() => {
       setOptimisticValue(nextValue);
-      try {
-        const result = await action(rowId, nextValue);
-        if (!result.success) {
-          toast.error(result.error.message);
-          return;
-        }
-        toast.success(result.data.message);
-        await onChanged();
-      } catch {
-        toast.error(INLINE_CHANGE_ERROR_MESSAGE);
-      }
+      return action(rowId, nextValue);
     });
-  };
 
   return { value, isPending, change };
 }
@@ -358,7 +345,6 @@ const DataTable = <T extends { id: string }, S extends string>({
   const { list, query, status } = tableState;
   const { items } = list;
   const { isPending } = status;
-  const refresh = () => void tableState.refresh();
   const hasActions = actions.length > 0;
   const columnCount = columns.length + Number(hasActions);
 
@@ -422,7 +408,7 @@ const DataTable = <T extends { id: string }, S extends string>({
                     id={item.id}
                     item={item}
                     actions={actions}
-                    onChanged={refresh}
+                    onChanged={tableState.refresh}
                   />
                 </TableCell>
               )}

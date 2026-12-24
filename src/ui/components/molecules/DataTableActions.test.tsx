@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -77,6 +77,24 @@ describe("DataTableActions", () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
     expect(action).toHaveBeenCalledExactlyOnceWith("review-1");
     expect(toastMocks.success).toHaveBeenCalledWith("삭제했습니다.");
+  });
+
+  it("성공한 뒤 목록 갱신이 끝날 때까지 버튼을 막는다", async () => {
+    let finishRefresh!: () => void;
+    const refreshing = new Promise<void>((resolve) => {
+      finishRefresh = resolve;
+    });
+    const action = vi.fn().mockResolvedValue(success);
+    const { onChanged } = renderActions({ action });
+    onChanged.mockReturnValue(refreshing);
+    const button = screen.getByRole("button", { name: "삭제" });
+
+    await userEvent.click(button);
+    await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
+    expect(button).toBeDisabled();
+
+    await act(async () => finishRefresh());
+    expect(button).toBeEnabled();
   });
 
   it("확인이 필요한 작업은 대화상자를 열고 지정한 행 필드를 보여준 뒤 실행하지 않는다", async () => {
