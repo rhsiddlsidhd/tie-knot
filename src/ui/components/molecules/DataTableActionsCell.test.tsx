@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiResponse } from "@/domain/error";
-import { DataTableActions } from "@/ui/components/molecules/DataTableActions";
+import { DataTableActionsCell } from "@/ui/components/molecules/DataTableActionsCell";
 
 const toastMocks = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toastMocks }));
@@ -35,37 +35,50 @@ const renderActions = ({
 }) => {
   const onChanged = vi.fn();
   render(
-    <DataTableActions<Row>
-      id={row.id}
-      item={row}
-      onChanged={onChanged}
-      actions={[
-        {
-          key: "delete",
-          label: "삭제",
-          action,
-          ...(confirm
-            ? {
-                confirm: {
-                  title: "리뷰 삭제",
-                  description: "삭제한 리뷰는 복구할 수 없습니다.",
-                  fields: [
-                    { key: "title", label: "상품명" },
-                    { key: "content", label: "리뷰 전문" },
-                  ],
-                },
-              }
-            : {}),
-        },
-      ]}
-    />,
+    <table>
+      <tbody>
+        <tr>
+          <DataTableActionsCell<Row>
+            item={row}
+            onChanged={onChanged}
+            actions={[
+              {
+                key: "delete",
+                label: "삭제",
+                action,
+                ...(confirm
+                  ? {
+                      confirm: {
+                        title: "리뷰 삭제",
+                        description: "삭제한 리뷰는 복구할 수 없습니다.",
+                        fields: [
+                          { key: "title", label: "상품명" },
+                          { key: "content", label: "리뷰 전문" },
+                        ],
+                      },
+                    }
+                  : {}),
+              },
+            ]}
+          />
+        </tr>
+      </tbody>
+    </table>,
   );
   return { onChanged };
 };
 
-describe("DataTableActions", () => {
+describe("DataTableActionsCell", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("작업 버튼을 표의 셀 안에 표시한다", () => {
+    renderActions({ action: vi.fn() });
+
+    expect(
+      within(screen.getByRole("cell")).getByRole("button", { name: "삭제" }),
+    ).toBeVisible();
   });
 
   it("확인 없는 작업은 누르면 행 id로 바로 실행하고 성공 메시지와 갱신을 알린다", async () => {
@@ -172,23 +185,28 @@ describe("DataTableActions", () => {
     const action = vi.fn().mockResolvedValue(success);
     const user = userEvent.setup();
     render(
-      <DataTableActions<Row>
-        id={row.id}
-        item={row}
-        onChanged={vi.fn()}
-        actions={[
-          {
-            key: "purge",
-            label: "영구 삭제",
-            confirm: {
-              title: "영구 삭제",
-              description: "복구할 수 없습니다.",
-              typedField: { key: "title", label: "상품명" },
-            },
-            action,
-          },
-        ]}
-      />,
+      <table>
+        <tbody>
+          <tr>
+            <DataTableActionsCell<Row>
+              item={row}
+              onChanged={vi.fn()}
+              actions={[
+                {
+                  key: "purge",
+                  label: "영구 삭제",
+                  confirm: {
+                    title: "영구 삭제",
+                    description: "복구할 수 없습니다.",
+                    typedField: { key: "title", label: "상품명" },
+                  },
+                  action,
+                },
+              ]}
+            />
+          </tr>
+        </tbody>
+      </table>,
     );
 
     await user.click(screen.getByRole("button", { name: "영구 삭제" }));

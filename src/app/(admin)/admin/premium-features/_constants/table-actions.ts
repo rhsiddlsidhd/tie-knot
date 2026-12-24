@@ -1,6 +1,6 @@
 import { deletePremiumFeatureAction } from "@/server/actions/delete-premium-feature-action";
 import type { PremiumFeature } from "@/domain/premium-feature";
-import type { DataTableAction } from "@/ui/components/molecules/DataTableActions";
+import type { DataTableAction } from "@/ui/components/molecules/DataTableActionsCell";
 
 const PREMIUM_FEATURE_TABLE_ACTIONS = [
   {

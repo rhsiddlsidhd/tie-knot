@@ -1,7 +1,7 @@
 import { restoreProductAction } from "@/server/actions/restore-product-action";
 import { forceDeleteProductAction } from "@/server/actions/force-delete-product-action";
 import type { AdminProductListItem } from "@/domain/product";
-import type { DataTableAction } from "@/ui/components/molecules/DataTableActions";
+import type { DataTableAction } from "@/ui/components/molecules/DataTableActionsCell";
 
 const DELETED_PRODUCT_TABLE_ACTIONS = [
   {

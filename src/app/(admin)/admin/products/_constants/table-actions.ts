@@ -1,6 +1,6 @@
 import { deleteProductAction } from "@/server/actions/delete-product-action";
 import type { AdminProductListItem } from "@/domain/product";
-import type { DataTableAction } from "@/ui/components/molecules/DataTableActions";
+import type { DataTableAction } from "@/ui/components/molecules/DataTableActionsCell";
 
 const PRODUCT_TABLE_ACTIONS = [
   {

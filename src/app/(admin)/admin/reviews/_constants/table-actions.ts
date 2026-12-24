@@ -1,6 +1,6 @@
 import { deleteReviewByAdminAction } from "@/server/actions/delete-review-by-admin-action";
 import type { AdminReviewListItem } from "@/domain/review";
-import type { DataTableAction } from "@/ui/components/molecules/DataTableActions";
+import type { DataTableAction } from "@/ui/components/molecules/DataTableActionsCell";
 
 const REVIEW_TABLE_ACTIONS = [
   {
