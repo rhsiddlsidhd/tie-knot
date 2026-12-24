@@ -4,7 +4,7 @@ import { ROUTES } from "@/domain/route";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { listAdminUsers } from "@/server/data/user";
 import { AdminDataTable } from "../_components/AdminDataTable";
-import { USER_TABLE_COLUMNS } from "./_constants/tableColumns";
+import { USER_TABLE_COLUMNS } from "./_constants/table-columns";
 import {
   USER_ROLE_LABELS,
   USER_ROLES,

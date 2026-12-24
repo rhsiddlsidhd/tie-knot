@@ -14,7 +14,7 @@ import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
-import { PREMIUM_FEATURE_TABLE_COLUMNS } from "./_constants/tableColumns";
+import { PREMIUM_FEATURE_TABLE_COLUMNS } from "./_constants/table-columns";
 
 const ADMIN_PREMIUM_FEATURES_ENDPOINT = "/api/admin/premium-features";
 

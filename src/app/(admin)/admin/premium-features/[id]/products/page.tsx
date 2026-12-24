@@ -16,7 +16,7 @@ import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { AdminPageHeader } from "../../../_components/AdminPageHeader";
 import { AdminDataTable } from "../../../_components/AdminDataTable";
-import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "./_constants/tableColumns";
+import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "./_constants/table-columns";
 
 const FeatureProductsPage = async ({
   params,

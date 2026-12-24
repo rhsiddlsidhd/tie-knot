@@ -10,7 +10,7 @@ import type {
 import { ROUTES } from "@/domain/route";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
-import { DELETED_PRODUCT_TABLE_COLUMNS } from "./_constants/tableColumns";
+import { DELETED_PRODUCT_TABLE_COLUMNS } from "./_constants/table-columns";
 
 const ADMIN_DELETED_PRODUCTS_ENDPOINT = "/api/admin/deleted-products";
 

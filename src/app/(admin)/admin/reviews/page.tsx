@@ -5,7 +5,7 @@ import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { listAdminReviews } from "@/server/data/review";
 import { deleteReviewByAdminAction } from "@/server/actions/delete-review-by-admin-action";
 import { AdminDataTable } from "../_components/AdminDataTable";
-import { REVIEW_TABLE_COLUMNS } from "./_constants/tableColumns";
+import { REVIEW_TABLE_COLUMNS } from "./_constants/table-columns";
 import type { AdminReviewListItem, AdminReviewSortKey } from "@/domain/review";
 
 const ADMIN_REVIEWS_ENDPOINT = "/api/admin/reviews";

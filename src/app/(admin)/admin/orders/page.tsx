@@ -4,7 +4,7 @@ import { ROUTES } from "@/domain/route";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { listAdminOrders } from "@/server/data/order";
 import { AdminDataTable } from "../_components/AdminDataTable";
-import { ORDER_TABLE_COLUMNS } from "./_constants/tableColumns";
+import { ORDER_TABLE_COLUMNS } from "./_constants/table-columns";
 import {
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
