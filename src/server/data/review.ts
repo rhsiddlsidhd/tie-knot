@@ -95,7 +95,7 @@ const toReviewJSON = (
   authorName: string,
   viewerUserId?: string,
 ): ReviewJson => ({
-  _id: review._id.toString(),
+  id: review._id.toString(),
   productId: review.productId.toString(),
   authorName,
   rating: review.rating,

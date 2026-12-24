@@ -219,7 +219,7 @@ describe("상품 상세 페이지", () => {
     getProductReviewsPageServiceMock.mockResolvedValue({
       items: [
         {
-          _id: "review-1",
+          id: "review-1",
           productId: "product-1",
           authorName: "김*준",
           rating: 5,

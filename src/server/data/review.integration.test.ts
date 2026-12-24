@@ -166,7 +166,7 @@ describe("review", () => {
       });
 
       await updateReviewService({
-        reviewId: review._id,
+        reviewId: review.id,
         userId,
         rating: 1,
       });
@@ -187,7 +187,7 @@ describe("review", () => {
 
       await expect(
         updateReviewService({
-          reviewId: review._id,
+          reviewId: review.id,
           userId: new mongoose.Types.ObjectId().toString(),
           content: "몰래 수정 시도",
         }),
@@ -208,12 +208,12 @@ describe("review", () => {
         images: [],
       });
 
-      await deleteReviewService({ reviewId: review._id, userId });
+      await deleteReviewService({ reviewId: review.id, userId });
 
       const product = await ProductModel.findById(productId).lean().orFail();
       expect(product.ratingAverage).toBe(0);
       expect(product.ratingCount).toBe(0);
-      expect(await ReviewModel.findById(review._id).lean()).toBeNull();
+      expect(await ReviewModel.findById(review.id).lean()).toBeNull();
     });
 
     it("작성자가 아니면 삭제 시 FORBIDDEN을 던진다", async () => {
@@ -228,7 +228,7 @@ describe("review", () => {
 
       await expect(
         deleteReviewService({
-          reviewId: review._id,
+          reviewId: review.id,
           userId: new mongoose.Types.ObjectId().toString(),
         }),
       ).rejects.toMatchObject({
@@ -248,9 +248,9 @@ describe("review", () => {
 
       await signIn("ADMIN");
 
-      await deleteReviewByAdminService(review._id);
+      await deleteReviewByAdminService(review.id);
 
-      expect(await ReviewModel.findById(review._id).lean()).toBeNull();
+      expect(await ReviewModel.findById(review.id).lean()).toBeNull();
     });
 
     it.each([
@@ -270,10 +270,10 @@ describe("review", () => {
         if (role) await signIn(role);
 
         await expect(
-          deleteReviewByAdminService(review._id),
+          deleteReviewByAdminService(review.id),
         ).rejects.toMatchObject({ category } satisfies Partial<AppError>);
 
-        expect(await ReviewModel.findById(review._id).lean()).not.toBeNull();
+        expect(await ReviewModel.findById(review.id).lean()).not.toBeNull();
         const product = await ProductModel.findById(productId).lean().orFail();
         expect(product.ratingAverage).toBe(5);
         expect(product.ratingCount).toBe(1);

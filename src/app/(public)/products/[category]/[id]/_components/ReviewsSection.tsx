@@ -56,7 +56,7 @@ const ReviewsSection = ({ reviews, sort }: ReviewsSectionProps) => {
         <ul className="space-y-6">
           {reviews.items.map((review) => (
             <li
-              key={review._id}
+              key={review.id}
               className="border-border space-y-2 border-b pb-6 last:border-b-0"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
