@@ -393,7 +393,7 @@ describe("DataTable", () => {
     expect(screen.getAllByRole("cell")[0]).toBeEmptyDOMElement();
   });
 
-  it("actions를 지정하면 관리 열과 행별 명령 버튼을 보여주고, 누르면 그 행의 id로 실행한다", async () => {
+  it("actions를 지정하면 관리 열과 행별 버튼을 보여주고, 누르면 그 행의 id로 실행한다", async () => {
     const action = vi.fn().mockResolvedValue({
       success: true,
       data: { message: "처리했습니다." },
@@ -401,9 +401,7 @@ describe("DataTable", () => {
     const list = buildList();
     renderTable({
       list,
-      actions: {
-        commands: [{ kind: "action", key: "run", label: "실행", action }],
-      },
+      actions: [{ key: "run", label: "실행", action }],
     });
 
     expect(screen.getByRole("columnheader", { name: "관리" })).toBeVisible();
@@ -414,36 +412,19 @@ describe("DataTable", () => {
     expect(action).toHaveBeenCalledExactlyOnceWith("1");
   });
 
-  it("actions.label이 있으면 관리 열 제목으로 쓴다", () => {
-    renderTable({
-      actions: {
-        label: "작업",
-        commands: [
-          { kind: "action", key: "run", label: "실행", action: vi.fn() },
-        ],
-      },
-    });
-
-    expect(screen.getByRole("columnheader", { name: "작업" })).toBeVisible();
-  });
-
-  it("actions가 없거나 명령이 비어 있으면 관리 열을 만들지 않는다", () => {
+  it("actions가 없거나 비어 있으면 관리 열을 만들지 않는다", () => {
     const { unmount } = renderTable();
     expect(screen.getAllByRole("columnheader")).toHaveLength(1);
     unmount();
 
-    renderTable({ actions: { commands: [] } });
+    renderTable({ actions: [] });
     expect(screen.getAllByRole("columnheader")).toHaveLength(1);
   });
 
   it("빈 목록 행은 관리 열까지 포함해 가로로 채운다", () => {
     renderTable({
       list: buildList({ items: [] }),
-      actions: {
-        commands: [
-          { kind: "action", key: "run", label: "실행", action: vi.fn() },
-        ],
-      },
+      actions: [{ key: "run", label: "실행", action: vi.fn() }],
     });
 
     expect(screen.getByText("항목이 없습니다").closest("td")).toHaveAttribute(
@@ -458,9 +439,7 @@ describe("DataTable", () => {
       data: { message: "처리했습니다." },
     });
     renderTable({
-      actions: {
-        commands: [{ kind: "action", key: "run", label: "실행", action }],
-      },
+      actions: [{ key: "run", label: "실행", action }],
     });
 
     await userEvent.click(screen.getByRole("button", { name: "실행" }));

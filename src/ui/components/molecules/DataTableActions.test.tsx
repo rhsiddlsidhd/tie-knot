@@ -39,9 +39,8 @@ const renderActions = ({
       id={row.id}
       item={row}
       onChanged={onChanged}
-      commands={[
+      actions={[
         {
-          kind: "action",
           key: "delete",
           label: "삭제",
           action,
@@ -69,7 +68,7 @@ describe("DataTableActions", () => {
     vi.clearAllMocks();
   });
 
-  it("확인 없는 명령은 누르면 행 id로 바로 실행하고 성공 메시지와 갱신을 알린다", async () => {
+  it("확인 없는 작업은 누르면 행 id로 바로 실행하고 성공 메시지와 갱신을 알린다", async () => {
     const action = vi.fn().mockResolvedValue(success);
     const { onChanged } = renderActions({ action });
 
@@ -80,7 +79,7 @@ describe("DataTableActions", () => {
     expect(toastMocks.success).toHaveBeenCalledWith("삭제했습니다.");
   });
 
-  it("확인이 필요한 명령은 대화상자를 열고 지정한 행 필드를 보여준 뒤 실행하지 않는다", async () => {
+  it("확인이 필요한 작업은 대화상자를 열고 지정한 행 필드를 보여준 뒤 실행하지 않는다", async () => {
     const action = vi.fn().mockResolvedValue(success);
     renderActions({ action, confirm: true });
 
@@ -126,7 +125,7 @@ describe("DataTableActions", () => {
     expect(screen.getByRole("alertdialog")).toBeVisible();
   });
 
-  it("명령이 예외를 던지면 일반 오류 메시지를 알리고 갱신하지 않으며 확인창이 유지된다", async () => {
+  it("작업이 예외를 던지면 일반 오류 메시지를 알리고 갱신하지 않으며 확인창이 유지된다", async () => {
     const action = vi.fn().mockRejectedValue(new Error("network"));
     const { onChanged } = renderActions({ action, confirm: true });
 
@@ -159,9 +158,8 @@ describe("DataTableActions", () => {
         id={row.id}
         item={row}
         onChanged={vi.fn()}
-        commands={[
+        actions={[
           {
-            kind: "action",
             key: "purge",
             label: "영구 삭제",
             confirm: {
@@ -193,47 +191,5 @@ describe("DataTableActions", () => {
     await waitFor(() =>
       expect(action).toHaveBeenCalledExactlyOnceWith("review-1"),
     );
-  });
-
-  it("link 명령은 href의 {id}를 인코딩한 행 식별자로 바꾼 링크로 표시한다", () => {
-    render(
-      <DataTableActions<Row>
-        id="a b/1"
-        item={row}
-        onChanged={vi.fn()}
-        commands={[
-          {
-            kind: "link",
-            key: "edit",
-            label: "수정",
-            href: "/admin/products/{id}/edit",
-          },
-        ]}
-      />,
-    );
-
-    expect(screen.getByRole("link", { name: "수정" })).toHaveAttribute(
-      "href",
-      "/admin/products/a%20b%2F1/edit",
-    );
-  });
-
-  it("open 명령은 누르면 행 데이터를 onOpen에 넘기고 갱신을 알리지 않는다", async () => {
-    const onOpen = vi.fn();
-    const onChanged = vi.fn();
-    render(
-      <DataTableActions<Row>
-        id={row.id}
-        item={row}
-        onChanged={onChanged}
-        commands={[{ kind: "open", key: "edit", label: "수정", onOpen }]}
-      />,
-    );
-
-    await userEvent.click(screen.getByRole("button", { name: "수정" }));
-
-    expect(onOpen).toHaveBeenCalledExactlyOnceWith(row);
-    expect(onChanged).not.toHaveBeenCalled();
-    expect(toastMocks.error).not.toHaveBeenCalled();
   });
 });

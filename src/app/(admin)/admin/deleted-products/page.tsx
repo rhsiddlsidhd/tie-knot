@@ -1,7 +1,5 @@
 import { verifySession } from "@/server/data/auth";
 import { listAdminDeletedProducts } from "@/server/data/product";
-import { restoreProductAction } from "@/server/actions/restore-product-action";
-import { forceDeleteProductAction } from "@/server/actions/force-delete-product-action";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import type {
   AdminProductListItem,
@@ -10,6 +8,7 @@ import type {
 import { ROUTES } from "@/domain/route";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
+import { DELETED_PRODUCT_TABLE_ACTIONS } from "./_constants/table-actions";
 import { DELETED_PRODUCT_TABLE_COLUMNS } from "./_constants/table-columns";
 
 const ADMIN_DELETED_PRODUCTS_ENDPOINT = "/api/admin/deleted-products";
@@ -28,34 +27,7 @@ const DeletedProductsPage = async () => {
         endpoint={ADMIN_DELETED_PRODUCTS_ENDPOINT}
         initialList={deletedProductList}
         columns={DELETED_PRODUCT_TABLE_COLUMNS}
-        actions={{
-          commands: [
-            {
-              kind: "action",
-              key: "restore",
-              label: "복구",
-              confirm: {
-                title: "상품 복구",
-                description:
-                  "복구한 상품은 판매중 상태로 상품 목록에 돌아갑니다.",
-                fields: [{ key: "title", label: "상품명" }],
-              },
-              action: restoreProductAction,
-            },
-            {
-              kind: "action",
-              key: "force-delete",
-              label: "영구 삭제",
-              confirm: {
-                title: "상품 영구 삭제",
-                description:
-                  "이미지를 포함한 상품의 모든 데이터를 지웁니다. 영구 삭제한 상품은 복구할 수 없습니다.",
-                typedField: { key: "title", label: "상품명" },
-              },
-              action: forceDeleteProductAction,
-            },
-          ],
-        }}
+        actions={DELETED_PRODUCT_TABLE_ACTIONS}
         search={{
           label: "상품명 또는 카테고리 검색",
           placeholder: "상품명 또는 카테고리를 입력하세요.",

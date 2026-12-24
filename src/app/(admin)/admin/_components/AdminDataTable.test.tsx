@@ -382,9 +382,7 @@ describe("AdminDataTable", () => {
       return { success: true as const, data: { message: "처리했습니다." } };
     });
     await renderTable({
-      actions: {
-        commands: [{ kind: "action", key: "run", label: "실행", action }],
-      },
+      actions: [{ key: "run", label: "실행", action }],
     });
 
     // 첫 렌더의 재검증이 Action 뒤로 밀려 재조회를 대신하지 않게 먼저 끝낸다.

@@ -2,7 +2,6 @@ import { Plus } from "lucide-react";
 
 import { verifySession } from "@/server/data/auth";
 import { listAdminProducts } from "@/server/data/product";
-import { deleteProductAction } from "@/server/actions/delete-product-action";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import {
   EDITABLE_PRODUCT_STATUSES,
@@ -14,6 +13,7 @@ import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
+import { PRODUCT_TABLE_ACTIONS } from "./_constants/table-actions";
 import { PRODUCT_TABLE_COLUMNS } from "./_constants/table-columns";
 
 const ADMIN_PRODUCTS_ENDPOINT = "/api/admin/products";
@@ -49,22 +49,7 @@ const ProductsPage = async () => {
         initialList={productList}
         columns={PRODUCT_TABLE_COLUMNS}
         filters={filters}
-        actions={{
-          commands: [
-            {
-              kind: "action",
-              key: "delete",
-              label: "휴지통으로 이동",
-              confirm: {
-                title: "상품을 휴지통으로 이동",
-                description:
-                  "휴지통으로 옮긴 상품은 판매 목록에서 사라지며 휴지통에서 복구할 수 있습니다.",
-                fields: [{ key: "title", label: "상품명" }],
-              },
-              action: deleteProductAction,
-            },
-          ],
-        }}
+        actions={PRODUCT_TABLE_ACTIONS}
         search={{
           label: "상품명 또는 카테고리 검색",
           placeholder: "상품명 또는 카테고리를 입력하세요.",

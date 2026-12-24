@@ -3,8 +3,8 @@ import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { listAdminReviews } from "@/server/data/review";
-import { deleteReviewByAdminAction } from "@/server/actions/delete-review-by-admin-action";
 import { AdminDataTable } from "../_components/AdminDataTable";
+import { REVIEW_TABLE_ACTIONS } from "./_constants/table-actions";
 import { REVIEW_TABLE_COLUMNS } from "./_constants/table-columns";
 import type { AdminReviewListItem, AdminReviewSortKey } from "@/domain/review";
 
@@ -21,26 +21,7 @@ const ReviewsPage = async () => {
         endpoint={ADMIN_REVIEWS_ENDPOINT}
         initialList={reviewList}
         columns={REVIEW_TABLE_COLUMNS}
-        actions={{
-          commands: [
-            {
-              kind: "action",
-              key: "delete",
-              label: "삭제",
-              confirm: {
-                title: "리뷰 삭제",
-                description: "삭제한 리뷰는 복구할 수 없습니다.",
-                fields: [
-                  { key: "productTitle", label: "상품명" },
-                  { key: "authorName", label: "작성자" },
-                  { key: "rating", label: "평점" },
-                  { key: "content", label: "리뷰 전문" },
-                ],
-              },
-              action: deleteReviewByAdminAction,
-            },
-          ],
-        }}
+        actions={REVIEW_TABLE_ACTIONS}
         search={{
           label: "작성자 표시명 또는 상품명 검색",
           placeholder: "작성자 표시명(예: 김*준) 또는 상품명을 입력하세요.",

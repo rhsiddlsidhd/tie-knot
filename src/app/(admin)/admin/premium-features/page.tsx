@@ -2,7 +2,6 @@ import { Plus } from "lucide-react";
 
 import { verifySession } from "@/server/data/auth";
 import { listAdminPremiumFeatures } from "@/server/data/premium-feature";
-import { deletePremiumFeatureAction } from "@/server/actions/delete-premium-feature-action";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import {
   PREMIUM_FEATURE_STATUS_LABELS,
@@ -14,6 +13,7 @@ import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
+import { PREMIUM_FEATURE_TABLE_ACTIONS } from "./_constants/table-actions";
 import { PREMIUM_FEATURE_TABLE_COLUMNS } from "./_constants/table-columns";
 
 const ADMIN_PREMIUM_FEATURES_ENDPOINT = "/api/admin/premium-features";
@@ -49,22 +49,7 @@ const Page = async () => {
         initialList={premiumFeatureList}
         columns={PREMIUM_FEATURE_TABLE_COLUMNS}
         filters={filters}
-        actions={{
-          commands: [
-            {
-              kind: "action",
-              key: "delete",
-              label: "삭제",
-              confirm: {
-                title: "프리미엄 기능 삭제",
-                description:
-                  "삭제하면 복구할 수 없습니다. 이미 판매된 주문에는 영향을 주지 않습니다.",
-                fields: [{ key: "label", label: "기능 이름" }],
-              },
-              action: deletePremiumFeatureAction,
-            },
-          ],
-        }}
+        actions={PREMIUM_FEATURE_TABLE_ACTIONS}
         search={{
           label: "기능 코드 또는 이름 검색",
           placeholder: "기능 코드 또는 기능 이름을 입력하세요.",

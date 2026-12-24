@@ -160,7 +160,7 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
   const resetQuery = () =>
     startTransition(() => window.history.replaceState(null, "", pathname));
   const headings = columns.map((column) => column.label);
-  if (actions?.commands.length) headings.push(actions.label ?? "관리");
+  if (actions?.length) headings.push("관리");
 
   const table = (
     <ListErrorBoundary

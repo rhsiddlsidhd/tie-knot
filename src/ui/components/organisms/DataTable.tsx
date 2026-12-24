@@ -14,7 +14,7 @@ import {
 } from "@/ui/components/atoms/BaseSelect";
 import {
   DataTableActions,
-  type DataTableActionsConfig,
+  type DataTableAction,
 } from "@/ui/components/molecules/DataTableActions";
 import {
   DataTableFilterGroup,
@@ -114,7 +114,7 @@ interface DataTableProps<T extends { id: string }, S extends string> {
   columns: readonly DataTableColumn<S, T>[];
   search: Omit<SearchInputBarProps, "query" | "onSearch">;
   filterGroup?: DataTableFilterGroupProps;
-  actions?: DataTableActionsConfig<T>;
+  actions?: readonly DataTableAction<T>[];
 }
 
 const FILTERED_EMPTY_MESSAGE = "조건에 맞는 항목이 없습니다";
@@ -344,7 +344,7 @@ const DataTable = <T extends { id: string }, S extends string>({
   columns,
   search,
   filterGroup,
-  actions,
+  actions = [],
 }: DataTableProps<T, S>) => {
   const searchProps: SearchInputBarProps = {
     ...search,
@@ -355,7 +355,7 @@ const DataTable = <T extends { id: string }, S extends string>({
   const { items } = data;
   const { isPending } = status;
   const refresh = () => void list.refresh();
-  const hasActions = Boolean(actions?.commands.length);
+  const hasActions = actions.length > 0;
   const columnCount = columns.length + Number(hasActions);
 
   return (
@@ -379,7 +379,7 @@ const DataTable = <T extends { id: string }, S extends string>({
                 onSort={list.toggleSort}
               />
             ))}
-            {hasActions && <TableHead>{actions?.label ?? "관리"}</TableHead>}
+            {hasActions && <TableHead>관리</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody
@@ -406,12 +406,12 @@ const DataTable = <T extends { id: string }, S extends string>({
                   {renderCell(item, column, item.id, list.refresh)}
                 </TableCell>
               ))}
-              {hasActions && actions && (
+              {hasActions && (
                 <TableCell>
                   <DataTableActions
                     id={item.id}
                     item={item}
-                    commands={actions.commands}
+                    actions={actions}
                     onChanged={refresh}
                   />
                 </TableCell>
