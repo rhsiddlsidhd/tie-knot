@@ -18,7 +18,6 @@ import {
 import { DataTableSkeleton } from "@/ui/components/atoms/DataTableSkeleton";
 import { Button } from "@/ui/components/ui/button";
 import { Empty, EmptyDescription } from "@/ui/components/ui/empty";
-import type { DataTableFilter } from "@/ui/components/molecules/DataTableFilterGroup";
 import {
   DataTable,
   type DataTableProps,
@@ -26,13 +25,11 @@ import {
 
 type AdminDataTableProps<T extends { id: string }, S extends string> = Omit<
   DataTableProps<T, S>,
-  "list" | "filterGroup"
+  "list"
 > & {
   endpoint: string;
   /** 조건 없는 첫 목록. 조건이 있는 URL은 브라우저가 조회한다. */
   initialList: OffsetList<T>;
-  /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
-  filters?: readonly DataTableFilter[];
 };
 
 type AdminDataTableContentProps<
@@ -125,15 +122,7 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
       list={list}
       columns={columns}
       search={{ ...search, maxLength: SEARCH_TERM_MAX_LENGTH }}
-      {...(filters?.length
-        ? {
-            filterGroup: {
-              filters,
-              values: list.query.params,
-              onFilterChange: list.setParam,
-            },
-          }
-        : {})}
+      filters={filters}
       {...props}
     />
   );

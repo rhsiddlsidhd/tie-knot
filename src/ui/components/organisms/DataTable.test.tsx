@@ -23,6 +23,14 @@ const columns = [
   { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
 ] as const;
 
+const statusFilters = [
+  {
+    param: "status",
+    label: "상태 필터",
+    options: [{ label: "활성", value: "active" }],
+  },
+];
+
 const buildList = (
   overrides: Partial<{
     items: Row[] | undefined;
@@ -31,6 +39,7 @@ const buildList = (
     q: string;
     isFiltered: boolean;
     sortState: SortState<"name">;
+    params: Record<string, string | null>;
   }> = {},
 ) => ({
   items: [{ id: "1", name: "청첩장" }],
@@ -41,9 +50,11 @@ const buildList = (
   q: "",
   isFiltered: false,
   sortState: null,
+  params: {},
   setPage: vi.fn(),
   setSearch: vi.fn(),
   toggleSort: vi.fn(),
+  setParam: vi.fn(),
   ...overrides,
 });
 
@@ -67,6 +78,7 @@ const renderTable = ({
           page: list.page,
           q: list.q,
           sortState: list.sortState,
+          params: list.params,
           isFiltered: list.isFiltered,
         },
         status: { isPending: list.isPending },
@@ -74,6 +86,7 @@ const renderTable = ({
         setPage: list.setPage,
         setSearch: list.setSearch,
         toggleSort: list.toggleSort,
+        setParam: list.setParam,
       }}
       columns={columns}
       search={{ label: "이름 검색", placeholder: "이름" }}
@@ -139,26 +152,38 @@ describe("DataTable", () => {
     expect(screen.queryByText("항목이 없습니다")).not.toBeInTheDocument();
   });
 
-  it("필터 묶음과 현재 검색어가 채워진 검색 입력을 표 위에 보여준다", () => {
+  it("필터 정의마다 현재 값을 고른 선택 상자와 현재 검색어를 표 위에 보여준다", () => {
     renderTable({
-      list: buildList({ q: "청첩" }),
-      filterGroup: {
-        filters: [
-          {
-            param: "status",
-            label: "상태 필터",
-            options: [{ label: "활성", value: "active" }],
-          },
-        ],
-        values: { status: null },
-        onFilterChange: vi.fn(),
-      },
+      list: buildList({ q: "청첩", params: { status: "active" } }),
+      filters: statusFilters,
     });
 
-    expect(screen.getByRole("combobox", { name: "상태 필터" })).toBeVisible();
+    expect(
+      screen.getByRole("combobox", { name: "상태 필터" }),
+    ).toHaveTextContent("활성");
     expect(screen.getByLabelText("이름 검색")).toHaveValue("청첩");
     expect(screen.getByPlaceholderText("이름")).toBeVisible();
   });
+
+  it("필터 값을 고르면 목록의 해당 조건을 바꾼다", async () => {
+    const list = buildList({ params: { status: null } });
+    renderTable({ list, filters: statusFilters });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole("combobox", { name: "상태 필터" }));
+    await user.click(await screen.findByRole("option", { name: "활성" }));
+
+    expect(list.setParam).toHaveBeenCalledExactlyOnceWith("status", "active");
+  });
+
+  it.each([{ filters: undefined }, { filters: [] }])(
+    "필터 정의가 없으면 선택 상자를 그리지 않는다 ($filters)",
+    ({ filters }) => {
+      renderTable(filters ? { filters } : {});
+
+      expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    },
+  );
 
   it("검색 옵션을 Enter로 지정하면 Enter에서 목록 검색어를 적용한다", async () => {
     const list = buildList({ q: "청첩" });
@@ -255,12 +280,19 @@ describe("DataTable", () => {
             page: 1,
             limit: 10,
           },
-          query: { page: 1, q: "", sortState: null, isFiltered: false },
+          query: {
+            page: 1,
+            q: "",
+            sortState: null,
+            params: {},
+            isFiltered: false,
+          },
           status: { isPending: false },
           refresh: vi.fn(),
           setPage: vi.fn(),
           setSearch: vi.fn(),
           toggleSort: vi.fn(),
+          setParam: vi.fn(),
         }}
         columns={[
           {
@@ -314,12 +346,19 @@ describe("DataTable", () => {
             page: 1,
             limit: 10,
           },
-          query: { page: 1, q: "", sortState: null, isFiltered: false },
+          query: {
+            page: 1,
+            q: "",
+            sortState: null,
+            params: {},
+            isFiltered: false,
+          },
           status: { isPending: false },
           refresh: vi.fn(),
           setPage: vi.fn(),
           setSearch: vi.fn(),
           toggleSort: vi.fn(),
+          setParam: vi.fn(),
         }}
         columns={[
           {
@@ -363,12 +402,19 @@ describe("DataTable", () => {
             page: 1,
             limit: 10,
           },
-          query: { page: 1, q: "", sortState: null, isFiltered: false },
+          query: {
+            page: 1,
+            q: "",
+            sortState: null,
+            params: {},
+            isFiltered: false,
+          },
           status: { isPending: false },
           refresh: vi.fn(),
           setPage: vi.fn(),
           setSearch: vi.fn(),
           toggleSort: vi.fn(),
+          setParam: vi.fn(),
         }}
         columns={[
           {
@@ -775,11 +821,12 @@ describe("DataTable", () => {
 function buildStaticList<T>(items: T[]): DataTableList<T, never> {
   return {
     data: { items, total: items.length, totalPages: 1, page: 1, limit: 10 },
-    query: { page: 1, q: "", sortState: null, isFiltered: false },
+    query: { page: 1, q: "", sortState: null, params: {}, isFiltered: false },
     status: { isPending: false },
     refresh: vi.fn(),
     setPage: vi.fn(),
     setSearch: vi.fn(),
     toggleSort: vi.fn(),
+    setParam: vi.fn(),
   };
 }

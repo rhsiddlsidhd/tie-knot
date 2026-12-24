@@ -18,7 +18,7 @@ import {
 } from "@/ui/components/molecules/DataTableActions";
 import {
   DataTableFilterGroup,
-  type DataTableFilterGroupProps,
+  type DataTableFilter,
 } from "@/ui/components/molecules/DataTableFilterGroup";
 import {
   SearchInputBar,
@@ -99,6 +99,8 @@ interface DataTableList<T, S extends string> {
     page: number;
     q: string;
     sortState: SortState<S>;
+    /** 필터 `param`별 현재 값. 고르지 않았으면 `null`이다. */
+    params: Readonly<Record<string, string | null>>;
     /** 검색어나 필터 중 하나라도 적용됐는지 여부 */
     isFiltered: boolean;
   };
@@ -106,6 +108,7 @@ interface DataTableList<T, S extends string> {
   setPage: (page: number) => void;
   setSearch: (search: string) => void;
   toggleSort: (sortKey: S) => void;
+  setParam: (param: string, value: string | null) => void;
   refresh: () => unknown;
 }
 
@@ -113,7 +116,8 @@ interface DataTableProps<T extends { id: string }, S extends string> {
   list: DataTableList<T, S>;
   columns: readonly DataTableColumn<S, T>[];
   search: Omit<SearchInputBarProps, "query" | "onSearch">;
-  filterGroup?: DataTableFilterGroupProps;
+  /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
+  filters?: readonly DataTableFilter[] | undefined;
   actions?: readonly DataTableAction<T>[];
 }
 
@@ -343,7 +347,7 @@ const DataTable = <T extends { id: string }, S extends string>({
   list,
   columns,
   search,
-  filterGroup,
+  filters = [],
   actions = [],
 }: DataTableProps<T, S>) => {
   const searchProps: SearchInputBarProps = {
@@ -361,7 +365,13 @@ const DataTable = <T extends { id: string }, S extends string>({
   return (
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-4">
-        {filterGroup && <DataTableFilterGroup {...filterGroup} />}
+        {filters.length > 0 && (
+          <DataTableFilterGroup
+            filters={filters}
+            values={query.params}
+            onFilterChange={list.setParam}
+          />
+        )}
         <div className="ml-auto w-full min-w-0 sm:max-w-sm">
           <SearchInputBar {...searchProps} />
         </div>
