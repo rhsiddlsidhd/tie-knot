@@ -13,11 +13,19 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = safeParseAdminDeletedProductListQuery(searchParams);
-    if (!parsed.success) {
-      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
+    const deletedProductListQueryResult =
+      safeParseAdminDeletedProductListQuery(searchParams);
+    if (!deletedProductListQueryResult.success) {
+      throw new AppError(
+        "VALIDATION",
+        "요청 값을 확인해주세요.",
+        deletedProductListQueryResult.error,
+      );
     }
-    return routeSuccess(await listAdminDeletedProducts(parsed.data));
+    const deletedProductListQuery = deletedProductListQueryResult.data;
+    return routeSuccess(
+      await listAdminDeletedProducts(deletedProductListQuery),
+    );
   } catch (error) {
     return routeError(error);
   }
