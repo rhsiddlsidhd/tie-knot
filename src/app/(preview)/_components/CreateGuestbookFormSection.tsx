@@ -8,7 +8,7 @@ import { createGuestbookAction } from "@/server/actions/create-guestbook-action"
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
 import { safeParseGuestbookFormData } from "@/domain/schemas/guestbook";
-import { hasFieldErrors } from "@/domain/error";
+import { AppError, hasFieldErrors, toErrorPayload } from "@/domain/error";
 import { useGuestbookDemo } from "@/client/context/guestbook-demo/useGuestbookDemo";
 import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
 import { CreateGuestbookForm } from "./CreateGuestbookForm";
@@ -48,11 +48,11 @@ const CreateGuestbookFormSection = ({ payload }: { payload: unknown }) => {
     if (!parsed.success) {
       return {
         success: false,
-        error: {
-          status: 400,
-          message: "입력값을 확인해주세요",
-          errors: parsed.error,
-        },
+        error: toErrorPayload(
+          new AppError("VALIDATION", "입력값을 확인해주세요.", {
+            errors: parsed.error,
+          }),
+        ),
       };
     }
 

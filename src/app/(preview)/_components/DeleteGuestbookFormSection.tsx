@@ -7,7 +7,7 @@ import { deleteGuestbookAction } from "@/server/actions/delete-guestbook-action"
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
 import { safeParseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
-import { hasFieldErrors } from "@/domain/error";
+import { AppError, hasFieldErrors, toErrorPayload } from "@/domain/error";
 import { useGuestbookDemo } from "@/client/context/guestbook-demo/useGuestbookDemo";
 import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
 import { DeleteGuestbookForm } from "./DeleteGuestbookForm";
@@ -52,11 +52,11 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
     if (!parsed.success) {
       return {
         success: false,
-        error: {
-          status: 400,
-          message: "비밀번호 또는 게시글 ID 형식이 올바르지 않습니다.",
-          errors: parsed.error,
-        },
+        error: toErrorPayload(
+          new AppError("VALIDATION", "입력값을 확인해주세요.", {
+            errors: parsed.error,
+          }),
+        ),
       };
     }
 
@@ -64,19 +64,17 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
     if (!entry) {
       return {
         success: false,
-        error: {
-          status: 404,
-          message: "해당 게시글을 찾을 수 없습니다.",
-        },
+        error: toErrorPayload(
+          new AppError("NOT_FOUND", "해당 게시글을 찾을 수 없습니다."),
+        ),
       };
     }
     if (entry.password !== parsed.data.password) {
       return {
         success: false,
-        error: {
-          status: 401,
-          message: "비밀번호가 일치하지 않습니다.",
-        },
+        error: toErrorPayload(
+          new AppError("UNAUTHENTICATED", "비밀번호가 일치하지 않습니다."),
+        ),
       };
     }
 

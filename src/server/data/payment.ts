@@ -269,8 +269,8 @@ const verifyPayment = async (payment: PaidPayment): Promise<boolean> => {
 };
 
 /**
- * PortOne 에러의 로그용 컨텍스트 문자열 — AppError.message에 실려 server/http/response.ts의
- * toErrorPayload가 서버 로그에만 찍고, 클라이언트로는 EXTERNAL_SERVICE 안전문구로
+ * PortOne 에러의 로그용 컨텍스트 문자열 — AppError.message에 실려 server/http/response.ts가
+ * 서버 로그에만 찍고, 클라이언트로는 EXTERNAL_SERVICE 안전문구로
  * 치환돼 나간다.
  *
  * SDK 제약: RestError에는 HTTP status 필드가 없다(constructor가 data만 wrap).
@@ -567,7 +567,7 @@ const syncPayment = async (paymentId: string) => {
       throw e;
     }
     // mongoose 자체 에러(ValidationError 등)를 포함해 분류 안 된 예외는 전부 AppError로 감싼다
-    // src/server/http/response.ts의 toErrorPayload가 INTERNAL 메시지를 일반화한다.
+    // src/domain/error.ts의 toErrorPayload가 INTERNAL 메시지를 일반화한다.
     throw new AppError(
       "INTERNAL",
       `결제 동기화 실패: merchantUid=${paymentId} message=${

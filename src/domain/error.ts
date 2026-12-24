@@ -73,6 +73,42 @@ const ERROR_SAFE_MESSAGES = {
     "외부 서비스 연동에 실패했습니다. 잠시 후 다시 시도해주세요.",
 } as const satisfies Partial<Record<ErrorCode, string>>;
 
+const isErrorPayload = (error: unknown): error is ErrorPayload =>
+  typeof error === "object" &&
+  error !== null &&
+  !(error instanceof Error) &&
+  "status" in error &&
+  typeof error.status === "number" &&
+  "message" in error &&
+  typeof error.message === "string";
+
+const isSafeMessageCode = (
+  code: ErrorCode,
+): code is keyof typeof ERROR_SAFE_MESSAGES => code in ERROR_SAFE_MESSAGES;
+
+/**
+ * 어떤 오류든 화면에 보여도 되는 ErrorPayload로 바꾼다. 서버와 브라우저가 함께 쓴다.
+ * 서버가 이미 바꾼 본문은 그대로 두고, 우리가 만들지 않은 오류는 원문을 숨긴다.
+ */
+const toErrorPayload = (error: unknown): ErrorPayload => {
+  if (error instanceof AppError) {
+    return {
+      status: error.status,
+      message: isSafeMessageCode(error.code)
+        ? ERROR_SAFE_MESSAGES[error.code]
+        : error.message,
+      ...(error.errors !== undefined ? { errors: error.errors } : {}),
+    };
+  }
+
+  if (isErrorPayload(error)) return error;
+
+  return {
+    status: ERROR_STATUS_BY_CODE.INTERNAL,
+    message: ERROR_SAFE_MESSAGES.INTERNAL,
+  };
+};
+
 /**
  * API 응답에서 특정 필드의 에러 메시지를 안전하게 추출합니다.
  * 옵셔널 체이닝을 사용하여 런타임 에러를 방지합니다.
@@ -124,4 +160,5 @@ export {
   ERROR_SAFE_MESSAGES,
   getFieldError,
   hasFieldErrors,
+  toErrorPayload,
 };

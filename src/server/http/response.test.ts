@@ -1,12 +1,7 @@
 import "server-only";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AppError } from "@/domain/error";
-import {
-  routeSuccess,
-  routeError,
-  actionError,
-  toErrorPayload,
-} from "./response";
+import { routeSuccess, routeError, actionError } from "./response";
 
 describe("routeSuccess", () => {
   it("success:true와 data를 담아 200으로 응답한다", async () => {
@@ -99,82 +94,35 @@ describe("actionError", () => {
   });
 });
 
-describe("toErrorPayload", () => {
-  beforeEach(() => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-  });
-
-  it("AppError의 code를 status로 바꾸고 message와 errors를 담는다", () => {
-    const error = new AppError(
-      "VALIDATION",
-      "이메일 형식이 올바르지 않습니다",
-      { errors: { email: ["형식이 올바르지 않습니다"] } },
-    );
-
-    const payload = toErrorPayload(error, "Route");
-
-    expect(payload).toEqual({
-      status: 400,
-      message: "이메일 형식이 올바르지 않습니다",
-      errors: { email: ["형식이 올바르지 않습니다"] },
-    });
-  });
-
-  it("민감 분류(INTERNAL)는 원문 대신 안전 문구로 치환한다", () => {
-    const error = new AppError("INTERNAL", "DB connection refused at 10.0.0.5");
-
-    const payload = toErrorPayload(error, "Route");
-
-    expect(payload.message).toBe(
-      "서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
-    );
-    expect(payload.message).not.toContain("10.0.0.5");
-  });
-
-  it("민감 분류(EXTERNAL_SERVICE)도 안전 문구로 치환한다", () => {
-    const error = new AppError("EXTERNAL_SERVICE", "PortOne API timeout");
-
-    const payload = toErrorPayload(error, "Action");
-
-    expect(payload.message).toBe(
-      "외부 서비스 연동에 실패했습니다. 잠시 후 다시 시도해주세요.",
-    );
-  });
-
-  it("AppError가 아닌 미확인 예외는 INTERNAL로 분류하고 안전 문구를 담는다", () => {
-    const payload = toErrorPayload(new Error("unexpected"), "Action");
-
-    expect(payload).toEqual({
-      status: 500,
-      message: "서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
-    });
-  });
-
-  it("cause는 로그에만 남기고 code와 함께 응답에는 싣지 않는다", () => {
+describe("오류 로그", () => {
+  it("원문과 cause를 채널 이름과 함께 로그에 남기고 응답에는 싣지 않는다", async () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     const cause = new Error("connection refused at 10.0.0.5");
-
-    const payload = toErrorPayload(
-      new AppError("INTERNAL", "상품 목록 조회에 실패했습니다.", { cause }),
-      "Route",
-    );
-
-    expect(Object.keys(payload)).toEqual(["status", "message"]);
-    expect(spy).toHaveBeenCalledWith(
-      "[Route] INTERNAL: 상품 목록 조회에 실패했습니다.",
+    const error = new AppError("INTERNAL", "상품 목록 조회에 실패했습니다.", {
       cause,
-    );
+    });
+
+    const body = await routeError(error).json();
+    const result = actionError(error);
+
+    expect(Object.keys(body.error)).toEqual(["status", "message"]);
+    expect(result.error).toEqual(body.error);
+    for (const prefix of ["Route", "Action"]) {
+      expect(spy).toHaveBeenCalledWith(
+        `[${prefix}] INTERNAL: 상품 목록 조회에 실패했습니다.`,
+        cause,
+      );
+    }
   });
 
-  it("로그에 채널 구분용 logPrefix를 남긴다", () => {
+  it("앱 오류는 종류와 문구를, 미확인 예외는 원본을 남긴다", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    toErrorPayload(new AppError("NOT_FOUND", "없음"), "Route");
-    toErrorPayload(new Error("boom"), "Action");
+    const unknownError = new Error("boom");
+
+    routeError(new AppError("NOT_FOUND", "없음"));
+    actionError(unknownError);
 
     expect(spy).toHaveBeenCalledWith("[Route] NOT_FOUND: 없음");
-    expect(spy).toHaveBeenCalledWith(
-      "[Action] Unknown error:",
-      expect.any(Error),
-    );
+    expect(spy).toHaveBeenCalledWith("[Action] Unknown error:", unknownError);
   });
 });
