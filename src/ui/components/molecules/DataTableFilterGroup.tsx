@@ -1,12 +1,10 @@
-import {
-  FilterSelect,
-  type FilterSelectOption,
-} from "@/ui/components/atoms/FilterSelect";
+import type { SelectOption } from "@/ui/components/atoms/BaseSelect";
+import { FilterSelect } from "@/ui/components/atoms/FilterSelect";
 
 interface DataTableFilter {
   param: string;
   label: string;
-  options: readonly FilterSelectOption<string>[];
+  options: readonly SelectOption[];
 }
 
 interface DataTableFilterGroupProps {
@@ -27,7 +25,7 @@ const DataTableFilterGroup = ({
       return (
         <FilterSelect
           key={param}
-          ariaLabel={label}
+          aria-label={label}
           allOptionLabel="전체"
           options={options}
           value={selectedValue}

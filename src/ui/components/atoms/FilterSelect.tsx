@@ -9,30 +9,25 @@ import {
 const ALL_OPTION_VALUE = "__all__";
 const OPTION_VALUE_PREFIX = "__option__:";
 
-interface FilterSelectOption<V extends string> {
-  value: V;
-  label: string;
-}
-
-interface FilterSelectProps<V extends string> {
-  ariaLabel: string;
+interface FilterSelectProps {
+  "aria-label": string;
   allOptionLabel: string;
-  options: readonly FilterSelectOption<V>[];
-  value: V | null;
-  onValueChange: (value: V | null) => void;
+  options: readonly { value: string; label: string }[];
+  value: string | null;
+  onValueChange: (value: string | null) => void;
   disabled?: boolean;
 }
 
 const encodeOptionValue = (value: string) => `${OPTION_VALUE_PREFIX}${value}`;
 
-const FilterSelect = <V extends string>({
-  ariaLabel,
+const FilterSelect = ({
+  "aria-label": ariaLabel,
   allOptionLabel,
   options,
   value,
   onValueChange,
   disabled = false,
-}: FilterSelectProps<V>) => (
+}: FilterSelectProps) => (
   <Select
     disabled={disabled}
     value={value === null ? ALL_OPTION_VALUE : encodeOptionValue(value)}
@@ -63,4 +58,4 @@ const FilterSelect = <V extends string>({
 );
 
 export { FilterSelect };
-export type { FilterSelectOption, FilterSelectProps };
+export type { FilterSelectProps };
