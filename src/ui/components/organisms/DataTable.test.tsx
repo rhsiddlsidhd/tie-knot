@@ -91,7 +91,7 @@ const renderTable = ({
         setParam: tableState.setParam,
       }}
       columns={columns}
-      search={{ label: "이름 검색", placeholder: "이름" }}
+      searchField={{ label: "이름 검색", placeholder: "이름" }}
       {...props}
     />,
   );
@@ -198,7 +198,7 @@ describe("DataTable", () => {
     const tableState = buildTableState({ q: "청첩" });
     renderTable({
       tableState,
-      search: { label: "이름 검색", options: { trigger: "enter" } },
+      searchField: { label: "이름 검색", options: { trigger: "enter" } },
     });
     const input = screen.getByRole("searchbox", { name: "이름 검색" });
     const user = userEvent.setup();
@@ -333,7 +333,7 @@ describe("DataTable", () => {
             cell: { type: "status", labels: { PAID: "결제 완료" } },
           },
         ]}
-        search={{ label: "검색" }}
+        searchField={{ label: "검색" }}
       />,
     );
 
@@ -389,7 +389,7 @@ describe("DataTable", () => {
             },
           },
         ]}
-        search={{ label: "검색" }}
+        searchField={{ label: "검색" }}
       />,
     );
 
@@ -437,7 +437,7 @@ describe("DataTable", () => {
             cell: { type: "status", labels: { PAID: "결제 완료" } },
           },
         ]}
-        search={{ label: "검색" }}
+        searchField={{ label: "검색" }}
       />,
     );
 
@@ -526,7 +526,7 @@ describe("DataTable", () => {
             },
           },
         ]}
-        search={{ label: "검색" }}
+        searchField={{ label: "검색" }}
       />,
     );
 
@@ -548,7 +548,7 @@ describe("DataTable", () => {
             cell: { type: "link", href: "/items/{id}/edit" },
           },
         ]}
-        search={{ label: "검색" }}
+        searchField={{ label: "검색" }}
       />,
     );
 
@@ -576,7 +576,7 @@ describe("DataTable", () => {
             },
           },
         ]}
-        search={{ label: "검색" }}
+        searchField={{ label: "검색" }}
       />,
     );
 
@@ -600,7 +600,7 @@ describe("DataTable", () => {
             cell: { type: "image", altKey: "title" },
           },
         ]}
-        search={{ label: "검색" }}
+        searchField={{ label: "검색" }}
       />,
     );
 
@@ -630,7 +630,7 @@ describe("DataTable", () => {
             },
           },
         ]}
-        search={{ label: "검색" }}
+        searchField={{ label: "검색" }}
       />,
     );
 
@@ -695,7 +695,7 @@ describe("DataTable", () => {
         <DataTable<InlineRow, never>
           tableState={{ ...buildStaticTableState(items), refresh }}
           columns={columns}
-          search={{ label: "검색" }}
+          searchField={{ label: "검색" }}
         />
       );
     };
@@ -821,7 +821,7 @@ describe("DataTable", () => {
             { id: "p-2", title: "겨울 청첩장", attached: false },
           ])}
           columns={columns}
-          search={{ label: "검색", placeholder: "검색" }}
+          searchField={{ label: "검색", placeholder: "검색" }}
         />,
       );
 

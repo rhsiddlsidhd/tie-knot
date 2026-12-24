@@ -22,7 +22,7 @@ const ReviewsPage = async () => {
         initialList={reviewList}
         columns={REVIEW_TABLE_COLUMNS}
         actions={REVIEW_TABLE_ACTIONS}
-        search={{
+        searchField={{
           label: "작성자 표시명 또는 상품명 검색",
           placeholder: "작성자 표시명(예: 김*준) 또는 상품명을 입력하세요.",
         }}

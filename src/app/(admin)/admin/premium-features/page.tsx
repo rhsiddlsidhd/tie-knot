@@ -43,7 +43,7 @@ const Page = async () => {
         columns={PREMIUM_FEATURE_TABLE_COLUMNS}
         filters={filters}
         actions={PREMIUM_FEATURE_TABLE_ACTIONS}
-        search={{
+        searchField={{
           label: "기능 코드 또는 이름 검색",
           placeholder: "기능 코드 또는 기능 이름을 입력하세요.",
         }}

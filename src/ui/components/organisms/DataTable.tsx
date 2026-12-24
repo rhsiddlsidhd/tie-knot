@@ -115,7 +115,7 @@ interface DataTableState<T, S extends string> {
 interface DataTableProps<T extends { id: string }, S extends string> {
   tableState: DataTableState<T, S>;
   columns: readonly DataTableColumn<S, T>[];
-  search: Omit<SearchInputBarProps, "query" | "onSearch">;
+  searchField: Omit<SearchInputBarProps, "query" | "onSearch">;
   /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
   filters?: readonly DataTableFilter[] | undefined;
   actions?: readonly DataTableAction<T>[];
@@ -346,12 +346,12 @@ function renderCell<T, S extends string>(
 const DataTable = <T extends { id: string }, S extends string>({
   tableState,
   columns,
-  search,
+  searchField,
   filters = [],
   actions = [],
 }: DataTableProps<T, S>) => {
   const searchProps: SearchInputBarProps = {
-    ...search,
+    ...searchField,
     query: tableState.query.q,
     onSearch: tableState.setSearch,
   };

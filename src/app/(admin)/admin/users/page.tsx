@@ -46,7 +46,7 @@ const Page = async () => {
         initialList={userList}
         columns={USER_TABLE_COLUMNS}
         filters={filters}
-        search={{
+        searchField={{
           label: "이름 또는 이메일 검색",
           placeholder: "이름 또는 이메일을 입력하세요.",
         }}

@@ -39,7 +39,7 @@ const Page = async () => {
         initialList={orderList}
         columns={ORDER_TABLE_COLUMNS}
         filters={filters}
-        search={{
+        searchField={{
           label: "주문번호 완전 일치 검색",
           placeholder: "주문번호 전체를 입력하세요.",
         }}

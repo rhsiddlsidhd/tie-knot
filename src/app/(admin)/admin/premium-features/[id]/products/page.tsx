@@ -87,7 +87,7 @@ const FeatureProductsPage = async ({
         initialList={featureProductBindingList}
         columns={columns}
         filters={filters}
-        search={{
+        searchField={{
           label: "상품명 검색",
           placeholder: "상품명을 입력하세요.",
         }}

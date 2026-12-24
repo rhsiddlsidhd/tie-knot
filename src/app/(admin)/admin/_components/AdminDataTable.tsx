@@ -108,7 +108,7 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
   endpoint,
   columns,
   filters,
-  search,
+  searchField,
   ...props
 }: AdminDataTableContentProps<T, S>) => {
   const tableState = useOffsetTableList<T, S, OffsetListParamSpec>({
@@ -121,7 +121,7 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
     <DataTable<T, S>
       tableState={tableState}
       columns={columns}
-      search={{ ...search, maxLength: SEARCH_TERM_MAX_LENGTH }}
+      searchField={{ ...searchField, maxLength: SEARCH_TERM_MAX_LENGTH }}
       filters={filters}
       {...props}
     />

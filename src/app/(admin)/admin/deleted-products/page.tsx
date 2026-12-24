@@ -30,7 +30,7 @@ const DeletedProductsPage = async () => {
         initialList={deletedProductList}
         columns={DELETED_PRODUCT_TABLE_COLUMNS}
         actions={DELETED_PRODUCT_TABLE_ACTIONS}
-        search={{
+        searchField={{
           label: "상품명 또는 카테고리 검색",
           placeholder: "상품명 또는 카테고리를 입력하세요.",
         }}

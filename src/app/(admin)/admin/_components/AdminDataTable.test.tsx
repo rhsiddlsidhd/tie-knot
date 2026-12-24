@@ -102,7 +102,7 @@ const renderTable = (
           endpoint="/api/admin/rows"
           initialList={buildPage()}
           columns={columns}
-          search={{ label: "이름 검색" }}
+          searchField={{ label: "이름 검색" }}
           {...props}
         />
       </SWRConfig>,
@@ -163,7 +163,7 @@ describe("AdminDataTable", () => {
           endpoint="/api/admin/rows"
           initialList={buildPage()}
           columns={columns}
-          search={{ label: "이름 검색" }}
+          searchField={{ label: "이름 검색" }}
         />
       </SWRConfig>,
     );
