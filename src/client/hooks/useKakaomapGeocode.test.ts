@@ -73,7 +73,7 @@ describe("useKakaomapGeocode", () => {
     useSWRMock.mockReturnValue({
       data: undefined,
       error: {
-        category: "EXTERNAL_SERVICE",
+        status: 502,
         message: "주소 검색에 실패했습니다.",
       },
     });

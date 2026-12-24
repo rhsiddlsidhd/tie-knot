@@ -97,7 +97,7 @@ const saveMobileInvitation = async (
     !(await isValidSubwayStationName(data.subwayStation))
   ) {
     throw new AppError("VALIDATION", "존재하지 않는 지하철역입니다.", {
-      subwayStation: ["존재하지 않는 지하철역입니다."],
+      errors: { subwayStation: ["존재하지 않는 지하철역입니다."] },
     });
   }
   const order = await requireOwnedEligibleOrder(orderId, userId);

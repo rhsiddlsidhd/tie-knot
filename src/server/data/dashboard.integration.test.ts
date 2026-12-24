@@ -295,7 +295,7 @@ describe("getDashboardStats", () => {
         .mockRejectedValueOnce(new Error("DB 커넥션 끊김"));
 
       await expect(getDashboardStats()).rejects.toMatchObject({
-        category: "INTERNAL",
+        code: "INTERNAL",
         message: "DB 커넥션 끊김",
       });
 

@@ -36,7 +36,7 @@ describe("updateProductStatusAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "변경할 수 없는 상품 상태입니다.",
       },
     });

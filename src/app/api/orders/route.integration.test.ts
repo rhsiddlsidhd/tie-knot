@@ -77,7 +77,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
 
     expect(res.status).toBe(401);
     expect(body.success).toBe(false);
-    expect(body.error.category).toBe("UNAUTHENTICATED");
+    expect(body.error.status).toBe(401);
   });
 
   it("골든패스: 본인 주문 페이지를 envelope에 담아 반환한다", async () => {
@@ -103,7 +103,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     const body = await res.json();
 
     expect(res.status).toBe(400);
-    expect(body.error.category).toBe("VALIDATION");
+    expect(body.error.status).toBe(400);
   });
 
   it("형식이 깨진 커서는 400을 반환한다", async () => {
@@ -113,6 +113,6 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     const body = await res.json();
 
     expect(res.status).toBe(400);
-    expect(body.error.category).toBe("VALIDATION");
+    expect(body.error.status).toBe(400);
   });
 });

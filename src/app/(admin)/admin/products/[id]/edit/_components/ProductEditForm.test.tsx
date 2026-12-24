@@ -180,9 +180,9 @@ describe("ProductEditForm", () => {
     vi.mocked(updateProductAction).mockResolvedValue({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "입력값을 확인해주세요",
-        fieldErrors: { title: ["상품명을 입력해주세요."] },
+        errors: { title: ["상품명을 입력해주세요."] },
       },
     });
     const user = userEvent.setup();
@@ -217,7 +217,7 @@ describe("ProductEditForm", () => {
     vi.mocked(updateProductAction).mockResolvedValue({
       success: false,
       error: {
-        category: "INTERNAL",
+        status: 500,
         message: "알 수 없는 오류가 발생했습니다.",
       },
     });

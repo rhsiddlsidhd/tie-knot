@@ -32,7 +32,7 @@ describe("GET /api/guestbook", () => {
     expect(json).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "publicKey가 필요합니다.",
       },
     });
@@ -129,7 +129,7 @@ describe("GET /api/guestbook", () => {
     expect(json).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "잘못된 페이지 커서입니다.",
       },
     });
@@ -143,6 +143,6 @@ describe("GET /api/guestbook", () => {
 
     expect(res.status).toBe(500);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("INTERNAL");
+    expect(json.error.status).toBe(500);
   });
 });

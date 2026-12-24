@@ -139,7 +139,7 @@ describe("invitation", () => {
         order._id.toString(),
         buildContent(),
       ),
-    ).rejects.toMatchObject({ category: "FORBIDDEN" });
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(
       saveMobileInvitationAs(
         new mongoose.Types.ObjectId().toString(),
@@ -161,7 +161,7 @@ describe("invitation", () => {
 
     await expect(
       saveMobileInvitationAs(userId, order._id.toString(), buildContent()),
-    ).rejects.toMatchObject({ category: "VALIDATION" });
+    ).rejects.toMatchObject({ code: "VALIDATION" });
   });
 
   it("소유자의 조회는 화면에 필요한 값만 돌려주고 DB 식별자를 내보내지 않는다", async () => {

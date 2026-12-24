@@ -12,8 +12,8 @@ it("잘못된 이메일로 재설정을 요청하면 이메일 오류를 반환�
   expect(result).toMatchObject({
     success: false,
     error: {
-      category: "VALIDATION",
-      fieldErrors: { email: [expect.any(String)] },
+      status: 400,
+      errors: { email: [expect.any(String)] },
     },
   });
 });

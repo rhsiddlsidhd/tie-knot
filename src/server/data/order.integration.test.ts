@@ -221,7 +221,7 @@ describe("order", () => {
         });
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
           message: "이 상품은 최소 3개부터 주문할 수 있습니다.",
         });
         expect(await OrderModel.countDocuments({})).toBe(0);
@@ -252,7 +252,7 @@ describe("order", () => {
         });
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
           message: "이 상품은 최대 5개까지 주문할 수 있습니다.",
         });
       });
@@ -330,7 +330,7 @@ describe("order", () => {
         });
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
-          category: "NOT_FOUND",
+          code: "NOT_FOUND",
         });
       });
     });
@@ -367,7 +367,7 @@ describe("order", () => {
         });
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
           message: "배송 정보를 입력해주세요.",
         });
         expect(await OrderModel.countDocuments({})).toBe(0);
@@ -402,7 +402,7 @@ describe("order", () => {
           });
 
           await expect(createOrderAs(input)).rejects.toMatchObject({
-            category: "VALIDATION",
+            code: "VALIDATION",
             message: "배송 정보를 입력해주세요.",
           });
           expect(await OrderModel.countDocuments({})).toBe(0);
@@ -532,7 +532,7 @@ describe("order", () => {
         const input = await buildPricedOrderInput({ price: 10000, status });
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
           message: "현재 판매하지 않는 상품입니다.",
         });
         expect(await OrderModel.countDocuments({})).toBe(0);
@@ -567,7 +567,7 @@ describe("order", () => {
           });
 
           await expect(createOrderAs(input)).rejects.toMatchObject({
-            category: "VALIDATION",
+            code: "VALIDATION",
             message:
               "상품 가격이 변경되었습니다. 상품 페이지에서 다시 주문해주세요.",
           });
@@ -595,7 +595,7 @@ describe("order", () => {
         });
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
         });
         expect(await OrderModel.countDocuments({})).toBe(0);
       });
@@ -614,7 +614,7 @@ describe("order", () => {
         );
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
           message:
             "선택할 수 없는 옵션입니다. 상품 페이지에서 다시 주문해주세요.",
         });
@@ -653,7 +653,7 @@ describe("order", () => {
         input.product.category = MOBILE_INVITATION_CATEGORY;
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
           message: "배송 정보를 입력해주세요.",
         });
         expect(await OrderModel.countDocuments({})).toBe(0);
@@ -1275,7 +1275,7 @@ describe("order", () => {
 
       await expect(
         listOrdersForUser({ userId, cursor: "!!broken!!" }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
 
     const createOrderWithVirtualAccount = async (
@@ -1378,7 +1378,7 @@ describe("order", () => {
       vi.mocked(getCookie).mockResolvedValue(undefined);
 
       await expect(listAdminOrders({})).rejects.toMatchObject({
-        category: "UNAUTHENTICATED",
+        code: "UNAUTHENTICATED",
       });
     });
 
@@ -1386,7 +1386,7 @@ describe("order", () => {
       await signIn("USER");
 
       await expect(listAdminOrders({})).rejects.toMatchObject({
-        category: "FORBIDDEN",
+        code: "FORBIDDEN",
       });
     });
 
@@ -1658,7 +1658,7 @@ describe("order", () => {
     it("잘못된 status는 서비스가 방어적으로 VALIDATION을 던진다", async () => {
       await expect(
         listAdminOrders({ status: "REFUNDED" as never }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
 
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
@@ -1670,7 +1670,7 @@ describe("order", () => {
 
     it("잘못된 limit(소수)은 VALIDATION을 던진다", async () => {
       await expect(listAdminOrders({ limit: 1.5 })).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 
@@ -1763,7 +1763,7 @@ describe("order", () => {
 
       await expect(
         cancelPendingOrder(order._id.toString()),
-      ).rejects.toMatchObject({ category: "FORBIDDEN" });
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
       const untouched = await OrderModel.findById(order._id).lean();
       expect(untouched?.orderStatus).toBe("PENDING");
@@ -1781,7 +1781,7 @@ describe("order", () => {
       await expect(
         cancelPendingOrder(order._id.toString()),
       ).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
         message: "결제 전 주문만 취소할 수 있습니다.",
       });
 
@@ -1799,7 +1799,7 @@ describe("order", () => {
 
       await expect(
         cancelPendingOrder(order._id.toString()),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
 
       const untouched = await OrderModel.findById(order._id).lean();
       expect(untouched?.orderStatus).toBe("PENDING");
@@ -1816,7 +1816,7 @@ describe("order", () => {
 
       await expect(
         cancelPendingOrder(order._id.toString()),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
 
       const untouched = await OrderModel.findById(order._id).lean();
       expect(untouched?.orderStatus).toBe("PENDING");

@@ -76,8 +76,8 @@ describe("updateProductAction", () => {
     expect(result).toMatchObject({
       success: false,
       error: {
-        category: "VALIDATION",
-        fieldErrors: { subCategory: expect.any(Array) },
+        status: 400,
+        errors: { subCategory: expect.any(Array) },
       },
     });
   });

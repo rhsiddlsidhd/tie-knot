@@ -15,11 +15,9 @@ const GET = async (
     const { searchParams } = new URL(request.url);
     const orderListQueryResult = safeParseAdminOrderListQuery(searchParams);
     if (!orderListQueryResult.success) {
-      throw new AppError(
-        "VALIDATION",
-        "요청 값을 확인해주세요.",
-        orderListQueryResult.error,
-      );
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: orderListQueryResult.error,
+      });
     }
     const orderListQuery = orderListQueryResult.data;
     return routeSuccess(await listAdminOrders(orderListQuery));

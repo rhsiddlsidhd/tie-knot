@@ -82,9 +82,9 @@ describe("createOrderAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
-        message: "입력값이 올바르지 않습니다.",
-        fieldErrors: expect.objectContaining({
+        status: 400,
+        message: "입력값을 확인해주세요.",
+        errors: expect.objectContaining({
           buyerEmail: expect.any(Array),
         }),
       },
@@ -100,7 +100,7 @@ describe("createOrderAction", () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: { category: "VALIDATION" },
+      error: { status: 400 },
     });
     expect(createOrder).not.toHaveBeenCalled();
   });
@@ -185,9 +185,9 @@ describe("createOrderAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "NOT_FOUND",
+        status: 404,
         message: "상품을 찾을 수 없습니다.",
-        fieldErrors: undefined,
+        errors: undefined,
       },
     });
   });

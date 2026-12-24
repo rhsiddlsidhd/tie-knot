@@ -17,8 +17,8 @@ it("후기 ID만 보내면 변경할 내용이 없다는 오류를 반환한다"
   expect(result).toMatchObject({
     success: false,
     error: {
-      category: "VALIDATION",
-      fieldErrors: { content: [expect.any(String)] },
+      status: 400,
+      errors: { content: [expect.any(String)] },
     },
   });
 });

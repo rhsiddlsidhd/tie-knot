@@ -35,7 +35,7 @@ describe("FindIdFormSection", () => {
   it("필드 에러 없는 실패 시 toast로 에러 메시지를 보여준다", async () => {
     vi.mocked(findUserEmailAction).mockResolvedValue({
       success: false,
-      error: { category: "NOT_FOUND", message: "일치하는 회원이 없습니다." },
+      error: { status: 404, message: "일치하는 회원이 없습니다." },
     });
     const user = userEvent.setup();
     render(<FindIdFormSection />);
@@ -53,9 +53,9 @@ describe("FindIdFormSection", () => {
     vi.mocked(findUserEmailAction).mockResolvedValue({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "입력 값을 확인해주세요.",
-        fieldErrors: { name: ["이름은 2자 이상 입력해주세요."] },
+        errors: { name: ["이름은 2자 이상 입력해주세요."] },
       },
     });
     const user = userEvent.setup();

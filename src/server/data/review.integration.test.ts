@@ -110,7 +110,7 @@ describe("review", () => {
           images: [],
         }),
       ).rejects.toMatchObject({
-        category: "FORBIDDEN",
+        code: "FORBIDDEN",
       } satisfies Partial<AppError>);
     });
 
@@ -125,7 +125,7 @@ describe("review", () => {
           images: [],
         }),
       ).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       } satisfies Partial<AppError>);
     });
 
@@ -142,7 +142,7 @@ describe("review", () => {
       await expect(
         createReview({ ...input, content: "중복 시도" }),
       ).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       } satisfies Partial<AppError>);
     });
 
@@ -164,7 +164,7 @@ describe("review", () => {
       ]);
 
       expect(results).toMatchObject(
-        Array(3).fill({ reason: { category: "UNAUTHENTICATED" } }),
+        Array(3).fill({ reason: { code: "UNAUTHENTICATED" } }),
       );
       const stored = await ReviewModel.findById(review.id).lean().orFail();
       expect(stored.rating).toBe(5);
@@ -207,7 +207,7 @@ describe("review", () => {
           content: "몰래 수정 시도",
         }),
       ).rejects.toMatchObject({
-        category: "FORBIDDEN",
+        code: "FORBIDDEN",
       } satisfies Partial<AppError>);
     });
   });
@@ -242,7 +242,7 @@ describe("review", () => {
       await signIn();
 
       await expect(deleteReview(review.id)).rejects.toMatchObject({
-        category: "FORBIDDEN",
+        code: "FORBIDDEN",
       } satisfies Partial<AppError>);
     });
 
@@ -267,7 +267,7 @@ describe("review", () => {
       ["USER", "FORBIDDEN"],
     ] as const)(
       "세션 역할이 %s이면 어드민 삭제를 %s로 거부하고 리뷰를 남긴다",
-      async (role, category) => {
+      async (role, code) => {
         const { order, userId } = await createOrder();
         const review = await createReviewAs(userId, {
           orderId: order._id.toString(),
@@ -279,7 +279,7 @@ describe("review", () => {
         else signOut();
 
         await expect(deleteAdminReview(review.id)).rejects.toMatchObject({
-          category,
+          code,
         } satisfies Partial<AppError>);
 
         expect(await ReviewModel.findById(review.id).lean()).not.toBeNull();
@@ -371,12 +371,12 @@ describe("review", () => {
       ["USER", "FORBIDDEN"],
     ] as const)(
       "세션 역할이 %s이면 목록 조회를 %s로 거부한다",
-      async (role, category) => {
+      async (role, code) => {
         vi.mocked(getCookie).mockResolvedValue(undefined);
         if (role) await signIn({ role });
 
         await expect(listAdminReviews({})).rejects.toMatchObject({
-          category,
+          code,
         } satisfies Partial<AppError>);
       },
     );

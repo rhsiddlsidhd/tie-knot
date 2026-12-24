@@ -61,7 +61,7 @@ describe("GET /api/products", () => {
 
     expect(res.status).toBe(400);
     expect(body.success).toBe(false);
-    expect(body.error.category).toBe("VALIDATION");
+    expect(body.error.status).toBe(400);
     expect(listPublicProducts).not.toHaveBeenCalled();
   });
 

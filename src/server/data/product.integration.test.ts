@@ -88,7 +88,7 @@ describe("product", () => {
       });
 
       await expect(createProduct(input)).rejects.toMatchObject({
-        category: "INTERNAL",
+        code: "INTERNAL",
       });
       expect(await ProductModel.findOne({ title: input.title })).toBeNull();
     });
@@ -100,7 +100,7 @@ describe("product", () => {
 
       await expect(createProduct(input)).rejects.toBeInstanceOf(AppError);
       await expect(createProduct(input)).rejects.toMatchObject({
-        category: "INTERNAL",
+        code: "INTERNAL",
       });
     });
 
@@ -140,16 +140,16 @@ describe("product", () => {
     });
 
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
     ] as const)(
       "$condition $category로 거절하고 상품을 저장하지 않는다",
-      async ({ role, category }) => {
+      async ({ role, code }) => {
         if (role) await signIn(role);
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
         await expect(createProduct(buildProductInput())).rejects.toMatchObject({
-          category,
+          code,
         });
         expect(await ProductModel.countDocuments()).toBe(0);
       },
@@ -271,17 +271,17 @@ describe("product", () => {
     };
 
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
     ] as const)(
       "$condition 복구를 $category로 거절하고 상품을 휴지통에 남긴다",
-      async ({ role, category }) => {
+      async ({ role, code }) => {
         const productId = await createDeletedProduct();
         if (role) await signIn(role);
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
         await expect(restoreProduct(productId)).rejects.toMatchObject({
-          category,
+          code,
         });
         const stored = await ProductModel.findById(productId).lean().orFail();
         expect(stored.status).toBe("deleted");
@@ -290,17 +290,17 @@ describe("product", () => {
     );
 
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
     ] as const)(
       "$condition 영구 삭제를 $category로 거절하고 문서와 이미지를 남긴다",
-      async ({ role, category }) => {
+      async ({ role, code }) => {
         const productId = await createDeletedProduct();
         if (role) await signIn(role);
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
         await expect(forceDeleteProduct(productId)).rejects.toMatchObject({
-          category,
+          code,
         });
         expect(await ProductModel.findById(productId).lean()).not.toBeNull();
         expect(deleteProductAsset).not.toHaveBeenCalled();
@@ -383,7 +383,7 @@ describe("product", () => {
         const rejected = results.filter(({ status }) => status === "rejected");
         expect(rejected.length).toBeLessThan(2);
         expect(rejected).toMatchObject(
-          rejected.map(() => ({ reason: { category: "NOT_FOUND" } })),
+          rejected.map(() => ({ reason: { code: "NOT_FOUND" } })),
         );
         const isLikedAfter = rejected.length === 0 ? isLiked : !isLiked;
         const updated = await ProductModel.findById(productId).lean().orFail();
@@ -397,7 +397,7 @@ describe("product", () => {
 
       await expect(
         toggleProductLike("64b0000000000000000000ff"),
-      ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
     });
 
     it.each([
@@ -407,7 +407,7 @@ describe("product", () => {
       await signIn("USER");
 
       await expect(toggleProductLike(productId)).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
   });
@@ -503,7 +503,7 @@ describe("product", () => {
       { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
     ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
       await expect(incrementProductViews(productId)).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
   });
@@ -533,7 +533,7 @@ describe("product", () => {
       vi.mocked(getCookie).mockResolvedValue(undefined);
 
       await expect(listAdminProducts({})).rejects.toMatchObject({
-        category: "UNAUTHENTICATED",
+        code: "UNAUTHENTICATED",
       });
     });
 
@@ -541,7 +541,7 @@ describe("product", () => {
       await signIn("USER");
 
       await expect(listAdminProducts({})).rejects.toMatchObject({
-        category: "FORBIDDEN",
+        code: "FORBIDDEN",
       });
     });
 
@@ -791,7 +791,7 @@ describe("product", () => {
 
     it("잘못된 limit(소수)은 VALIDATION을 던진다", async () => {
       await expect(listAdminProducts({ limit: 1.5 })).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 
@@ -899,14 +899,14 @@ describe("product", () => {
     });
 
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
-    ] as const)("$condition $category를 던진다", async ({ role, category }) => {
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
+    ] as const)("$condition $category를 던진다", async ({ role, code }) => {
       if (role) await signIn(role);
       else vi.mocked(getCookie).mockResolvedValue(undefined);
 
       await expect(listAdminDeletedProducts({})).rejects.toMatchObject({
-        category,
+        code,
       });
     });
 
@@ -1003,16 +1003,16 @@ describe("product", () => {
     };
 
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
-    ] as const)("$condition $category를 던진다", async ({ role, category }) => {
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
+    ] as const)("$condition $category를 던진다", async ({ role, code }) => {
       const product = await createAndFetch("수정할 상품");
       if (role) await signIn(role);
       else vi.mocked(getCookie).mockResolvedValue(undefined);
 
       await expect(
         findAdminProduct(product._id.toString()),
-      ).rejects.toMatchObject({ category });
+      ).rejects.toMatchObject({ code });
     });
 
     it("관리자면 수정 폼에 필요한 상품 값을 반환한다", async () => {
@@ -1272,7 +1272,7 @@ describe("product", () => {
     it("잘못된 형식의 cursor는 VALIDATION 에러를 던진다", async () => {
       await expect(
         listPublicProducts({ cursor: "invalid-cursor" }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
   });
 
@@ -1563,7 +1563,7 @@ describe("product", () => {
       await expect(
         updateProduct(productId, buildProductInput()),
       ).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -1629,7 +1629,7 @@ describe("product", () => {
           saved._id.toString(),
           buildProductInput({ subCategory: "store" }),
         ),
-      ).rejects.toMatchObject({ category: "INTERNAL" });
+      ).rejects.toMatchObject({ code: "INTERNAL" });
     });
 
     it("모바일 초대장 상품의 previewUrl을 갱신한다 (discriminator 모델 경유)", async () => {
@@ -1650,11 +1650,11 @@ describe("product", () => {
     });
 
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
     ] as const)(
       "$condition $category로 거절하고 상품을 바꾸지 않는다",
-      async ({ role, category }) => {
+      async ({ role, code }) => {
         await insertProduct(buildProductInput());
         const saved = await ProductModel.findOne().lean().orFail();
         if (role) await signIn(role);
@@ -1666,7 +1666,7 @@ describe("product", () => {
             buildProductInput({ title: "변경" }),
           ),
         ).rejects.toMatchObject({
-          category,
+          code,
         });
         const stored = await ProductModel.findById(saved._id).lean().orFail();
         expect(stored.title).toBe(saved.title);
@@ -1707,11 +1707,11 @@ describe("product", () => {
     });
 
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
     ] as const)(
       "$condition $category로 거절하고 상품을 바꾸지 않는다",
-      async ({ role, category }) => {
+      async ({ role, code }) => {
         await insertProduct(buildProductInput());
         const saved = await ProductModel.findOne().lean().orFail();
         if (role) await signIn(role);
@@ -1720,7 +1720,7 @@ describe("product", () => {
         await expect(
           updateProductStatus(saved._id.toString(), "inactive"),
         ).rejects.toMatchObject({
-          category,
+          code,
         });
         const stored = await ProductModel.findById(saved._id).lean().orFail();
         expect(stored.status).toBe("active");
@@ -1751,16 +1751,16 @@ describe("product", () => {
       await signIn("ADMIN");
 
       await expect(deleteProduct(productId)).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
     ] as const)(
       "$condition $category로 거절하고 상품을 남긴다",
-      async ({ role, category }) => {
+      async ({ role, code }) => {
         await insertProduct(buildProductInput());
         const saved = await ProductModel.findOne().lean().orFail();
         if (role) await signIn(role);
@@ -1768,7 +1768,7 @@ describe("product", () => {
 
         await expect(deleteProduct(saved._id.toString())).rejects.toMatchObject(
           {
-            category,
+            code,
           },
         );
         const stored = await ProductModel.findById(saved._id).lean().orFail();
@@ -1808,7 +1808,7 @@ describe("product", () => {
         .orFail();
 
       await expect(restoreProduct(saved._id.toString())).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -1817,7 +1817,7 @@ describe("product", () => {
       { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
     ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
       await expect(restoreProduct(productId)).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
   });
@@ -1859,7 +1859,7 @@ describe("product", () => {
 
       await expect(
         forceDeleteProduct(saved._id.toString()),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
       expect(await ProductModel.findById(saved._id).lean()).not.toBeNull();
       expect(deleteProductAsset).not.toHaveBeenCalled();
     });
@@ -1869,7 +1869,7 @@ describe("product", () => {
       { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
     ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
       await expect(forceDeleteProduct(productId)).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -1890,7 +1890,7 @@ describe("product", () => {
 
       await expect(
         forceDeleteProduct(saved._id.toString()),
-      ).rejects.toMatchObject({ category: "EXTERNAL_SERVICE" });
+      ).rejects.toMatchObject({ code: "EXTERNAL_SERVICE" });
       expect(await ProductModel.findById(saved._id).lean()).not.toBeNull();
     });
   });
@@ -2078,7 +2078,7 @@ describe("featureProductBinding", () => {
 
       await expect(
         listAdminFeatureProductBindings(featureId, {}),
-      ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
     });
 
     it("관리자가 아니면 FORBIDDEN을 던진다", async () => {
@@ -2086,7 +2086,7 @@ describe("featureProductBinding", () => {
 
       await expect(
         listAdminFeatureProductBindings(featureId, {}),
-      ).rejects.toMatchObject({ category: "FORBIDDEN" });
+      ).rejects.toMatchObject({ code: "FORBIDDEN" });
     });
 
     it("프리미엄 상품만 리턴한다", async () => {
@@ -2291,11 +2291,11 @@ describe("featureProductBinding", () => {
 
   describe("attachPremiumFeatureToProduct", () => {
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
     ] as const)(
       "$condition $category를 던지고 상품의 기능을 바꾸지 않는다",
-      async ({ role, category }) => {
+      async ({ role, code }) => {
         const other = await FeatureModel.create(
           buildPremiumFeatureDocumentInput({ code: "OTHER" }),
         );
@@ -2308,7 +2308,7 @@ describe("featureProductBinding", () => {
 
         await expect(
           attachPremiumFeatureToProduct(productId, featureId),
-        ).rejects.toMatchObject({ category });
+        ).rejects.toMatchObject({ code });
 
         const saved = await ProductModel.findById(productId).lean();
         expect(saved?.featureIds?.map(String)).toEqual([String(other._id)]);
@@ -2353,7 +2353,7 @@ describe("featureProductBinding", () => {
 
       await expect(
         attachPremiumFeatureToProduct(productId, featureId),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
 
     it("휴지통에 있는 상품이면 NOT_FOUND를 던진다", async () => {
@@ -2365,7 +2365,7 @@ describe("featureProductBinding", () => {
 
       await expect(
         attachPremiumFeatureToProduct(productId, featureId),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
     });
 
     it("존재하지 않는 기능이면 NOT_FOUND를 던진다", async () => {
@@ -2377,17 +2377,17 @@ describe("featureProductBinding", () => {
 
       await expect(
         attachPremiumFeatureToProduct(productId, missingFeatureId),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
     });
   });
 
   describe("detachPremiumFeatureFromProduct", () => {
     it.each([
-      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
     ] as const)(
       "$condition $category를 던지고 상품의 기능을 바꾸지 않는다",
-      async ({ role, category }) => {
+      async ({ role, code }) => {
         const other = await FeatureModel.create(
           buildPremiumFeatureDocumentInput({ code: "OTHER" }),
         );
@@ -2400,7 +2400,7 @@ describe("featureProductBinding", () => {
 
         await expect(
           detachPremiumFeatureFromProduct(productId, featureId),
-        ).rejects.toMatchObject({ category });
+        ).rejects.toMatchObject({ code });
 
         const saved = await ProductModel.findById(productId).lean();
         expect(saved?.featureIds?.map(String)).toEqual([
@@ -2435,7 +2435,7 @@ describe("featureProductBinding", () => {
 
       await expect(
         detachPremiumFeatureFromProduct(productId, featureId),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
 
       const saved = await ProductModel.findById(productId).lean();
       expect(saved?.featureIds?.map(String)).toEqual([featureId]);
@@ -2459,7 +2459,7 @@ describe("featureProductBinding", () => {
 
       await expect(
         detachPremiumFeatureFromProduct(missingProductId, featureId),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
     });
   });
 });

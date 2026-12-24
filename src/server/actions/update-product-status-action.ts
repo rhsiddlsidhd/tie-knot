@@ -1,6 +1,7 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { updateProductStatus } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
@@ -15,13 +16,9 @@ const updateProductStatusAction = async (
 ): Promise<ApiResponse<{ message: string }>> => {
   const parsedStatus = editableProductStatusSchema.safeParse(status);
   if (!parsedStatus.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "변경할 수 없는 상품 상태입니다.",
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "변경할 수 없는 상품 상태입니다."),
+    );
   }
 
   try {

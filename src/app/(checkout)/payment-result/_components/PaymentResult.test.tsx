@@ -63,7 +63,7 @@ describe("PaymentResult", () => {
     completePaymentMock.mockResolvedValue({
       success: false,
       error: {
-        category: "EXTERNAL_SERVICE",
+        status: 502,
         message: "결제 처리에 실패했습니다.",
       },
     });

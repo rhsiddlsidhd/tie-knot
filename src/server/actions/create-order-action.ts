@@ -1,6 +1,7 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { redirect } from "next/navigation";
 
@@ -64,14 +65,11 @@ const createOrderAction = async (
   const parsed = validateAndFlatten(createOrderSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값이 올바르지 않습니다.",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {

@@ -105,7 +105,7 @@ describe("useProductSearch", () => {
   });
 
   it("에러가 있으면 error로 노출한다", () => {
-    const error = { category: "INTERNAL", message: "검색 실패" };
+    const error = { status: 500, message: "검색 실패" };
     useSWRMock.mockReturnValue({
       data: undefined,
       error,

@@ -16,11 +16,9 @@ const GET = async (
     const premiumFeatureListQueryResult =
       safeParseAdminPremiumFeatureListQuery(searchParams);
     if (!premiumFeatureListQueryResult.success) {
-      throw new AppError(
-        "VALIDATION",
-        "요청 값을 확인해주세요.",
-        premiumFeatureListQueryResult.error,
-      );
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: premiumFeatureListQueryResult.error,
+      });
     }
     const premiumFeatureListQuery = premiumFeatureListQueryResult.data;
     return routeSuccess(

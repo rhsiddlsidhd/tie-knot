@@ -12,7 +12,7 @@ it("쿠키 삭제가 실패하면 내부 오류의 상세 내용을 숨긴다", 
   const result = await clearUserEmailCookieAction();
   expect(result).toMatchObject({
     success: false,
-    error: { category: "INTERNAL", message: expect.any(String) },
+    error: { status: 500, message: expect.any(String) },
   });
   expect(JSON.stringify(result)).not.toContain("cookie-store-error");
 });

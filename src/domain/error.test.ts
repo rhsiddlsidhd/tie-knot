@@ -9,22 +9,44 @@ describe("AppError", () => {
     expect(error).toBeInstanceOf(AppError);
     expect(error).toBeInstanceOf(Error);
     expect(error.name).toBe("AppError");
-    expect(error.category).toBe("NOT_FOUND");
+    expect(error.code).toBe("NOT_FOUND");
     expect(error.message).toBe("주문을 찾을 수 없습니다.");
-    expect(error).not.toHaveProperty("fieldErrors");
+    expect(error).not.toHaveProperty("errors");
   });
 
   it("검증 오류에 전달한 필드별 메시지를 모두 보존한다", () => {
     const error = new AppError("VALIDATION", "입력을 확인해주세요.", {
-      email: ["이메일 형식이 올바르지 않습니다."],
-      password: ["8자 이상 입력해주세요.", "숫자를 포함해주세요."],
+      errors: {
+        email: ["이메일 형식이 올바르지 않습니다."],
+        password: ["8자 이상 입력해주세요.", "숫자를 포함해주세요."],
+      },
     });
 
-    expect(error.category).toBe("VALIDATION");
-    expect(error.fieldErrors).toEqual({
+    expect(error.code).toBe("VALIDATION");
+    expect(error.errors).toEqual({
       email: ["이메일 형식이 올바르지 않습니다."],
       password: ["8자 이상 입력해주세요.", "숫자를 포함해주세요."],
     });
+  });
+});
+
+describe("AppError의 status와 cause", () => {
+  it.each([
+    ["VALIDATION", 400],
+    ["UNAUTHENTICATED", 401],
+    ["FORBIDDEN", 403],
+    ["NOT_FOUND", 404],
+    ["INTERNAL", 500],
+    ["EXTERNAL_SERVICE", 502],
+  ] as const)("%s의 status는 %i이다", (code, status) => {
+    expect(new AppError(code, "실패").status).toBe(status);
+  });
+
+  it("원본 오류를 cause로 보존하고, 없으면 만들지 않는다", () => {
+    const cause = new Error("db down");
+
+    expect(new AppError("INTERNAL", "조회 실패", { cause }).cause).toBe(cause);
+    expect(new AppError("INTERNAL", "조회 실패")).not.toHaveProperty("cause");
   });
 });
 
@@ -46,9 +68,9 @@ describe("getFieldError", () => {
     const state: ApiResponse<unknown> = {
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "입력값을 확인해주세요.",
-        fieldErrors: { email: ["이메일 형식이 올바르지 않습니다."] },
+        errors: { email: ["이메일 형식이 올바르지 않습니다."] },
       },
     };
 
@@ -60,7 +82,7 @@ describe("getFieldError", () => {
   it("해당 필드에 에러가 없으면 undefined를 반환한다", () => {
     const state: ApiResponse<unknown> = {
       success: false,
-      error: { category: "VALIDATION", message: "입력값을 확인해주세요." },
+      error: { status: 400, message: "입력값을 확인해주세요." },
     };
 
     expect(getFieldError(state, "email")).toBeUndefined();
@@ -68,30 +90,30 @@ describe("getFieldError", () => {
 });
 
 describe("hasFieldErrors", () => {
-  it("fieldErrors가 있으면 true를 반환한다", () => {
+  it("errors가 있으면 true를 반환한다", () => {
     const error: ErrorResponse["error"] = {
-      category: "VALIDATION",
+      status: 400,
       message: "입력값을 확인해주세요.",
-      fieldErrors: { email: ["이메일 형식이 올바르지 않습니다."] },
+      errors: { email: ["이메일 형식이 올바르지 않습니다."] },
     };
 
     expect(hasFieldErrors(error)).toBe(true);
   });
 
-  it("fieldErrors가 없으면 false를 반환한다", () => {
+  it("errors가 없으면 false를 반환한다", () => {
     const error: ErrorResponse["error"] = {
-      category: "VALIDATION",
+      status: 400,
       message: "입력값을 확인해주세요.",
     };
 
     expect(hasFieldErrors(error)).toBe(false);
   });
 
-  it("fieldErrors가 빈 객체면 false를 반환한다", () => {
+  it("errors가 빈 객체면 false를 반환한다", () => {
     const error: ErrorResponse["error"] = {
-      category: "VALIDATION",
+      status: 400,
       message: "입력값을 확인해주세요.",
-      fieldErrors: {},
+      errors: {},
     };
 
     expect(hasFieldErrors(error)).toBe(false);

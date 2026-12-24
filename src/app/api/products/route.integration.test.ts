@@ -89,7 +89,7 @@ describe("GET /api/products", () => {
 
     expect(res.status).toBe(400);
     expect(body.success).toBe(false);
-    expect(body.error.category).toBe("VALIDATION");
+    expect(body.error.status).toBe(400);
   });
 
   it("active이면서 삭제되지 않은 공개 상품만 반환한다", async () => {
@@ -117,6 +117,6 @@ describe("GET /api/products", () => {
 
     expect(res.status).toBe(400);
     expect(body.success).toBe(false);
-    expect(body.error.category).toBe("VALIDATION");
+    expect(body.error.status).toBe(400);
   });
 });

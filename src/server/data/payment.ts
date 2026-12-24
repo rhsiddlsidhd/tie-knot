@@ -754,10 +754,7 @@ const cancelPendingOrderCandidates = async (
       }
 
       const { order, reason } = outcome;
-      if (
-        reason instanceof AppError &&
-        reason.category === "EXTERNAL_SERVICE"
-      ) {
+      if (reason instanceof AppError && reason.code === "EXTERNAL_SERVICE") {
         return true;
       }
 

@@ -53,9 +53,9 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
       return {
         success: false,
         error: {
-          category: "VALIDATION",
+          status: 400,
           message: "비밀번호 또는 게시글 ID 형식이 올바르지 않습니다.",
-          fieldErrors: parsed.error,
+          errors: parsed.error,
         },
       };
     }
@@ -65,7 +65,7 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
       return {
         success: false,
         error: {
-          category: "NOT_FOUND",
+          status: 404,
           message: "해당 게시글을 찾을 수 없습니다.",
         },
       };
@@ -74,7 +74,7 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
       return {
         success: false,
         error: {
-          category: "UNAUTHENTICATED",
+          status: 401,
           message: "비밀번호가 일치하지 않습니다.",
         },
       };

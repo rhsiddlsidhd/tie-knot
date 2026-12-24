@@ -1,6 +1,7 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { premiumFeatureSchema } from "@/domain/schemas/premium-feature";
@@ -16,10 +17,7 @@ const updatePremiumFeatureAction = async (
   const featureId = formData.get("featureId") as string;
 
   if (!featureId) {
-    return {
-      success: false,
-      error: { category: "VALIDATION", message: "기능 ID가 필요합니다." },
-    };
+    return actionError(new AppError("VALIDATION", "기능 ID가 필요합니다."));
   }
 
   const data = {
@@ -33,14 +31,11 @@ const updatePremiumFeatureAction = async (
   const parsed = validateAndFlatten(premiumFeatureSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {

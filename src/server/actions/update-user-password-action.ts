@@ -3,6 +3,7 @@
 import "server-only";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { passwordConfirmationSchema } from "@/domain/schemas/password-confirmation";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { resetUserPassword } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
@@ -21,14 +22,11 @@ const updateUserPasswordAction = async (
   const parsed = validateAndFlatten(passwordConfirmationSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력한 정보가 올바르지 않습니다. 다시 확인해주세요.",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {

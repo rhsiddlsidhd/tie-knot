@@ -23,7 +23,9 @@ const GET = async (
     });
 
     if (!parsed.success) {
-      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: parsed.error,
+      });
     }
 
     const page = await listPublicProducts(definedFields(parsed.data));

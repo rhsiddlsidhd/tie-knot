@@ -15,11 +15,9 @@ const GET = async (
     const { searchParams } = new URL(request.url);
     const userListQueryResult = safeParseAdminUserListQuery(searchParams);
     if (!userListQueryResult.success) {
-      throw new AppError(
-        "VALIDATION",
-        "요청 값을 확인해주세요.",
-        userListQueryResult.error,
-      );
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: userListQueryResult.error,
+      });
     }
     const userListQuery = userListQueryResult.data;
     return routeSuccess(await listAdminUsers(userListQuery));

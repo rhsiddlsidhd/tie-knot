@@ -18,7 +18,9 @@ const GET = async (
     });
 
     if (!parsed.success) {
-      throw new AppError("VALIDATION", "검색어를 확인해주세요.", parsed.error);
+      throw new AppError("VALIDATION", "검색어를 확인해주세요.", {
+        errors: parsed.error,
+      });
     }
 
     const products = await searchProducts(parsed.data.q);

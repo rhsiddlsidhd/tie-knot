@@ -68,8 +68,8 @@ describe("createProductAction", () => {
     expect(result).toMatchObject({
       success: false,
       error: {
-        category: "VALIDATION",
-        fieldErrors: { description: expect.any(Array) },
+        status: 400,
+        errors: { description: expect.any(Array) },
       },
     });
   });

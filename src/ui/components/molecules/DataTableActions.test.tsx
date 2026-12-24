@@ -23,7 +23,7 @@ const success: ApiResponse<{ message: string }> = {
 
 const failure: ApiResponse<{ message: string }> = {
   success: false,
-  error: { category: "FORBIDDEN", message: "권한이 없습니다." },
+  error: { status: 403, message: "권한이 없습니다." },
 };
 
 const renderActions = ({

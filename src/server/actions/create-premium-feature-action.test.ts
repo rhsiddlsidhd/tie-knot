@@ -55,8 +55,8 @@ describe("createPremiumFeatureAction", () => {
     expect(result).toMatchObject({
       success: false,
       error: {
-        category: "VALIDATION",
-        fieldErrors: { code: expect.any(Array) },
+        status: 400,
+        errors: { code: expect.any(Array) },
       },
     });
     expect(createPremiumFeature).not.toHaveBeenCalled();

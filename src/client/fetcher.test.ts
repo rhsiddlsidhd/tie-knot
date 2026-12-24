@@ -23,7 +23,7 @@ describe("fetcher", () => {
 
   it("실패 envelope을 ErrorPayload로 정규화해 throw한다", async () => {
     const error: ErrorPayload = {
-      category: "NOT_FOUND",
+      status: 404,
       message: "상품을 찾을 수 없습니다.",
     };
     vi.stubGlobal(
@@ -38,11 +38,11 @@ describe("fetcher", () => {
     await expect(fetcher("/api/products/missing")).rejects.toEqual(error);
   });
 
-  it("fieldErrors가 포함된 실패 envelope도 그대로 throw한다", async () => {
+  it("errors가 포함된 실패 envelope도 그대로 throw한다", async () => {
     const error: ErrorPayload = {
-      category: "VALIDATION",
+      status: 400,
       message: "입력값을 확인해주세요.",
-      fieldErrors: { keyword: ["필수 항목입니다."] },
+      errors: { keyword: ["필수 항목입니다."] },
     };
     vi.stubGlobal(
       "fetch",

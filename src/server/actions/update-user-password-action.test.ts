@@ -14,8 +14,8 @@ it("확인 비밀번호가 다르면 해당 필드 오류를 반환한다", asyn
   expect(result).toMatchObject({
     success: false,
     error: {
-      category: "VALIDATION",
-      fieldErrors: { confirmPassword: [expect.any(String)] },
+      status: 400,
+      errors: { confirmPassword: [expect.any(String)] },
     },
   });
 });

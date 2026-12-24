@@ -11,6 +11,6 @@ vi.mock("./auth", () => ({
 
 it("로그인하지 않은 사용자가 폴더를 생략해도 인증 오류가 우선한다", async () => {
   await expect(createUploadSignature(undefined)).rejects.toMatchObject({
-    category: "UNAUTHENTICATED",
+    code: "UNAUTHENTICATED",
   });
 });

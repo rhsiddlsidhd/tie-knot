@@ -68,7 +68,7 @@ describe("user", () => {
 
       await expect(
         signupUser({ ...input, password: "pw1234!" }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
   });
 
@@ -98,7 +98,7 @@ describe("user", () => {
     it("등록되지 않은 이메일이면 VALIDATION을 던진다", async () => {
       await expect(
         requestPasswordReset("no-such-user@example.com"),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
 
     it("APP_URL에 로컬 주소를 지정하면 해당 origin으로 시작하는 링크를 메일로 보낸다", async () => {
@@ -149,7 +149,7 @@ describe("user", () => {
           const email = await createUserRequestedAt(requestedAt);
 
           await expect(requestPasswordReset(email)).rejects.toMatchObject({
-            category: "VALIDATION",
+            code: "VALIDATION",
             message: "잠시 후 다시 시도해주세요.",
           });
           expect(sendEmailMock).not.toHaveBeenCalled();
@@ -175,7 +175,7 @@ describe("user", () => {
       await UserModel.create(input);
 
       await expect(requestPasswordReset(input.email)).rejects.toMatchObject({
-        category: "INTERNAL",
+        code: "INTERNAL",
       });
     });
   });
@@ -202,7 +202,7 @@ describe("user", () => {
       );
 
       await expect(getUserEmail(input)).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -212,7 +212,7 @@ describe("user", () => {
       ).rejects.toBeInstanceOf(AppError);
       await expect(
         getUserEmail({ name: "없는사람", phone: "010-0000-0000" }),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
     });
   });
 
@@ -254,7 +254,7 @@ describe("user", () => {
 
       await expect(
         resetUserPassword({ token, password: "second-password" }),
-      ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
       const saved = await UserModel.findOne({ email }).lean().orFail();
       expect(await comparePasswords("first-password", saved.password)).toBe(
         true,
@@ -302,7 +302,7 @@ describe("user", () => {
       vi.mocked(getCookie).mockResolvedValue(undefined);
 
       await expect(listAdminUsers({})).rejects.toMatchObject({
-        category: "UNAUTHENTICATED",
+        code: "UNAUTHENTICATED",
       });
     });
 
@@ -310,7 +310,7 @@ describe("user", () => {
       await signIn("USER");
 
       await expect(listAdminUsers({})).rejects.toMatchObject({
-        category: "FORBIDDEN",
+        code: "FORBIDDEN",
       });
     });
 
@@ -631,7 +631,7 @@ describe("user", () => {
 
     it("잘못된 limit(0)은 VALIDATION을 던진다", async () => {
       await expect(listAdminUsers({ limit: 0 })).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 

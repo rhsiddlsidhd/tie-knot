@@ -110,9 +110,9 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
     const state: ApiResponse<{ message: string }> = {
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "입력값을 확인해주세요",
-        fieldErrors: {
+        errors: {
           author: ["이름을 입력해주세요"],
           password: ["비밀번호는 최소 4자 이상이어야 합니다"],
         },

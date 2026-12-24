@@ -17,8 +17,8 @@ it("방명록 비밀번호가 네 글자 미만이면 비밀번호 오류를 반
   expect(result).toMatchObject({
     success: false,
     error: {
-      category: "VALIDATION",
-      fieldErrors: { password: [expect.any(String)] },
+      status: 400,
+      errors: { password: [expect.any(String)] },
     },
   });
 });

@@ -136,16 +136,16 @@ describe("premiumFeature", () => {
     ])("$condition면 NOT_FOUND로 거절한다", async ({ featureId }) => {
       await expect(
         updatePremiumFeature(featureId, buildPremiumFeatureInput()),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
     });
   });
 
   it.each([
-    { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
-    { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
+    { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
   ] as const)(
     "$condition 등록·수정·삭제를 $category로 거절하고 기능을 그대로 둔다",
-    async ({ role, category }) => {
+    async ({ role, code }) => {
       const input = buildPremiumFeatureInput();
       const created = await FeatureModel.create(input);
       const featureId = String(created._id);
@@ -158,7 +158,7 @@ describe("premiumFeature", () => {
         deletePremiumFeature(featureId),
       ]);
 
-      expect(results).toMatchObject(Array(3).fill({ reason: { category } }));
+      expect(results).toMatchObject(Array(3).fill({ reason: { code } }));
       expect(await FeatureModel.find().lean()).toMatchObject([
         { label: input.label },
       ]);
@@ -187,7 +187,7 @@ describe("premiumFeature", () => {
       signOut();
 
       await expect(listAdminPremiumFeatures({})).rejects.toMatchObject({
-        category: "UNAUTHENTICATED",
+        code: "UNAUTHENTICATED",
       });
     });
 
@@ -195,7 +195,7 @@ describe("premiumFeature", () => {
       await signIn();
 
       await expect(listAdminPremiumFeatures({})).rejects.toMatchObject({
-        category: "FORBIDDEN",
+        code: "FORBIDDEN",
       });
     });
 
@@ -258,7 +258,7 @@ describe("premiumFeature", () => {
     it("limit이 허용 범위를 벗어나면 VALIDATION을 던진다", async () => {
       await expect(
         listAdminPremiumFeatures({ limit: 0 }),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
 
     it("status=active면 활성 기능만, status=inactive면 비활성 기능만 좁힌다", async () => {
@@ -474,7 +474,7 @@ describe("premiumFeature", () => {
       { condition: "잘못된 형식의 id", featureId: "not-an-object-id" },
     ])("$condition면 NOT_FOUND로 거절한다", async ({ featureId }) => {
       await expect(deletePremiumFeature(featureId)).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -484,7 +484,7 @@ describe("premiumFeature", () => {
 
       await expect(
         deletePremiumFeature(String(created._id)),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
       expect(await FeatureModel.findById(created._id).lean()).not.toBeNull();
     });
 
@@ -522,7 +522,7 @@ describe("premiumFeature", () => {
 
       await expect(
         deletePremiumFeature(String(created._id)),
-      ).rejects.toMatchObject({ category: "VALIDATION" });
+      ).rejects.toMatchObject({ code: "VALIDATION" });
     });
 
     // 삭제 가드는 ProductModel만 센다 — OrderModel은 세지 않는다. 주문이

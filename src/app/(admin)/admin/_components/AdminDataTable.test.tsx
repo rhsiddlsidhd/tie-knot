@@ -225,7 +225,7 @@ describe("AdminDataTable", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     navigation.searchParams = new URLSearchParams("page=2");
     fetcherMock.mockRejectedValueOnce({
-      category: "INTERNAL",
+      status: 500,
       message: "목록을 불러오지 못했습니다.",
     });
     await renderTable();
@@ -250,7 +250,7 @@ describe("AdminDataTable", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     navigation.searchParams = new URLSearchParams("page=2");
     fetcherMock.mockRejectedValueOnce({
-      category: "INTERNAL",
+      status: 500,
       message: "목록을 불러오지 못했습니다.",
     });
     await renderTable();
@@ -280,7 +280,7 @@ describe("AdminDataTable", () => {
     fetcherMock.mockImplementation(async (key: string) => {
       if (key.includes("q=")) {
         throw {
-          category: "VALIDATION",
+          status: 400,
           message: "검색어는 100자 이하로 입력해주세요.",
         };
       }
@@ -310,7 +310,7 @@ describe("AdminDataTable", () => {
 
   it("조건 없는 목록은 재조회에 실패해도 서버가 넘긴 첫 목록을 유지한다", async () => {
     fetcherMock.mockRejectedValue({
-      category: "INTERNAL",
+      status: 500,
       message: "목록을 불러오지 못했습니다.",
     });
 

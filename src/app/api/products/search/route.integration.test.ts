@@ -92,8 +92,8 @@ describe("GET /api/products/search — 통합(DB~route)", () => {
 
     expect(res.status).toBe(400);
     expect(body.success).toBe(false);
-    expect(body.error.category).toBe("VALIDATION");
-    expect(body.error.fieldErrors?.q).toBeDefined();
+    expect(body.error.status).toBe(400);
+    expect(body.error.errors?.q).toBeDefined();
     // 검증 실패는 서비스 호출 전에 막혀야 한다 — data 필드 자체가 없어야 한다.
     expect(body.data).toBeUndefined();
   });

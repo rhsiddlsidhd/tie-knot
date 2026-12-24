@@ -59,7 +59,7 @@ describe("useSubwayStations", () => {
 
   it("에러가 있으면 isError로 노출한다", () => {
     const error = {
-      category: "EXTERNAL_SERVICE",
+      status: 502,
       message: "역 목록 조회 실패",
     };
     useSWRMock.mockReturnValue({ data: undefined, error, isLoading: false });

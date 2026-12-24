@@ -36,9 +36,9 @@ describe("signupUserAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: expect.objectContaining({
+        status: 400,
+        message: "입력값을 확인해주세요.",
+        errors: expect.objectContaining({
           email: expect.any(Array),
         }),
       },
@@ -55,8 +55,8 @@ describe("signupUserAction", () => {
     expect(result).toMatchObject({
       success: false,
       error: {
-        category: "VALIDATION",
-        fieldErrors: expect.objectContaining({
+        status: 400,
+        errors: expect.objectContaining({
           confirmPassword: expect.any(Array),
         }),
       },
@@ -93,9 +93,9 @@ describe("signupUserAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "이미 존재하는 이메일 입니다.",
-        fieldErrors: undefined,
+        errors: undefined,
       },
     });
   });

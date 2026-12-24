@@ -15,11 +15,9 @@ const GET = async (
     const { searchParams } = new URL(request.url);
     const productListQueryResult = safeParseAdminProductListQuery(searchParams);
     if (!productListQueryResult.success) {
-      throw new AppError(
-        "VALIDATION",
-        "요청 값을 확인해주세요.",
-        productListQueryResult.error,
-      );
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: productListQueryResult.error,
+      });
     }
     const productListQuery = productListQueryResult.data;
     return routeSuccess(await listAdminProducts(productListQuery));

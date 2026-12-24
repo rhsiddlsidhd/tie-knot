@@ -16,11 +16,9 @@ const GET = async (
     const deletedProductListQueryResult =
       safeParseAdminDeletedProductListQuery(searchParams);
     if (!deletedProductListQueryResult.success) {
-      throw new AppError(
-        "VALIDATION",
-        "요청 값을 확인해주세요.",
-        deletedProductListQueryResult.error,
-      );
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: deletedProductListQueryResult.error,
+      });
     }
     const deletedProductListQuery = deletedProductListQueryResult.data;
     return routeSuccess(

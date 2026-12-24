@@ -13,8 +13,8 @@ it("로그인 이메일 형식이 잘못되면 이메일 오류를 반환한다"
   expect(result).toMatchObject({
     success: false,
     error: {
-      category: "VALIDATION",
-      fieldErrors: { email: [expect.any(String)] },
+      status: 400,
+      errors: { email: [expect.any(String)] },
     },
   });
 });

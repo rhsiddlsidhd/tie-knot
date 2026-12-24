@@ -57,7 +57,7 @@ describe("updatePremiumFeatureAction", () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: { category: "VALIDATION" },
+      error: { status: 400 },
     });
     expect(updatePremiumFeature).not.toHaveBeenCalled();
   });

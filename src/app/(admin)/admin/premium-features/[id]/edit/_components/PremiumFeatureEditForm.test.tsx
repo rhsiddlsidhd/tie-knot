@@ -128,7 +128,7 @@ describe("PremiumFeatureEditForm", () => {
     vi.mocked(updatePremiumFeatureAction).mockResolvedValue({
       success: false,
       error: {
-        category: "INTERNAL",
+        status: 500,
         message: "알 수 없는 오류가 발생했습니다.",
       },
     });
@@ -148,9 +148,9 @@ describe("PremiumFeatureEditForm", () => {
     vi.mocked(updatePremiumFeatureAction).mockResolvedValue({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "입력값을 확인해주세요",
-        fieldErrors: {
+        errors: {
           code: ["코드 형식이 올바르지 않습니다."],
           label: ["기능 이름을 입력해주세요."],
           description: ["설명은 최소 10자 이상이어야 합니다."],

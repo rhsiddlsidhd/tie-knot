@@ -2,6 +2,7 @@
 
 import "server-only";
 import { updateTag } from "next/cache";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import {
   mobileInvitationCacheTag,
@@ -68,23 +69,17 @@ const saveMobileInvitationAction = async (
   const parsed = validateAndFlatten(mobileInvitationContentSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
     const orderId = formData.get("orderId") as string | null;
     if (!orderId) {
-      return {
-        success: false,
-        error: { category: "VALIDATION", message: "주문 ID가 필요합니다." },
-      };
+      return actionError(new AppError("VALIDATION", "주문 ID가 필요합니다."));
     }
     const invitation = await saveMobileInvitation(orderId, parsed.data);
     updateTag(mobileInvitationCacheTag(invitation.publicKey));

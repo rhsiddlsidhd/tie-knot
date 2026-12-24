@@ -63,7 +63,7 @@ describe("deletePremiumFeatureAction", () => {
     expect(result).toMatchObject({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "이 기능을 사용 중인 상품이 있습니다.",
       },
     });

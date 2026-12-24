@@ -222,7 +222,7 @@ describe("payment", () => {
         );
 
         await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
         });
 
         const updatedProduct = await ProductModel.findById(
@@ -245,7 +245,7 @@ describe("payment", () => {
       });
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 
@@ -257,7 +257,7 @@ describe("payment", () => {
       );
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 
@@ -272,7 +272,7 @@ describe("payment", () => {
       );
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 
@@ -825,7 +825,7 @@ describe("payment", () => {
       await expect(
         syncPayment("존재하지-않는-merchantUid"),
       ).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -849,7 +849,7 @@ describe("payment", () => {
       });
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "EXTERNAL_SERVICE",
+        code: "EXTERNAL_SERVICE",
       });
     });
 
@@ -861,7 +861,7 @@ describe("payment", () => {
       });
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "EXTERNAL_SERVICE",
+        code: "EXTERNAL_SERVICE",
       });
     });
 
@@ -879,7 +879,7 @@ describe("payment", () => {
 
       const error = await syncPayment(order.merchantUid).catch((e) => e);
 
-      expect(error).toMatchObject({ category: "EXTERNAL_SERVICE" });
+      expect(error).toMatchObject({ code: "EXTERNAL_SERVICE" });
       // RestError가 아닌 PortOneError는 type을 알 수 없다 — UNKNOWN 폴백.
       expect(error.message).toContain("type=UNKNOWN");
       expect(error.message).toContain(order.merchantUid);
@@ -897,7 +897,7 @@ describe("payment", () => {
 
       const error = await syncPayment(order.merchantUid).catch((e) => e);
 
-      expect(error).toMatchObject({ category: "EXTERNAL_SERVICE" });
+      expect(error).toMatchObject({ code: "EXTERNAL_SERVICE" });
       expect(error.message).toContain("type=UNAUTHORIZED");
       expect(error.message).toContain(order.merchantUid);
       expect(error.message).toContain("(SDK 메시지 없음)");
@@ -918,7 +918,7 @@ describe("payment", () => {
 
       const error = await syncPayment(order.merchantUid).catch((e) => e);
 
-      expect(error).toMatchObject({ category: "EXTERNAL_SERVICE" });
+      expect(error).toMatchObject({ code: "EXTERNAL_SERVICE" });
       expect(error.message).toContain("type=PAYMENT_NOT_FOUND");
       expect(error.message).toContain("결제 건을 찾을 수 없습니다");
       expect(error.message).not.toContain("(SDK 메시지 없음)");
@@ -967,7 +967,7 @@ describe("payment", () => {
       await expect(
         cancelPayment("존재하지-않는-merchantUid", "사유"),
       ).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -989,7 +989,7 @@ describe("payment", () => {
       await expect(
         cancelPayment(order.merchantUid, "사유"),
       ).rejects.toMatchObject({
-        category: "EXTERNAL_SERVICE",
+        code: "EXTERNAL_SERVICE",
       });
 
       const updatedOrder = await OrderModel.findById(order._id).lean();
@@ -1019,7 +1019,7 @@ describe("payment", () => {
         (e) => e,
       );
 
-      expect(error).toMatchObject({ category: "EXTERNAL_SERVICE" });
+      expect(error).toMatchObject({ code: "EXTERNAL_SERVICE" });
       expect(error.message).toContain("type=UNAUTHORIZED");
       expect(error.message).toContain(order.merchantUid);
 
@@ -1645,7 +1645,7 @@ describe("payment", () => {
       authState.userId = new mongoose.Types.ObjectId().toString();
 
       await expect(completePayment(order.merchantUid)).rejects.toMatchObject({
-        category: "FORBIDDEN",
+        code: "FORBIDDEN",
       });
       expect(getPaymentMock).not.toHaveBeenCalled();
     });
@@ -1655,7 +1655,7 @@ describe("payment", () => {
 
       await expect(
         completePayment("no-such-merchant-uid"),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
       expect(getPaymentMock).not.toHaveBeenCalled();
     });
   });

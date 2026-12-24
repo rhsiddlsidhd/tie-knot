@@ -19,34 +19,40 @@ interface ErrorResponse {
  */
 type ApiResponse<T = unknown> = SuccessResponse<T> | ErrorResponse;
 
-const ERROR_CATEGORIES = [
-  "VALIDATION",
-  "UNAUTHENTICATED",
-  "FORBIDDEN",
-  "NOT_FOUND",
-  "INTERNAL",
-  "EXTERNAL_SERVICE",
-] as const;
+// 오류 종류별 HTTP 상태. 서비스는 숫자 대신 종류만 고른다.
+const ERROR_STATUS_BY_CODE = {
+  VALIDATION: 400,
+  UNAUTHENTICATED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  INTERNAL: 500,
+  EXTERNAL_SERVICE: 502,
+} as const;
 
-type ErrorCategory = (typeof ERROR_CATEGORIES)[number];
+type ErrorCode = keyof typeof ERROR_STATUS_BY_CODE;
+
+interface AppErrorOptions {
+  /** 입력 이름별 오류 문구. 입력 검증 실패에만 쓴다. */
+  errors?: Record<string, string[]>;
+  /** 원본 오류. 서버 로그에만 남기고 응답에는 싣지 않는다. */
+  cause?: unknown;
+}
 
 /**
- * DAL이 던지는 앱 고유 에러. HTTP status는 모른다 — route.ts 경계에서만 번역한다.
+ * 서버에서 던지는 앱 고유 오류. status·message·errors는 응답의 ErrorPayload와 짝을 이루고,
+ * code와 cause는 서버 안에서만 쓴다. status는 code에서 정해지므로 직접 넘기지 않는다.
  */
 class AppError extends Error {
-  category: ErrorCategory;
-  fieldErrors?: Record<string, string[]>;
+  readonly code: ErrorCode;
+  readonly status: number;
+  readonly errors?: Record<string, string[]>;
 
-  constructor(
-    category: ErrorCategory,
-    message: string,
-    fieldErrors?: Record<string, string[]>,
-  ) {
-    super(message);
+  constructor(code: ErrorCode, message: string, options: AppErrorOptions = {}) {
+    super(message, options);
     this.name = "AppError";
-    this.category = category;
-    if (fieldErrors !== undefined) this.fieldErrors = fieldErrors;
-    Object.setPrototypeOf(this, AppError.prototype);
+    this.code = code;
+    this.status = ERROR_STATUS_BY_CODE[code];
+    if (options.errors !== undefined) this.errors = options.errors;
   }
 }
 
@@ -54,16 +60,18 @@ class AppError extends Error {
  * 클라이언트-facing 에러 표현. 채널 A 리턴과 채널 B Response body가 공유한다.
  */
 interface ErrorPayload {
-  category: ErrorCategory;
+  /** HTTP 상태와 같은 숫자. HTTP API는 실제 응답 상태로도 쓴다. */
+  status: number;
   message: string;
-  fieldErrors?: Record<string, string[]>;
+  /** 입력 이름별 오류 문구. 입력 검증에 실패했을 때만 있다. */
+  errors?: Record<string, string[]>;
 }
 
 const ERROR_SAFE_MESSAGES = {
   INTERNAL: "서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
   EXTERNAL_SERVICE:
     "외부 서비스 연동에 실패했습니다. 잠시 후 다시 시도해주세요.",
-} as const satisfies Partial<Record<ErrorCategory, string>>;
+} as const satisfies Partial<Record<ErrorCode, string>>;
 
 /**
  * API 응답에서 특정 필드의 에러 메시지를 안전하게 추출합니다.
@@ -86,7 +94,7 @@ const getFieldError = (
     return undefined;
   }
 
-  return state.error.fieldErrors?.[field]?.[0];
+  return state.error.errors?.[field]?.[0];
 };
 
 /**
@@ -102,18 +110,16 @@ const getFieldError = (
  */
 
 const hasFieldErrors = (error: ErrorResponse["error"]): boolean => {
-  return Boolean(
-    error.fieldErrors && Object.keys(error.fieldErrors).length > 0,
-  );
+  return Boolean(error.errors && Object.keys(error.errors).length > 0);
 };
 
 export {
-  ERROR_CATEGORIES,
+  ERROR_STATUS_BY_CODE,
   AppError,
   type SuccessResponse,
   type ErrorResponse,
   type ApiResponse,
-  type ErrorCategory,
+  type ErrorCode,
   type ErrorPayload,
   ERROR_SAFE_MESSAGES,
   getFieldError,

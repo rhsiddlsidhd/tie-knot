@@ -34,7 +34,7 @@ describe("ForgotPasswordFormSection", () => {
   it("필드 에러 없는 실패 시 toast로 에러 메시지를 보여준다", async () => {
     vi.mocked(requestPasswordResetAction).mockResolvedValue({
       success: false,
-      error: { category: "NOT_FOUND", message: "일치하는 회원이 없습니다." },
+      error: { status: 404, message: "일치하는 회원이 없습니다." },
     });
     const user = userEvent.setup();
     render(<ForgotPasswordFormSection />);
@@ -51,9 +51,9 @@ describe("ForgotPasswordFormSection", () => {
     vi.mocked(requestPasswordResetAction).mockResolvedValue({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "입력 값을 확인해주세요.",
-        fieldErrors: { email: ["유효한 이메일을 입력해주세요."] },
+        errors: { email: ["유효한 이메일을 입력해주세요."] },
       },
     });
     const user = userEvent.setup();

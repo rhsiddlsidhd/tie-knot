@@ -32,7 +32,7 @@ describe("incrementProductViewsAction", () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: { category: "NOT_FOUND" },
+      error: { status: 404 },
     });
   });
 });

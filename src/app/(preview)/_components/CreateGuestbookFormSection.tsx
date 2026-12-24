@@ -49,9 +49,9 @@ const CreateGuestbookFormSection = ({ payload }: { payload: unknown }) => {
       return {
         success: false,
         error: {
-          category: "VALIDATION",
+          status: 400,
           message: "입력값을 확인해주세요",
-          fieldErrors: parsed.error,
+          errors: parsed.error,
         },
       };
     }

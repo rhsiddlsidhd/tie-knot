@@ -67,7 +67,7 @@ describe("GET /api/kakao-map", () => {
 
     expect(res.status).toBe(502);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("EXTERNAL_SERVICE");
+    expect(json.error.status).toBe(502);
   });
 
   it("address 쿼리 파라미터가 없으면 400 VALIDATION을 리턴하고 fetch를 호출하지 않는다", async () => {
@@ -76,7 +76,7 @@ describe("GET /api/kakao-map", () => {
 
     expect(res.status).toBe(400);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("VALIDATION");
+    expect(json.error.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -86,7 +86,7 @@ describe("GET /api/kakao-map", () => {
 
     expect(res.status).toBe(400);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("VALIDATION");
+    expect(json.error.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -96,7 +96,7 @@ describe("GET /api/kakao-map", () => {
 
     expect(res.status).toBe(400);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("VALIDATION");
+    expect(json.error.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -130,7 +130,7 @@ describe("GET /api/kakao-map", () => {
 
     expect(res.status).toBe(502);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("EXTERNAL_SERVICE");
+    expect(json.error.status).toBe(502);
   });
 
   it("ok:false이고 비-JSON 본문이면 SyntaxError로 죽지 않고 502 EXTERNAL_SERVICE로 분류한다", async () => {
@@ -143,7 +143,7 @@ describe("GET /api/kakao-map", () => {
 
     expect(res.status).toBe(502);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("EXTERNAL_SERVICE");
+    expect(json.error.status).toBe(502);
   });
 
   it("fetch 자체가 reject되면 502 EXTERNAL_SERVICE로 정규화한다", async () => {
@@ -154,6 +154,6 @@ describe("GET /api/kakao-map", () => {
 
     expect(res.status).toBe(502);
     expect(json.success).toBe(false);
-    expect(json.error.category).toBe("EXTERNAL_SERVICE");
+    expect(json.error.status).toBe(502);
   });
 });

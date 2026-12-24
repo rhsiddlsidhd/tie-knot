@@ -96,7 +96,7 @@ describe("PaymentButton (컨테이너)", () => {
   it("PortOne 조회 자체가 실패해도(EXTERNAL_SERVICE) 재결제로 진행한다", async () => {
     completePaymentMock.mockResolvedValue({
       success: false,
-      error: { category: "EXTERNAL_SERVICE", message: "포트원 오류" },
+      error: { status: 502, message: "포트원 오류" },
     });
     const user = userEvent.setup();
     render(<PaymentButton order={buildOrder()} />);

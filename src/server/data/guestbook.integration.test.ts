@@ -72,7 +72,7 @@ describe("guestbook", () => {
 
     await expect(
       createGuestbookEntry(buildGuestbookInput(invitation.publicKey)),
-    ).rejects.toMatchObject({ category: "NOT_FOUND" });
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
   it("비인증 요청에는 공개 글만 반환한다", async () => {
@@ -164,7 +164,7 @@ describe("guestbook", () => {
 
     await expect(createGuestbookEntry(input)).rejects.toBeInstanceOf(AppError);
     await expect(createGuestbookEntry(input)).rejects.toMatchObject({
-      category: "INTERNAL",
+      code: "INTERNAL",
     });
   });
 
@@ -192,7 +192,7 @@ describe("guestbook", () => {
         guestbookId: saved._id.toString(),
         password: "9999",
       }),
-    ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+    ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
     expect(await GuestbookModel.countDocuments()).toBe(1);
   });
 
@@ -202,6 +202,6 @@ describe("guestbook", () => {
   ])("$condition의 삭제는 NOT_FOUND로 거절한다", async ({ guestbookId }) => {
     await expect(
       deleteGuestbookEntry({ guestbookId, password: "1234" }),
-    ).rejects.toMatchObject({ category: "NOT_FOUND" });
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });

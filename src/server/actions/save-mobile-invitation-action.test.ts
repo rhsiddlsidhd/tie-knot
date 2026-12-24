@@ -58,7 +58,7 @@ describe("saveMobileInvitationAction", () => {
 
     expect(result.success).toBe(false);
     if (result.success === false) {
-      expect(result.error.category).toBe("VALIDATION");
+      expect(result.error.status).toBe(400);
     }
     expect(saveMobileInvitation).not.toHaveBeenCalled();
   });
@@ -70,7 +70,7 @@ describe("saveMobileInvitationAction", () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: { category: "VALIDATION" },
+      error: { status: 400 },
     });
     expect(saveMobileInvitation).not.toHaveBeenCalled();
   });

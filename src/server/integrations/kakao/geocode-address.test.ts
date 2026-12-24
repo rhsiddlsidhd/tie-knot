@@ -56,7 +56,7 @@ describe("geocodeAddress", () => {
       AppError,
     );
     await expect(geocodeAddress("서울 강남구")).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 
@@ -66,7 +66,7 @@ describe("geocodeAddress", () => {
     );
 
     await expect(geocodeAddress("서울 강남구")).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 
@@ -85,7 +85,7 @@ describe("geocodeAddress", () => {
       );
 
       await expect(geocodeAddress("서울 강남구")).rejects.toMatchObject({
-        category: "EXTERNAL_SERVICE",
+        code: "EXTERNAL_SERVICE",
         message: "카카오맵 API 응답 형태가 예상과 다릅니다.",
       });
     },
@@ -108,7 +108,7 @@ describe("geocodeAddress", () => {
     vi.mocked(fetch).mockResolvedValue(mockResponse(400, false, body));
 
     await expect(geocodeAddress("")).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
       message: "요청 파라미터가 올바르지 않습니다.",
     });
   });
@@ -121,7 +121,7 @@ describe("geocodeAddress", () => {
     vi.mocked(fetch).mockResolvedValue(mockResponse(200, true, body));
 
     await expect(geocodeAddress("서울 강남구")).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
       message: "인증키가 유효하지 않습니다.",
     });
   });
@@ -131,7 +131,7 @@ describe("geocodeAddress", () => {
     vi.mocked(fetch).mockResolvedValue(mockResponse(200, true, body));
 
     await expect(geocodeAddress("서울 강남구")).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
       message: "주소 검색에 실패했습니다.",
     });
   });

@@ -104,7 +104,7 @@ describe("ProductLikeBadge", () => {
     });
     vi.mocked(toggleProductLikeAction).mockResolvedValue({
       success: false,
-      error: { category: "NOT_FOUND", message: "상품을 찾을 수 없습니다." },
+      error: { status: 404, message: "상품을 찾을 수 없습니다." },
     });
     const user = userEvent.setup();
 

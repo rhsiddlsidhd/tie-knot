@@ -29,11 +29,9 @@ const GET = async (
     const featureProductBindingListQueryResult =
       safeParseFeatureProductBindingListQuery(searchParams);
     if (!featureProductBindingListQueryResult.success) {
-      throw new AppError(
-        "VALIDATION",
-        "요청 값을 확인해주세요.",
-        featureProductBindingListQueryResult.error,
-      );
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: featureProductBindingListQueryResult.error,
+      });
     }
 
     const featureProductBindingListQuery =

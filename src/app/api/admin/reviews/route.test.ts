@@ -34,8 +34,8 @@ describe("GET /api/admin/reviews", () => {
   it.each([
     ["UNAUTHENTICATED", 401],
     ["FORBIDDEN", 403],
-  ] as const)("%s를 %i로 반환한다", async (category, status) => {
-    vi.mocked(requireAdmin).mockRejectedValue(new AppError(category, "실패"));
+  ] as const)("%s를 %i로 반환한다", async (code, status) => {
+    vi.mocked(requireAdmin).mockRejectedValue(new AppError(code, "실패"));
     expect((await GET(request())).status).toBe(status);
     expect(listAdminReviews).not.toHaveBeenCalled();
   });
@@ -48,9 +48,9 @@ describe("GET /api/admin/reviews", () => {
     expect(await response.json()).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "요청 값을 확인해주세요.",
-        fieldErrors: { q: ["검색어는 100자 이하로 입력해주세요."] },
+        errors: { q: ["검색어는 100자 이하로 입력해주세요."] },
       },
     });
     expect(listAdminReviews).not.toHaveBeenCalled();

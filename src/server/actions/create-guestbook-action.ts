@@ -1,6 +1,7 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { safeParseGuestbookFormData } from "@/domain/schemas/guestbook";
 import { createGuestbookEntry } from "@/server/data/guestbook";
@@ -14,14 +15,11 @@ const createGuestbookAction = async (
 ): Promise<ApiResponse<{ message: string }>> => {
   const parsed = safeParseGuestbookFormData(formData);
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {

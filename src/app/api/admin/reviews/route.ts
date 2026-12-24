@@ -15,11 +15,9 @@ const GET = async (
     const { searchParams } = new URL(request.url);
     const reviewListQueryResult = safeParseAdminReviewListQuery(searchParams);
     if (!reviewListQueryResult.success) {
-      throw new AppError(
-        "VALIDATION",
-        "요청 값을 확인해주세요.",
-        reviewListQueryResult.error,
-      );
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: reviewListQueryResult.error,
+      });
     }
     const reviewListQuery = reviewListQueryResult.data;
     return routeSuccess(await listAdminReviews(reviewListQuery));

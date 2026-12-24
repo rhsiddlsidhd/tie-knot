@@ -15,8 +15,8 @@ it("삭제할 게시글 ID가 없으면 해당 필드 오류를 반환한다", a
   expect(result).toMatchObject({
     success: false,
     error: {
-      category: "VALIDATION",
-      fieldErrors: { guestbookId: [expect.any(String)] },
+      status: 400,
+      errors: { guestbookId: [expect.any(String)] },
     },
   });
 });

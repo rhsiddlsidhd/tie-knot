@@ -126,7 +126,7 @@ describe("auth", () => {
           password: "wrong",
           remember: false,
         }),
-      ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
       expect(setCookie).not.toHaveBeenCalled();
     });
   });
@@ -220,7 +220,7 @@ describe("auth", () => {
       } as never);
 
       await expect(getAuth()).rejects.toBeInstanceOf(AppError);
-      await expect(getAuth()).rejects.toMatchObject({ category: "INTERNAL" });
+      await expect(getAuth()).rejects.toMatchObject({ code: "INTERNAL" });
 
       findOneSpy.mockRestore();
     });
@@ -247,7 +247,7 @@ describe("auth", () => {
 
       await expect(requireAuth()).rejects.toBeInstanceOf(AppError);
       await expect(requireAuth()).rejects.toMatchObject({
-        category: "UNAUTHENTICATED",
+        code: "UNAUTHENTICATED",
       });
     });
   });
