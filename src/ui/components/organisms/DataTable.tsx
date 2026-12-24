@@ -50,12 +50,13 @@ type DataTableInlineAction<V> = (
 ) => Promise<ApiResponse<{ message: string }>>;
 
 type DataTableCell<T> =
+  | { type: "text"; lineClamp?: boolean }
   | {
-      type: "text";
-      lineClamp?: boolean;
+      type: "link";
+      /** `{id}`는 인코딩한 행 id로 바뀐다. */
+      href: string;
+      /** 지정하면 이 행 필드 값을 링크 아래 줄에 표시한다. */
       secondaryKey?: Extract<keyof T, string>;
-      /** 지정하면 값을 링크로 표시한다. `{id}`는 인코딩한 행 id로 바뀐다. */
-      href?: string;
     }
   | { type: "currency" }
   | { type: "date" }
@@ -315,16 +316,19 @@ function renderCell<T, S extends string>(
             cell.lineClamp && "line-clamp-2 max-w-xs",
           )}
         >
-          {cell.href === undefined ? (
-            String(value)
-          ) : (
-            <Link
-              className="underline underline-offset-4"
-              href={cell.href.replaceAll("{id}", encodeURIComponent(rowId))}
-            >
-              {String(value)}
-            </Link>
-          )}
+          {String(value)}
+        </span>
+      );
+
+    case "link":
+      return (
+        <span className="wrap-break-word whitespace-pre-wrap">
+          <Link
+            className="underline underline-offset-4"
+            href={cell.href.replaceAll("{id}", encodeURIComponent(rowId))}
+          >
+            {String(value)}
+          </Link>
           {cell.secondaryKey !== undefined && (
             <span className="text-muted-foreground block text-xs">
               {String(item[cell.secondaryKey] ?? "")}

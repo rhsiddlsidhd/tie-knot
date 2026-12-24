@@ -17,7 +17,7 @@ const PREMIUM_FEATURE_TABLE_COLUMNS = [
     key: "label",
     label: "기능 이름",
     sort: "label",
-    cell: { type: "text", href: ROUTES.admin.premiumFeatures.edit("{id}") },
+    cell: { type: "link", href: ROUTES.admin.premiumFeatures.edit("{id}") },
   },
   {
     key: "description",

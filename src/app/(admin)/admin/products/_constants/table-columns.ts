@@ -23,9 +23,9 @@ const PRODUCT_TABLE_COLUMNS = [
     label: "상품명",
     sort: "title",
     cell: {
-      type: "text",
-      secondaryKey: "description",
+      type: "link",
       href: ROUTES.admin.products.edit("{id}"),
+      secondaryKey: "description",
     },
   },
   {

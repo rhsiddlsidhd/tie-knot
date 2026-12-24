@@ -494,7 +494,29 @@ describe("DataTable", () => {
     expect(screen.getByRole("cell", { name: "등록 중단" })).toBeVisible();
   });
 
-  it("text 셀에 secondaryKey가 있으면 같은 행의 다른 필드를 아래 줄에 표시한다", () => {
+  it("link 셀은 href의 {id}를 인코딩한 행 id로 바꾼 링크로 값을 표시한다", () => {
+    render(
+      <DataTable<Row, never>
+        list={buildStaticList([{ id: "a b/1", name: "봄빛 청첩장" }])}
+        columns={[
+          {
+            key: "name",
+            label: "이름",
+            sort: null,
+            cell: { type: "link", href: "/items/{id}/edit" },
+          },
+        ]}
+        search={{ label: "검색" }}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "봄빛 청첩장" })).toHaveAttribute(
+      "href",
+      "/items/a%20b%2F1/edit",
+    );
+  });
+
+  it("link 셀에 secondaryKey가 있으면 같은 행의 다른 필드를 링크 밖 아래 줄에 표시한다", () => {
     render(
       <DataTable<{ id: string; title: string; description: string }, never>
         list={buildStaticList([
@@ -505,59 +527,21 @@ describe("DataTable", () => {
             key: "title",
             label: "상품명",
             sort: null,
-            cell: { type: "text", secondaryKey: "description" },
+            cell: {
+              type: "link",
+              href: "/items/{id}",
+              secondaryKey: "description",
+            },
           },
         ]}
         search={{ label: "검색" }}
       />,
     );
 
-    const cell = screen.getByRole("cell", { name: /봄빛 청첩장/ });
-    expect(cell).toHaveTextContent("봄빛 청첩장꽃 무늬 카드");
-    expect(screen.getByText("꽃 무늬 카드")).toHaveClass(
-      "text-muted-foreground",
-    );
-  });
-
-  it("text 셀에 href가 있으면 {id}를 인코딩한 행 id로 바꾼 링크로 값만 감싼다", () => {
-    render(
-      <DataTable<Row & { summary: string }, "name">
-        list={{
-          data: {
-            items: [{ id: "a b/1", name: "봄 청첩장", summary: "봄 느낌" }],
-            total: 1,
-            totalPages: 1,
-            page: 1,
-            limit: 10,
-          },
-          query: { page: 1, q: "", sortState: null, isFiltered: false },
-          status: { isPending: false },
-          refresh: vi.fn(),
-          setPage: vi.fn(),
-          setSearch: vi.fn(),
-          toggleSort: vi.fn(),
-        }}
-        columns={[
-          {
-            key: "name",
-            label: "이름",
-            sort: null,
-            cell: {
-              type: "text",
-              secondaryKey: "summary",
-              href: "/items/{id}/edit",
-            },
-          },
-        ]}
-        search={{ label: "이름 검색", placeholder: "이름" }}
-      />,
-    );
-
-    expect(screen.getByRole("link", { name: "봄 청첩장" })).toHaveAttribute(
-      "href",
-      "/items/a%20b%2F1/edit",
-    );
-    expect(screen.getByText("봄 느낌").closest("a")).toBeNull();
+    const description = screen.getByText("꽃 무늬 카드");
+    expect(description).toHaveClass("text-muted-foreground");
+    expect(description.closest("a")).toBeNull();
+    expect(screen.getByRole("link", { name: "봄빛 청첩장" })).toBeVisible();
   });
 
   it("image 셀은 altKey 필드 값을 대체 텍스트로 쓴 썸네일을 표시한다", () => {
