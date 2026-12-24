@@ -5,7 +5,6 @@ import { SidebarProvider } from "@/ui/components/ui/sidebar";
 import { AdminBreadcrumbProvider } from "./_components/AdminBreadcrumbProvider";
 import type React from "react";
 import { usePathname } from "next/navigation";
-import { AdminModal } from "./_components/AdminModal";
 import { AppSidebar } from "@/ui/components/organisms/AppSidebar";
 
 export default function AdminLayout({
@@ -26,7 +25,6 @@ export default function AdminLayout({
               <div className="pt-4">{children}</div>
             </AdminBreadcrumbProvider>
           </div>
-          <AdminModal />
         </main>
       </div>
     </SidebarProvider>

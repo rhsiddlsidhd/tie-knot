@@ -6,13 +6,7 @@ import { SWRConfig, useSWRConfig } from "swr";
 
 import { useOffsetListKey } from "@/client/hooks/useOffsetListKey";
 import { useOffsetTableList } from "@/client/hooks/useOffsetTableList";
-import type {
-  AdminModalPropsMap,
-  AdminModalType,
-} from "@/client/stores/slices/create-admin-modal-slice";
-import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
 import type { OffsetList } from "@/domain/offset";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import { SEARCH_TERM_MAX_LENGTH } from "@/domain/search";
 import {
   buildOffsetListKey,
@@ -24,96 +18,27 @@ import {
 import { DataTableSkeleton } from "@/ui/components/atoms/DataTableSkeleton";
 import { Button } from "@/ui/components/ui/button";
 import { Empty, EmptyDescription } from "@/ui/components/ui/empty";
-import type {
-  DataTableActionCommand,
-  DataTableActionsConfig,
-  DataTableCommand,
-  DataTableLinkCommand,
-} from "@/ui/components/molecules/DataTableActions";
 import type { DataTableFilter } from "@/ui/components/molecules/DataTableFilterGroup";
 import {
   DataTable,
-  type DataTableList,
   type DataTableProps,
 } from "@/ui/components/organisms/DataTable";
 
-// 모달 종류별로 행 데이터와 목록 재조회 콜백에서 모달 props를 만든다.
-// 목록에서 여는 모달을 추가하려면 여기에 한 항목을 더한다.
-const MODAL_PROPS_BUILDERS = {
-  "EDIT-PREMIUMFEATURE": (
-    premiumFeature: PremiumFeature,
-    onRefreshed: () => void,
-  ) => ({ premiumFeature, onRefreshed }),
-} satisfies {
-  [M in AdminModalType]?: (
-    row: never,
-    onRefreshed: () => void,
-  ) => AdminModalPropsMap[M];
-};
-
-type AdminRowModalType = keyof typeof MODAL_PROPS_BUILDERS;
-type AdminRowModalRow<M extends AdminRowModalType> = Parameters<
-  (typeof MODAL_PROPS_BUILDERS)[M]
->[0];
-
-/** 행 데이터가 모달 입력 타입을 만족하는 모달만 지정할 수 있다. */
-type AdminDataTableModalCommand<T> = {
-  [M in AdminRowModalType]: T extends AdminRowModalRow<M>
-    ? { kind: "modal"; key: string; label: string; modal: M }
-    : never;
-}[AdminRowModalType];
-
-type AdminDataTableCommand<T> =
-  | DataTableActionCommand<T>
-  | DataTableLinkCommand
-  | AdminDataTableModalCommand<T>;
-
-interface AdminDataTableActionsConfig<T> {
-  label?: string;
-  commands: readonly AdminDataTableCommand<T>[];
-}
-
 type AdminDataTableProps<T extends { id: string }, S extends string> = Omit<
   DataTableProps<T, S>,
-  "list" | "filterGroup" | "actions"
+  "list" | "filterGroup"
 > & {
   endpoint: string;
   /** 조건 없는 첫 목록. 조건이 있는 URL은 브라우저가 조회한다. */
   initialList: OffsetList<T>;
   /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
   filters?: readonly DataTableFilter[];
-  actions?: AdminDataTableActionsConfig<T>;
 };
 
 type AdminDataTableContentProps<
   T extends { id: string },
   S extends string,
 > = Omit<AdminDataTableProps<T, S>, "initialList">;
-
-type OpenRowModal<T> = (
-  command: AdminDataTableModalCommand<T>,
-  item: T,
-) => void;
-
-// modal 명령을 표시용 표가 아는 open 명령으로 바꾼다. 여는 함수가 없으면 modal 명령은 뺀다.
-const toDataTableActions = <T,>(
-  { label, commands }: AdminDataTableActionsConfig<T>,
-  openRowModal?: OpenRowModal<T>,
-): DataTableActionsConfig<T> => ({
-  ...(label === undefined ? {} : { label }),
-  commands: commands.flatMap((command): DataTableCommand<T>[] => {
-    if (command.kind !== "modal") return [command];
-    if (!openRowModal) return [];
-    return [
-      {
-        kind: "open",
-        key: command.key,
-        label: command.label,
-        onOpen: (item: T) => openRowModal(command, item),
-      },
-    ];
-  }),
-});
 
 interface ListErrorBoundaryProps {
   resetKey: string;
@@ -182,41 +107,10 @@ class ListErrorBoundary extends Component<
   }
 }
 
-// 모달 명령이 있는 표만 관리자 모달 스토어를 읽는다.
-const ModalCommandDataTable = <T extends { id: string }, S extends string>({
-  list,
-  actions,
-  ...props
-}: Omit<DataTableProps<T, S>, "actions"> & {
-  list: DataTableList<T, S>;
-  actions: AdminDataTableActionsConfig<T>;
-}) => {
-  const openModal = useAdminModalStore((state) => state.openModal);
-  const onRefreshed = () => void list.refresh();
-  // command 타입이 행과 모달 입력의 호환을 보장한다.
-  const openRowModal: OpenRowModal<T> = ({ modal }, item) =>
-    openModal(
-      modal,
-      MODAL_PROPS_BUILDERS[modal](
-        item as T & AdminRowModalRow<typeof modal>,
-        onRefreshed,
-      ),
-    );
-
-  return (
-    <DataTable<T, S>
-      list={list}
-      actions={toDataTableActions(actions, openRowModal)}
-      {...props}
-    />
-  );
-};
-
 const AdminDataTableContent = <T extends { id: string }, S extends string>({
   endpoint,
   columns,
   filters,
-  actions,
   search,
   ...props
 }: AdminDataTableContentProps<T, S>) => {
@@ -225,29 +119,22 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
     sortKeys: getSortKeys(columns),
     params: toParamSpec(filters),
   });
-  const tableProps = {
-    list,
-    columns,
-    search: { ...search, maxLength: SEARCH_TERM_MAX_LENGTH },
-    ...(filters?.length
-      ? {
-          filterGroup: {
-            filters,
-            values: list.query.params,
-            onFilterChange: list.setParam,
-          },
-        }
-      : {}),
-    ...props,
-  };
 
-  if (actions?.commands.some((command) => command.kind === "modal")) {
-    return <ModalCommandDataTable<T, S> {...tableProps} actions={actions} />;
-  }
   return (
     <DataTable<T, S>
-      {...tableProps}
-      {...(actions ? { actions: toDataTableActions(actions) } : {})}
+      list={list}
+      columns={columns}
+      search={{ ...search, maxLength: SEARCH_TERM_MAX_LENGTH }}
+      {...(filters?.length
+        ? {
+            filterGroup: {
+              filters,
+              values: list.query.params,
+              onFilterChange: list.setParam,
+            },
+          }
+        : {})}
+      {...props}
     />
   );
 };
@@ -299,9 +186,4 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
 };
 
 export { AdminDataTable };
-export type {
-  AdminDataTableActionsConfig,
-  AdminDataTableCommand,
-  AdminDataTableModalCommand,
-  AdminDataTableProps,
-};
+export type { AdminDataTableProps };
