@@ -32,6 +32,9 @@ vi.mock("swr", () => ({
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/reviews",
   useSearchParams: () => navigationMocks.searchParams,
+  redirect: (path: string) => {
+    throw new Error(`redirect:${path}`);
+  },
 }));
 vi.mock("@/server/data/auth", () => ({ verifySession: verifySessionMock }));
 vi.mock("@/server/data/review", () => ({
@@ -110,22 +113,28 @@ describe("관리자 리뷰 목록 페이지", () => {
     expect(screen.queryByRole("button", { name: "작성자 정렬" })).toBeNull();
   });
 
-  it("URL에 조회 조건이 있어도 관리자 인증 후 기본 1페이지만 한 번 조회한다", async () => {
-    await renderPage({ page: "3", q: "김", sort: "rating", direction: "asc" });
+  it("URL 조건으로 한 번 조회해 브라우저와 같은 SWR 키의 fallback으로 제공한다", async () => {
+    const searchParams = { page: "3", q: "봄", direction: "asc" };
+    const listKey = "/api/admin/reviews?page=3&q=%EB%B4%84&direction=asc";
+    listAdminReviewsMock.mockResolvedValue({ ...pageData, page: 3 });
 
-    expect(verifySessionMock).toHaveBeenCalledExactlyOnceWith("ADMIN");
-    expect(verifySessionMock).toHaveBeenCalledBefore(listAdminReviewsMock);
-    // 페이지 번호를 포함한 기본 조건은 listAdminReviews가 정한다.
-    expect(listAdminReviewsMock.mock.calls).toStrictEqual([[{}]]);
+    await renderPage(searchParams);
+
+    expect(listAdminReviewsMock).toHaveBeenCalledExactlyOnceWith({
+      page: 3,
+      q: "봄",
+      direction: "asc",
+    });
+    expect(swrConfigMock.mock.calls[0]?.[0].value.fallback).toStrictEqual({
+      [listKey]: { ...pageData, page: 3 },
+    });
   });
 
-  it("URL에 페이지와 검색어가 있어도 기본 키 하나에만 조회 결과를 제공한다", async () => {
-    await renderPage({ page: "3", q: "김" });
-
-    expect(swrConfigMock).toHaveBeenCalledOnce();
-    expect(swrConfigMock.mock.calls[0]?.[0].value.fallback).toStrictEqual({
-      "/api/admin/reviews?page=1": pageData,
-    });
+  it("조회할 수 없는 조건이면 조회하지 않고 조건 없는 목록으로 보낸다", async () => {
+    await expect(renderPage({ q: "a".repeat(101) })).rejects.toThrow(
+      "redirect:/admin/reviews",
+    );
+    expect(listAdminReviewsMock).not.toHaveBeenCalled();
   });
 
   it("목록 조회가 실패하면 오류를 그대로 전파한다", async () => {

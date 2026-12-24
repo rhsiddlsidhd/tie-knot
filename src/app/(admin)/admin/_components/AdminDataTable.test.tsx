@@ -8,7 +8,6 @@ import {
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { SWRConfig } from "swr";
-import type * as SwrModule from "swr";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OffsetList } from "@/domain/offset";
@@ -37,10 +36,6 @@ vi.mock("next/navigation", async () => {
   };
 });
 vi.mock("@/client/fetcher", () => ({ fetcher: fetcherMock }));
-vi.mock("swr", async (importOriginal) => {
-  const swr = await importOriginal<typeof SwrModule>();
-  return { ...swr, SWRConfig: vi.fn(swr.SWRConfig) };
-});
 
 import { AdminDataTable, type AdminDataTableProps } from "./AdminDataTable";
 
@@ -53,6 +48,8 @@ const columns = [
   { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
   { key: "id", label: "번호", sort: null, cell: { type: "text" } },
 ] as const;
+
+const DEFAULT_KEY = "/api/admin/rows?page=1";
 
 const applyUrl = (url: string) => {
   navigation.searchParams = new URLSearchParams(url.split("?")[1] ?? "");
@@ -87,20 +84,24 @@ const filters = [
   },
 ];
 
-const renderTable = (
-  props: {
-    endpoint?: string;
-    initialList?: OffsetList<Row>;
-    filters?: typeof filters;
-    actions?: NonNullable<AdminDataTableProps<Row, "name">["actions"]>;
-  } = {},
-) =>
+const renderTable = ({
+  initialList = buildPage(),
+  ...props
+}: {
+  initialList?: OffsetList<Row>;
+  filters?: typeof filters;
+  actions?: NonNullable<AdminDataTableProps<Row, "name">["actions"]>;
+} = {}) =>
   act(async () =>
     render(
-      <SWRConfig value={{ provider: () => new Map() }}>
+      <SWRConfig
+        value={{
+          provider: () => new Map(),
+          fallback: { [DEFAULT_KEY]: initialList },
+        }}
+      >
         <AdminDataTable<Row, "name">
           endpoint="/api/admin/rows"
-          initialList={buildPage()}
           columns={columns}
           searchField={{ label: "이름 검색" }}
           {...props}
@@ -121,33 +122,7 @@ describe("AdminDataTable", () => {
     replaceStateSpy.mockRestore();
   });
 
-  it.each([
-    {
-      endpoint: "/api/admin/rows",
-      defaultKey: "/api/admin/rows?page=1",
-    },
-    {
-      endpoint: "/api/admin/rows?scope=public",
-      defaultKey: "/api/admin/rows?page=1&scope=public",
-      filters,
-    },
-  ])(
-    "initialList를 $defaultKey 하나에만 fallback으로 제공한다",
-    async ({ defaultKey, ...props }) => {
-      navigation.searchParams = new URLSearchParams("page=2&status=hidden");
-      const initialList = buildPage();
-
-      await renderTable({ ...props, initialList });
-
-      const configs = vi.mocked(SWRConfig).mock.calls;
-      expect(configs).toHaveLength(2);
-      expect(configs[1]?.[0].value).toStrictEqual({
-        fallback: { [defaultKey]: initialList },
-      });
-    },
-  );
-
-  it("조건 없는 URL은 응답을 기다리지 않고 첫 렌더에 행을 표시한다", async () => {
+  it("서버가 첫 목록을 넘긴 URL은 응답을 기다리지 않고 첫 렌더에 행을 표시한다", async () => {
     fetcherMock.mockReturnValue(new Promise(() => undefined));
 
     await renderTable();
@@ -156,12 +131,16 @@ describe("AdminDataTable", () => {
     expect(screen.getByText("총 25건")).toBeVisible();
   });
 
-  it("조건 없는 URL은 HTML 문자열 렌더에도 행이 들어간다", () => {
+  it("서버가 첫 목록을 넘긴 URL은 HTML 문자열 렌더에도 행이 들어간다", () => {
     const html = renderToString(
-      <SWRConfig value={{ provider: () => new Map() }}>
+      <SWRConfig
+        value={{
+          provider: () => new Map(),
+          fallback: { [DEFAULT_KEY]: buildPage() },
+        }}
+      >
         <AdminDataTable<Row, "name">
           endpoint="/api/admin/rows"
-          initialList={buildPage()}
           columns={columns}
           searchField={{ label: "이름 검색" }}
         />

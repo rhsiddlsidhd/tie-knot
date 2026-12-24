@@ -39,6 +39,9 @@ vi.mock("swr", () => ({
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/deleted-products",
   useSearchParams: () => navigationMocks.searchParams,
+  redirect: (path: string) => {
+    throw new Error(`redirect:${path}`);
+  },
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/client/fetcher", () => ({ fetcher: vi.fn() }));
@@ -177,14 +180,35 @@ describe("관리자 휴지통 상품 페이지", () => {
     ).toBeVisible();
   });
 
-  it("URL에 조회 조건이 있어도 기본 1페이지만 한 번 조회한다", async () => {
+  it("URL 조건으로 한 번 조회해 브라우저와 같은 SWR 키의 fallback으로 제공한다", async () => {
+    const actual = await vi.importActual<typeof UseOffsetTableListModule>(
+      "@/client/hooks/useOffsetTableList",
+    );
+    useOffsetTableListMock.mockImplementation(actual.useOffsetTableList);
     const searchParams = { page: "3", q: "봄", direction: "asc" };
     navigationMocks.searchParams = new URLSearchParams(searchParams);
+    const listKey =
+      "/api/admin/deleted-products?page=3&q=%EB%B4%84&direction=asc";
+    listAdminDeletedProductsMock.mockResolvedValue({ ...pageData, page: 3 });
 
     await renderPage(searchParams);
 
-    // 페이지 번호를 포함한 기본 조건은 listAdminDeletedProducts가 정한다.
-    expect(listAdminDeletedProductsMock.mock.calls).toStrictEqual([[{}]]);
+    expect(listAdminDeletedProductsMock).toHaveBeenCalledExactlyOnceWith({
+      page: 3,
+      q: "봄",
+      direction: "asc",
+    });
+    expect(getFallback()).toStrictEqual({
+      [listKey]: { ...pageData, page: 3 },
+    });
+    expect(useSWRMock.mock.calls[0]?.[0]).toBe(listKey);
+  });
+
+  it("조회할 수 없는 조건이면 조회하지 않고 조건 없는 목록으로 보낸다", async () => {
+    await expect(renderPage({ q: "a".repeat(101) })).rejects.toThrow(
+      "redirect:/admin/deleted-products",
+    );
+    expect(listAdminDeletedProductsMock).not.toHaveBeenCalled();
   });
 
   it("첫 목록을 조건 없는 클라이언트 SWR 키의 fallback으로 제공한다", async () => {

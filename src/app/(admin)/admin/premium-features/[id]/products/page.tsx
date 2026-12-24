@@ -1,5 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { SWRConfig } from "swr";
 
 import { verifySession } from "@/server/data/auth";
 import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
@@ -12,6 +13,8 @@ import {
   type FeatureProductBindingSortKey,
 } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
+import { safeParseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
+import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 import {
   AdminPageHeader,
@@ -22,8 +25,10 @@ import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "./_constants/table-column
 
 const FeatureProductsPage = async ({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
   await verifySession("ADMIN");
 
@@ -60,9 +65,18 @@ const FeatureProductsPage = async ({
       })),
     },
   ];
+  const { listKey, listSearchParams } = resolveOffsetListRequest(
+    endpoint,
+    await searchParams,
+    { columns: columns, filters },
+  );
+  const featureProductBindingListQueryResult =
+    safeParseFeatureProductBindingListQuery(listSearchParams);
+  if (!featureProductBindingListQueryResult.success)
+    redirect(ROUTES.admin.premiumFeatures.products(id));
   const featureProductBindingList = await listAdminFeatureProductBindings(
     id,
-    {},
+    featureProductBindingListQueryResult.data,
   );
 
   // 기능 id가 들어가는 경로라 상수로 두지 못하고 여기서 만든다.
@@ -82,16 +96,17 @@ const FeatureProductsPage = async ({
         links={links}
       />
       <p className="font-medium">{`기능: ${feature.label}`}</p>
-      <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
-        endpoint={endpoint}
-        initialList={featureProductBindingList}
-        columns={columns}
-        filters={filters}
-        searchField={{
-          label: "상품명 검색",
-          placeholder: "상품명을 입력하세요.",
-        }}
-      />
+      <SWRConfig value={{ fallback: { [listKey]: featureProductBindingList } }}>
+        <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
+          endpoint={endpoint}
+          columns={columns}
+          filters={filters}
+          searchField={{
+            label: "상품명 검색",
+            placeholder: "상품명을 입력하세요.",
+          }}
+        />
+      </SWRConfig>
     </div>
   );
 };
