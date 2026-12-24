@@ -267,7 +267,7 @@ describe("관리자 상품 목록 페이지", () => {
     expect(screen.getByText(testCase.message)).toBeInTheDocument();
   });
 
-  it("제목·설명·상품 등록 링크를 보여주고 휴지통 링크는 두지 않는다", async () => {
+  it("제목·설명과 휴지통·상품 등록 링크를 보여준다", async () => {
     await renderPage();
 
     expect(
@@ -280,7 +280,10 @@ describe("관리자 상품 목록 페이지", () => {
       "href",
       "/admin/products/new",
     );
-    expect(screen.queryByRole("link", { name: "휴지통" })).toBeNull();
+    expect(screen.getByRole("link", { name: "휴지통" })).toHaveAttribute(
+      "href",
+      "/admin/deleted-products",
+    );
   });
 
   it("상품명은 상품 수정 페이지로 이동하는 링크이고 관리 열에는 수정을 두지 않는다", async () => {

@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import { verifySession } from "@/server/data/auth";
 import { listAdminProducts } from "@/server/data/product";
@@ -38,10 +38,16 @@ const ProductsPage = async () => {
         title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.products.root]}
         description="등록된 템플릿 상품을 관리합니다."
         actions={
-          <LinkButton href={ROUTES.admin.products.new}>
-            <Plus className="mr-2 h-5 w-5" />
-            상품 등록
-          </LinkButton>
+          <>
+            <LinkButton variant="outline" href={ROUTES.admin.deletedProducts}>
+              <Trash2 className="mr-2 h-5 w-5" />
+              휴지통
+            </LinkButton>
+            <LinkButton href={ROUTES.admin.products.new}>
+              <Plus className="mr-2 h-5 w-5" />
+              상품 등록
+            </LinkButton>
+          </>
         }
       />
       <AdminDataTable<AdminProductListItem, AdminProductSortKey>
