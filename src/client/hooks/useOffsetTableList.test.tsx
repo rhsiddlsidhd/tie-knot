@@ -1,35 +1,11 @@
 import { act, renderHook, screen, waitFor } from "@testing-library/react";
 import { Suspense, type ReactNode } from "react";
 import { SWRConfig, type SWRConfigValue } from "swr";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OffsetList } from "@/domain/offset";
 
-// Next.js는 history.pushState/replaceState를 패치해 useSearchParams를 갱신한다.
-// URL 상태를 구독하는 fake로 재현하되, 갱신을 transition으로 감쌀지는 훅이 정하게 둔다.
-const navigation = vi.hoisted(() => ({
-  pathname: "/admin/reviews",
-  searchParams: new URLSearchParams(),
-  listeners: new Set<(searchParams: URLSearchParams) => void>(),
-}));
 const { fetcherMock } = vi.hoisted(() => ({ fetcherMock: vi.fn() }));
-
-vi.mock("next/navigation", async () => {
-  const { useEffect, useState } = await import("react");
-  return {
-    usePathname: () => navigation.pathname,
-    useSearchParams: () => {
-      const [searchParams, setSearchParams] = useState(navigation.searchParams);
-      useEffect(() => {
-        navigation.listeners.add(setSearchParams);
-        return () => {
-          navigation.listeners.delete(setSearchParams);
-        };
-      }, []);
-      return searchParams;
-    },
-  };
-});
 vi.mock("@/client/fetcher", () => ({ fetcher: fetcherMock }));
 
 import { useOffsetTableList } from "./useOffsetTableList";
@@ -37,21 +13,8 @@ import { useOffsetTableList } from "./useOffsetTableList";
 interface Row {
   id: string;
 }
-const SORT_KEYS = ["createdAt", "rating"] as const;
-const PARAMS = { status: ["active", "hidden"] } as const;
 
-const applyUrl = (url: string) => {
-  navigation.searchParams = new URLSearchParams(url.split("?")[1] ?? "");
-  const searchParams = navigation.searchParams;
-  navigation.listeners.forEach((listener) => listener(searchParams));
-};
-
-const pushStateSpy = vi
-  .spyOn(window.history, "pushState")
-  .mockImplementation((_data, _unused, url) => applyUrl(String(url)));
-const replaceStateSpy = vi
-  .spyOn(window.history, "replaceState")
-  .mockImplementation((_data, _unused, url) => applyUrl(String(url)));
+const LIST_KEY = "/api/admin/reviews?page=1";
 
 const buildPage = (overrides: Partial<OffsetList<Row>> = {}) => ({
   items: [{ id: "review-1" }],
@@ -62,15 +25,18 @@ const buildPage = (overrides: Partial<OffsetList<Row>> = {}) => ({
   ...overrides,
 });
 
-const pageFromKey = (key: string) =>
-  Number(new URL(key, "http://localhost").searchParams.get("page") ?? 1);
-
 const renderList = ({
   fallback,
   provider = () => new Map(),
+  listKey = LIST_KEY,
+  page = 1,
+  replacePage = vi.fn(),
 }: {
   fallback?: Record<string, OffsetList<Row>>;
   provider?: SWRConfigValue["provider"];
+  listKey?: string;
+  page?: number;
+  replacePage?: (page: number) => void;
 } = {}) => {
   const value: SWRConfigValue = {
     provider,
@@ -82,35 +48,15 @@ const renderList = ({
     </SWRConfig>
   );
   return renderHook(
-    () =>
-      useOffsetTableList<Row, (typeof SORT_KEYS)[number], typeof PARAMS>({
-        endpoint: "/api/admin/reviews",
-        sortKeys: SORT_KEYS,
-        params: PARAMS,
-      }),
+    () => useOffsetTableList<Row>({ listKey, page, replacePage }),
     { wrapper },
   );
-};
-
-const renderLoadedList = async () => {
-  const rendered = await act(async () => renderList());
-  await waitFor(() => expect(rendered.result.current).not.toBeNull());
-  return rendered;
 };
 
 describe("useOffsetTableList", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    navigation.pathname = "/admin/reviews";
-    navigation.searchParams = new URLSearchParams();
-    fetcherMock.mockImplementation(async (key: string) =>
-      buildPage({ page: pageFromKey(key) }),
-    );
-  });
-
-  afterAll(() => {
-    pushStateSpy.mockRestore();
-    replaceStateSpy.mockRestore();
+    fetcherMock.mockResolvedValue(buildPage());
   });
 
   it("첫 목록이 없으면 응답 전까지 Suspense fallback을 보여준다", async () => {
@@ -131,14 +77,6 @@ describe("useOffsetTableList", () => {
     });
 
     expect(result.current.list).toEqual(page);
-    expect(result.current.query).toEqual({
-      page: 1,
-      q: "",
-      sortState: null,
-      params: { status: null },
-      isFiltered: false,
-    });
-    expect(result.current.status).toEqual({ isPending: false });
 
     await waitFor(() => expect(result.current.list.total).toBe(22));
     expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
@@ -171,34 +109,6 @@ describe("useOffsetTableList", () => {
     );
   });
 
-  it("페이지를 바꾸면 새 응답 전까지 이전 행과 갱신 중 상태를 유지한다", async () => {
-    let resolveNext!: (page: OffsetList<Row>) => void;
-    fetcherMock.mockReturnValue(
-      new Promise<OffsetList<Row>>((resolve) => (resolveNext = resolve)),
-    );
-    const { result } = renderList({
-      fallback: {
-        "/api/admin/reviews?page=1": buildPage({ total: 25, totalPages: 3 }),
-      },
-    });
-
-    await act(async () => result.current.setPage(2));
-
-    expect(result.current.list.page).toBe(1);
-    expect(result.current.status.isPending).toBe(true);
-    expect(screen.queryByText("불러오는 중")).not.toBeInTheDocument();
-
-    await act(async () => {
-      resolveNext(
-        buildPage({ items: [{ id: "review-2" }], page: 2, totalPages: 3 }),
-      );
-    });
-
-    await waitFor(() => expect(result.current.list.page).toBe(2));
-    expect(result.current.list.items).toEqual([{ id: "review-2" }]);
-    expect(result.current.status.isPending).toBe(false);
-  });
-
   it("refresh를 호출하면 현재 key를 다시 조회해 응답을 바꾼다", async () => {
     const { result } = renderList({
       fallback: { "/api/admin/reviews?page=1": buildPage({ total: 1 }) },
@@ -213,208 +123,29 @@ describe("useOffsetTableList", () => {
     expect(result.current.list.total).toBe(7);
   });
 
-  it("허용되지 않은 direction은 다음 URL 변경 때 지운다", async () => {
-    navigation.searchParams = new URLSearchParams(
-      "sort=rating&direction=sideways&q=카드",
-    );
-    const { result } = await renderLoadedList();
+  it.each([
+    { name: "응답 범위를 넘으면 마지막 페이지", totalPages: 5, expected: 5 },
+    { name: "목록이 비었으면 1페이지", totalPages: 0, expected: 1 },
+  ])("요청한 page가 $name로 바꾼다", async ({ totalPages, expected }) => {
+    const replacePage = vi.fn();
+    const listKey = "/api/admin/reviews?page=8";
 
-    act(() => result.current.setPage(2));
+    renderList({
+      fallback: { [listKey]: buildPage({ items: [], page: 8, totalPages }) },
+      listKey,
+      page: 8,
+      replacePage,
+    });
 
-    expect(pushStateSpy).toHaveBeenCalledWith(
-      null,
-      "",
-      "/admin/reviews?sort=rating&q=%EC%B9%B4%EB%93%9C&page=2",
-    );
+    await waitFor(() => expect(replacePage).toHaveBeenCalledWith(expected));
   });
 
-  it("페이지 이동은 기본 page를 URL에서 빼고 push한다", async () => {
-    navigation.searchParams = new URLSearchParams("q=카드&page=3");
-    fetcherMock.mockImplementation(async (key: string) =>
-      buildPage({ page: pageFromKey(key), total: 30, totalPages: 3 }),
-    );
-    const { result } = await renderLoadedList();
+  it("요청한 page가 응답 범위 안이면 page를 바꾸지 않는다", async () => {
+    const replacePage = vi.fn();
 
-    act(() => result.current.setPage(1));
+    renderList({ fallback: { [LIST_KEY]: buildPage() }, replacePage });
 
-    expect(pushStateSpy).toHaveBeenCalledWith(
-      null,
-      "",
-      "/admin/reviews?q=%EC%B9%B4%EB%93%9C",
-    );
-    expect(replaceStateSpy).not.toHaveBeenCalled();
-  });
-
-  it("검색 변경은 값을 trim하고 page를 제거해 replace한다", async () => {
-    navigation.searchParams = new URLSearchParams("page=4");
-    fetcherMock.mockImplementation(async (key: string) =>
-      buildPage({ page: pageFromKey(key), total: 40, totalPages: 4 }),
-    );
-    const { result } = await renderLoadedList();
-
-    act(() => result.current.setSearch("  웨딩 카드  "));
-
-    expect(replaceStateSpy).toHaveBeenCalledWith(
-      null,
-      "",
-      "/admin/reviews?q=%EC%9B%A8%EB%94%A9+%EC%B9%B4%EB%93%9C",
-    );
-    expect(pushStateSpy).not.toHaveBeenCalled();
-  });
-
-  it("빈 검색어는 q를 URL에서 지운다", async () => {
-    navigation.searchParams = new URLSearchParams("q=카드");
-    const { result } = await renderLoadedList();
-
-    act(() => result.current.setSearch("   "));
-
-    expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "/admin/reviews");
-  });
-
-  it("정렬은 desc에서 시작해 asc를 거쳐 해제하며 page를 제거한다", async () => {
-    navigation.searchParams = new URLSearchParams("page=2");
-    fetcherMock.mockImplementation(async (key: string) =>
-      buildPage({ page: pageFromKey(key), total: 20, totalPages: 2 }),
-    );
-    const { result } = await renderLoadedList();
-
-    await act(async () => result.current.toggleSort("createdAt"));
-    expect(replaceStateSpy).toHaveBeenLastCalledWith(
-      null,
-      "",
-      "/admin/reviews?sort=createdAt&direction=desc",
-    );
-    await waitFor(() =>
-      expect(result.current.query.sortState).toEqual({
-        key: "createdAt",
-        direction: "desc",
-      }),
-    );
-
-    await act(async () => result.current.toggleSort("createdAt"));
-    expect(replaceStateSpy).toHaveBeenLastCalledWith(
-      null,
-      "",
-      "/admin/reviews?sort=createdAt&direction=asc",
-    );
-    await waitFor(() =>
-      expect(result.current.query.sortState).toEqual({
-        key: "createdAt",
-        direction: "asc",
-      }),
-    );
-
-    await act(async () => result.current.toggleSort("createdAt"));
-    expect(replaceStateSpy).toHaveBeenLastCalledWith(
-      null,
-      "",
-      "/admin/reviews",
-    );
-  });
-
-  it("응답 범위를 넘은 page는 마지막 페이지로 replace한다", async () => {
-    navigation.searchParams = new URLSearchParams("page=8&q=카드");
-    fetcherMock.mockImplementation(async (key: string) =>
-      buildPage({
-        items: [],
-        total: 45,
-        page: pageFromKey(key),
-        totalPages: 5,
-      }),
-    );
-
-    await act(async () => renderList());
-
-    await waitFor(() =>
-      expect(replaceStateSpy).toHaveBeenCalledWith(
-        null,
-        "",
-        "/admin/reviews?page=5&q=%EC%B9%B4%EB%93%9C",
-      ),
-    );
-  });
-
-  it("빈 결과의 page가 1보다 크면 page를 제거한다", async () => {
-    navigation.searchParams = new URLSearchParams("page=4&q=카드");
-    fetcherMock.mockImplementation(async (key: string) =>
-      buildPage({ items: [], total: 0, page: pageFromKey(key), totalPages: 0 }),
-    );
-
-    await act(async () => renderList());
-
-    await waitFor(() =>
-      expect(replaceStateSpy).toHaveBeenCalledWith(
-        null,
-        "",
-        "/admin/reviews?q=%EC%B9%B4%EB%93%9C",
-      ),
-    );
-  });
-
-  it("URL의 허용된 필터 값을 조회 key에 싣고 조건이 있다고 알린다", async () => {
-    navigation.searchParams = new URLSearchParams("status=hidden");
-
-    const { result } = await renderLoadedList();
-
-    expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
-      "/api/admin/reviews?page=1&status=hidden",
-    );
-    expect(result.current.query.params).toEqual({ status: "hidden" });
-    expect(result.current.query.isFiltered).toBe(true);
-  });
-
-  it("검색어만 있어도 조건이 있다고 알린다", async () => {
-    navigation.searchParams = new URLSearchParams("q=카드");
-
-    const { result } = await renderLoadedList();
-
-    expect(result.current.query.isFiltered).toBe(true);
-  });
-
-  it("허용값에 없는 필터 값은 key에서 빼고 다음 URL 변경 때 지운다", async () => {
-    navigation.searchParams = new URLSearchParams("status=deleted&q=카드");
-    const { result } = await renderLoadedList();
-
-    expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
-      "/api/admin/reviews?page=1&q=%EC%B9%B4%EB%93%9C",
-    );
-    expect(result.current.query.isFiltered).toBe(true);
-    expect(result.current.query.params).toEqual({ status: null });
-
-    act(() => result.current.setPage(2));
-
-    expect(pushStateSpy).toHaveBeenCalledWith(
-      null,
-      "",
-      "/admin/reviews?q=%EC%B9%B4%EB%93%9C&page=2",
-    );
-  });
-
-  it("필터를 바꾸면 page를 지우고 갱신 중 상태로 replace하며, null이면 필터를 지운다", async () => {
-    navigation.searchParams = new URLSearchParams("q=카드&page=3");
-    fetcherMock.mockImplementation(async (key: string) =>
-      buildPage({ page: pageFromKey(key), total: 30, totalPages: 3 }),
-    );
-    const { result } = await renderLoadedList();
-
-    await act(async () => result.current.setParam("status", "active"));
-
-    expect(replaceStateSpy).toHaveBeenLastCalledWith(
-      null,
-      "",
-      "/admin/reviews?q=%EC%B9%B4%EB%93%9C&status=active",
-    );
-    await waitFor(() =>
-      expect(result.current.query.params).toEqual({ status: "active" }),
-    );
-
-    await act(async () => result.current.setParam("status", null));
-
-    expect(replaceStateSpy).toHaveBeenLastCalledWith(
-      null,
-      "",
-      "/admin/reviews?q=%EC%B9%B4%EB%93%9C",
-    );
-    expect(pushStateSpy).not.toHaveBeenCalled();
+    await waitFor(() => expect(fetcherMock).toHaveBeenCalled());
+    expect(replacePage).not.toHaveBeenCalled();
   });
 });

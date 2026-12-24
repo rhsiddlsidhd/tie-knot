@@ -91,23 +91,9 @@ const pageData = {
   limit: 10,
   totalPages: 1,
 };
-const query = {
-  page: 1,
-  q: "",
-  sortState: null,
-  params: { attached: null },
-  isFiltered: false,
-};
-
 const createTableState = () => ({
   list: pageData,
-  query,
-  status: { isPending: false },
   refresh: vi.fn(),
-  setPage: vi.fn(),
-  setSearch: vi.fn(),
-  toggleSort: vi.fn(),
-  setParam: vi.fn(),
 });
 
 const callPage = (searchParams: Record<string, string> = {}) =>
@@ -248,10 +234,12 @@ describe("기능별 연결 상품 페이지", () => {
     { isFiltered: false, message: "항목이 없습니다" },
     { isFiltered: true, message: "조건에 맞는 항목이 없습니다" },
   ])("빈 목록 안내를 표시한다 (조건: $isFiltered)", async (testCase) => {
+    navigationMocks.searchParams = new URLSearchParams(
+      testCase.isFiltered ? "q=없는 이름" : "",
+    );
     useOffsetTableListMock.mockReturnValue({
       ...createTableState(),
       list: { ...pageData, items: [], total: 0, totalPages: 0 },
-      query: { ...query, isFiltered: testCase.isFiltered },
     });
     await renderPage();
 

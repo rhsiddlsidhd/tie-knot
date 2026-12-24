@@ -62,24 +62,7 @@ const pageData = {
   limit: 10,
   totalPages: 3,
 };
-const query = {
-  page: 1,
-  q: "",
-  sortState: null,
-  params: {},
-  isFiltered: false,
-};
-
-const createTableState = () => ({
-  list: pageData,
-  query,
-  status: { isPending: false },
-  refresh: vi.fn(),
-  setPage: vi.fn(),
-  setSearch: vi.fn(),
-  toggleSort: vi.fn(),
-  setParam: vi.fn(),
-});
+const createTableState = () => ({ list: pageData, refresh: vi.fn() });
 
 // Next.js가 페이지에 전달하는 조건과 브라우저에서 읽는 조건을 맞춘다.
 const Page: (props: {
@@ -91,7 +74,10 @@ const renderPage = async (searchParams: Record<string, string> = {}) => {
   return render(await Page({ searchParams: Promise.resolve(searchParams) }));
 };
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe("관리자 리뷰 목록 페이지", () => {
   beforeEach(() => {
@@ -164,24 +150,29 @@ describe("관리자 리뷰 목록 페이지", () => {
     ).toBeInTheDocument();
   });
 
-  it("정렬 헤더와 페이지 버튼은 현재 목록 훅을 사용한다", async () => {
-    const tableState = createTableState();
-    useOffsetTableListMock.mockReturnValue(tableState);
+  it("정렬 헤더와 페이지 버튼을 누르면 URL의 정렬과 페이지를 바꾼다", async () => {
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    const pushState = vi.spyOn(window.history, "pushState");
     const user = userEvent.setup();
     await renderPage();
 
     await user.click(screen.getByRole("button", { name: "평점 정렬" }));
-    await user.click(screen.getByRole("button", { name: "작성일 정렬" }));
-    await user.click(screen.getByRole("button", { name: "2페이지" }));
+    expect(replaceState).toHaveBeenLastCalledWith(
+      null,
+      "",
+      "/admin/reviews?sort=rating&direction=desc",
+    );
 
-    expect(tableState.toggleSort).toHaveBeenNthCalledWith(1, "rating");
-    expect(tableState.toggleSort).toHaveBeenNthCalledWith(2, "createdAt");
-    expect(tableState.setPage).toHaveBeenCalledWith(2);
+    await user.click(screen.getByRole("button", { name: "2페이지" }));
+    expect(pushState).toHaveBeenLastCalledWith(
+      null,
+      "",
+      "/admin/reviews?page=2",
+    );
   });
 
-  it("검색어를 입력하면 debounce 뒤 검색을 반영한다", async () => {
-    const tableState = createTableState();
-    useOffsetTableListMock.mockReturnValue(tableState);
+  it("검색어를 입력하면 debounce 뒤 URL의 검색어를 바꾼다", async () => {
+    const replaceState = vi.spyOn(window.history, "replaceState");
     await renderPage();
     vi.useFakeTimers();
 
@@ -190,7 +181,11 @@ describe("관리자 리뷰 목록 페이지", () => {
     });
     act(() => vi.advanceTimersByTime(300));
 
-    expect(tableState.setSearch).toHaveBeenCalledWith("김*준");
+    expect(replaceState).toHaveBeenLastCalledWith(
+      null,
+      "",
+      "/admin/reviews?q=%EA%B9%80*%EC%A4%80",
+    );
   });
 
   it("리뷰 전문을 확인한 뒤 해당 리뷰를 삭제하고 목록을 다시 조회한다", async () => {
@@ -220,7 +215,6 @@ describe("관리자 리뷰 목록 페이지", () => {
     useOffsetTableListMock.mockReturnValue({
       ...createTableState(),
       list: { ...pageData, items: [], total: 0, totalPages: 0 },
-      query: { ...query, q, isFiltered: q !== "" },
     });
     await renderPage(q ? { q } : {});
 

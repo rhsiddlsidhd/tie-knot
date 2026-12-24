@@ -10,14 +10,6 @@ import {
   DataTableCell,
   type DataTableCellDefinition,
 } from "@/ui/components/molecules/DataTableCell";
-import {
-  DataTableFilterGroup,
-  type DataTableFilter,
-} from "@/ui/components/molecules/DataTableFilterGroup";
-import {
-  SearchInputBar,
-  type SearchInputBarProps,
-} from "@/ui/components/molecules/SearchInputBar";
 import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination";
 import { TableColumnHeader } from "@/ui/components/molecules/TableColumnHeader";
 
@@ -44,27 +36,19 @@ interface DataTableState<T, S extends string> {
   list: OffsetList<T>;
   query: {
     page: number;
-    q: string;
     sortState: SortState<S>;
-    /** 필터 `param`별 현재 값. 고르지 않았으면 `null`이다. */
-    params: Readonly<Record<string, string | null>>;
     /** 검색어나 필터 중 하나라도 적용됐는지 여부 */
     isFiltered: boolean;
   };
   status: { isPending: boolean };
   setPage: (page: number) => void;
-  setSearch: (search: string) => void;
   toggleSort: (sortKey: S) => void;
-  setParam: (param: string, value: string | null) => void;
   refresh: () => unknown;
 }
 
 interface DataTableProps<T extends { id: string }, S extends string> {
   tableState: DataTableState<T, S>;
   columns: readonly DataTableColumn<S, T>[];
-  searchField: Omit<SearchInputBarProps, "query" | "onSearch">;
-  /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
-  filters?: readonly DataTableFilter[] | undefined;
   actions?: readonly DataTableAction<T>[];
 }
 
@@ -74,15 +58,8 @@ const EMPTY_MESSAGE = "항목이 없습니다";
 const DataTable = <T extends { id: string }, S extends string>({
   tableState,
   columns,
-  searchField,
-  filters = [],
   actions = [],
 }: DataTableProps<T, S>) => {
-  const searchProps: SearchInputBarProps = {
-    ...searchField,
-    query: tableState.query.q,
-    onSearch: tableState.setSearch,
-  };
   const { list, query, status } = tableState;
   const { items } = list;
   const { isPending } = status;
@@ -91,19 +68,6 @@ const DataTable = <T extends { id: string }, S extends string>({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-end justify-between gap-4">
-        {filters.length > 0 && (
-          <DataTableFilterGroup
-            filters={filters}
-            values={query.params}
-            onFilterChange={tableState.setParam}
-          />
-        )}
-        <div className="ml-auto w-full min-w-0 sm:max-w-sm">
-          <SearchInputBar {...searchProps} />
-        </div>
-      </div>
-
       <Table>
         <TableHeader className="bg-muted border-b">
           <TableRow>

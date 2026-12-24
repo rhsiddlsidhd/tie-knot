@@ -185,16 +185,39 @@ describe("AdminDataTable", () => {
     );
   });
 
-  it("첫 응답 전에는 열 제목과 자리표시 행을 보여준다", async () => {
-    navigation.searchParams = new URLSearchParams("page=2");
+  it("첫 응답 전에는 표 자리에만 로딩을 보여주고 필터와 검색창은 바로 쓸 수 있다", async () => {
+    navigation.searchParams = new URLSearchParams("page=2&q=카드");
     fetcherMock.mockReturnValue(new Promise(() => undefined));
 
-    await renderTable();
+    await renderTable({ filters });
 
-    expect(screen.getByLabelText("목록 불러오는 중")).toBeVisible();
     expect(
-      screen.getAllByRole("columnheader").map((header) => header.textContent),
-    ).toEqual(["이름", "번호"]);
+      screen.getByRole("status", { name: "목록 불러오는 중" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "이름 검색" })).toHaveValue(
+      "카드",
+    );
+    expect(screen.getByRole("combobox", { name: "상태" })).toBeEnabled();
+  });
+
+  it("목록 응답이 도착해도 입력 중인 검색어를 유지한다", async () => {
+    navigation.searchParams = new URLSearchParams("page=2");
+    let resolveList!: (list: OffsetList<Row>) => void;
+    fetcherMock.mockReturnValue(
+      new Promise<OffsetList<Row>>((resolve) => (resolveList = resolve)),
+    );
+    await renderTable();
+    const searchbox = screen.getByRole("searchbox", { name: "이름 검색" });
+    fireEvent.change(searchbox, { target: { value: "청" } });
+
+    await act(async () => resolveList(buildPage({ page: 2 })));
+
+    expect(await screen.findByRole("cell", { name: "청첩장" })).toBeVisible();
+    expect(screen.getByRole("searchbox", { name: "이름 검색" })).toBe(
+      searchbox,
+    );
+    expect(searchbox).toHaveValue("청");
   });
 
   it("정렬과 페이지 이동을 URL에 반영한다", async () => {
@@ -286,7 +309,7 @@ describe("AdminDataTable", () => {
     expect(searchbox).toHaveValue("a".repeat(100));
   });
 
-  it("검색 조건 검증 오류 화면에서 조건 초기화를 누르면 URL 조건을 모두 지우고 목록과 검색창을 다시 보여준다", async () => {
+  it("검색 조건 검증 오류 화면에서 조건 초기화를 누르면 URL 조건을 모두 지우고 목록을 다시 보여준다", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     navigation.searchParams = new URLSearchParams(
       `q=${"a".repeat(101)}&status=hidden&sort=name&direction=asc&page=2`,
@@ -306,7 +329,7 @@ describe("AdminDataTable", () => {
     expect(
       await screen.findByText("검색어는 100자 이하로 입력해주세요."),
     ).toBeVisible();
-    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "이름 검색" })).toBeVisible();
 
     await act(async () =>
       fireEvent.click(screen.getByRole("button", { name: "조건 초기화" })),
@@ -320,6 +343,8 @@ describe("AdminDataTable", () => {
     expect(screen.getByRole("combobox", { name: "상태" })).toHaveTextContent(
       "전체",
     );
+    // 첫 목록은 fallback으로 바로 보이고 재조회는 그 뒤에 실행된다. 실패한 조건은 다시 조회하지 않는다.
+    await waitFor(() => expect(fetcherMock).toHaveBeenCalledTimes(2));
     expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/rows?page=1");
   });
 

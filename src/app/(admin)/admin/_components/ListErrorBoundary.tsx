@@ -38,8 +38,11 @@ const ListError = ({ error, listKey, onRecover }: ListErrorProps) => {
   };
   // 검색어·필터·정렬·페이지를 모두 지워 조건 없는 목록으로 돌아간다.
   const resetQuery = () => {
-    startTransition(() => window.history.replaceState(null, "", pathname));
-    onRecover();
+    // 오류를 먼저 지우면 이전 조건으로 다시 조회하므로 URL 변경과 함께 반영한다.
+    startTransition(() => {
+      window.history.replaceState(null, "", pathname);
+      onRecover();
+    });
   };
 
   return (

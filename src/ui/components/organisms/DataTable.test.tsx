@@ -21,23 +21,13 @@ const columns = [
   { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
 ] as const;
 
-const statusFilters = [
-  {
-    param: "status",
-    label: "상태 필터",
-    options: [{ label: "활성", value: "active" }],
-  },
-];
-
 const buildTableState = (
   overrides: Partial<{
     items: Row[] | undefined;
     pageInfo: { total: number; totalPages: number };
     isPending: boolean;
-    q: string;
     isFiltered: boolean;
     sortState: SortState<"name">;
-    params: Record<string, string | null>;
   }> = {},
 ) => ({
   items: [{ id: "1", name: "청첩장" }],
@@ -45,14 +35,10 @@ const buildTableState = (
   isPending: false,
   mutate: vi.fn(),
   page: 1,
-  q: "",
   isFiltered: false,
   sortState: null,
-  params: {},
   setPage: vi.fn(),
-  setSearch: vi.fn(),
   toggleSort: vi.fn(),
-  setParam: vi.fn(),
   ...overrides,
 });
 
@@ -76,20 +62,15 @@ const renderTable = ({
         },
         query: {
           page: tableState.page,
-          q: tableState.q,
           sortState: tableState.sortState,
-          params: tableState.params,
           isFiltered: tableState.isFiltered,
         },
         status: { isPending: tableState.isPending },
         refresh: tableState.mutate,
         setPage: tableState.setPage,
-        setSearch: tableState.setSearch,
         toggleSort: tableState.toggleSort,
-        setParam: tableState.setParam,
       }}
       columns={columns}
-      searchField={{ label: "이름 검색", placeholder: "이름" }}
       {...props}
     />,
   );
@@ -135,78 +116,16 @@ describe("DataTable", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("조건 없이 항목이 없으면 기본 빈 목록 문구를 보여준다", () => {
-    renderTable({
-      tableState: buildTableState({ items: [] }),
-    });
-
-    expect(screen.getByText("항목이 없습니다")).toBeVisible();
-  });
-
-  it("검색어나 필터 조건이 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
+  it("조회 조건이 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
     renderTable({
       tableState: buildTableState({
         items: [],
-        q: "없는 이름",
         isFiltered: true,
       }),
     });
 
     expect(screen.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
     expect(screen.queryByText("항목이 없습니다")).not.toBeInTheDocument();
-  });
-
-  it("필터 정의마다 현재 값을 고른 선택 상자와 현재 검색어를 표 위에 보여준다", () => {
-    renderTable({
-      tableState: buildTableState({ q: "청첩", params: { status: "active" } }),
-      filters: statusFilters,
-    });
-
-    expect(
-      screen.getByRole("combobox", { name: "상태 필터" }),
-    ).toHaveTextContent("활성");
-    expect(screen.getByLabelText("이름 검색")).toHaveValue("청첩");
-    expect(screen.getByPlaceholderText("이름")).toBeVisible();
-  });
-
-  it("필터 값을 고르면 목록의 해당 조건을 바꾼다", async () => {
-    const tableState = buildTableState({ params: { status: null } });
-    renderTable({ tableState, filters: statusFilters });
-    const user = userEvent.setup();
-
-    await user.click(screen.getByRole("combobox", { name: "상태 필터" }));
-    await user.click(await screen.findByRole("option", { name: "활성" }));
-
-    expect(tableState.setParam).toHaveBeenCalledExactlyOnceWith(
-      "status",
-      "active",
-    );
-  });
-
-  it.each([{ filters: undefined }, { filters: [] }])(
-    "필터 정의가 없으면 선택 상자를 그리지 않는다 ($filters)",
-    ({ filters }) => {
-      renderTable(filters ? { filters } : {});
-
-      expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    },
-  );
-
-  it("검색 옵션을 Enter로 지정하면 Enter에서 목록 검색어를 적용한다", async () => {
-    const tableState = buildTableState({ q: "청첩" });
-    renderTable({
-      tableState,
-      searchField: { label: "이름 검색", options: { trigger: "enter" } },
-    });
-    const input = screen.getByRole("searchbox", { name: "이름 검색" });
-    const user = userEvent.setup();
-
-    await user.clear(input);
-    await user.type(input, "카드");
-    expect(tableState.setSearch).not.toHaveBeenCalled();
-
-    await user.keyboard("{Enter}");
-    expect(tableState.setSearch).toHaveBeenCalledExactlyOnceWith("카드");
   });
 
   it("정렬 버튼을 누르면 해당 열의 정렬 키를 전달한다", async () => {
@@ -339,7 +258,6 @@ describe("DataTable", () => {
             cell: { type: "toggle", label: "연결 여부", action },
           },
         ]}
-        searchField={{ label: "검색" }}
       />,
     );
 
@@ -353,12 +271,10 @@ describe("DataTable", () => {
 function buildStaticTableState<T>(items: T[]): DataTableState<T, never> {
   return {
     list: { items, total: items.length, totalPages: 1, page: 1, limit: 10 },
-    query: { page: 1, q: "", sortState: null, params: {}, isFiltered: false },
+    query: { page: 1, sortState: null, isFiltered: false },
     status: { isPending: false },
     refresh: vi.fn(),
     setPage: vi.fn(),
-    setSearch: vi.fn(),
     toggleSort: vi.fn(),
-    setParam: vi.fn(),
   };
 }

@@ -18,6 +18,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { mswServer } from "@test/support/fake-servers/msw-server";
 import type { OffsetList } from "@/domain/offset";
+import { useOffsetListQuery } from "./useOffsetListQuery";
 import { useOffsetTableList } from "./useOffsetTableList";
 
 const SearchParamsContext = createContext(new URLSearchParams());
@@ -54,16 +55,20 @@ const recordRequests = (
 };
 
 const ReviewList = () => {
-  const { list, query, status, setPage } = useOffsetTableList<Row, "createdAt">(
-    {
+  const { listKey, query, isPending, setPage, replacePage } =
+    useOffsetListQuery({
       endpoint: "/api/admin/reviews",
       sortKeys: ["createdAt"],
-    },
-  );
+    });
+  const { list } = useOffsetTableList<Row>({
+    listKey,
+    page: query.page,
+    replacePage,
+  });
 
   return (
     <>
-      <output aria-busy={status.isPending}>
+      <output aria-busy={isPending}>
         조회 {query.page} / 응답 {list.page} / {list.items[0]?.id}
       </output>
       <button onClick={() => setPage(2)}>2페이지</button>
