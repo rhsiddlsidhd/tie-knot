@@ -130,7 +130,7 @@ describe("useOffsetTableList", () => {
       fallback: { "/api/admin/reviews?page=1": page },
     });
 
-    expect(result.current.data).toEqual(page);
+    expect(result.current.list).toEqual(page);
     expect(result.current.query).toEqual({
       page: 1,
       q: "",
@@ -140,7 +140,7 @@ describe("useOffsetTableList", () => {
     });
     expect(result.current.status).toEqual({ isPending: false });
 
-    await waitFor(() => expect(result.current.data.total).toBe(22));
+    await waitFor(() => expect(result.current.list.total).toBe(22));
     expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
       "/api/admin/reviews?page=1",
     );
@@ -154,7 +154,7 @@ describe("useOffsetTableList", () => {
       provider,
       fallback: { "/api/admin/reviews?page=1": buildPage({ total: 0 }) },
     });
-    await waitFor(() => expect(first.result.current.data.total).toBe(1));
+    await waitFor(() => expect(first.result.current.list.total).toBe(1));
     first.unmount();
     fetcherMock.mockClear();
     fetcherMock.mockResolvedValue(buildPage({ total: 3 }));
@@ -164,8 +164,8 @@ describe("useOffsetTableList", () => {
       fallback: { "/api/admin/reviews?page=1": buildPage({ total: 2 }) },
     });
 
-    expect(second.result.current.data.total).toBe(1);
-    await waitFor(() => expect(second.result.current.data.total).toBe(3));
+    expect(second.result.current.list.total).toBe(1);
+    await waitFor(() => expect(second.result.current.list.total).toBe(3));
     expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
       "/api/admin/reviews?page=1",
     );
@@ -184,7 +184,7 @@ describe("useOffsetTableList", () => {
 
     await act(async () => result.current.setPage(2));
 
-    expect(result.current.data.page).toBe(1);
+    expect(result.current.list.page).toBe(1);
     expect(result.current.status.isPending).toBe(true);
     expect(screen.queryByText("불러오는 중")).not.toBeInTheDocument();
 
@@ -194,8 +194,8 @@ describe("useOffsetTableList", () => {
       );
     });
 
-    await waitFor(() => expect(result.current.data.page).toBe(2));
-    expect(result.current.data.items).toEqual([{ id: "review-2" }]);
+    await waitFor(() => expect(result.current.list.page).toBe(2));
+    expect(result.current.list.items).toEqual([{ id: "review-2" }]);
     expect(result.current.status.isPending).toBe(false);
   });
 
@@ -210,7 +210,7 @@ describe("useOffsetTableList", () => {
     });
 
     expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/reviews?page=1");
-    expect(result.current.data.total).toBe(7);
+    expect(result.current.list.total).toBe(7);
   });
 
   it("허용되지 않은 direction은 다음 URL 변경 때 지운다", async () => {

@@ -54,7 +54,7 @@ const recordRequests = (
 };
 
 const ReviewList = () => {
-  const { data, query, status, setPage } = useOffsetTableList<Row, "createdAt">(
+  const { list, query, status, setPage } = useOffsetTableList<Row, "createdAt">(
     {
       endpoint: "/api/admin/reviews",
       sortKeys: ["createdAt"],
@@ -64,7 +64,7 @@ const ReviewList = () => {
   return (
     <>
       <output aria-busy={status.isPending}>
-        조회 {query.page} / 응답 {data.page} / {data.items[0]?.id}
+        조회 {query.page} / 응답 {list.page} / {list.items[0]?.id}
       </output>
       <button onClick={() => setPage(2)}>2페이지</button>
     </>

@@ -49,7 +49,7 @@ const useOffsetTableList = <
 
   // 조건 없는 첫 목록은 서버가 넘긴 SWR fallback으로 받고, key 변경은 transition으로 이전 행을 유지한다.
   const [isPending, startTransition] = useTransition();
-  const { data, mutate } = useSWR<
+  const { data: list, mutate } = useSWR<
     OffsetList<T>,
     ErrorPayload,
     string,
@@ -125,24 +125,24 @@ const useOffsetTableList = <
   );
 
   useEffect(() => {
-    if (data.page !== page) return;
+    if (list.page !== page) return;
 
-    if (data.total === 0 && page > 1) {
+    if (list.total === 0 && page > 1) {
       const href = createHref((nextParams) => nextParams.delete("page"));
       window.history.replaceState(null, "", href);
       return;
     }
 
-    if (data.totalPages > 0 && page > data.totalPages) {
+    if (list.totalPages > 0 && page > list.totalPages) {
       const href = createHref((nextParams) =>
-        nextParams.set("page", String(data.totalPages)),
+        nextParams.set("page", String(list.totalPages)),
       );
       window.history.replaceState(null, "", href);
     }
-  }, [createHref, data, page]);
+  }, [createHref, list, page]);
 
   return {
-    data,
+    list,
     query: { page, q, sortState, params, isFiltered },
     status: { isPending },
     setPage,

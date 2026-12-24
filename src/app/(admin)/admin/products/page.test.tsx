@@ -97,8 +97,8 @@ const query = {
   isFiltered: false,
 };
 
-const createList = () => ({
-  data: pageData,
+const createTableState = () => ({
+  list: pageData,
   query,
   status: { isPending: false },
   refresh: vi.fn(),
@@ -123,7 +123,7 @@ describe("관리자 상품 목록 페이지", () => {
       userId: "1",
     });
     listAdminProductsMock.mockResolvedValue(pageData);
-    useOffsetTableListMock.mockReturnValue(createList());
+    useOffsetTableListMock.mockReturnValue(createTableState());
     useSWRMock.mockReturnValue({
       data: pageData,
       error: undefined,
@@ -258,8 +258,8 @@ describe("관리자 상품 목록 페이지", () => {
     { isFiltered: true, message: "조건에 맞는 항목이 없습니다" },
   ])("빈 목록 안내를 표시한다 (조건: $isFiltered)", async (testCase) => {
     useOffsetTableListMock.mockReturnValue({
-      ...createList(),
-      data: { ...pageData, items: [], total: 0, totalPages: 0 },
+      ...createTableState(),
+      list: { ...pageData, items: [], total: 0, totalPages: 0 },
       query: { ...query, isFiltered: testCase.isFiltered },
     });
     await renderPage();

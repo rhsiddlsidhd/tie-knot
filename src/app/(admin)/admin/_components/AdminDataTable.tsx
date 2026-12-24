@@ -25,7 +25,7 @@ import {
 
 type AdminDataTableProps<T extends { id: string }, S extends string> = Omit<
   DataTableProps<T, S>,
-  "list"
+  "tableState"
 > & {
   endpoint: string;
   /** 조건 없는 첫 목록. 조건이 있는 URL은 브라우저가 조회한다. */
@@ -111,7 +111,7 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
   search,
   ...props
 }: AdminDataTableContentProps<T, S>) => {
-  const list = useOffsetTableList<T, S, OffsetListParamSpec>({
+  const tableState = useOffsetTableList<T, S, OffsetListParamSpec>({
     endpoint,
     sortKeys: getSortKeys(columns),
     params: toParamSpec(filters),
@@ -119,7 +119,7 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
 
   return (
     <DataTable<T, S>
-      list={list}
+      tableState={tableState}
       columns={columns}
       search={{ ...search, maxLength: SEARCH_TERM_MAX_LENGTH }}
       filters={filters}

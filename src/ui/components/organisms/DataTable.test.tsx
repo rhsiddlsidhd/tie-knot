@@ -7,7 +7,7 @@ import type { ApiResponse } from "@/domain/error";
 import {
   DataTable,
   type DataTableColumn,
-  type DataTableList,
+  type DataTableState,
 } from "@/ui/components/organisms/DataTable";
 import type { SortState } from "@/lib/sort-cycle";
 
@@ -31,7 +31,7 @@ const statusFilters = [
   },
 ];
 
-const buildList = (
+const buildTableState = (
   overrides: Partial<{
     items: Row[] | undefined;
     pageInfo: { total: number; totalPages: number };
@@ -59,34 +59,36 @@ const buildList = (
 });
 
 const renderTable = ({
-  list = buildList(),
+  tableState = buildTableState(),
   ...props
-}: Partial<Omit<ComponentProps<typeof DataTable<Row, "name">>, "list">> & {
-  list?: ReturnType<typeof buildList>;
+}: Partial<
+  Omit<ComponentProps<typeof DataTable<Row, "name">>, "tableState">
+> & {
+  tableState?: ReturnType<typeof buildTableState>;
 } = {}) =>
   render(
     <DataTable<Row, "name">
-      list={{
-        data: {
-          items: list.items ?? [],
-          total: list.pageInfo.total,
-          totalPages: list.pageInfo.totalPages,
-          page: list.page,
+      tableState={{
+        list: {
+          items: tableState.items ?? [],
+          total: tableState.pageInfo.total,
+          totalPages: tableState.pageInfo.totalPages,
+          page: tableState.page,
           limit: 10,
         },
         query: {
-          page: list.page,
-          q: list.q,
-          sortState: list.sortState,
-          params: list.params,
-          isFiltered: list.isFiltered,
+          page: tableState.page,
+          q: tableState.q,
+          sortState: tableState.sortState,
+          params: tableState.params,
+          isFiltered: tableState.isFiltered,
         },
-        status: { isPending: list.isPending },
-        refresh: list.mutate,
-        setPage: list.setPage,
-        setSearch: list.setSearch,
-        toggleSort: list.toggleSort,
-        setParam: list.setParam,
+        status: { isPending: tableState.isPending },
+        refresh: tableState.mutate,
+        setPage: tableState.setPage,
+        setSearch: tableState.setSearch,
+        toggleSort: tableState.toggleSort,
+        setParam: tableState.setParam,
       }}
       columns={columns}
       search={{ label: "이름 검색", placeholder: "이름" }}
@@ -109,7 +111,7 @@ describe("DataTable", () => {
   });
 
   it("갱신 중이면 body를 busy로 알리고 이전 항목을 흐리게 유지한다", () => {
-    renderTable({ list: buildList({ isPending: true }) });
+    renderTable({ tableState: buildTableState({ isPending: true }) });
 
     const body = screen.getByRole("rowgroup", { name: "목록" });
     expect(body).toHaveAttribute("aria-busy", "true");
@@ -127,7 +129,7 @@ describe("DataTable", () => {
   });
 
   it("조건 없이 항목이 없으면 기본 빈 목록 문구를 보여준다", () => {
-    renderTable({ list: buildList({ items: [] }) });
+    renderTable({ tableState: buildTableState({ items: [] }) });
 
     expect(screen.getByText("항목이 없습니다")).toBeVisible();
     expect(
@@ -137,7 +139,7 @@ describe("DataTable", () => {
 
   it("조건 없이 항목이 없으면 기본 빈 목록 문구를 보여준다", () => {
     renderTable({
-      list: buildList({ items: [] }),
+      tableState: buildTableState({ items: [] }),
     });
 
     expect(screen.getByText("항목이 없습니다")).toBeVisible();
@@ -145,7 +147,11 @@ describe("DataTable", () => {
 
   it("검색어나 필터 조건이 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
     renderTable({
-      list: buildList({ items: [], q: "없는 이름", isFiltered: true }),
+      tableState: buildTableState({
+        items: [],
+        q: "없는 이름",
+        isFiltered: true,
+      }),
     });
 
     expect(screen.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
@@ -154,7 +160,7 @@ describe("DataTable", () => {
 
   it("필터 정의마다 현재 값을 고른 선택 상자와 현재 검색어를 표 위에 보여준다", () => {
     renderTable({
-      list: buildList({ q: "청첩", params: { status: "active" } }),
+      tableState: buildTableState({ q: "청첩", params: { status: "active" } }),
       filters: statusFilters,
     });
 
@@ -166,14 +172,17 @@ describe("DataTable", () => {
   });
 
   it("필터 값을 고르면 목록의 해당 조건을 바꾼다", async () => {
-    const list = buildList({ params: { status: null } });
-    renderTable({ list, filters: statusFilters });
+    const tableState = buildTableState({ params: { status: null } });
+    renderTable({ tableState, filters: statusFilters });
     const user = userEvent.setup();
 
     await user.click(screen.getByRole("combobox", { name: "상태 필터" }));
     await user.click(await screen.findByRole("option", { name: "활성" }));
 
-    expect(list.setParam).toHaveBeenCalledExactlyOnceWith("status", "active");
+    expect(tableState.setParam).toHaveBeenCalledExactlyOnceWith(
+      "status",
+      "active",
+    );
   });
 
   it.each([{ filters: undefined }, { filters: [] }])(
@@ -186,9 +195,9 @@ describe("DataTable", () => {
   );
 
   it("검색 옵션을 Enter로 지정하면 Enter에서 목록 검색어를 적용한다", async () => {
-    const list = buildList({ q: "청첩" });
+    const tableState = buildTableState({ q: "청첩" });
     renderTable({
-      list,
+      tableState,
       search: { label: "이름 검색", options: { trigger: "enter" } },
     });
     const input = screen.getByRole("searchbox", { name: "이름 검색" });
@@ -196,30 +205,32 @@ describe("DataTable", () => {
 
     await user.clear(input);
     await user.type(input, "카드");
-    expect(list.setSearch).not.toHaveBeenCalled();
+    expect(tableState.setSearch).not.toHaveBeenCalled();
 
     await user.keyboard("{Enter}");
-    expect(list.setSearch).toHaveBeenCalledExactlyOnceWith("카드");
+    expect(tableState.setSearch).toHaveBeenCalledExactlyOnceWith("카드");
   });
 
   it("정렬 버튼을 누르면 해당 열의 정렬 키를 전달한다", async () => {
-    const list = buildList();
-    renderTable({ list });
+    const tableState = buildTableState();
+    renderTable({ tableState });
 
     await userEvent.click(screen.getByRole("button", { name: "이름 정렬" }));
 
-    expect(list.toggleSort).toHaveBeenCalledWith("name");
+    expect(tableState.toggleSort).toHaveBeenCalledWith("name");
   });
 
   it("총 건수와 페이지 이동을 보여주고, 페이지를 누르면 해당 페이지로 이동한다", async () => {
-    const list = buildList({ pageInfo: { total: 25, totalPages: 3 } });
-    renderTable({ list });
+    const tableState = buildTableState({
+      pageInfo: { total: 25, totalPages: 3 },
+    });
+    renderTable({ tableState });
 
     expect(screen.getByText("총 25건")).toBeVisible();
 
     await userEvent.click(screen.getByRole("button", { name: "2페이지" }));
 
-    expect(list.setPage).toHaveBeenCalledWith(2);
+    expect(tableState.setPage).toHaveBeenCalledWith(2);
   });
 
   it("정렬 키가 null인 열은 정렬 버튼 없이 표시하고 활성 열에 방향을 표시한다", () => {
@@ -228,7 +239,9 @@ describe("DataTable", () => {
         { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
         { key: "id", label: "메모", sort: null, cell: { type: "text" } },
       ],
-      list: buildList({ sortState: { key: "name", direction: "desc" } }),
+      tableState: buildTableState({
+        sortState: { key: "name", direction: "desc" },
+      }),
     });
 
     expect(screen.getByRole("button", { name: "이름 정렬" })).toBeVisible();
@@ -264,8 +277,8 @@ describe("DataTable", () => {
     }
     render(
       <DataTable<TypedRow, "price">
-        list={{
-          data: {
+        tableState={{
+          list: {
             items: [
               {
                 id: "1",
@@ -334,8 +347,8 @@ describe("DataTable", () => {
   it("status 셀에 variants가 있으면 값에 맞는 배지 모양을, 없으면 outline을 쓴다", () => {
     render(
       <DataTable<{ id: string; status: string }, string>
-        list={{
-          data: {
+        tableState={{
+          list: {
             items: [
               { id: "1", status: "PAID" },
               { id: "2", status: "CANCELLED" },
@@ -394,8 +407,8 @@ describe("DataTable", () => {
   it("상태 라벨에 없는 값은 원래 값을 그대로 표시한다", () => {
     render(
       <DataTable<{ id: string; status: string }, string>
-        list={{
-          data: {
+        tableState={{
+          list: {
             items: [{ id: "4", status: "UNKNOWN" }],
             total: 1,
             totalPages: 1,
@@ -433,7 +446,9 @@ describe("DataTable", () => {
 
   it("값이 없는 셀은 비워 둔다", () => {
     renderTable({
-      list: buildList({ items: [{ id: "1", name: undefined as never }] }),
+      tableState: buildTableState({
+        items: [{ id: "1", name: undefined as never }],
+      }),
     });
 
     expect(screen.getAllByRole("cell")[0]).toBeEmptyDOMElement();
@@ -444,9 +459,9 @@ describe("DataTable", () => {
       success: true,
       data: { message: "처리했습니다." },
     });
-    const list = buildList();
+    const tableState = buildTableState();
     renderTable({
-      list,
+      tableState,
       actions: [{ key: "run", label: "실행", action }],
     });
 
@@ -454,7 +469,7 @@ describe("DataTable", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "실행" }));
 
-    await waitFor(() => expect(list.mutate).toHaveBeenCalledOnce());
+    await waitFor(() => expect(tableState.mutate).toHaveBeenCalledOnce());
     expect(action).toHaveBeenCalledExactlyOnceWith("1");
   });
 
@@ -469,7 +484,7 @@ describe("DataTable", () => {
 
   it("빈 목록 행은 관리 열까지 포함해 가로로 채운다", () => {
     renderTable({
-      list: buildList({ items: [] }),
+      tableState: buildTableState({ items: [] }),
       actions: [{ key: "run", label: "실행", action: vi.fn() }],
     });
 
@@ -496,7 +511,7 @@ describe("DataTable", () => {
   it("상태 셀은 불리언 값을 문자열 키로 찾아 표시한다", () => {
     render(
       <DataTable<{ id: string; isActive: boolean }, never>
-        list={buildStaticList([
+        tableState={buildStaticTableState([
           { id: "1", isActive: true },
           { id: "2", isActive: false },
         ])}
@@ -522,7 +537,9 @@ describe("DataTable", () => {
   it("link 셀은 href의 {id}를 인코딩한 행 id로 바꾼 링크로 값을 표시한다", () => {
     render(
       <DataTable<Row, never>
-        list={buildStaticList([{ id: "a b/1", name: "봄빛 청첩장" }])}
+        tableState={buildStaticTableState([
+          { id: "a b/1", name: "봄빛 청첩장" },
+        ])}
         columns={[
           {
             key: "name",
@@ -544,7 +561,7 @@ describe("DataTable", () => {
   it("link 셀에 secondaryKey가 있으면 같은 행의 다른 필드를 링크 밖 아래 줄에 표시한다", () => {
     render(
       <DataTable<{ id: string; title: string; description: string }, never>
-        list={buildStaticList([
+        tableState={buildStaticTableState([
           { id: "1", title: "봄빛 청첩장", description: "꽃 무늬 카드" },
         ])}
         columns={[
@@ -572,7 +589,7 @@ describe("DataTable", () => {
   it("image 셀은 altKey 필드 값을 대체 텍스트로 쓴 썸네일을 표시한다", () => {
     render(
       <DataTable<{ id: string; thumbnail: string; title: string }, never>
-        list={buildStaticList([
+        tableState={buildStaticTableState([
           { id: "1", thumbnail: "/product.jpg", title: "봄빛 청첩장" },
         ])}
         columns={[
@@ -596,7 +613,7 @@ describe("DataTable", () => {
   it("badges 셀은 값이 true인 불리언 필드의 라벨만 표시한다", () => {
     render(
       <DataTable<{ id: string; isPremium: boolean; isFeatured: boolean }, never>
-        list={buildStaticList([
+        tableState={buildStaticTableState([
           { id: "1", isPremium: true, isFeatured: false },
         ])}
         columns={[
@@ -676,7 +693,7 @@ describe("DataTable", () => {
       ];
       return (
         <DataTable<InlineRow, never>
-          list={{ ...buildStaticList(items), refresh }}
+          tableState={{ ...buildStaticTableState(items), refresh }}
           columns={columns}
           search={{ label: "검색" }}
         />
@@ -799,7 +816,7 @@ describe("DataTable", () => {
 
       render(
         <DataTable
-          list={buildStaticList([
+          tableState={buildStaticTableState([
             { id: "p-1", title: "봄 청첩장", attached: true },
             { id: "p-2", title: "겨울 청첩장", attached: false },
           ])}
@@ -818,9 +835,9 @@ describe("DataTable", () => {
   });
 });
 
-function buildStaticList<T>(items: T[]): DataTableList<T, never> {
+function buildStaticTableState<T>(items: T[]): DataTableState<T, never> {
   return {
-    data: { items, total: items.length, totalPages: 1, page: 1, limit: 10 },
+    list: { items, total: items.length, totalPages: 1, page: 1, limit: 10 },
     query: { page: 1, q: "", sortState: null, params: {}, isFiltered: false },
     status: { isPending: false },
     refresh: vi.fn(),

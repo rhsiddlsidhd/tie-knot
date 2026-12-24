@@ -93,8 +93,8 @@ interface DataTableColumn<S extends string, T> {
 
 // 조회·URL 상태는 호출부가 연결한다 — 표는 값과 동작만 받는다.
 // 첫 로딩과 오류는 호출부의 Suspense·Error Boundary가 맡는다.
-interface DataTableList<T, S extends string> {
-  data: OffsetList<T>;
+interface DataTableState<T, S extends string> {
+  list: OffsetList<T>;
   query: {
     page: number;
     q: string;
@@ -113,7 +113,7 @@ interface DataTableList<T, S extends string> {
 }
 
 interface DataTableProps<T extends { id: string }, S extends string> {
-  list: DataTableList<T, S>;
+  tableState: DataTableState<T, S>;
   columns: readonly DataTableColumn<S, T>[];
   search: Omit<SearchInputBarProps, "query" | "onSearch">;
   /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
@@ -344,7 +344,7 @@ function renderCell<T, S extends string>(
 }
 
 const DataTable = <T extends { id: string }, S extends string>({
-  list,
+  tableState,
   columns,
   search,
   filters = [],
@@ -352,13 +352,13 @@ const DataTable = <T extends { id: string }, S extends string>({
 }: DataTableProps<T, S>) => {
   const searchProps: SearchInputBarProps = {
     ...search,
-    query: list.query.q,
-    onSearch: list.setSearch,
+    query: tableState.query.q,
+    onSearch: tableState.setSearch,
   };
-  const { data, query, status } = list;
-  const { items } = data;
+  const { list, query, status } = tableState;
+  const { items } = list;
   const { isPending } = status;
-  const refresh = () => void list.refresh();
+  const refresh = () => void tableState.refresh();
   const hasActions = actions.length > 0;
   const columnCount = columns.length + Number(hasActions);
 
@@ -369,7 +369,7 @@ const DataTable = <T extends { id: string }, S extends string>({
           <DataTableFilterGroup
             filters={filters}
             values={query.params}
-            onFilterChange={list.setParam}
+            onFilterChange={tableState.setParam}
           />
         )}
         <div className="ml-auto w-full min-w-0 sm:max-w-sm">
@@ -386,7 +386,7 @@ const DataTable = <T extends { id: string }, S extends string>({
                 label={column.label}
                 sortKey={column.sort}
                 sortState={query.sortState}
-                onSort={list.toggleSort}
+                onSort={tableState.toggleSort}
               />
             ))}
             {hasActions && <TableHead>관리</TableHead>}
@@ -413,7 +413,7 @@ const DataTable = <T extends { id: string }, S extends string>({
             <TableRow key={item.id}>
               {columns.map((column) => (
                 <TableCell key={String(column.key)}>
-                  {renderCell(item, column, item.id, list.refresh)}
+                  {renderCell(item, column, item.id, tableState.refresh)}
                 </TableCell>
               ))}
               {hasActions && (
@@ -433,9 +433,9 @@ const DataTable = <T extends { id: string }, S extends string>({
 
       <OffsetPagination
         page={query.page}
-        totalPages={data.totalPages}
-        total={data.total}
-        onPageChange={list.setPage}
+        totalPages={list.totalPages}
+        total={list.total}
+        onPageChange={tableState.setPage}
       />
     </div>
   );
@@ -446,6 +446,6 @@ export type {
   DataTableCell,
   DataTableColumn,
   DataTableInlineAction,
-  DataTableList,
+  DataTableState,
   DataTableProps,
 };

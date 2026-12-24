@@ -70,8 +70,8 @@ const query = {
   isFiltered: false,
 };
 
-const createList = () => ({
-  data: pageData,
+const createTableState = () => ({
+  list: pageData,
   query,
   status: { isPending: false },
   refresh: vi.fn(),
@@ -102,7 +102,7 @@ describe("관리자 리뷰 목록 페이지", () => {
       userId: "1",
     });
     listAdminReviewsMock.mockResolvedValue(pageData);
-    useOffsetTableListMock.mockReturnValue(createList());
+    useOffsetTableListMock.mockReturnValue(createTableState());
   });
 
   it("ADMIN 권한을 확인한 뒤 리뷰 테이블을 렌더링한다", async () => {
@@ -165,8 +165,8 @@ describe("관리자 리뷰 목록 페이지", () => {
   });
 
   it("정렬 헤더와 페이지 버튼은 현재 목록 훅을 사용한다", async () => {
-    const list = createList();
-    useOffsetTableListMock.mockReturnValue(list);
+    const tableState = createTableState();
+    useOffsetTableListMock.mockReturnValue(tableState);
     const user = userEvent.setup();
     await renderPage();
 
@@ -174,14 +174,14 @@ describe("관리자 리뷰 목록 페이지", () => {
     await user.click(screen.getByRole("button", { name: "작성일 정렬" }));
     await user.click(screen.getByRole("button", { name: "2페이지" }));
 
-    expect(list.toggleSort).toHaveBeenNthCalledWith(1, "rating");
-    expect(list.toggleSort).toHaveBeenNthCalledWith(2, "createdAt");
-    expect(list.setPage).toHaveBeenCalledWith(2);
+    expect(tableState.toggleSort).toHaveBeenNthCalledWith(1, "rating");
+    expect(tableState.toggleSort).toHaveBeenNthCalledWith(2, "createdAt");
+    expect(tableState.setPage).toHaveBeenCalledWith(2);
   });
 
   it("검색어를 입력하면 debounce 뒤 검색을 반영한다", async () => {
-    const list = createList();
-    useOffsetTableListMock.mockReturnValue(list);
+    const tableState = createTableState();
+    useOffsetTableListMock.mockReturnValue(tableState);
     await renderPage();
     vi.useFakeTimers();
 
@@ -190,12 +190,12 @@ describe("관리자 리뷰 목록 페이지", () => {
     });
     act(() => vi.advanceTimersByTime(300));
 
-    expect(list.setSearch).toHaveBeenCalledWith("김*준");
+    expect(tableState.setSearch).toHaveBeenCalledWith("김*준");
   });
 
   it("리뷰 전문을 확인한 뒤 해당 리뷰를 삭제하고 목록을 다시 조회한다", async () => {
-    const list = createList();
-    useOffsetTableListMock.mockReturnValue(list);
+    const tableState = createTableState();
+    useOffsetTableListMock.mockReturnValue(tableState);
     deleteReviewAsAdminMock.mockResolvedValue({
       success: true,
       data: { message: "리뷰가 삭제되었습니다." },
@@ -210,7 +210,7 @@ describe("관리자 리뷰 목록 페이지", () => {
     await user.click(dialog.getByRole("button", { name: "삭제" }));
 
     expect(deleteReviewAsAdminMock).toHaveBeenCalledWith(review.id);
-    expect(list.refresh).toHaveBeenCalledOnce();
+    expect(tableState.refresh).toHaveBeenCalledOnce();
   });
 
   it.each([
@@ -218,8 +218,8 @@ describe("관리자 리뷰 목록 페이지", () => {
     { q: "없는 리뷰", message: "조건에 맞는 항목이 없습니다" },
   ])("빈 목록의 안내를 표시한다 (검색어: $q)", async ({ q, message }) => {
     useOffsetTableListMock.mockReturnValue({
-      ...createList(),
-      data: { ...pageData, items: [], total: 0, totalPages: 0 },
+      ...createTableState(),
+      list: { ...pageData, items: [], total: 0, totalPages: 0 },
       query: { ...query, q, isFiltered: q !== "" },
     });
     await renderPage(q ? { q } : {});
