@@ -1,7 +1,7 @@
 import "server-only";
 import { expect, it, vi } from "vitest";
 import { AppError } from "@/domain/error";
-import { createUploadSignatureForCurrentUser } from "./upload";
+import { createUploadSignature } from "./upload";
 
 vi.mock("./auth", () => ({
   requireAuth: vi
@@ -10,7 +10,7 @@ vi.mock("./auth", () => ({
 }));
 
 it("로그인하지 않은 사용자가 폴더를 생략해도 인증 오류가 우선한다", async () => {
-  await expect(
-    createUploadSignatureForCurrentUser(undefined),
-  ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+  await expect(createUploadSignature(undefined)).rejects.toMatchObject({
+    category: "UNAUTHENTICATED",
+  });
 });
