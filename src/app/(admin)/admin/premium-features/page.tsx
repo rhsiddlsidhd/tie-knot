@@ -4,11 +4,9 @@ import { SWRConfig } from "swr";
 import { verifySession } from "@/server/data/auth";
 import { listAdminPremiumFeatures } from "@/server/data/premium-feature";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
-import {
-  PREMIUM_FEATURE_STATUS_LABELS,
-  PREMIUM_FEATURE_STATUSES,
-  type AdminPremiumFeatureSortKey,
-  type PremiumFeature,
+import type {
+  AdminPremiumFeatureSortKey,
+  PremiumFeature,
 } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
 import { safeParseAdminPremiumFeatureListQuery } from "@/domain/schemas/admin-premium-feature-list";
@@ -18,6 +16,7 @@ import { AdminDataTable } from "../_components/AdminDataTable";
 import { PREMIUM_FEATURE_PAGE_LINKS } from "./_constants/page-links";
 import { PREMIUM_FEATURE_TABLE_ACTIONS } from "./_constants/table-actions";
 import { PREMIUM_FEATURE_TABLE_COLUMNS } from "./_constants/table-columns";
+import { PREMIUM_FEATURE_TABLE_FILTERS } from "./_constants/table-filters";
 
 const ADMIN_PREMIUM_FEATURES_ENDPOINT = "/api/admin/premium-features";
 
@@ -27,20 +26,13 @@ const Page = async ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
   await verifySession("ADMIN");
-  const filters = [
-    {
-      param: "status",
-      label: "상태",
-      options: PREMIUM_FEATURE_STATUSES.map((status) => ({
-        value: status,
-        label: PREMIUM_FEATURE_STATUS_LABELS[status],
-      })),
-    },
-  ];
   const { listKey, listSearchParams } = resolveOffsetListRequest(
     ADMIN_PREMIUM_FEATURES_ENDPOINT,
     await searchParams,
-    { columns: PREMIUM_FEATURE_TABLE_COLUMNS, filters },
+    {
+      columns: PREMIUM_FEATURE_TABLE_COLUMNS,
+      filters: PREMIUM_FEATURE_TABLE_FILTERS,
+    },
   );
   const premiumFeatureListQueryResult =
     safeParseAdminPremiumFeatureListQuery(listSearchParams);
@@ -61,7 +53,7 @@ const Page = async ({
         <AdminDataTable<PremiumFeature, AdminPremiumFeatureSortKey>
           endpoint={ADMIN_PREMIUM_FEATURES_ENDPOINT}
           columns={PREMIUM_FEATURE_TABLE_COLUMNS}
-          filters={filters}
+          filters={PREMIUM_FEATURE_TABLE_FILTERS}
           actions={PREMIUM_FEATURE_TABLE_ACTIONS}
           searchField={{
             label: "기능 코드 또는 이름 검색",

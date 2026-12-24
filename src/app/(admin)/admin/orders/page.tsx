@@ -10,12 +10,8 @@ import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { listAdminOrders } from "@/server/data/order";
 import { AdminDataTable } from "../_components/AdminDataTable";
 import { ORDER_TABLE_COLUMNS } from "./_constants/table-columns";
-import {
-  ORDER_STATUS_LABELS,
-  ORDER_STATUSES,
-  type AdminOrderListItem,
-  type AdminOrderSortKey,
-} from "@/domain/order";
+import { ORDER_TABLE_FILTERS } from "./_constants/table-filters";
+import type { AdminOrderListItem, AdminOrderSortKey } from "@/domain/order";
 
 const ADMIN_ORDERS_ENDPOINT = "/api/admin/orders";
 
@@ -25,20 +21,10 @@ const Page = async ({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
   await verifySession("ADMIN");
-  const filters = [
-    {
-      param: "status",
-      label: "주문 상태",
-      options: ORDER_STATUSES.map((status) => ({
-        value: status,
-        label: ORDER_STATUS_LABELS[status],
-      })),
-    },
-  ];
   const { listKey, listSearchParams } = resolveOffsetListRequest(
     ADMIN_ORDERS_ENDPOINT,
     await searchParams,
-    { columns: ORDER_TABLE_COLUMNS, filters },
+    { columns: ORDER_TABLE_COLUMNS, filters: ORDER_TABLE_FILTERS },
   );
   const orderListQueryResult = safeParseAdminOrderListQuery(listSearchParams);
   if (!orderListQueryResult.success) redirect(ROUTES.admin.orders);
@@ -54,7 +40,7 @@ const Page = async ({
         <AdminDataTable<AdminOrderListItem, AdminOrderSortKey>
           endpoint={ADMIN_ORDERS_ENDPOINT}
           columns={ORDER_TABLE_COLUMNS}
-          filters={filters}
+          filters={ORDER_TABLE_FILTERS}
           searchField={{
             label: "주문번호 완전 일치 검색",
             placeholder: "주문번호 전체를 입력하세요.",

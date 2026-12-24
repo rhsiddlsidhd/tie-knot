@@ -6,11 +6,9 @@ import { verifySession } from "@/server/data/auth";
 import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
 import { listAdminFeatureProductBindings } from "@/server/data/product";
 import { setProductPremiumFeatureAction } from "@/server/actions/set-product-premium-feature-action";
-import {
-  FEATURE_PRODUCT_BINDING_STATUS_FILTER_LABELS,
-  FEATURE_PRODUCT_BINDING_STATUS_FILTERS,
-  type FeatureProductBinding,
-  type FeatureProductBindingSortKey,
+import type {
+  FeatureProductBinding,
+  FeatureProductBindingSortKey,
 } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
 import { safeParseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
@@ -22,6 +20,7 @@ import {
 } from "../../../_components/AdminPageHeader";
 import { AdminDataTable } from "../../../_components/AdminDataTable";
 import { FEATURE_PRODUCT_BINDING_TABLE_COLUMNS } from "./_constants/table-columns";
+import { FEATURE_PRODUCT_BINDING_TABLE_FILTERS } from "./_constants/table-filters";
 
 const FeatureProductsPage = async ({
   params,
@@ -56,20 +55,10 @@ const FeatureProductsPage = async ({
     ...FEATURE_PRODUCT_BINDING_TABLE_COLUMNS,
   ];
 
-  const filters = [
-    {
-      param: "attached",
-      label: "연결 여부",
-      options: FEATURE_PRODUCT_BINDING_STATUS_FILTERS.map((value) => ({
-        value,
-        label: FEATURE_PRODUCT_BINDING_STATUS_FILTER_LABELS[value],
-      })),
-    },
-  ];
   const { listKey, listSearchParams } = resolveOffsetListRequest(
     endpoint,
     await searchParams,
-    { columns: columns, filters },
+    { columns, filters: FEATURE_PRODUCT_BINDING_TABLE_FILTERS },
   );
   const featureProductBindingListQueryResult =
     safeParseFeatureProductBindingListQuery(listSearchParams);
@@ -101,7 +90,7 @@ const FeatureProductsPage = async ({
         <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
           endpoint={endpoint}
           columns={columns}
-          filters={filters}
+          filters={FEATURE_PRODUCT_BINDING_TABLE_FILTERS}
           searchField={{
             label: "상품명 검색",
             placeholder: "상품명을 입력하세요.",
