@@ -251,19 +251,32 @@ describe("AdminDataTable", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("네트워크 오류는 원문 대신 공통 문구를 보여준다", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    navigation.searchParams = new URLSearchParams("page=2");
-    fetcherMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-    await renderTable();
+  it.each([
+    { name: "네트워크 오류", error: new TypeError("Failed to fetch") },
+    {
+      name: "시간 초과",
+      error: new DOMException("signal timed out", "TimeoutError"),
+    },
+  ])(
+    "$name는 원문 대신 공통 문구와 다시 시도 버튼을 보여준다",
+    async ({ error }) => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      navigation.searchParams = new URLSearchParams("page=2");
+      fetcherMock.mockRejectedValueOnce(error);
+      await renderTable();
 
-    expect(
-      await screen.findByText(
-        "서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
-      ),
-    ).toBeVisible();
-    expect(screen.queryByText("Failed to fetch")).not.toBeInTheDocument();
-  });
+      expect(
+        await screen.findByText(
+          "서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
+        ),
+      ).toBeVisible();
+      expect(screen.queryByText(error.message)).not.toBeInTheDocument();
+      expect(
+        screen.queryByLabelText("목록 불러오는 중"),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "다시 시도" })).toBeVisible();
+    },
+  );
 
   it("오류 표시 중 URL이 바뀌면 새 key로 다시 조회한다", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);

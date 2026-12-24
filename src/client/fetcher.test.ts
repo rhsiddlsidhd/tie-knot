@@ -5,6 +5,8 @@ import { fetcher } from "./fetcher";
 describe("fetcher", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("성공 응답 envelope에서 data를 꺼내 반환한다", async () => {
@@ -61,5 +63,55 @@ describe("fetcher", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(networkError));
 
     await expect(fetcher("/api/products")).rejects.toBe(networkError);
+  });
+
+  describe("서버가 응답을 끝내지 않을 때", () => {
+    // AbortSignal.timeout은 가짜 시계를 따르지 않으므로 같은 동작을 가짜 시계 위에 재현한다.
+    const useFakeTimeoutSignal = () => {
+      vi.useFakeTimers();
+      vi.spyOn(AbortSignal, "timeout").mockImplementation((delayMs) => {
+        const controller = new AbortController();
+        setTimeout(
+          () =>
+            controller.abort(
+              new DOMException("signal timed out", "TimeoutError"),
+            ),
+          delayMs,
+        );
+        return controller.signal;
+      });
+    };
+    const waitForAbort = (signal?: AbortSignal | null) =>
+      new Promise<never>((_resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason));
+      });
+
+    it.each([
+      {
+        name: "응답이 오지 않으면",
+        fetchStub: (_url: string, init?: RequestInit) =>
+          waitForAbort(init?.signal),
+      },
+      {
+        name: "응답 본문이 끝나지 않으면",
+        fetchStub: async (_url: string, init?: RequestInit) => ({
+          ok: true,
+          json: () => waitForAbort(init?.signal),
+        }),
+      },
+    ])("$name 5초 뒤 시간 초과 오류로 끝난다", async ({ fetchStub }) => {
+      useFakeTimeoutSignal();
+      vi.stubGlobal("fetch", vi.fn(fetchStub));
+      const onSettled = vi.fn();
+      void fetcher("/api/products").then(onSettled, onSettled);
+
+      await vi.advanceTimersByTimeAsync(4_999);
+      expect(onSettled).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(onSettled).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ name: "TimeoutError" }),
+      );
+    });
   });
 });
