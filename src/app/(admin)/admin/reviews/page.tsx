@@ -1,8 +1,6 @@
 import { verifySession } from "@/server/data/auth";
-import { AppError } from "@/domain/error";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
-import { safeParseAdminReviewListQuery } from "@/domain/schemas/admin-review-list";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { listAdminReviews } from "@/server/data/review";
 import { deleteReviewByAdminAction } from "@/server/actions/delete-review-by-admin-action";
@@ -14,18 +12,7 @@ const ADMIN_REVIEWS_ENDPOINT = "/api/admin/reviews";
 
 const ReviewsPage = async () => {
   await verifySession("ADMIN");
-  const reviewListQueryResult = safeParseAdminReviewListQuery(
-    new URLSearchParams(),
-  );
-  if (!reviewListQueryResult.success) {
-    throw new AppError(
-      "VALIDATION",
-      "요청 값을 확인해주세요.",
-      reviewListQueryResult.error,
-    );
-  }
-  const reviewListQuery = reviewListQueryResult.data;
-  const reviewList = await listAdminReviews({ ...reviewListQuery, page: 1 });
+  const reviewList = await listAdminReviews({});
 
   return (
     <div className="space-y-6">

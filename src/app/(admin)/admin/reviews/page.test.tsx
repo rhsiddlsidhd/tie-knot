@@ -3,8 +3,6 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 
-import * as adminReviewList from "@/domain/schemas/admin-review-list";
-
 const {
   navigationMocks,
   swrConfigMock,
@@ -131,13 +129,8 @@ describe("관리자 리뷰 목록 페이지", () => {
 
     expect(verifySessionMock).toHaveBeenCalledExactlyOnceWith("ADMIN");
     expect(verifySessionMock).toHaveBeenCalledBefore(listAdminReviewsMock);
-    expect(listAdminReviewsMock).toHaveBeenCalledExactlyOnceWith({
-      page: 1,
-      limit: undefined,
-      q: undefined,
-      sort: undefined,
-      direction: undefined,
-    });
+    // 페이지 번호를 포함한 기본 조건은 listAdminReviews가 정한다.
+    expect(listAdminReviewsMock.mock.calls).toStrictEqual([[{}]]);
   });
 
   it("URL에 페이지와 검색어가 있어도 기본 키 하나에만 조회 결과를 제공한다", async () => {
@@ -147,24 +140,6 @@ describe("관리자 리뷰 목록 페이지", () => {
     expect(swrConfigMock.mock.calls[0]?.[0].value.fallback).toStrictEqual({
       "/api/admin/reviews?page=1": pageData,
     });
-  });
-
-  it("기본 조건 파싱이 실패하면 조회 없이 검증 오류를 전파한다", async () => {
-    vi.spyOn(
-      adminReviewList,
-      "safeParseAdminReviewListQuery",
-    ).mockReturnValueOnce({
-      success: false,
-      error: { page: ["잘못된 페이지입니다."] },
-    });
-
-    await expect(renderPage()).rejects.toMatchObject({
-      name: "AppError",
-      category: "VALIDATION",
-      message: "요청 값을 확인해주세요.",
-      fieldErrors: { page: ["잘못된 페이지입니다."] },
-    });
-    expect(listAdminReviewsMock).not.toHaveBeenCalled();
   });
 
   it("목록 조회가 실패하면 오류를 그대로 전파한다", async () => {

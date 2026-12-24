@@ -411,6 +411,15 @@ describe("review", () => {
       expect(result.items).toHaveLength(2);
     });
 
+    it("페이지 번호를 넘기지 않으면 1쪽을 조회한다", async () => {
+      await createReviewFixture();
+
+      const result = await listAdminReviews({});
+
+      expect(result.page).toBe(1);
+      expect(result.items).toHaveLength(1);
+    });
+
     it("작성자 이메일과 현재 이름으로는 검색하지 않는다", async () => {
       await createReviewFixture({
         userInput: { email: "chulsoo@example.com", name: "ChulSoo" },
