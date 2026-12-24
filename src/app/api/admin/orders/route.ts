@@ -13,11 +13,16 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = safeParseAdminOrderListQuery(searchParams);
-    if (!parsed.success) {
-      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
+    const orderListQueryResult = safeParseAdminOrderListQuery(searchParams);
+    if (!orderListQueryResult.success) {
+      throw new AppError(
+        "VALIDATION",
+        "요청 값을 확인해주세요.",
+        orderListQueryResult.error,
+      );
     }
-    return routeSuccess(await listAdminOrders(parsed.data));
+    const orderListQuery = orderListQueryResult.data;
+    return routeSuccess(await listAdminOrders(orderListQuery));
   } catch (error) {
     return routeError(error);
   }
