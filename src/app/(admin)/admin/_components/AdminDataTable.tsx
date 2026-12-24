@@ -6,6 +6,7 @@ import { SWRConfig, useSWRConfig } from "swr";
 
 import { useOffsetListKey } from "@/client/hooks/useOffsetListKey";
 import { useOffsetTableList } from "@/client/hooks/useOffsetTableList";
+import { toErrorPayload } from "@/domain/error";
 import type { OffsetList } from "@/domain/offset";
 import { SEARCH_TERM_MAX_LENGTH } from "@/domain/search";
 import {
@@ -45,15 +46,11 @@ interface ListErrorBoundaryProps {
   children: ReactNode;
 }
 
-const LIST_ERROR_MESSAGE = "목록을 불러오지 못했습니다.";
-
-const getErrorMessage = (error: unknown) =>
-  typeof error === "object" &&
-  error !== null &&
-  "message" in error &&
-  typeof error.message === "string"
-    ? error.message
-    : LIST_ERROR_MESSAGE;
+// 목록에는 오류를 붙일 입력이 없으므로, 조건 오류의 구체적인 이유를 요약 문구보다 먼저 보여준다.
+const getListErrorMessage = (error: unknown) => {
+  const { message, errors } = toErrorPayload(error);
+  return Object.values(errors ?? {}).flat()[0] ?? message;
+};
 
 // 조회 오류를 표 자리에 인라인으로 보여주고, 다시 시도·조건 초기화하거나 URL이 바뀌면 표를 다시 그린다.
 class ListErrorBoundary extends Component<
@@ -88,7 +85,9 @@ class ListErrorBoundary extends Component<
       });
     return (
       <Empty>
-        <EmptyDescription>{getErrorMessage(this.state.error)}</EmptyDescription>
+        <EmptyDescription>
+          {getListErrorMessage(this.state.error)}
+        </EmptyDescription>
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={retry}>
             다시 시도

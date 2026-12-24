@@ -246,6 +246,20 @@ describe("AdminDataTable", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("네트워크 오류는 원문 대신 공통 문구를 보여준다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    navigation.searchParams = new URLSearchParams("page=2");
+    fetcherMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await renderTable();
+
+    expect(
+      await screen.findByText(
+        "서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText("Failed to fetch")).not.toBeInTheDocument();
+  });
+
   it("오류 표시 중 URL이 바뀌면 새 key로 다시 조회한다", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     navigation.searchParams = new URLSearchParams("page=2");
@@ -281,7 +295,8 @@ describe("AdminDataTable", () => {
       if (key.includes("q=")) {
         throw {
           status: 400,
-          message: "검색어는 100자 이하로 입력해주세요.",
+          message: "요청 값을 확인해주세요.",
+          errors: { q: ["검색어는 100자 이하로 입력해주세요."] },
         };
       }
       return buildPage();
