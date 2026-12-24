@@ -8,7 +8,7 @@ import { PaymentModel } from "@/server/db/payment";
 import { ProductModel } from "@/server/db/product";
 import { ReviewModel } from "@/server/db/review";
 import type { CreateOrderInput } from "@/domain/schemas/order";
-import type { AdminOrderListRequest } from "@/domain/schemas/admin-order-list";
+import type { AdminOrderListQuery } from "@/domain/schemas/admin-order-list";
 import { categoryRequiresShipping } from "@/domain/product-category";
 import {
   encodeCursor,
@@ -380,7 +380,7 @@ const createOrderListItemMapper = async (orders: OrderDocument[]) => {
   };
 };
 
-interface OrderListQuery {
+interface OrderListInput {
   userId: string | mongoose.Types.ObjectId;
   status?: OrderStatus;
   category?: ProductCategory;
@@ -399,7 +399,7 @@ const getOrdersPageForUser = async ({
   category,
   cursor,
   limit = ORDER_PAGE_SIZE,
-}: OrderListQuery): Promise<OrderListPage> => {
+}: OrderListInput): Promise<OrderListPage> => {
   await dbConnect();
 
   const filter: mongoose.FilterQuery<OrderDocument> = { userId };
@@ -477,7 +477,7 @@ const listAdminOrders = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminOrderListRequest): Promise<AdminOrderList> => {
+}: AdminOrderListQuery): Promise<AdminOrderList> => {
   await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {

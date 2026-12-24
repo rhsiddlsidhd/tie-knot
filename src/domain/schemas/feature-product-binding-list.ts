@@ -6,7 +6,7 @@ import {
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { emptyToUndefined, offsetListQuerySchema } from "./offset-list";
 
-const featureProductBindingListRequestSchema = offsetListQuerySchema.extend({
+const featureProductBindingListQuerySchema = offsetListQuerySchema.extend({
   sort: z.preprocess(
     emptyToUndefined,
     z.enum(FEATURE_PRODUCT_BINDING_SORT_KEYS).optional(),
@@ -17,14 +17,14 @@ const featureProductBindingListRequestSchema = offsetListQuerySchema.extend({
   ),
 });
 
-type FeatureProductBindingListRequest = z.infer<
-  typeof featureProductBindingListRequestSchema
+type FeatureProductBindingListQuery = z.infer<
+  typeof featureProductBindingListQuerySchema
 >;
 
 const parseFeatureProductBindingListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
-  validateAndFlatten(featureProductBindingListRequestSchema, {
+  validateAndFlatten(featureProductBindingListQuerySchema, {
     page: searchParams.get("page"),
     limit: searchParams.get("limit"),
     q: searchParams.get("q"),
@@ -34,7 +34,7 @@ const parseFeatureProductBindingListQuery = (
   });
 
 export {
-  featureProductBindingListRequestSchema,
+  featureProductBindingListQuerySchema,
   parseFeatureProductBindingListQuery,
-  type FeatureProductBindingListRequest,
+  type FeatureProductBindingListQuery,
 };

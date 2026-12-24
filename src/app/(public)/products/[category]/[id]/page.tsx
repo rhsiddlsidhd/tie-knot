@@ -9,7 +9,7 @@ import { getAuth } from "@/server/data/auth";
 import { getPremiumFeatureService } from "@/server/data/premium-feature";
 import { getProductReviewsPageService } from "@/server/data/review";
 import { getProductService } from "@/server/data/product";
-import { productReviewListRequestSchema } from "@/domain/schemas/product-review-list";
+import { productReviewListQuerySchema } from "@/domain/schemas/product-review-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
 import { notFound } from "next/navigation";
@@ -17,7 +17,7 @@ import { notFound } from "next/navigation";
 const resolveReviewQuery = (
   searchParams: Record<string, string | string[] | undefined>,
 ) => {
-  const parsed = validateAndFlatten(productReviewListRequestSchema, {
+  const parsed = validateAndFlatten(productReviewListQuerySchema, {
     sort: typeof searchParams.sort === "string" ? searchParams.sort : null,
     reviewCursor:
       typeof searchParams.reviewCursor === "string"

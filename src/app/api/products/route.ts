@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
 import { routeSuccess, routeError } from "@/server/http/response";
 import { getPublicProductsPageService } from "@/server/data/product";
-import { productListRequestSchema } from "@/domain/schemas/product-list";
+import { productListQuerySchema } from "@/domain/schemas/product-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { AppError } from "@/domain/error";
 import type { PublicProductListPage } from "@/domain/product";
@@ -16,7 +16,7 @@ const GET = async (
 ): Promise<ApiRouteResponse<PublicProductListPage>> => {
   try {
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(productListRequestSchema, {
+    const parsed = validateAndFlatten(productListQuerySchema, {
       category: searchParams.get("category"),
       subCategory: searchParams.get("subCategory"),
       cursor: searchParams.get("cursor"),

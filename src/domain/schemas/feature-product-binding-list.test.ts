@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
-  featureProductBindingListRequestSchema,
+  featureProductBindingListQuerySchema,
   parseFeatureProductBindingListQuery,
 } from "./feature-product-binding-list";
 
 const parse = (input: Record<string, unknown>) =>
-  featureProductBindingListRequestSchema.safeParse(input);
+  featureProductBindingListQuerySchema.safeParse(input);
 
-describe("featureProductBindingListRequestSchema", () => {
+describe("featureProductBindingListQuerySchema", () => {
   it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
-    const query = featureProductBindingListRequestSchema.parse({});
+    const query = featureProductBindingListQuerySchema.parse({});
     expect(query.page).toBeUndefined();
     expect(query.limit).toBeUndefined();
     expect(query.direction).toBeUndefined();
@@ -24,10 +24,10 @@ describe("featureProductBindingListRequestSchema", () => {
   // URL은 "값 없음"을 빈 문자열로도 표현한다(`?q=`) — 검색 해제와 같은 의미다.
   it("빈 검색어는 조건 없음으로 정규화한다", () => {
     expect(
-      featureProductBindingListRequestSchema.parse({ q: "" }).q,
+      featureProductBindingListQuerySchema.parse({ q: "" }).q,
     ).toBeUndefined();
     expect(
-      featureProductBindingListRequestSchema.parse({ q: "   " }).q,
+      featureProductBindingListQuerySchema.parse({ q: "   " }).q,
     ).toBeUndefined();
   });
 

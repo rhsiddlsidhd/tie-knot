@@ -3,7 +3,7 @@ import type { FeatureDocument } from "@/server/db/feature";
 import { FeatureModel } from "@/server/db/feature";
 import { ProductModel } from "@/server/db/product";
 import type { PremiumFeatureInput } from "@/domain/schemas/premium-feature";
-import type { AdminPremiumFeatureListRequest } from "@/domain/schemas/admin-premium-feature-list";
+import type { AdminPremiumFeatureListQuery } from "@/domain/schemas/admin-premium-feature-list";
 import type {
   AdminPremiumFeatureList,
   PremiumFeature,
@@ -69,7 +69,7 @@ const listAdminPremiumFeatures = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminPremiumFeatureListRequest): Promise<AdminPremiumFeatureList> => {
+}: AdminPremiumFeatureListQuery): Promise<AdminPremiumFeatureList> => {
   await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {

@@ -3,7 +3,7 @@ import { ADMIN_ORDER_SORT_KEYS, ORDER_STATUSES } from "@/domain/order";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { emptyToUndefined, offsetListQuerySchema } from "./offset-list";
 
-const adminOrderListRequestSchema = offsetListQuerySchema.extend({
+const adminOrderListQuerySchema = offsetListQuerySchema.extend({
   status: z.preprocess(emptyToUndefined, z.enum(ORDER_STATUSES).optional()),
   sort: z.preprocess(
     emptyToUndefined,
@@ -11,10 +11,10 @@ const adminOrderListRequestSchema = offsetListQuerySchema.extend({
   ),
 });
 
-type AdminOrderListRequest = z.infer<typeof adminOrderListRequestSchema>;
+type AdminOrderListQuery = z.infer<typeof adminOrderListQuerySchema>;
 
 const parseAdminOrderListQuery = (searchParams: Pick<URLSearchParams, "get">) =>
-  validateAndFlatten(adminOrderListRequestSchema, {
+  validateAndFlatten(adminOrderListQuerySchema, {
     page: searchParams.get("page"),
     limit: searchParams.get("limit"),
     q: searchParams.get("q"),
@@ -24,7 +24,7 @@ const parseAdminOrderListQuery = (searchParams: Pick<URLSearchParams, "get">) =>
   });
 
 export {
-  adminOrderListRequestSchema,
+  adminOrderListQuerySchema,
   parseAdminOrderListQuery,
-  type AdminOrderListRequest,
+  type AdminOrderListQuery,
 };

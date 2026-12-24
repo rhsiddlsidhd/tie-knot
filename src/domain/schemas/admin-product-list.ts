@@ -6,7 +6,7 @@ import {
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { emptyToUndefined, offsetListQuerySchema } from "./offset-list";
 
-const adminProductListRequestSchema = offsetListQuerySchema.extend({
+const adminProductListQuerySchema = offsetListQuerySchema.extend({
   status: z.preprocess(
     emptyToUndefined,
     z.enum(EDITABLE_PRODUCT_STATUSES).optional(),
@@ -17,12 +17,12 @@ const adminProductListRequestSchema = offsetListQuerySchema.extend({
   ),
 });
 
-type AdminProductListRequest = z.infer<typeof adminProductListRequestSchema>;
+type AdminProductListQuery = z.infer<typeof adminProductListQuerySchema>;
 
 const parseAdminProductListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
-  validateAndFlatten(adminProductListRequestSchema, {
+  validateAndFlatten(adminProductListQuerySchema, {
     page: searchParams.get("page"),
     limit: searchParams.get("limit"),
     q: searchParams.get("q"),
@@ -32,7 +32,7 @@ const parseAdminProductListQuery = (
   });
 
 export {
-  adminProductListRequestSchema,
+  adminProductListQuerySchema,
   parseAdminProductListQuery,
-  type AdminProductListRequest,
+  type AdminProductListQuery,
 };

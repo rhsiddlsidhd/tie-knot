@@ -3,7 +3,7 @@ import type { ApiRouteResponse } from "@/server/http/response";
 import { routeSuccess, routeError } from "@/server/http/response";
 import { searchProductsService } from "@/server/data/product";
 import type { ProductResponse } from "@/domain/schemas/product";
-import { productSearchRequestSchema } from "@/domain/schemas/product-search";
+import { productSearchQuerySchema } from "@/domain/schemas/product-search";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { AppError } from "@/domain/error";
 
@@ -13,7 +13,7 @@ const GET = async (
   try {
     const { searchParams } = new URL(request.url);
 
-    const parsed = validateAndFlatten(productSearchRequestSchema, {
+    const parsed = validateAndFlatten(productSearchQuerySchema, {
       q: searchParams.get("q") ?? undefined,
     });
 

@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
-  adminProductListRequestSchema,
+  adminProductListQuerySchema,
   parseAdminProductListQuery,
 } from "./admin-product-list";
 
 const parse = (input: Record<string, unknown>) =>
-  adminProductListRequestSchema.safeParse(input);
+  adminProductListQuerySchema.safeParse(input);
 
-describe("adminProductListRequestSchema", () => {
+describe("adminProductListQuerySchema", () => {
   it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
-    const query = adminProductListRequestSchema.parse({});
+    const query = adminProductListQuerySchema.parse({});
 
     expect(query.page).toBeUndefined();
     expect(query.limit).toBeUndefined();

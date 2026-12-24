@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
-  adminUserListRequestSchema,
+  adminUserListQuerySchema,
   parseAdminUserListQuery,
 } from "./admin-user-list";
 
 const parse = (input: Record<string, unknown>) =>
-  adminUserListRequestSchema.safeParse(input);
+  adminUserListQuerySchema.safeParse(input);
 
-describe("adminUserListRequestSchema", () => {
+describe("adminUserListQuerySchema", () => {
   it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
-    const query = adminUserListRequestSchema.parse({});
+    const query = adminUserListQuerySchema.parse({});
     expect(query.page).toBeUndefined();
     expect(query.limit).toBeUndefined();
     expect(query.direction).toBeUndefined();
@@ -22,8 +22,8 @@ describe("adminUserListRequestSchema", () => {
   });
 
   it("빈 검색어는 조건 없음으로 정규화한다", () => {
-    expect(adminUserListRequestSchema.parse({ q: "" }).q).toBeUndefined();
-    expect(adminUserListRequestSchema.parse({ q: "   " }).q).toBeUndefined();
+    expect(adminUserListQuerySchema.parse({ q: "" }).q).toBeUndefined();
+    expect(adminUserListQuerySchema.parse({ q: "   " }).q).toBeUndefined();
   });
 
   it("검색어가 100자를 넘으면 거부한다", () => {

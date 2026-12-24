@@ -6,7 +6,7 @@ import {
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { emptyToUndefined, offsetListQuerySchema } from "./offset-list";
 
-const adminPremiumFeatureListRequestSchema = offsetListQuerySchema.extend({
+const adminPremiumFeatureListQuerySchema = offsetListQuerySchema.extend({
   status: z.preprocess(
     emptyToUndefined,
     z.enum(PREMIUM_FEATURE_STATUSES).optional(),
@@ -17,14 +17,14 @@ const adminPremiumFeatureListRequestSchema = offsetListQuerySchema.extend({
   ),
 });
 
-type AdminPremiumFeatureListRequest = z.infer<
-  typeof adminPremiumFeatureListRequestSchema
+type AdminPremiumFeatureListQuery = z.infer<
+  typeof adminPremiumFeatureListQuerySchema
 >;
 
 const parseAdminPremiumFeatureListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
-  validateAndFlatten(adminPremiumFeatureListRequestSchema, {
+  validateAndFlatten(adminPremiumFeatureListQuerySchema, {
     page: searchParams.get("page"),
     limit: searchParams.get("limit"),
     q: searchParams.get("q"),
@@ -34,7 +34,7 @@ const parseAdminPremiumFeatureListQuery = (
   });
 
 export {
-  adminPremiumFeatureListRequestSchema,
+  adminPremiumFeatureListQuerySchema,
   parseAdminPremiumFeatureListQuery,
-  type AdminPremiumFeatureListRequest,
+  type AdminPremiumFeatureListQuery,
 };

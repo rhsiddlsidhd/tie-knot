@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  adminReviewListRequestSchema,
+  adminReviewListQuerySchema,
   parseAdminReviewListQuery,
 } from "./admin-review-list";
 
@@ -47,11 +47,11 @@ describe("parseAdminReviewListQuery", () => {
 });
 
 const parse = (input: Record<string, unknown>) =>
-  adminReviewListRequestSchema.safeParse(input);
+  adminReviewListQuerySchema.safeParse(input);
 
-describe("adminReviewListRequestSchema", () => {
+describe("adminReviewListQuerySchema", () => {
   it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
-    const query = adminReviewListRequestSchema.parse({});
+    const query = adminReviewListQuerySchema.parse({});
     expect(query.page).toBeUndefined();
     expect(query.limit).toBeUndefined();
     expect(query.direction).toBeUndefined();
@@ -64,8 +64,8 @@ describe("adminReviewListRequestSchema", () => {
   });
 
   it("빈 검색어는 조건 없음으로 정규화한다", () => {
-    expect(adminReviewListRequestSchema.parse({ q: "" }).q).toBeUndefined();
-    expect(adminReviewListRequestSchema.parse({ q: "   " }).q).toBeUndefined();
+    expect(adminReviewListQuerySchema.parse({ q: "" }).q).toBeUndefined();
+    expect(adminReviewListQuerySchema.parse({ q: "   " }).q).toBeUndefined();
   });
 
   it("검색어가 100자를 넘으면 거부한다", () => {
@@ -84,7 +84,7 @@ describe("adminReviewListRequestSchema", () => {
 
   it("더 이상 지원하지 않는 rating 필터를 전달하지 않는다", () => {
     expect(
-      adminReviewListRequestSchema.parse({ rating: "4" }),
+      adminReviewListQuerySchema.parse({ rating: "4" }),
     ).not.toHaveProperty("rating");
   });
 });

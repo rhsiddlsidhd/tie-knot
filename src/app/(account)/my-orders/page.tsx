@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import { definedFields } from "@/lib/defined-fields";
 import { verifySession } from "@/server/data/auth";
 import { getOrdersPageForUser } from "@/server/data/order";
-import { orderListRequestSchema } from "@/domain/schemas/order-list";
+import { orderListQuerySchema } from "@/domain/schemas/order-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
@@ -15,7 +15,7 @@ import { OrderList } from "./_components/OrderList";
 const resolveFilters = (
   searchParams: Record<string, string | string[] | undefined>,
 ) => {
-  const parsed = validateAndFlatten(orderListRequestSchema, {
+  const parsed = validateAndFlatten(orderListQuerySchema, {
     status:
       typeof searchParams.status === "string" ? searchParams.status : null,
     category:

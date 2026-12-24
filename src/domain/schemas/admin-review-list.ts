@@ -3,19 +3,19 @@ import { ADMIN_REVIEW_SORT_KEYS } from "@/domain/review";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { emptyToUndefined, offsetListQuerySchema } from "./offset-list";
 
-const adminReviewListRequestSchema = offsetListQuerySchema.extend({
+const adminReviewListQuerySchema = offsetListQuerySchema.extend({
   sort: z.preprocess(
     emptyToUndefined,
     z.enum(ADMIN_REVIEW_SORT_KEYS).optional(),
   ),
 });
 
-type AdminReviewListRequest = z.infer<typeof adminReviewListRequestSchema>;
+type AdminReviewListQuery = z.infer<typeof adminReviewListQuerySchema>;
 
 const parseAdminReviewListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
-  validateAndFlatten(adminReviewListRequestSchema, {
+  validateAndFlatten(adminReviewListQuerySchema, {
     page: searchParams.get("page"),
     limit: searchParams.get("limit"),
     q: searchParams.get("q"),
@@ -24,7 +24,7 @@ const parseAdminReviewListQuery = (
   });
 
 export {
-  adminReviewListRequestSchema,
+  adminReviewListQuerySchema,
   parseAdminReviewListQuery,
-  type AdminReviewListRequest,
+  type AdminReviewListQuery,
 };

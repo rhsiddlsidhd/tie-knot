@@ -81,7 +81,7 @@ describe("GET /api/products", () => {
     ]);
   });
 
-  it("PRODUCT_CATEGORIES에 없는 category 값이면 400 VALIDATION 에러를 반환한다 (orderListRequestSchema와 동일한 enum 검증 방침)", async () => {
+  it("PRODUCT_CATEGORIES에 없는 category 값이면 400 VALIDATION 에러를 반환한다 (orderListQuerySchema와 동일한 enum 검증 방침)", async () => {
     await createProductService(buildProductInput({ title: "상품1" }));
 
     const res = await GET(buildRequest("?category=nonexistent"));

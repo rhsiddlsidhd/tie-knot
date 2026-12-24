@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  adminPremiumFeatureListRequestSchema,
+  adminPremiumFeatureListQuerySchema,
   parseAdminPremiumFeatureListQuery,
 } from "./admin-premium-feature-list";
 
 const parse = (input: Record<string, unknown>) =>
-  adminPremiumFeatureListRequestSchema.safeParse(input);
+  adminPremiumFeatureListQuerySchema.safeParse(input);
 
-describe("adminPremiumFeatureListRequestSchema", () => {
+describe("adminPremiumFeatureListQuerySchema", () => {
   it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
-    const query = adminPremiumFeatureListRequestSchema.parse({});
+    const query = adminPremiumFeatureListQuerySchema.parse({});
     expect(query.page).toBeUndefined();
     expect(query.limit).toBeUndefined();
     expect(query.direction).toBeUndefined();

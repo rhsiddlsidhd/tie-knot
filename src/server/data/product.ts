@@ -11,7 +11,7 @@ import type {
 } from "@/domain/product";
 import type { FeatureProductBindingPage } from "@/domain/premium-feature";
 import { FEATURE_PRODUCT_BINDING_SORT_KEYS } from "@/domain/premium-feature";
-import type { FeatureProductBindingListRequest } from "@/domain/schemas/feature-product-binding-list";
+import type { FeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
 import { FeatureModel } from "@/server/db/feature";
 import {
   ProductModel,
@@ -40,8 +40,8 @@ import type {
   ProductCategory,
   SubCategory,
 } from "@/domain/product-category";
-import type { AdminProductListRequest } from "@/domain/schemas/admin-product-list";
-import type { AdminTrashProductListRequest } from "@/domain/schemas/admin-trash-product-list";
+import type { AdminProductListQuery } from "@/domain/schemas/admin-product-list";
+import type { AdminTrashProductListQuery } from "@/domain/schemas/admin-trash-product-list";
 import type { MobileInvitationTheme } from "@/domain/theme";
 import {
   ADMIN_PRODUCT_SORT_KEYS,
@@ -351,7 +351,7 @@ const listAdminProducts = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminProductListRequest): Promise<AdminProductList> => {
+}: AdminProductListQuery): Promise<AdminProductList> => {
   await requireAdmin();
 
   if (!ADMIN_PRODUCT_SORT_KEYS.includes(sort)) {
@@ -371,7 +371,7 @@ const listAdminTrashProducts = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "deletedAt",
   direction = "desc",
-}: AdminTrashProductListRequest): Promise<AdminProductList> => {
+}: AdminTrashProductListQuery): Promise<AdminProductList> => {
   await requireAdmin();
 
   if (!ADMIN_TRASH_PRODUCT_SORT_KEYS.includes(sort)) {
@@ -417,7 +417,7 @@ const listAdminFeatureProductBindings = async (
     limit = DEFAULT_PAGE_SIZE,
     sort = "createdAt",
     direction = "desc",
-  }: FeatureProductBindingListRequest,
+  }: FeatureProductBindingListQuery,
 ): Promise<FeatureProductBindingPage> => {
   await requireAdmin();
 

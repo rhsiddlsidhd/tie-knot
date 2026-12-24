@@ -15,7 +15,7 @@ import {
 import { escapeRegExp } from "@/lib/escape-reg-exp";
 import { maskName } from "@/lib/mask-name";
 import { AppError } from "@/domain/error";
-import type { AdminReviewListRequest } from "@/domain/schemas/admin-review-list";
+import type { AdminReviewListQuery } from "@/domain/schemas/admin-review-list";
 import type {
   AdminReviewList,
   ReviewJson,
@@ -444,7 +444,7 @@ const listAdminReviews = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminReviewListRequest): Promise<AdminReviewList> => {
+}: AdminReviewListQuery): Promise<AdminReviewList> => {
   await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {

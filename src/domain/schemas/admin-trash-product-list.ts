@@ -3,21 +3,21 @@ import { ADMIN_TRASH_PRODUCT_SORT_KEYS } from "@/domain/product";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { emptyToUndefined, offsetListQuerySchema } from "./offset-list";
 
-const adminTrashProductListRequestSchema = offsetListQuerySchema.extend({
+const adminTrashProductListQuerySchema = offsetListQuerySchema.extend({
   sort: z.preprocess(
     emptyToUndefined,
     z.enum(ADMIN_TRASH_PRODUCT_SORT_KEYS).optional(),
   ),
 });
 
-type AdminTrashProductListRequest = z.infer<
-  typeof adminTrashProductListRequestSchema
+type AdminTrashProductListQuery = z.infer<
+  typeof adminTrashProductListQuerySchema
 >;
 
 const parseAdminTrashProductListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
-  validateAndFlatten(adminTrashProductListRequestSchema, {
+  validateAndFlatten(adminTrashProductListQuerySchema, {
     page: searchParams.get("page"),
     limit: searchParams.get("limit"),
     q: searchParams.get("q"),
@@ -26,7 +26,7 @@ const parseAdminTrashProductListQuery = (
   });
 
 export {
-  adminTrashProductListRequestSchema,
+  adminTrashProductListQuerySchema,
   parseAdminTrashProductListQuery,
-  type AdminTrashProductListRequest,
+  type AdminTrashProductListQuery,
 };
