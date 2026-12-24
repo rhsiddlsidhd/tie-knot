@@ -1,4 +1,4 @@
-import type { OffsetPage } from "./offset";
+import type { OffsetList } from "./offset";
 import type { ProductStatus } from "./product";
 
 /**
@@ -34,7 +34,7 @@ const ADMIN_PREMIUM_FEATURE_SORT_KEYS = [
 ] as const;
 type AdminPremiumFeatureSortKey =
   (typeof ADMIN_PREMIUM_FEATURE_SORT_KEYS)[number];
-type AdminPremiumFeatureListPage = OffsetPage<PremiumFeature>;
+type AdminPremiumFeatureList = OffsetList<PremiumFeature>;
 
 // 프리미엄 기능의 등록 가능 여부 — isActive를 목록 필터의 단일값으로 노출한다.
 const PREMIUM_FEATURE_STATUSES = ["active", "inactive"] as const;
@@ -68,7 +68,7 @@ const FEATURE_PRODUCT_BINDING_SORT_KEYS = [
 ] as const;
 type FeatureProductBindingSortKey =
   (typeof FEATURE_PRODUCT_BINDING_SORT_KEYS)[number];
-type FeatureProductBindingPage = OffsetPage<FeatureProductBinding>;
+type FeatureProductBindingPage = OffsetList<FeatureProductBinding>;
 
 // 기능-상품 연결 목록의 연결 여부 필터 — attached(파생 필드)를 단일값으로 노출한다.
 const FEATURE_PRODUCT_BINDING_STATUS_FILTERS = [
@@ -96,7 +96,7 @@ export {
   type FeatureProductBindingSortKey,
   type ImplementedPremiumFeatureCode,
   type PremiumFeature,
-  type AdminPremiumFeatureListPage,
+  type AdminPremiumFeatureList,
   type AdminPremiumFeatureSortKey,
   type PremiumFeatureStatus,
 };

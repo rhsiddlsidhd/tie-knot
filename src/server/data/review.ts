@@ -17,7 +17,7 @@ import { maskName } from "@/lib/mask-name";
 import { AppError } from "@/domain/error";
 import type { AdminReviewListRequest } from "@/domain/schemas/admin-review-list";
 import type {
-  AdminReviewListPage,
+  AdminReviewList,
   ReviewJson,
   ReviewListPage,
   ReviewSortType,
@@ -444,7 +444,7 @@ const listAdminReviews = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminReviewListRequest): Promise<AdminReviewListPage> => {
+}: AdminReviewListRequest): Promise<AdminReviewList> => {
   await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {

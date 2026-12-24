@@ -16,7 +16,7 @@ import type {
   AdminModalType,
 } from "@/client/stores/slices/create-admin-modal-slice";
 import { useAdminModalStore } from "@/client/stores/useAdminModalStore";
-import type { OffsetPage } from "@/domain/offset";
+import type { OffsetList } from "@/domain/offset";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import { SEARCH_TERM_MAX_LENGTH } from "@/domain/search";
 import {
@@ -83,7 +83,7 @@ type AdminDataTableProps<T, S extends string> = Omit<
   "list" | "filterGroup" | "actions"
 > & {
   endpoint: string;
-  initialPage?: OffsetPage<T>;
+  initialPage?: OffsetList<T>;
   /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
   filters?: readonly DataTableFilter[];
   actions?: AdminDataTableActionsConfig<T>;

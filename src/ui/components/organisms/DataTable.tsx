@@ -4,7 +4,7 @@ import { useOptimistic, useTransition, type ComponentProps } from "react";
 import { toast } from "sonner";
 
 import type { ApiResponse } from "@/domain/error";
-import type { OffsetPage } from "@/domain/offset";
+import type { OffsetList } from "@/domain/offset";
 import type { SortState } from "@/lib/sort-cycle";
 import { AppImage } from "@/ui/components/atoms/AppImage";
 import {
@@ -91,7 +91,7 @@ interface DataTableColumn<S extends string, T> {
 // 조회·URL 상태는 호출부가 연결한다 — 표는 값과 동작만 받는다.
 // 첫 로딩과 오류는 호출부의 Suspense·Error Boundary가 맡는다.
 interface DataTableList<T, S extends string> {
-  data: OffsetPage<T>;
+  data: OffsetList<T>;
   query: {
     page: number;
     q: string;

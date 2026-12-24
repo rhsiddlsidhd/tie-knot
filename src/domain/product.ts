@@ -1,7 +1,7 @@
 import type { MobileInvitationTheme } from "./theme";
 import type { ProductCategory, SubCategory } from "./product-category";
 import type { CursorPage } from "./cursor";
-import type { OffsetPage } from "./offset";
+import type { OffsetList } from "./offset";
 
 // 0. Home 인기 상품 섹션(좋아요순 Top N) 관련 상수 — service 기본값과 UI 노출 게이트가 같은 값을 본다.
 const POPULAR_PRODUCTS_LIMIT = 8;
@@ -128,7 +128,7 @@ interface AdminProductListItem {
   deletedAt: string | null;
 }
 
-type AdminProductListPage = OffsetPage<AdminProductListItem>;
+type AdminProductList = OffsetList<AdminProductListItem>;
 
 type PublicProductListPage = CursorPage<ProductJson>;
 
@@ -193,7 +193,7 @@ export {
   type EditableProductStatus,
   type ProductJson,
   type Product,
-  type AdminProductListPage,
+  type AdminProductList,
   type AdminProductSortKey,
   type AdminTrashProductSortKey,
   type AdminProductListItem,

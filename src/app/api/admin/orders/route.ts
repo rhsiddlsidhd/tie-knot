@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
-import type { AdminOrderListPage } from "@/domain/order";
+import type { AdminOrderList } from "@/domain/order";
 import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
 import { parseAdminOrderListQuery } from "@/domain/schemas/admin-order-list";
@@ -9,7 +9,7 @@ import { listAdminOrders } from "@/server/data/order";
 
 const GET = async (
   request: NextRequest,
-): Promise<ApiRouteResponse<AdminOrderListPage>> => {
+): Promise<ApiRouteResponse<AdminOrderList>> => {
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);

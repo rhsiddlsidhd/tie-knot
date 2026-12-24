@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { SWRConfig, type SWRConfigValue } from "swr";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { OffsetPage } from "@/domain/offset";
+import type { OffsetList } from "@/domain/offset";
 
 // Next.js는 history.pushState/replaceState를 패치해 useSearchParams를 갱신한다.
 // URL 상태를 구독하는 fake로 재현하되, 갱신을 transition으로 감쌀지는 훅이 정하게 둔다.
@@ -53,7 +53,7 @@ const replaceStateSpy = vi
   .spyOn(window.history, "replaceState")
   .mockImplementation((_data, _unused, url) => applyUrl(String(url)));
 
-const buildPage = (overrides: Partial<OffsetPage<Row>> = {}) => ({
+const buildPage = (overrides: Partial<OffsetList<Row>> = {}) => ({
   items: [{ id: "review-1" }],
   total: 1,
   page: 1,
@@ -69,7 +69,7 @@ const renderList = ({
   cacheData,
   provider = () => new Map(),
 }: {
-  cacheData?: Record<string, OffsetPage<Row>>;
+  cacheData?: Record<string, OffsetList<Row>>;
   provider?: SWRConfigValue["provider"];
 } = {}) => {
   const value: SWRConfigValue = {
@@ -168,9 +168,9 @@ describe("useOffsetTableList", () => {
   });
 
   it("페이지를 바꾸면 새 응답 전까지 이전 행과 갱신 중 상태를 유지한다", async () => {
-    let resolveNext!: (page: OffsetPage<Row>) => void;
+    let resolveNext!: (page: OffsetList<Row>) => void;
     fetcherMock.mockReturnValue(
-      new Promise<OffsetPage<Row>>((resolve) => (resolveNext = resolve)),
+      new Promise<OffsetList<Row>>((resolve) => (resolveNext = resolve)),
     );
     const { result } = renderList({
       cacheData: {

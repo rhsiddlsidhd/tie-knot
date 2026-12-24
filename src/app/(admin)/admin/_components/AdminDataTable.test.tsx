@@ -11,7 +11,7 @@ import { SWRConfig, type SWRConfigValue } from "swr";
 import type * as SwrModule from "swr";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { OffsetPage } from "@/domain/offset";
+import type { OffsetList } from "@/domain/offset";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import { createAppStore } from "@/client/stores/create-app-store";
 import { StoreProvider } from "@/client/stores/StoreProvider";
@@ -70,7 +70,7 @@ const replaceStateSpy = vi
   .spyOn(window.history, "replaceState")
   .mockImplementation((_data, _unused, url) => applyUrl(String(url)));
 
-const buildPage = (overrides: Partial<OffsetPage<Row>> = {}) => ({
+const buildPage = (overrides: Partial<OffsetList<Row>> = {}) => ({
   items: [{ id: "row-1", name: "청첩장" }],
   total: 25,
   page: 1,
@@ -91,10 +91,10 @@ const filters = [
 ];
 
 const renderTable = (
-  cacheData?: Record<string, OffsetPage<Row>>,
+  cacheData?: Record<string, OffsetList<Row>>,
   props: {
     endpoint?: string;
-    initialPage?: OffsetPage<Row>;
+    initialPage?: OffsetList<Row>;
     filters?: typeof filters;
     emptyMessage?: string;
   } = {},

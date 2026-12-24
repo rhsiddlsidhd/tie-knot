@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
-import type { AdminPremiumFeatureListPage } from "@/domain/premium-feature";
+import type { AdminPremiumFeatureList } from "@/domain/premium-feature";
 vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/server/data/premium-feature", () => ({
   listAdminPremiumFeatures: vi.fn(),
@@ -14,7 +14,7 @@ import { GET } from "./route";
 
 const request = (query = "") =>
   new NextRequest(`http://localhost/api/admin/premium-features${query}`);
-const emptyPage: AdminPremiumFeatureListPage = {
+const emptyPage: AdminPremiumFeatureList = {
   items: [],
   total: 0,
   page: 1,

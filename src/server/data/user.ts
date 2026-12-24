@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type mongoose from "mongoose";
 import type { Types } from "mongoose";
-import type { AdminUserListPage, UserRole } from "@/domain/user";
+import type { AdminUserList, UserRole } from "@/domain/user";
 import type { AdminUserListRequest } from "@/domain/schemas/admin-user-list";
 import { AppError } from "@/domain/error";
 import { DEFAULT_PAGE_SIZE, isValidPageLimit } from "@/domain/cursor";
@@ -211,7 +211,7 @@ const listAdminUsers = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminUserListRequest): Promise<AdminUserListPage> => {
+}: AdminUserListRequest): Promise<AdminUserList> => {
   await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {

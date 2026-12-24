@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
-import type { AdminProductListPage } from "@/domain/product";
+import type { AdminProductList } from "@/domain/product";
 
 vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/server/data/product", () => ({
@@ -16,7 +16,7 @@ import { GET } from "./route";
 const buildRequest = (query = "") =>
   new NextRequest(`http://localhost/api/admin/products${query}`);
 
-const emptyPage: AdminProductListPage = {
+const emptyPage: AdminProductList = {
   items: [],
   total: 0,
   page: 1,

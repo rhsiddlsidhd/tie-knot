@@ -17,7 +17,7 @@ import { SWRConfig, type Cache } from "swr";
 import { describe, expect, it, vi } from "vitest";
 
 import { mswServer } from "@test/support/fake-servers/msw-server";
-import type { OffsetPage } from "@/domain/offset";
+import type { OffsetList } from "@/domain/offset";
 import { useOffsetTableList } from "./useOffsetTableList";
 
 const SearchParamsContext = createContext(new URLSearchParams());
@@ -31,7 +31,7 @@ interface Row {
   id: string;
 }
 
-const buildPage = (page: number, id: string): OffsetPage<Row> => ({
+const buildPage = (page: number, id: string): OffsetList<Row> => ({
   items: [{ id }],
   page,
   limit: 1,
@@ -40,7 +40,7 @@ const buildPage = (page: number, id: string): OffsetPage<Row> => ({
 });
 
 const recordRequests = (
-  respond: (url: URL) => OffsetPage<Row> | Promise<OffsetPage<Row>>,
+  respond: (url: URL) => OffsetList<Row> | Promise<OffsetList<Row>>,
 ) => {
   const requests: string[] = [];
   mswServer.use(
@@ -115,7 +115,7 @@ const renderList = (
 
 describe("useOffsetTableList와 SWRConfig fallback", () => {
   it("3페이지로 진입하면 기본 행 대신 로딩을 표시하고 3페이지만 한 번 조회한다", async () => {
-    const thirdPage = Promise.withResolvers<OffsetPage<Row>>();
+    const thirdPage = Promise.withResolvers<OffsetList<Row>>();
     const requests = recordRequests(() => thirdPage.promise);
 
     await act(async () => {
@@ -133,7 +133,7 @@ describe("useOffsetTableList와 SWRConfig fallback", () => {
 
   it("첫 렌더에 캐시 데이터가 비어 있어도 로딩 표시 없이 fallback 행을 보여준다", async () => {
     const cache: Cache = new Map();
-    const response = Promise.withResolvers<OffsetPage<Row>>();
+    const response = Promise.withResolvers<OffsetList<Row>>();
     recordRequests(() => response.promise);
 
     renderList("initial", () => cache);
@@ -160,7 +160,7 @@ describe("useOffsetTableList와 SWRConfig fallback", () => {
   });
 
   it("2페이지 응답 전에는 전환 중인 1페이지를 유지하고 응답 후 2페이지로 바뀐다", async () => {
-    const secondPage = Promise.withResolvers<OffsetPage<Row>>();
+    const secondPage = Promise.withResolvers<OffsetList<Row>>();
     const requests = recordRequests((url) =>
       url.searchParams.get("page") === "2"
         ? secondPage.promise

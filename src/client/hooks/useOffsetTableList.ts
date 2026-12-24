@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 
 import type { ErrorPayload } from "@/domain/error";
-import type { OffsetPage } from "@/domain/offset";
+import type { OffsetList } from "@/domain/offset";
 import {
   parseOffsetListQuery,
   type OffsetListParamSpec,
@@ -50,7 +50,7 @@ const useOffsetTableList = <
   // 첫 데이터는 서버가 넘긴 cacheData로 받고, key 변경은 transition으로 이전 행을 유지한다.
   const [isPending, startTransition] = useTransition();
   const { data, mutate } = useSWR<
-    OffsetPage<T>,
+    OffsetList<T>,
     ErrorPayload,
     string,
     { suspense: true }

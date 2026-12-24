@@ -1,4 +1,4 @@
-import type { OffsetPage } from "./offset";
+import type { OffsetList } from "./offset";
 
 const USER_ROLES = ["USER", "ADMIN"] as const;
 type UserRole = (typeof USER_ROLES)[number];
@@ -27,7 +27,7 @@ interface AdminUserListItem {
 
 const ADMIN_USER_SORT_KEYS = ["createdAt", "name"] as const;
 type AdminUserSortKey = (typeof ADMIN_USER_SORT_KEYS)[number];
-type AdminUserListPage = OffsetPage<AdminUserListItem>;
+type AdminUserList = OffsetList<AdminUserListItem>;
 
 export {
   USER_ROLES,
@@ -38,6 +38,6 @@ export {
   type UserRole,
   type UserStatus,
   type AdminUserListItem,
-  type AdminUserListPage,
+  type AdminUserList,
   type AdminUserSortKey,
 };

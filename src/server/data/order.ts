@@ -19,7 +19,7 @@ import {
 import { generateUid } from "@/domain/id";
 import { dbConnect } from "@/server/db/connect";
 import type {
-  AdminOrderListPage,
+  AdminOrderList,
   OrderDetail,
   OrderListItem,
   OrderListPage,
@@ -477,7 +477,7 @@ const listAdminOrders = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminOrderListRequest): Promise<AdminOrderListPage> => {
+}: AdminOrderListRequest): Promise<AdminOrderList> => {
   await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {

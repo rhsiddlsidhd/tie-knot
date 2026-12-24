@@ -1,4 +1,4 @@
-interface OffsetPage<T> {
+interface OffsetList<T> {
   items: T[];
   total: number;
   page: number;
@@ -6,4 +6,4 @@ interface OffsetPage<T> {
   totalPages: number;
 }
 
-export type { OffsetPage };
+export type { OffsetList };

@@ -6,7 +6,7 @@ import type {
   AdminProductListItem,
   ProductJson,
   ProductStatus,
-  AdminProductListPage,
+  AdminProductList,
   PublicProductListPage,
 } from "@/domain/product";
 import type { FeatureProductBindingPage } from "@/domain/premium-feature";
@@ -286,7 +286,7 @@ interface AdminProductPageQuery {
 const listAdminProductPage = async (
   filter: Record<string, unknown>,
   { q, page, limit, sort, direction }: AdminProductPageQuery,
-): Promise<AdminProductListPage> => {
+): Promise<AdminProductList> => {
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
   }
@@ -351,7 +351,7 @@ const listAdminProducts = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminProductListRequest): Promise<AdminProductListPage> => {
+}: AdminProductListRequest): Promise<AdminProductList> => {
   await requireAdmin();
 
   if (!ADMIN_PRODUCT_SORT_KEYS.includes(sort)) {
@@ -371,7 +371,7 @@ const listAdminTrashProducts = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "deletedAt",
   direction = "desc",
-}: AdminTrashProductListRequest): Promise<AdminProductListPage> => {
+}: AdminTrashProductListRequest): Promise<AdminProductList> => {
   await requireAdmin();
 
   if (!ADMIN_TRASH_PRODUCT_SORT_KEYS.includes(sort)) {

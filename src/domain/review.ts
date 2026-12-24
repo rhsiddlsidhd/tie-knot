@@ -1,5 +1,5 @@
 import type { CursorPage } from "./cursor";
-import type { OffsetPage } from "./offset";
+import type { OffsetList } from "./offset";
 import { DEFAULT_PAGE_SIZE } from "./cursor";
 
 const REVIEW_RATING_MIN = 1;
@@ -46,7 +46,7 @@ interface AdminReviewListItem {
 
 const ADMIN_REVIEW_SORT_KEYS = ["createdAt", "rating"] as const;
 type AdminReviewSortKey = (typeof ADMIN_REVIEW_SORT_KEYS)[number];
-type AdminReviewListPage = OffsetPage<AdminReviewListItem>;
+type AdminReviewList = OffsetList<AdminReviewListItem>;
 
 export {
   REVIEW_RATING_MIN,
@@ -59,6 +59,6 @@ export {
   type ReviewJson,
   type ReviewListPage,
   type AdminReviewListItem,
-  type AdminReviewListPage,
+  type AdminReviewList,
   type AdminReviewSortKey,
 };

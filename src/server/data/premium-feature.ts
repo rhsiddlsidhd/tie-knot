@@ -5,7 +5,7 @@ import { ProductModel } from "@/server/db/product";
 import type { PremiumFeatureInput } from "@/domain/schemas/premium-feature";
 import type { AdminPremiumFeatureListRequest } from "@/domain/schemas/admin-premium-feature-list";
 import type {
-  AdminPremiumFeatureListPage,
+  AdminPremiumFeatureList,
   PremiumFeature,
 } from "@/domain/premium-feature";
 import { ADMIN_PREMIUM_FEATURE_SORT_KEYS } from "@/domain/premium-feature";
@@ -69,7 +69,7 @@ const listAdminPremiumFeatures = async ({
   limit = DEFAULT_PAGE_SIZE,
   sort = "createdAt",
   direction = "desc",
-}: AdminPremiumFeatureListRequest): Promise<AdminPremiumFeatureListPage> => {
+}: AdminPremiumFeatureListRequest): Promise<AdminPremiumFeatureList> => {
   await requireAdmin();
 
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
