@@ -315,7 +315,7 @@ describe("관리자 상품 목록 페이지", () => {
   it("휴지통으로 이동을 누르면 상품명을 보여주는 확인 창을 열고, 확인하면 행 식별자로 이동시킨다", async () => {
     deleteProductActionMock.mockResolvedValue({
       success: true,
-      data: { message: "상품이 성공적으로 삭제되었습니다." },
+      data: { message: "상품을 휴지통으로 옮겼습니다." },
     });
     const user = userEvent.setup();
     await renderPage();
@@ -326,7 +326,7 @@ describe("관리자 상품 목록 페이지", () => {
     expect(within(dialog).getByText("상품을 휴지통으로 이동")).toBeVisible();
     expect(
       within(dialog).getByText(
-        "휴지통으로 옮긴 상품은 판매 목록에서 사라지며 휴지통에서 복구할 수 있습니다.",
+        "휴지통으로 옮긴 상품은 판매 목록에서 사라지며 휴지통에서 복구할 수 있습니다. 복구하면 판매중 상태가 됩니다.",
       ),
     ).toBeVisible();
     expect(within(dialog).getByText("봄맞이 청첩장")).toBeVisible();

@@ -27,7 +27,10 @@ describe("deleteProductAction", () => {
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.admin.products.root);
     expect(revalidatePath).toHaveBeenCalledWith("/admin/deleted-products");
-    expect(result.success).toBe(true);
+    expect(result).toEqual({
+      success: true,
+      data: { message: "상품을 휴지통으로 옮겼습니다." },
+    });
   });
 
   it("서비스가 실패하면 재검증하지 않고 원본 메시지를 숨긴 에러를 반환한다", async () => {

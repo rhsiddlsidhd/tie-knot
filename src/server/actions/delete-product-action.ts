@@ -24,7 +24,7 @@ const deleteProductAction = async (
 
     return {
       success: true,
-      data: { message: "상품이 성공적으로 삭제되었습니다." },
+      data: { message: "상품을 휴지통으로 옮겼습니다." },
     };
   } catch (e) {
     return actionError(e);
