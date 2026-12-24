@@ -78,11 +78,17 @@ type AdminDataTableProps<T extends { id: string }, S extends string> = Omit<
   "list" | "filterGroup" | "actions"
 > & {
   endpoint: string;
-  initialPage?: OffsetList<T>;
+  /** 조건 없는 첫 목록. 조건이 있는 URL은 브라우저가 조회한다. */
+  initialList: OffsetList<T>;
   /** 선택지에 "전체"를 넣지 않는다 — 필터 UI가 붙이고 고르면 URL에서 지운다. */
   filters?: readonly DataTableFilter[];
   actions?: AdminDataTableActionsConfig<T>;
 };
+
+type AdminDataTableContentProps<
+  T extends { id: string },
+  S extends string,
+> = Omit<AdminDataTableProps<T, S>, "initialList">;
 
 type OpenRowModal<T> = (
   command: AdminDataTableModalCommand<T>,
@@ -213,7 +219,7 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
   actions,
   search,
   ...props
-}: AdminDataTableProps<T, S>) => {
+}: AdminDataTableContentProps<T, S>) => {
   const list = useOffsetTableList<T, S, OffsetListParamSpec>({
     endpoint,
     sortKeys: getSortKeys(columns),
@@ -249,7 +255,7 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
 // 어드민 목록 표에 URL 상태와 SWR 조회를 연결한다.
 // 첫 로딩은 Suspense, 조회 오류는 Error Boundary가 맡는다.
 const AdminDataTable = <T extends { id: string }, S extends string>({
-  initialPage,
+  initialList,
   ...props
 }: AdminDataTableProps<T, S>) => {
   const { endpoint, columns, filters, actions } = props;
@@ -280,14 +286,13 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
       </Suspense>
     </ListErrorBoundary>
   );
-  if (initialPage === undefined) return table;
 
   const defaultKey = buildOffsetListKey(
     endpoint,
     parseOffsetListQuery(new URLSearchParams(), queryOptions),
   );
   return (
-    <SWRConfig value={{ fallback: { [defaultKey]: initialPage } }}>
+    <SWRConfig value={{ fallback: { [defaultKey]: initialList } }}>
       {table}
     </SWRConfig>
   );

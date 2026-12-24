@@ -36,9 +36,8 @@ const Page = async () => {
       />
       <AdminDataTable<AdminOrderListItem, AdminOrderSortKey>
         endpoint={ADMIN_ORDERS_ENDPOINT}
-        initialPage={orderList}
+        initialList={orderList}
         columns={ORDER_TABLE_COLUMNS}
-        emptyMessage="주문이 없습니다"
         filters={filters}
         search={{
           label: "주문번호 완전 일치 검색",

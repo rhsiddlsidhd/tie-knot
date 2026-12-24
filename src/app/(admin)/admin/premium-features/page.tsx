@@ -46,9 +46,8 @@ const Page = async () => {
       />
       <AdminDataTable<PremiumFeature, AdminPremiumFeatureSortKey>
         endpoint={ADMIN_PREMIUM_FEATURES_ENDPOINT}
-        initialPage={premiumFeatureList}
+        initialList={premiumFeatureList}
         columns={PREMIUM_FEATURE_TABLE_COLUMNS}
-        emptyMessage="등록된 프리미엄 기능이 없습니다"
         filters={filters}
         actions={{
           commands: [

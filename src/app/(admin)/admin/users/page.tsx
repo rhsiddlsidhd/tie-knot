@@ -43,9 +43,8 @@ const Page = async () => {
       <AdminPageHeader title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.users]} />
       <AdminDataTable<AdminUserListItem, AdminUserSortKey>
         endpoint={ADMIN_USERS_ENDPOINT}
-        initialPage={userList}
+        initialList={userList}
         columns={USER_TABLE_COLUMNS}
-        emptyMessage="가입한 회원이 없습니다"
         filters={filters}
         search={{
           label: "이름 또는 이메일 검색",

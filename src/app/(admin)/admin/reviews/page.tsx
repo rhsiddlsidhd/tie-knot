@@ -19,9 +19,8 @@ const ReviewsPage = async () => {
       <AdminPageHeader title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.reviews]} />
       <AdminDataTable<AdminReviewListItem, AdminReviewSortKey>
         endpoint={ADMIN_REVIEWS_ENDPOINT}
-        initialPage={reviewList}
+        initialList={reviewList}
         columns={REVIEW_TABLE_COLUMNS}
-        emptyMessage="작성된 리뷰가 없습니다"
         actions={{
           commands: [
             {

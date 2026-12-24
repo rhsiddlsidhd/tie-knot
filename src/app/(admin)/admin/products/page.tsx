@@ -46,9 +46,8 @@ const ProductsPage = async () => {
       />
       <AdminDataTable<AdminProductListItem, AdminProductSortKey>
         endpoint={ADMIN_PRODUCTS_ENDPOINT}
-        initialPage={productList}
+        initialList={productList}
         columns={PRODUCT_TABLE_COLUMNS}
-        emptyMessage="등록된 상품이 없습니다"
         filters={filters}
         actions={{
           commands: [

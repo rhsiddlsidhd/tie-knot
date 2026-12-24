@@ -214,7 +214,7 @@ describe("관리자 리뷰 목록 페이지", () => {
   });
 
   it.each([
-    { q: "", message: "작성된 리뷰가 없습니다" },
+    { q: "", message: "항목이 없습니다" },
     { q: "없는 리뷰", message: "조건에 맞는 항목이 없습니다" },
   ])("빈 목록의 안내를 표시한다 (검색어: $q)", async ({ q, message }) => {
     useOffsetTableListMock.mockReturnValue({

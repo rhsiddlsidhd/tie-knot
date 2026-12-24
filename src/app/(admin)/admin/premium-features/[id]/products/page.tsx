@@ -81,9 +81,8 @@ const FeatureProductsPage = async ({
       />
       <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
         endpoint={endpoint}
-        initialPage={featureProductBindingList}
+        initialList={featureProductBindingList}
         columns={columns}
-        emptyMessage="연결할 수 있는 프리미엄 상품이 없습니다"
         filters={filters}
         search={{
           label: "상품명 검색",

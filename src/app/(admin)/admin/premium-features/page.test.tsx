@@ -251,7 +251,7 @@ describe("관리자 프리미엄 기능 목록 페이지", () => {
   });
 
   it.each([
-    { isFiltered: false, message: "등록된 프리미엄 기능이 없습니다" },
+    { isFiltered: false, message: "항목이 없습니다" },
     { isFiltered: true, message: "조건에 맞는 항목이 없습니다" },
   ])("빈 목록 안내를 표시한다 (조건: $isFiltered)", async (testCase) => {
     useOffsetTableListMock.mockReturnValue({

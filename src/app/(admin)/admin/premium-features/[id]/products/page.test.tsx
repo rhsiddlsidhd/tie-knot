@@ -245,7 +245,7 @@ describe("기능별 연결 상품 페이지", () => {
   });
 
   it.each([
-    { isFiltered: false, message: "연결할 수 있는 프리미엄 상품이 없습니다" },
+    { isFiltered: false, message: "항목이 없습니다" },
     { isFiltered: true, message: "조건에 맞는 항목이 없습니다" },
   ])("빈 목록 안내를 표시한다 (조건: $isFiltered)", async (testCase) => {
     useOffsetTableListMock.mockReturnValue({

@@ -111,11 +111,10 @@ interface DataTableProps<T extends { id: string }, S extends string> {
   search: Omit<SearchInputBarProps, "query" | "onSearch">;
   filterGroup?: DataTableFilterGroupProps;
   actions?: DataTableActionsConfig<T>;
-  emptyMessage?: string;
 }
 
 const FILTERED_EMPTY_MESSAGE = "조건에 맞는 항목이 없습니다";
-const DEFAULT_EMPTY_MESSAGE = "항목이 없습니다";
+const EMPTY_MESSAGE = "항목이 없습니다";
 const INLINE_CHANGE_ERROR_MESSAGE =
   "작업을 완료하지 못했습니다. 다시 시도해주세요.";
 
@@ -330,7 +329,6 @@ const DataTable = <T extends { id: string }, S extends string>({
   search,
   filterGroup,
   actions,
-  emptyMessage = DEFAULT_EMPTY_MESSAGE,
 }: DataTableProps<T, S>) => {
   const searchProps: SearchInputBarProps = {
     ...search,
@@ -378,7 +376,7 @@ const DataTable = <T extends { id: string }, S extends string>({
               <TableCell colSpan={columnCount}>
                 <Empty>
                   <EmptyDescription>
-                    {query.isFiltered ? FILTERED_EMPTY_MESSAGE : emptyMessage}
+                    {query.isFiltered ? FILTERED_EMPTY_MESSAGE : EMPTY_MESSAGE}
                   </EmptyDescription>
                 </Empty>
               </TableCell>

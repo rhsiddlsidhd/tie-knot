@@ -122,25 +122,21 @@ describe("DataTable", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("조건 없이 항목이 없으면 화면이 넘긴 빈 목록 문구를 보여준다", () => {
+  it("조건 없이 항목이 없으면 기본 빈 목록 문구를 보여준다", () => {
     renderTable({
       list: buildList({ items: [] }),
-      emptyMessage: "작성된 리뷰가 없습니다",
     });
 
-    expect(screen.getByText("작성된 리뷰가 없습니다")).toBeVisible();
+    expect(screen.getByText("항목이 없습니다")).toBeVisible();
   });
 
   it("검색어나 필터 조건이 있는데 항목이 없으면 조건 결과 없음 문구를 보여준다", () => {
     renderTable({
       list: buildList({ items: [], q: "없는 이름", isFiltered: true }),
-      emptyMessage: "작성된 리뷰가 없습니다",
     });
 
     expect(screen.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
-    expect(
-      screen.queryByText("작성된 리뷰가 없습니다"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("항목이 없습니다")).not.toBeInTheDocument();
   });
 
   it("필터 묶음과 현재 검색어가 채워진 검색 입력을 표 위에 보여준다", () => {

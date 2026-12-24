@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
-import { SWRConfig, type SWRConfigValue } from "swr";
+import { SWRConfig } from "swr";
 import type * as SwrModule from "swr";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -91,23 +91,18 @@ const filters = [
 ];
 
 const renderTable = (
-  cacheData?: Record<string, OffsetList<Row>>,
   props: {
     endpoint?: string;
-    initialPage?: OffsetList<Row>;
+    initialList?: OffsetList<Row>;
     filters?: typeof filters;
-    emptyMessage?: string;
   } = {},
-) => {
-  const value: SWRConfigValue = {
-    provider: () => new Map(),
-    ...(cacheData ? { cacheData } : {}),
-  };
-  return act(async () =>
+) =>
+  act(async () =>
     render(
-      <SWRConfig value={value}>
+      <SWRConfig value={{ provider: () => new Map() }}>
         <AdminDataTable<Row, "name">
           endpoint="/api/admin/rows"
+          initialList={buildPage()}
           columns={columns}
           search={{ label: "이름 검색" }}
           {...props}
@@ -115,7 +110,6 @@ const renderTable = (
       </SWRConfig>,
     ),
   );
-};
 
 describe("AdminDataTable", () => {
   beforeEach(() => {
@@ -140,46 +134,36 @@ describe("AdminDataTable", () => {
       filters,
     },
   ])(
-    "initialPage가 있으면 $defaultKey 하나에만 fallback을 제공한다",
+    "initialList를 $defaultKey 하나에만 fallback으로 제공한다",
     async ({ defaultKey, ...props }) => {
       navigation.searchParams = new URLSearchParams("page=2&status=hidden");
-      const initialPage = buildPage();
+      const initialList = buildPage();
 
-      await renderTable(undefined, { ...props, initialPage });
+      await renderTable({ ...props, initialList });
 
       const configs = vi.mocked(SWRConfig).mock.calls;
       expect(configs).toHaveLength(2);
       expect(configs[1]?.[0].value).toStrictEqual({
-        fallback: { [defaultKey]: initialPage },
+        fallback: { [defaultKey]: initialList },
       });
     },
   );
 
-  it("initialPage가 없으면 바깥 SWRConfig만 사용한다", async () => {
-    await renderTable({ "/api/admin/rows?page=1": buildPage() });
+  it("조건 없는 URL은 응답을 기다리지 않고 첫 렌더에 행을 표시한다", async () => {
+    fetcherMock.mockReturnValue(new Promise(() => undefined));
 
-    expect(SWRConfig).toHaveBeenCalledOnce();
-    expect(screen.getByRole("cell", { name: "청첩장" })).toBeVisible();
-  });
-
-  it("cacheData가 있으면 조회 없이 첫 렌더에 행을 표시한다", async () => {
-    await renderTable({ "/api/admin/rows?page=1": buildPage() });
+    await renderTable();
 
     expect(screen.getByRole("cell", { name: "청첩장" })).toBeVisible();
     expect(screen.getByText("총 25건")).toBeVisible();
-    expect(fetcherMock).not.toHaveBeenCalled();
   });
 
-  it("cacheData가 있으면 HTML 문자열 렌더에도 행이 들어간다", () => {
+  it("조건 없는 URL은 HTML 문자열 렌더에도 행이 들어간다", () => {
     const html = renderToString(
-      <SWRConfig
-        value={{
-          provider: () => new Map(),
-          cacheData: { "/api/admin/rows?page=1": buildPage() },
-        }}
-      >
+      <SWRConfig value={{ provider: () => new Map() }}>
         <AdminDataTable<Row, "name">
           endpoint="/api/admin/rows"
+          initialList={buildPage()}
           columns={columns}
           search={{ label: "이름 검색" }}
         />
@@ -191,17 +175,20 @@ describe("AdminDataTable", () => {
   });
 
   it("정렬할 수 없는 열의 정렬 값은 조회 key에서 뺀다", async () => {
-    navigation.searchParams = new URLSearchParams("sort=id&direction=asc");
+    navigation.searchParams = new URLSearchParams(
+      "sort=id&direction=asc&page=2",
+    );
 
     await renderTable();
 
     expect(await screen.findByRole("cell", { name: "청첩장" })).toBeVisible();
     expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
-      "/api/admin/rows?page=1",
+      "/api/admin/rows?page=2",
     );
   });
 
   it("첫 응답 전에는 열 제목과 자리표시 행을 보여준다", async () => {
+    navigation.searchParams = new URLSearchParams("page=2");
     fetcherMock.mockReturnValue(new Promise(() => undefined));
 
     await renderTable();
@@ -213,7 +200,7 @@ describe("AdminDataTable", () => {
   });
 
   it("정렬과 페이지 이동을 URL에 반영한다", async () => {
-    await renderTable({ "/api/admin/rows?page=1": buildPage() });
+    await renderTable();
     await act(async () =>
       fireEvent.click(screen.getByRole("button", { name: "이름 정렬" })),
     );
@@ -238,6 +225,7 @@ describe("AdminDataTable", () => {
 
   it("조회가 실패하면 fetcher 오류 메시지와 다시 시도 버튼을 보여주고, 다시 시도하면 목록을 표시한다", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
+    navigation.searchParams = new URLSearchParams("page=2");
     fetcherMock.mockRejectedValueOnce({
       category: "INTERNAL",
       message: "목록을 불러오지 못했습니다.",
@@ -262,6 +250,7 @@ describe("AdminDataTable", () => {
 
   it("오류 표시 중 URL이 바뀌면 새 key로 다시 조회한다", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
+    navigation.searchParams = new URLSearchParams("page=2");
     fetcherMock.mockRejectedValueOnce({
       category: "INTERNAL",
       message: "목록을 불러오지 못했습니다.",
@@ -269,14 +258,14 @@ describe("AdminDataTable", () => {
     await renderTable();
     await screen.findByText("목록을 불러오지 못했습니다.");
 
-    await act(async () => applyUrl("/admin/rows?page=2"));
+    await act(async () => applyUrl("/admin/rows?page=3"));
 
     expect(await screen.findByRole("cell", { name: "청첩장" })).toBeVisible();
-    expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/rows?page=2");
+    expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/rows?page=3");
   });
 
   it("검색창에는 100자를 넘겨 입력할 수 없다", async () => {
-    await renderTable({ "/api/admin/rows?page=1": buildPage() });
+    await renderTable();
     const user = userEvent.setup();
     const searchbox = screen.getByRole("searchbox", { name: "이름 검색" });
 
@@ -299,7 +288,7 @@ describe("AdminDataTable", () => {
       }
       return buildPage();
     });
-    await renderTable(undefined, { filters });
+    await renderTable({ filters });
 
     expect(
       await screen.findByText("검색어는 100자 이하로 입력해주세요."),
@@ -321,19 +310,18 @@ describe("AdminDataTable", () => {
     expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/rows?page=1");
   });
 
-  it("URL에 목록 조건이 없으면 오류 화면에 조건 초기화를 보여주지 않는다", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    fetcherMock.mockRejectedValueOnce({
+  it("조건 없는 목록은 재조회에 실패해도 서버가 넘긴 첫 목록을 유지한다", async () => {
+    fetcherMock.mockRejectedValue({
       category: "INTERNAL",
       message: "목록을 불러오지 못했습니다.",
     });
+
     await renderTable();
 
-    await screen.findByText("목록을 불러오지 못했습니다.");
-
-    expect(screen.getByRole("button", { name: "다시 시도" })).toBeVisible();
+    await waitFor(() => expect(fetcherMock).toHaveBeenCalled());
+    expect(screen.getByRole("cell", { name: "청첩장" })).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "조건 초기화" }),
+      screen.queryByText("목록을 불러오지 못했습니다."),
     ).not.toBeInTheDocument();
   });
 
@@ -344,7 +332,7 @@ describe("AdminDataTable", () => {
         page: Number(new URL(key, "http://localhost").searchParams.get("page")),
       }),
     );
-    await renderTable(undefined, { filters });
+    await renderTable({ filters });
     const user = userEvent.setup();
     const filter = await screen.findByRole("combobox", { name: "상태" });
     expect(filter).toHaveTextContent("전체");
@@ -365,30 +353,25 @@ describe("AdminDataTable", () => {
   });
 
   it("허용값에 없는 URL 필터 값은 조회 key에서 뺀다", async () => {
-    navigation.searchParams = new URLSearchParams("status=deleted");
+    navigation.searchParams = new URLSearchParams("status=deleted&page=2");
 
-    await renderTable(undefined, { filters });
+    await renderTable({ filters });
 
     expect(await screen.findByRole("cell", { name: "청첩장" })).toBeVisible();
     expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
-      "/api/admin/rows?page=1",
+      "/api/admin/rows?page=2",
     );
   });
 
-  it("빈 목록은 필터가 있으면 조건 결과 없음 문구를, 없으면 화면 문구를 보여준다", async () => {
+  it("빈 목록은 필터가 있으면 조건 결과 없음 문구를, 없으면 기본 문구를 보여준다", async () => {
     const emptyPage = buildPage({ items: [], total: 0, totalPages: 0 });
-    const { unmount } = await renderTable(
-      { "/api/admin/rows?page=1": emptyPage },
-      { filters, emptyMessage: "등록된 행이 없습니다" },
-    );
-    expect(screen.getByText("등록된 행이 없습니다")).toBeVisible();
+    fetcherMock.mockResolvedValue(emptyPage);
+    const { unmount } = await renderTable({ filters, initialList: emptyPage });
+    expect(screen.getByText("항목이 없습니다")).toBeVisible();
     unmount();
 
     navigation.searchParams = new URLSearchParams("status=active");
-    await renderTable(
-      { "/api/admin/rows?page=1&status=active": emptyPage },
-      { filters, emptyMessage: "등록된 행이 없습니다" },
-    );
+    await renderTable({ filters, initialList: emptyPage });
     expect(screen.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
   });
 
@@ -409,23 +392,15 @@ describe("AdminDataTable", () => {
       limit: 10,
       totalPages: 1,
     });
-    fetcherMock.mockResolvedValue(featurePage("갱신된 기능"));
+    fetcherMock.mockResolvedValue(featurePage(feature.label));
     const store = createAppStore();
     await act(async () =>
       render(
         <StoreProvider store={store}>
-          <SWRConfig
-            value={{
-              provider: () => new Map(),
-              cacheData: {
-                "/api/admin/premium-features?page=1": featurePage(
-                  feature.label,
-                ),
-              },
-            }}
-          >
+          <SWRConfig value={{ provider: () => new Map() }}>
             <AdminDataTable<PremiumFeature, "label">
               endpoint="/api/admin/premium-features"
+              initialList={featurePage(feature.label)}
               columns={[
                 {
                   key: "label",
@@ -457,8 +432,9 @@ describe("AdminDataTable", () => {
     expect(state.adminModalIsOpen).toBe(true);
     expect(state.adminModalType).toBe("EDIT-PREMIUMFEATURE");
     expect(state.props).toMatchObject({ premiumFeature: feature });
-    expect(fetcherMock).not.toHaveBeenCalled();
 
+    fetcherMock.mockClear();
+    fetcherMock.mockResolvedValue(featurePage("갱신된 기능"));
     await act(async () => {
       (state.props as { onRefreshed: () => void }).onRefreshed();
     });
