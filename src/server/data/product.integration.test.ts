@@ -361,49 +361,36 @@ describe("product", () => {
       expect(updated.likesCount).toBe(0);
     });
 
-    it("같은 사용자의 좋아요 요청이 동시에 들어와도 likesCount가 이중 증가하지 않는다 (경쟁 상황)", async () => {
-      const input = buildProductInput();
-      await insertProduct(input);
-      const saved = await ProductModel.findOne({ title: input.title })
-        .lean()
-        .orFail();
-      const productId = saved._id.toString();
-      await signIn("USER");
+    // 두 요청은 겹치면 하나가 거절되고, 차례로 처리되면 둘 다 성공해 원래 상태로
+    // 돌아온다. 어느 쪽이든 성공한 횟수만큼만 뒤집히고 개수가 목록과 같아야 한다.
+    it.each([
+      { condition: "좋아요가 없는", isLiked: false },
+      { condition: "이미 좋아요한", isLiked: true },
+    ])(
+      "$condition 상품에 같은 사용자의 요청이 겹쳐도 성공한 횟수만큼만 바뀐다",
+      async ({ isLiked }) => {
+        await insertProduct(buildProductInput());
+        const saved = await ProductModel.findOne().lean().orFail();
+        const productId = saved._id.toString();
+        const userId = await signIn("USER");
+        if (isLiked) await addProductLike(productId, userId);
 
-      const results = await Promise.allSettled([
-        toggleProductLike(productId),
-        toggleProductLike(productId),
-      ]);
+        const results = await Promise.allSettled([
+          toggleProductLike(productId),
+          toggleProductLike(productId),
+        ]);
 
-      // 두 요청이 모두 좋아요 없음을 읽으면 먼저 커밋된 쪽만 성공한다.
-      expect(results.map(({ status }) => status)).toContain("rejected");
-
-      const updated = await ProductModel.findById(productId).lean().orFail();
-      expect(updated.likesCount).toBe(1);
-      expect(updated.likes).toHaveLength(1);
-    });
-
-    it("같은 사용자의 취소 요청이 동시에 들어와도 likesCount가 음수가 되지 않는다 (경쟁 상황)", async () => {
-      const input = buildProductInput();
-      await insertProduct(input);
-      const saved = await ProductModel.findOne({ title: input.title })
-        .lean()
-        .orFail();
-      const productId = saved._id.toString();
-      const userId = await signIn("USER");
-      await addProductLike(productId, userId);
-
-      const results = await Promise.allSettled([
-        toggleProductLike(productId),
-        toggleProductLike(productId),
-      ]);
-
-      expect(results.map(({ status }) => status)).toContain("rejected");
-
-      const updated = await ProductModel.findById(productId).lean().orFail();
-      expect(updated.likesCount).toBe(0);
-      expect(updated.likes).toHaveLength(0);
-    });
+        const rejected = results.filter(({ status }) => status === "rejected");
+        expect(rejected.length).toBeLessThan(2);
+        expect(rejected).toMatchObject(
+          rejected.map(() => ({ reason: { category: "NOT_FOUND" } })),
+        );
+        const isLikedAfter = rejected.length === 0 ? isLiked : !isLiked;
+        const updated = await ProductModel.findById(productId).lean().orFail();
+        expect(updated.likes.map(String)).toEqual(isLikedAfter ? [userId] : []);
+        expect(updated.likesCount).toBe(isLikedAfter ? 1 : 0);
+      },
+    );
 
     it("세션이 없으면 UNAUTHENTICATED로 거절한다", async () => {
       vi.mocked(getCookie).mockResolvedValue(undefined);
