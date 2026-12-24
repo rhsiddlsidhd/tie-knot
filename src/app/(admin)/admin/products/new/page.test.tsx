@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { PremiumFeature } from "@/domain/premium-feature";
 
 const {
@@ -56,6 +56,24 @@ describe("상품 등록 페이지", () => {
     await NewProductPage();
 
     expect(verifySessionMock).toHaveBeenCalledWith("ADMIN");
+  });
+
+  it("공용 머리말에 제목·설명과 상품 목록 링크를 보여준다", async () => {
+    const { container } = render(await NewProductPage());
+
+    const header = container.querySelector<HTMLElement>(
+      "[data-slot='admin-page-header']",
+    );
+    if (!header) throw new Error("머리말을 찾지 못했습니다");
+    expect(
+      within(header).getByRole("heading", { level: 1, name: "상품 등록" }),
+    ).toBeVisible();
+    expect(
+      within(header).getByText("새로운 템플릿 상품을 등록합니다."),
+    ).toBeVisible();
+    expect(
+      within(header).getByRole("link", { name: "상품 목록" }),
+    ).toHaveAttribute("href", "/admin/products");
   });
 
   it("인증에 실패하면(verifySession이 throw) 프리미엄 기능 목록 service를 호출하지 않는다", async () => {

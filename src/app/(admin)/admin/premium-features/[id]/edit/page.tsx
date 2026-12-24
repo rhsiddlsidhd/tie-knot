@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import { verifySession } from "@/server/data/auth";
 import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
@@ -9,6 +8,7 @@ import {
   type AdminPageHeaderLink,
 } from "../../../_components/AdminPageHeader";
 import { FormSectionCard } from "../../../_components/FormSectionCard";
+import { PREMIUM_FEATURE_FORM_PAGE_LINKS } from "../../_constants/page-links";
 import { PremiumFeatureEditForm } from "./_components/PremiumFeatureEditForm";
 
 const PremiumFeatureEditPage = async ({
@@ -24,11 +24,7 @@ const PremiumFeatureEditPage = async ({
 
   // 기능 id가 들어가는 경로라 상수로 두지 못하고 여기서 만든다.
   const links: readonly AdminPageHeaderLink[] = [
-    {
-      label: "기능 목록",
-      href: ROUTES.admin.premiumFeatures.root,
-      icon: ArrowLeft,
-    },
+    ...PREMIUM_FEATURE_FORM_PAGE_LINKS,
     {
       label: "연결 상품",
       href: ROUTES.admin.premiumFeatures.products(premiumFeature.id),

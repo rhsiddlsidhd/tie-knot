@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import type { Product } from "@/domain/product";
 
 const { verifySessionMock, findAdminProductMock, notFoundMock } = vi.hoisted(
@@ -61,6 +61,22 @@ describe("상품 수정 페이지", () => {
       "href",
       "/admin/products",
     );
+  });
+
+  it("공용 머리말에 제목·설명과 상품 목록 링크를 보여준다", async () => {
+    const { container } = await renderPage();
+
+    const header = container.querySelector<HTMLElement>(
+      "[data-slot='admin-page-header']",
+    );
+    if (!header) throw new Error("머리말을 찾지 못했습니다");
+    expect(
+      within(header).getByRole("heading", { level: 1, name: "상품 수정" }),
+    ).toBeVisible();
+    expect(within(header).getByText("상품 정보를 수정합니다.")).toBeVisible();
+    expect(
+      within(header).getByRole("link", { name: "상품 목록" }),
+    ).toHaveAttribute("href", "/admin/products");
   });
 
   it("상품이 없거나 휴지통에 있으면 notFound로 처리한다", async () => {
