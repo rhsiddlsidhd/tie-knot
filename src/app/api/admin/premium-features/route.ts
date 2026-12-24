@@ -13,11 +13,19 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = safeParseAdminPremiumFeatureListQuery(searchParams);
-    if (!parsed.success) {
-      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
+    const premiumFeatureListQueryResult =
+      safeParseAdminPremiumFeatureListQuery(searchParams);
+    if (!premiumFeatureListQueryResult.success) {
+      throw new AppError(
+        "VALIDATION",
+        "요청 값을 확인해주세요.",
+        premiumFeatureListQueryResult.error,
+      );
     }
-    return routeSuccess(await listAdminPremiumFeatures(parsed.data));
+    const premiumFeatureListQuery = premiumFeatureListQueryResult.data;
+    return routeSuccess(
+      await listAdminPremiumFeatures(premiumFeatureListQuery),
+    );
   } catch (error) {
     return routeError(error);
   }
