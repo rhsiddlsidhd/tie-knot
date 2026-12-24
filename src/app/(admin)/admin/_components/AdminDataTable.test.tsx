@@ -164,16 +164,19 @@ describe("AdminDataTable", () => {
     );
   });
 
-  it("첫 응답 전에는 표 자리에만 로딩을 보여주고 필터와 검색창은 바로 쓸 수 있다", async () => {
+  it("첫 응답 전에는 열 제목을 유지한 채 행 자리에만 로딩을 보여주고 필터와 검색창은 바로 쓸 수 있다", async () => {
     navigation.searchParams = new URLSearchParams("page=2&q=카드");
     fetcherMock.mockReturnValue(new Promise(() => undefined));
 
-    await renderTable({ filters });
+    await renderTable({
+      filters,
+      actions: [{ key: "run", label: "실행", action: vi.fn() }],
+    });
 
+    expect(screen.getByLabelText("목록 불러오는 중")).toBeVisible();
     expect(
-      screen.getByRole("status", { name: "목록 불러오는 중" }),
-    ).toBeVisible();
-    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+      screen.getAllByRole("columnheader").map((header) => header.textContent),
+    ).toEqual(["이름", "번호", "관리"]);
     expect(screen.getByRole("searchbox", { name: "이름 검색" })).toHaveValue(
       "카드",
     );

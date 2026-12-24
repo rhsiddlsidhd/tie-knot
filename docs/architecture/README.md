@@ -2,8 +2,8 @@
 
 ## 조회 경로
 
-서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 관리자 목록 페이지는 URL 조건을 읽지 않고 조건 없는 1페이지만 조회해 `AdminDataTable`의 `initialList`로 넘기고, 표가 이를 `SWRConfig`의 `fallback`으로 제공한다. 조건이 있는 URL은 브라우저가 조회한다. 같은 키의 SWR 캐시가 이미 있으면 그 값이 먼저 보이고, 어느 쪽이든 마운트 후 재조회로 바로잡힌다.
-표 안에서 페이지를 이동하거나 검색·정렬을 바꾸면 브라우저가 URL을 갱신한다. [useOffsetTableList](../../src/client/hooks/useOffsetTableList.ts)가 새 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/client/fetcher.ts)가 목록 API를 호출한다.
+서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 관리자 목록 페이지는 `searchParams`를 [resolveOffsetListRequest](../../src/lib/offset-list-query.ts)로 해석해 SWR 키와 조회 조건을 함께 만들고, 조회한 목록을 그 키의 `SWRConfig` `fallback`으로 넘긴다. 브라우저도 같은 함수로 키를 만들므로 조건이 있는 주소도 서버가 목록까지 그린다. 키가 어긋나면 서버 렌더링에서 `suspense` 조회가 오류를 던진다. 조회할 수 없는 조건이면 조건 없는 목록으로 보낸다. 같은 키의 SWR 캐시가 이미 있으면 그 값이 먼저 보이고, 어느 쪽이든 마운트 후 재조회로 바로잡힌다.
+표 안에서 페이지를 이동하거나 검색·정렬을 바꾸면 [useOffsetListQuery](../../src/client/hooks/useOffsetListQuery.ts)가 URL을 갱신하고 새 SWR 키를 만든다. 서버 페이지는 다시 실행되지 않고 [useOffsetTableList](../../src/client/hooks/useOffsetTableList.ts)가 [fetcher](../../src/client/fetcher.ts)로 목록 API를 호출한다. 필터와 검색창은 Suspense와 Error Boundary 바깥에 있어 표가 로딩이나 오류 상태여도 유지된다.
 
 ## DB와 외부 연동
 

@@ -207,6 +207,26 @@ test("기존 상세 이미지와 thumbnail을 유지한 채 상품명을 수정�
   await expect(page.getByText("E2E 기존 이미지 유지 완료")).toBeVisible();
 });
 
+test("조건이 있는 상품 목록 주소를 새로고침하면 오류 없이 조건에 맞는 목록을 보여준다", async ({
+  page,
+}) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await loginAsAdmin(page);
+  const listUrl = `/admin/products?q=${encodeURIComponent("E2E 기존")}&status=active`;
+  await page.goto(listUrl);
+  await page.reload();
+
+  await expect(
+    page.getByRole("link", { name: "E2E 기존 이미지 상품" }),
+  ).toBeVisible();
+  await expect(page.getByRole("searchbox")).toHaveValue("E2E 기존");
+  const html = await (await page.request.get(listUrl)).text();
+  // React가 큰 표를 나눠 보내며 Spinner를 앞에 넣을 수 있으므로, 서버가 그린 표가 있는지로 확인한다.
+  expect(html).toContain('aria-label="목록"');
+  expect(pageErrors).toEqual([]);
+});
+
 test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 404를 보여준다", async ({
   page,
 }) => {

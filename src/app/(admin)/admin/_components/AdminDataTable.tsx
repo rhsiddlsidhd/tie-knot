@@ -9,6 +9,7 @@ import {
 } from "@/client/hooks/useOffsetTableList";
 import { SEARCH_TERM_MAX_LENGTH } from "@/domain/search";
 import { getSortKeys, toParamSpec } from "@/lib/offset-list-query";
+import { DataTableSpinner } from "@/ui/components/atoms/DataTableSpinner";
 import {
   DataTable,
   type DataTableProps,
@@ -18,7 +19,6 @@ import {
   DataTableToolbar,
   type DataTableToolbarProps,
 } from "@/ui/components/organisms/DataTableToolbar";
-import { Spinner } from "@/ui/components/ui/spinner";
 import { ListErrorBoundary } from "./ListErrorBoundary";
 
 type AdminDataTableProps<T extends { id: string }, S extends string> = Omit<
@@ -78,6 +78,9 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
     sortKeys: getSortKeys(columns),
     params: toParamSpec(filters),
   });
+  const headings = columns.map((column) => column.label);
+  if (props.actions?.length) headings.push("관리");
+
   return (
     <div className="space-y-4">
       <DataTableToolbar
@@ -89,17 +92,7 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
         onFilterChange={setParam}
       />
       <ListErrorBoundary listKey={listKey}>
-        <Suspense
-          fallback={
-            <div
-              role="status"
-              aria-label="목록 불러오는 중"
-              className="flex h-48 items-center justify-center"
-            >
-              <Spinner />
-            </div>
-          }
-        >
+        <Suspense fallback={<DataTableSpinner headings={headings} />}>
           <AdminDataTableContent<T, S>
             listKey={listKey}
             replacePage={replacePage}
