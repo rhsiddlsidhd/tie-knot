@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   adminProductListQuerySchema,
-  parseAdminProductListQuery,
+  safeParseAdminProductListQuery,
 } from "./admin-product-list";
 
 const parse = (input: Record<string, unknown>) =>
@@ -60,13 +60,13 @@ describe("adminProductListQuerySchema", () => {
   });
 });
 
-describe("parseAdminProductListQuery", () => {
+describe("safeParseAdminProductListQuery", () => {
   it("URL의 목록 조건을 읽어 정규화한다", () => {
     const params = new URLSearchParams(
       "page=3&limit=20&q=+card+&status=inactive&sort=price&direction=asc",
     );
 
-    expect(parseAdminProductListQuery(params)).toStrictEqual({
+    expect(safeParseAdminProductListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: 3,
@@ -82,7 +82,7 @@ describe("parseAdminProductListQuery", () => {
   it("휴지통·타입 조건은 읽지 않는다", () => {
     const params = new URLSearchParams("softDeleted=true&type=premium");
 
-    expect(parseAdminProductListQuery(params)).toStrictEqual({
+    expect(safeParseAdminProductListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: undefined,
@@ -97,7 +97,8 @@ describe("parseAdminProductListQuery", () => {
 
   it("허용되지 않은 status 필터를 거부한다", () => {
     expect(
-      parseAdminProductListQuery(new URLSearchParams("status=deleted")).success,
+      safeParseAdminProductListQuery(new URLSearchParams("status=deleted"))
+        .success,
     ).toBe(false);
   });
 });

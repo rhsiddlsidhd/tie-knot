@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { parseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
+import { safeParseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
 import { deleteGuestbookWithPasswordService } from "@/server/data/guestbook";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
@@ -12,7 +12,7 @@ const deleteGuestbookAction = async (
   _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string }>> => {
-  const parsed = parseDeleteGuestbookFormData(formData);
+  const parsed = safeParseDeleteGuestbookFormData(formData);
 
   if (!parsed.success) {
     return {

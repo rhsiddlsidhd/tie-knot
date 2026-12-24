@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   adminPremiumFeatureListQuerySchema,
-  parseAdminPremiumFeatureListQuery,
+  safeParseAdminPremiumFeatureListQuery,
 } from "./admin-premium-feature-list";
 
 const parse = (input: Record<string, unknown>) =>
@@ -46,12 +46,12 @@ describe("adminPremiumFeatureListQuerySchema", () => {
   });
 });
 
-describe("parseAdminPremiumFeatureListQuery", () => {
+describe("safeParseAdminPremiumFeatureListQuery", () => {
   it("URL의 목록 조건을 읽어 정규화한다", () => {
     const params = new URLSearchParams(
       "page=3&limit=20&q=+gallery+&status=inactive&sort=label&direction=asc",
     );
-    expect(parseAdminPremiumFeatureListQuery(params)).toStrictEqual({
+    expect(safeParseAdminPremiumFeatureListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: 3,
@@ -66,8 +66,9 @@ describe("parseAdminPremiumFeatureListQuery", () => {
 
   it("허용되지 않은 status 필터를 거부한다", () => {
     expect(
-      parseAdminPremiumFeatureListQuery(new URLSearchParams("status=pending"))
-        .success,
+      safeParseAdminPremiumFeatureListQuery(
+        new URLSearchParams("status=pending"),
+      ).success,
     ).toBe(false);
   });
 });

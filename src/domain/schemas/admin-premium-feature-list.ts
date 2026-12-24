@@ -21,7 +21,7 @@ type AdminPremiumFeatureListQuery = z.infer<
   typeof adminPremiumFeatureListQuerySchema
 >;
 
-const parseAdminPremiumFeatureListQuery = (
+const safeParseAdminPremiumFeatureListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
   validateAndFlatten(adminPremiumFeatureListQuerySchema, {
@@ -35,6 +35,6 @@ const parseAdminPremiumFeatureListQuery = (
 
 export {
   adminPremiumFeatureListQuerySchema,
-  parseAdminPremiumFeatureListQuery,
+  safeParseAdminPremiumFeatureListQuery,
   type AdminPremiumFeatureListQuery,
 };

@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { createGuestbookAction } from "@/server/actions/create-guestbook-action";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
-import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
+import { safeParseGuestbookFormData } from "@/domain/schemas/guestbook";
 import { hasFieldErrors } from "@/domain/error";
 import { useGuestbookDemo } from "@/client/context/guestbook-demo/useGuestbookDemo";
 import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
@@ -38,13 +38,13 @@ const CreateGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   const [, dispatchDemo] = useGuestbookDemo();
 
   // 데모 페이지에서는 실제 createGuestbookAction Server Action/DB를 호출하지 않는다 —
-  // 실제 Action과 같은 파싱+검증(parseGuestbookFormData)을 거친 뒤 Context에만
+  // 실제 Action과 같은 파싱+검증(safeParseGuestbookFormData)을 거친 뒤 Context에만
   // 항목을 추가한다.
   const createDemoGuestbook = async (
     _prev: unknown,
     formData: FormData,
   ): Promise<ApiResponse<{ message: string }>> => {
-    const parsed = parseGuestbookFormData(formData);
+    const parsed = safeParseGuestbookFormData(formData);
     if (!parsed.success) {
       return {
         success: false,

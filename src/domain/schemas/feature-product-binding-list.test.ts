@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   featureProductBindingListQuerySchema,
-  parseFeatureProductBindingListQuery,
+  safeParseFeatureProductBindingListQuery,
 } from "./feature-product-binding-list";
 
 const parse = (input: Record<string, unknown>) =>
@@ -58,12 +58,12 @@ describe("featureProductBindingListQuerySchema", () => {
   });
 });
 
-describe("parseFeatureProductBindingListQuery", () => {
+describe("safeParseFeatureProductBindingListQuery", () => {
   it("URL의 목록 조건을 읽어 정규화한다", () => {
     const params = new URLSearchParams(
       "page=3&limit=20&q=+봄+&attached=attached&sort=title&direction=asc",
     );
-    expect(parseFeatureProductBindingListQuery(params)).toStrictEqual({
+    expect(safeParseFeatureProductBindingListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: 3,
@@ -78,8 +78,9 @@ describe("parseFeatureProductBindingListQuery", () => {
 
   it("허용되지 않은 attached 필터를 거부한다", () => {
     expect(
-      parseFeatureProductBindingListQuery(new URLSearchParams("attached=yes"))
-        .success,
+      safeParseFeatureProductBindingListQuery(
+        new URLSearchParams("attached=yes"),
+      ).success,
     ).toBe(false);
   });
 });

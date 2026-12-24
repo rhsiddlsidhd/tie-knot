@@ -21,7 +21,7 @@ type FeatureProductBindingListQuery = z.infer<
   typeof featureProductBindingListQuerySchema
 >;
 
-const parseFeatureProductBindingListQuery = (
+const safeParseFeatureProductBindingListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
   validateAndFlatten(featureProductBindingListQuerySchema, {
@@ -35,6 +35,6 @@ const parseFeatureProductBindingListQuery = (
 
 export {
   featureProductBindingListQuerySchema,
-  parseFeatureProductBindingListQuery,
+  safeParseFeatureProductBindingListQuery,
   type FeatureProductBindingListQuery,
 };

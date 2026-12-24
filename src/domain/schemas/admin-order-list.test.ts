@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   adminOrderListQuerySchema,
-  parseAdminOrderListQuery,
+  safeParseAdminOrderListQuery,
 } from "./admin-order-list";
 
 const parse = (input: Record<string, unknown>) =>
@@ -64,12 +64,12 @@ describe("adminOrderListQuerySchema", () => {
   });
 });
 
-describe("parseAdminOrderListQuery", () => {
+describe("safeParseAdminOrderListQuery", () => {
   it("URL의 목록 조건을 읽어 정규화한다", () => {
     const params = new URLSearchParams(
       "page=3&limit=20&q=+ORD-1+&status=CANCELLED&sort=createdAt&direction=asc",
     );
-    expect(parseAdminOrderListQuery(params)).toStrictEqual({
+    expect(safeParseAdminOrderListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: 3,
@@ -84,6 +84,6 @@ describe("parseAdminOrderListQuery", () => {
 
   it("허용되지 않은 상태 필터를 거부한다", () => {
     const params = new URLSearchParams("status=REFUNDED");
-    expect(parseAdminOrderListQuery(params).success).toBe(false);
+    expect(safeParseAdminOrderListQuery(params).success).toBe(false);
   });
 });

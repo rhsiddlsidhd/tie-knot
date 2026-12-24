@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { deleteGuestbookAction } from "@/server/actions/delete-guestbook-action";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
-import { parseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
+import { safeParseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
 import { hasFieldErrors } from "@/domain/error";
 import { useGuestbookDemo } from "@/client/context/guestbook-demo/useGuestbookDemo";
 import { useGuestbookModalStore } from "@/client/stores/useGuestbookModalStore";
@@ -42,13 +42,13 @@ const DeleteGuestbookFormSection = ({ payload }: { payload: unknown }) => {
   const [{ entries }, dispatchDemo] = useGuestbookDemo();
 
   // 데모 페이지에서는 실제 deleteGuestbookAction Server Action/DB를 호출하지 않는다 —
-  // 실제 Action과 같은 파싱+검증(parseDeleteGuestbookFormData)을 거친 뒤 Context가
+  // 실제 Action과 같은 파싱+검증(safeParseDeleteGuestbookFormData)을 거친 뒤 Context가
   // 들고 있는 해당 항목의 비밀번호를 직접 대조해 제거한다.
   const deleteDemoGuestbook = async (
     _prev: unknown,
     formData: FormData,
   ): Promise<ApiResponse<{ message: string }>> => {
-    const parsed = parseDeleteGuestbookFormData(formData);
+    const parsed = safeParseDeleteGuestbookFormData(formData);
     if (!parsed.success) {
       return {
         success: false,

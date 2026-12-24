@@ -150,7 +150,10 @@ describe("관리자 리뷰 목록 페이지", () => {
   });
 
   it("기본 조건 파싱이 실패하면 조회 없이 검증 오류를 전파한다", async () => {
-    vi.spyOn(adminReviewList, "parseAdminReviewListQuery").mockReturnValueOnce({
+    vi.spyOn(
+      adminReviewList,
+      "safeParseAdminReviewListQuery",
+    ).mockReturnValueOnce({
       success: false,
       error: { page: ["잘못된 페이지입니다."] },
     });

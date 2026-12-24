@@ -1,15 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
   adminReviewListQuerySchema,
-  parseAdminReviewListQuery,
+  safeParseAdminReviewListQuery,
 } from "./admin-review-list";
 
-describe("parseAdminReviewListQuery", () => {
+describe("safeParseAdminReviewListQuery", () => {
   it("목록 조건마다 첫 값을 읽고 숫자와 검색어를 정규화한다", () => {
     const params = new URLSearchParams(
       "page=3&page=4&limit=10&q=+card+&sort=createdAt&direction=desc",
     );
-    expect(parseAdminReviewListQuery(params)).toStrictEqual({
+    expect(safeParseAdminReviewListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: 3,
@@ -23,17 +23,17 @@ describe("parseAdminReviewListQuery", () => {
 
   it("검색어가 101자면 거부한다", () => {
     const params = new URLSearchParams({ q: "가".repeat(101) });
-    expect(parseAdminReviewListQuery(params).success).toBe(false);
+    expect(safeParseAdminReviewListQuery(params).success).toBe(false);
   });
 
   it("허용되지 않은 정렬 키를 거부한다", () => {
     const params = new URLSearchParams("sort=content");
-    expect(parseAdminReviewListQuery(params).success).toBe(false);
+    expect(safeParseAdminReviewListQuery(params).success).toBe(false);
   });
 
   it("빈 조건을 undefined로 정규화한다", () => {
     const params = new URLSearchParams("page=&limit=&q=&sort=&direction=");
-    expect(parseAdminReviewListQuery(params)).toStrictEqual({
+    expect(safeParseAdminReviewListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: undefined,

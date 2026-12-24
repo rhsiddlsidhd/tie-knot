@@ -14,7 +14,7 @@ type AdminTrashProductListQuery = z.infer<
   typeof adminTrashProductListQuerySchema
 >;
 
-const parseAdminTrashProductListQuery = (
+const safeParseAdminTrashProductListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
   validateAndFlatten(adminTrashProductListQuerySchema, {
@@ -27,6 +27,6 @@ const parseAdminTrashProductListQuery = (
 
 export {
   adminTrashProductListQuerySchema,
-  parseAdminTrashProductListQuery,
+  safeParseAdminTrashProductListQuery,
   type AdminTrashProductListQuery,
 };

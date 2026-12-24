@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import type { ApiResponse } from "@/domain/error";
-import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
+import { safeParseGuestbookFormData } from "@/domain/schemas/guestbook";
 import { CreateGuestbookForm } from "./CreateGuestbookForm";
 
 type Props = React.ComponentProps<typeof CreateGuestbookForm>;
@@ -85,7 +85,7 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
       const [call] = action.mock.calls;
       assert.isDefined(call);
       const [formData] = call;
-      expect(parseGuestbookFormData(formData)).toMatchObject({
+      expect(safeParseGuestbookFormData(formData)).toMatchObject({
         success: true,
         data: { isPrivate: testCase.isPrivate },
       });

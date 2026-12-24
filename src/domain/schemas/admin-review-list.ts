@@ -12,7 +12,7 @@ const adminReviewListQuerySchema = offsetListQuerySchema.extend({
 
 type AdminReviewListQuery = z.infer<typeof adminReviewListQuerySchema>;
 
-const parseAdminReviewListQuery = (
+const safeParseAdminReviewListQuery = (
   searchParams: Pick<URLSearchParams, "get">,
 ) =>
   validateAndFlatten(adminReviewListQuerySchema, {
@@ -25,6 +25,6 @@ const parseAdminReviewListQuery = (
 
 export {
   adminReviewListQuerySchema,
-  parseAdminReviewListQuery,
+  safeParseAdminReviewListQuery,
   type AdminReviewListQuery,
 };

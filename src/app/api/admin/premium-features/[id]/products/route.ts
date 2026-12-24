@@ -4,7 +4,7 @@ import type { ApiRouteResponse } from "@/server/http/response";
 import type { FeatureProductBindingPage } from "@/domain/premium-feature";
 import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
-import { parseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
+import { safeParseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
 import { requireAdmin } from "@/server/data/auth";
 import { getPremiumFeatureService } from "@/server/data/premium-feature";
 import { listAdminFeatureProductBindings } from "@/server/data/product";
@@ -26,7 +26,7 @@ const GET = async (
     }
 
     const { searchParams } = new URL(request.url);
-    const parsed = parseFeatureProductBindingListQuery(searchParams);
+    const parsed = safeParseFeatureProductBindingListQuery(searchParams);
     if (!parsed.success) {
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }

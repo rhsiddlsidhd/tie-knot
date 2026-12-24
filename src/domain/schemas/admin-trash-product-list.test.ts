@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   adminTrashProductListQuerySchema,
-  parseAdminTrashProductListQuery,
+  safeParseAdminTrashProductListQuery,
 } from "./admin-trash-product-list";
 
 const parse = (input: Record<string, unknown>) =>
@@ -41,13 +41,13 @@ describe("adminTrashProductListQuerySchema", () => {
   );
 });
 
-describe("parseAdminTrashProductListQuery", () => {
+describe("safeParseAdminTrashProductListQuery", () => {
   it("URL의 목록 조건을 읽어 정규화하고 상태 필터는 읽지 않는다", () => {
     const params = new URLSearchParams(
       "page=3&limit=20&q=+card+&sort=deletedAt&direction=asc&status=inactive",
     );
 
-    expect(parseAdminTrashProductListQuery(params)).toStrictEqual({
+    expect(safeParseAdminTrashProductListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: 3,
@@ -61,7 +61,7 @@ describe("parseAdminTrashProductListQuery", () => {
 
   it("허용되지 않은 sort는 검증 실패로 반환한다", () => {
     expect(
-      parseAdminTrashProductListQuery(new URLSearchParams("sort=views"))
+      safeParseAdminTrashProductListQuery(new URLSearchParams("sort=views"))
         .success,
     ).toBe(false);
   });

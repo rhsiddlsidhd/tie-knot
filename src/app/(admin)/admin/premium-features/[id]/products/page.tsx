@@ -13,7 +13,7 @@ import {
   type FeatureProductBindingSortKey,
 } from "@/domain/premium-feature";
 import { ROUTES } from "@/domain/route";
-import { parseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
+import { safeParseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
 import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
@@ -68,7 +68,7 @@ const FeatureProductsPage = async ({
     await searchParams,
     { columns, filters },
   );
-  const listInput = parseFeatureProductBindingListQuery(listSearchParams);
+  const listInput = safeParseFeatureProductBindingListQuery(listSearchParams);
   // 검증에 실패한 쿼리는 cacheData 없이 넘겨 클라이언트 조회의 인라인 오류로 보여준다.
   // 목록 조회 실패는 그대로 던져 error.tsx가 처리한다.
   const swrConfig: SWRConfigValue = listInput.success

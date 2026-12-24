@@ -2,7 +2,7 @@ import { verifySession } from "@/server/data/auth";
 import { AppError } from "@/domain/error";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
 import { ROUTES } from "@/domain/route";
-import { parseAdminReviewListQuery } from "@/domain/schemas/admin-review-list";
+import { safeParseAdminReviewListQuery } from "@/domain/schemas/admin-review-list";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { listAdminReviews } from "@/server/data/review";
 import { deleteReviewByAdminAction } from "@/server/actions/delete-review-by-admin-action";
@@ -14,7 +14,7 @@ const ADMIN_REVIEWS_ENDPOINT = "/api/admin/reviews";
 
 const ReviewsPage = async () => {
   await verifySession("ADMIN");
-  const listInput = parseAdminReviewListQuery(new URLSearchParams());
+  const listInput = safeParseAdminReviewListQuery(new URLSearchParams());
   if (!listInput.success) {
     throw new AppError(
       "VALIDATION",

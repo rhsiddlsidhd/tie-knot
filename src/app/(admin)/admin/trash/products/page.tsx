@@ -10,7 +10,7 @@ import type {
   AdminTrashProductSortKey,
 } from "@/domain/product";
 import { ROUTES } from "@/domain/route";
-import { parseAdminTrashProductListQuery } from "@/domain/schemas/admin-trash-product-list";
+import { safeParseAdminTrashProductListQuery } from "@/domain/schemas/admin-trash-product-list";
 import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import { ListPage } from "@/ui/components/templates/ListPage";
 import { AdminDataTable } from "../../_components/AdminDataTable";
@@ -29,7 +29,7 @@ const TrashProductsPage = async ({
     await searchParams,
     { columns: TRASH_PRODUCT_TABLE_COLUMNS },
   );
-  const listInput = parseAdminTrashProductListQuery(listSearchParams);
+  const listInput = safeParseAdminTrashProductListQuery(listSearchParams);
   // 검증에 실패한 쿼리는 cacheData 없이 넘겨 클라이언트 조회의 인라인 오류로 보여준다.
   // 목록 조회 실패는 그대로 던져 error.tsx가 처리한다.
   const swrConfig: SWRConfigValue = listInput.success

@@ -3,7 +3,7 @@ import type { ApiRouteResponse } from "@/server/http/response";
 import type { AdminOrderList } from "@/domain/order";
 import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
-import { parseAdminOrderListQuery } from "@/domain/schemas/admin-order-list";
+import { safeParseAdminOrderListQuery } from "@/domain/schemas/admin-order-list";
 import { requireAdmin } from "@/server/data/auth";
 import { listAdminOrders } from "@/server/data/order";
 
@@ -13,7 +13,7 @@ const GET = async (
   try {
     await requireAdmin();
     const { searchParams } = new URL(request.url);
-    const parsed = parseAdminOrderListQuery(searchParams);
+    const parsed = safeParseAdminOrderListQuery(searchParams);
     if (!parsed.success) {
       throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
     }

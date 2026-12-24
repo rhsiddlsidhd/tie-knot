@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
+import { safeParseGuestbookFormData } from "@/domain/schemas/guestbook";
 import { createGuestbookWithPasswordService } from "@/server/data/guestbook";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
@@ -12,7 +12,7 @@ const createGuestbookAction = async (
   _prev: unknown,
   formData: FormData,
 ): Promise<ApiResponse<{ message: string }>> => {
-  const parsed = parseGuestbookFormData(formData);
+  const parsed = safeParseGuestbookFormData(formData);
   if (!parsed.success) {
     return {
       success: false,

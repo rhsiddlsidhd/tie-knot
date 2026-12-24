@@ -11,7 +11,9 @@ const adminUserListQuerySchema = offsetListQuerySchema.extend({
 
 type AdminUserListQuery = z.infer<typeof adminUserListQuerySchema>;
 
-const parseAdminUserListQuery = (searchParams: Pick<URLSearchParams, "get">) =>
+const safeParseAdminUserListQuery = (
+  searchParams: Pick<URLSearchParams, "get">,
+) =>
   validateAndFlatten(adminUserListQuerySchema, {
     page: searchParams.get("page"),
     limit: searchParams.get("limit"),
@@ -24,6 +26,6 @@ const parseAdminUserListQuery = (searchParams: Pick<URLSearchParams, "get">) =>
 
 export {
   adminUserListQuerySchema,
-  parseAdminUserListQuery,
+  safeParseAdminUserListQuery,
   type AdminUserListQuery,
 };

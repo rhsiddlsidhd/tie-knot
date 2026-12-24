@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   adminUserListQuerySchema,
-  parseAdminUserListQuery,
+  safeParseAdminUserListQuery,
 } from "./admin-user-list";
 
 const parse = (input: Record<string, unknown>) =>
@@ -64,12 +64,12 @@ describe("adminUserListQuerySchema", () => {
   });
 });
 
-describe("parseAdminUserListQuery", () => {
+describe("safeParseAdminUserListQuery", () => {
   it("URL의 목록 조건을 읽어 정규화한다", () => {
     const params = new URLSearchParams(
       "page=3&limit=20&q=+kim+&role=ADMIN&status=withdrawn&sort=name&direction=asc",
     );
-    expect(parseAdminUserListQuery(params)).toStrictEqual({
+    expect(safeParseAdminUserListQuery(params)).toStrictEqual({
       success: true,
       data: {
         page: 3,
@@ -86,9 +86,9 @@ describe("parseAdminUserListQuery", () => {
   it.each(["role=OWNER", "status=banned"])(
     "허용되지 않은 필터(%s)를 거부한다",
     (query) => {
-      expect(parseAdminUserListQuery(new URLSearchParams(query)).success).toBe(
-        false,
-      );
+      expect(
+        safeParseAdminUserListQuery(new URLSearchParams(query)).success,
+      ).toBe(false);
     },
   );
 });
