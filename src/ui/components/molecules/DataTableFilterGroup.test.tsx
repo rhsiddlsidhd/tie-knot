@@ -28,9 +28,9 @@ describe("DataTableFilterGroup", () => {
       />,
     );
 
-    expect(screen.getByRole("combobox", { name: "주문 상태" })).toHaveTextContent(
-      "결제 완료",
-    );
+    expect(
+      screen.getByRole("combobox", { name: "주문 상태" }),
+    ).toHaveTextContent("결제 완료");
     expect(screen.getByRole("combobox", { name: "역할" })).toHaveTextContent(
       "전체",
     );

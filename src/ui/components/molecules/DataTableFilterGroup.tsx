@@ -23,8 +23,7 @@ const DataTableFilterGroup = ({
   <div className="flex flex-wrap items-end gap-2">
     {filters.map(({ param, label, options }) => {
       const selectedValue =
-        options.find((option) => option.value === values[param])?.value ??
-        null;
+        options.find((option) => option.value === values[param])?.value ?? null;
       return (
         <FilterSelect
           key={param}
