@@ -24,10 +24,10 @@ vi.mock("@/server/data/auth", () => ({
   getAuth: getAuthMock,
 }));
 vi.mock("@/server/data/premium-feature", () => ({
-  getPremiumFeatureService: getPremiumFeatureServiceMock,
+  listPremiumFeaturesByIds: getPremiumFeatureServiceMock,
 }));
 vi.mock("@/server/data/review", () => ({
-  getProductReviewsPageService: getProductReviewsPageServiceMock,
+  listProductReviews: getProductReviewsPageServiceMock,
 }));
 vi.mock("@/server/data/product", () => ({
   findProduct: getProductServiceMock,

@@ -152,7 +152,7 @@ interface ProductReviewsQuery {
   viewerUserId?: string;
 }
 
-const getProductReviewsPageService = async ({
+const listProductReviews = async ({
   productId,
   sort = "LATEST",
   cursor,
@@ -220,19 +220,18 @@ const getProductReviewsPageService = async ({
 
 interface CreateReviewInput {
   orderId: string;
-  userId: string;
   rating: number;
   content: string;
   images: string[];
 }
 
-const createReviewService = async ({
+const createReview = async ({
   orderId,
-  userId,
   rating,
   content,
   images,
 }: CreateReviewInput): Promise<ReviewJson> => {
+  const { userId } = await requireAuth();
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(orderId)) {
@@ -291,28 +290,20 @@ const createReviewService = async ({
   );
 };
 
-const createReviewForCurrentUserService = async (
-  data: Omit<CreateReviewInput, "userId">,
-): Promise<ReviewJson> => {
-  const { userId } = await requireAuth();
-  return createReviewService({ ...data, userId });
-};
-
 interface UpdateReviewInput {
   reviewId: string;
-  userId: string;
   rating?: number;
   content?: string;
   images?: string[];
 }
 
-const updateReviewService = async ({
+const updateReview = async ({
   reviewId,
-  userId,
   rating,
   content,
   images,
 }: UpdateReviewInput): Promise<ReviewJson> => {
+  const { userId } = await requireAuth();
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(reviewId)) {
@@ -363,20 +354,8 @@ const updateReviewService = async ({
   );
 };
 
-const updateReviewForCurrentUserService = async (
-  data: Omit<UpdateReviewInput, "userId">,
-): Promise<ReviewJson> => {
+const deleteReview = async (reviewId: string): Promise<void> => {
   const { userId } = await requireAuth();
-  return updateReviewService({ ...data, userId });
-};
-
-const deleteReviewService = async ({
-  reviewId,
-  userId,
-}: {
-  reviewId: string;
-  userId: string;
-}): Promise<void> => {
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(reviewId)) {
@@ -401,16 +380,9 @@ const deleteReviewService = async ({
   await recomputeProductRating(existing.productId);
 };
 
-const deleteReviewForCurrentUserService = async (
-  reviewId: string,
-): Promise<void> => {
-  const { userId } = await requireAuth();
-  return deleteReviewService({ reviewId, userId });
-};
-
 // 어드민 모더레이션 삭제 — 소유권 검사 없이 어떤 리뷰든 삭제한다, 그래서 자체적으로
 // requireAdmin()을 호출해 게이트한다(product.ts의 관리자 전용 함수들과 동일 패턴).
-const deleteReviewByAdminService = async (reviewId: string): Promise<void> => {
+const deleteAdminReview = async (reviewId: string): Promise<void> => {
   await requireAdmin();
   await dbConnect();
 
@@ -511,13 +483,10 @@ const listAdminReviews = async ({
 };
 
 export {
-  getProductReviewsPageService,
-  createReviewService,
-  createReviewForCurrentUserService,
-  updateReviewService,
-  updateReviewForCurrentUserService,
-  deleteReviewService,
-  deleteReviewForCurrentUserService,
-  deleteReviewByAdminService,
+  listProductReviews,
+  createReview,
+  updateReview,
+  deleteReview,
+  deleteAdminReview,
   listAdminReviews,
 };

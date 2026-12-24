@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { getSelectablePremiumFeatureService } from "@/server/data/premium-feature";
+import { listSelectablePremiumFeatures } from "@/server/data/premium-feature";
 import { verifySession } from "@/server/data/auth";
 import { ROUTES } from "@/domain/route";
 import { Button } from "@/ui/components/ui/button";
@@ -13,7 +13,7 @@ import { ProductRegistrationForm } from "./_components/ProductRegistrationForm";
 export default async function NewProductPage() {
   await verifySession("ADMIN");
 
-  const premiumFeatures = await getSelectablePremiumFeatureService();
+  const premiumFeatures = await listSelectablePremiumFeatures();
 
   return (
     <div className="space-y-6">

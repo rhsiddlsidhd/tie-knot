@@ -4,13 +4,13 @@ import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
 vi.mock("@/server/data/auth", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/server/data/premium-feature", () => ({
-  getPremiumFeatureService: vi.fn(),
+  listPremiumFeaturesByIds: vi.fn(),
 }));
 vi.mock("@/server/data/product", () => ({
   listAdminFeatureProductBindings: vi.fn(),
 }));
 import { requireAdmin } from "@/server/data/auth";
-import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
 import { listAdminFeatureProductBindings } from "@/server/data/product";
 import { GET } from "./route";
 
@@ -28,7 +28,7 @@ describe("GET /api/admin/premium-features/[id]/products", () => {
       role: "ADMIN",
       email: "a@x.com",
     });
-    vi.mocked(getPremiumFeatureService).mockResolvedValue([{ id } as never]);
+    vi.mocked(listPremiumFeaturesByIds).mockResolvedValue([{ id } as never]);
     vi.mocked(listAdminFeatureProductBindings).mockResolvedValue({
       items: [],
       total: 0,
@@ -49,7 +49,7 @@ describe("GET /api/admin/premium-features/[id]/products", () => {
     expect(listAdminFeatureProductBindings).not.toHaveBeenCalled();
   });
   it("기능이 없으면 404를 반환한다", async () => {
-    vi.mocked(getPremiumFeatureService).mockResolvedValue([]);
+    vi.mocked(listPremiumFeaturesByIds).mockResolvedValue([]);
     expect((await GET(request(), context())).status).toBe(404);
   });
   it("정규화한 요청과 featureId로 서비스를 호출한다", async () => {

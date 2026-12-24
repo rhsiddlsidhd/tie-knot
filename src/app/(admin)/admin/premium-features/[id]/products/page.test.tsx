@@ -49,7 +49,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/client/fetcher", () => ({ fetcher: vi.fn() }));
 vi.mock("@/server/data/auth", () => ({ verifySession: verifySessionMock }));
 vi.mock("@/server/data/premium-feature", () => ({
-  getPremiumFeatureService: getPremiumFeatureServiceMock,
+  listPremiumFeaturesByIds: getPremiumFeatureServiceMock,
 }));
 vi.mock("@/server/data/product", () => ({
   listAdminFeatureProductBindings: listAdminFeatureProductBindingsMock,

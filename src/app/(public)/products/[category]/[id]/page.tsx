@@ -6,8 +6,8 @@ import { ProductFeatures } from "./_components/ProductFeatures";
 import { ProductViewTracker } from "./_components/ProductViewTracker";
 import { ReviewsSection } from "./_components/ReviewsSection";
 import { getAuth } from "@/server/data/auth";
-import { getPremiumFeatureService } from "@/server/data/premium-feature";
-import { getProductReviewsPageService } from "@/server/data/review";
+import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
+import { listProductReviews } from "@/server/data/review";
 import { findProduct } from "@/server/data/product";
 import { productReviewListQuerySchema } from "@/domain/schemas/product-review-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
@@ -75,12 +75,12 @@ export default async function ProductDetailPage({
   const product = await findProduct(id, session?.userId);
 
   if (!product) notFound();
-  const options = await getPremiumFeatureService(product.featureIds);
+  const options = await listPremiumFeaturesByIds(product.featureIds);
 
   const { sort = "LATEST", reviewCursor } = resolveReviewQuery(
     await searchParams,
   );
-  const reviews = await getProductReviewsPageService({
+  const reviews = await listProductReviews({
     productId: product.id,
     sort,
     ...(reviewCursor !== undefined ? { cursor: reviewCursor } : {}),

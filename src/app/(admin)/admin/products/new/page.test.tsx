@@ -16,8 +16,8 @@ vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 vi.mock("@/server/data/premium-feature", () => ({
-  getAllPremiumFeatureService: getAllPremiumFeatureServiceMock,
-  getSelectablePremiumFeatureService: getSelectablePremiumFeatureServiceMock,
+  listPremiumFeatures: getAllPremiumFeatureServiceMock,
+  listSelectablePremiumFeatures: getSelectablePremiumFeatureServiceMock,
 }));
 
 vi.mock("./_components/ProductRegistrationForm", () => ({
@@ -75,7 +75,7 @@ describe("상품 등록 페이지", () => {
   });
 
   // 등록 중단(isActive: false)된 기능이 신규 상품 선택지에 남지 않게 하는 지점이다.
-  // 전체 목록(getAllPremiumFeatureService)은 고객 필터와 상품 수정 다이얼로그가
+  // 전체 목록(listPremiumFeatures)은 고객 필터와 상품 수정 다이얼로그가
   // 계속 써야 하므로 이 경로에서만 좁힌다.
   it("전체 목록이 아니라 등록 가능한 기능만 조회한다", async () => {
     await NewProductPage();

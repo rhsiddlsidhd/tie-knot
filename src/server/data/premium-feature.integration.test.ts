@@ -12,24 +12,21 @@ import {
   insertProduct,
   softDeleteProduct,
 } from "@test/support/setup/seed-product";
+import { signIn, signOut } from "@test/support/setup/sign-in";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { FeatureModel } from "@/server/db/feature";
 import { OrderModel } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 import {
-  createPremiumFeatureService,
-  deletePremiumFeatureService,
+  createPremiumFeature,
+  deletePremiumFeature,
   listAdminPremiumFeatures,
-  getAllPremiumFeatureService,
-  getSelectablePremiumFeatureService,
-  getPremiumFeatureService,
-  updatePremiumFeatureService,
+  listPremiumFeatures,
+  listSelectablePremiumFeatures,
+  listPremiumFeaturesByIds,
+  updatePremiumFeature,
 } from "@/server/data/premium-feature";
 import { createOrderService } from "@/server/data/order";
-import { getCookie } from "@/server/data/cookie";
-import { encrypt } from "@/server/data/jwt/encrypt";
-import { buildUserDocumentInput } from "@test/support/factories/user";
-import { UserModel } from "@/server/db/user";
 
 // requireAdmin은 대체하지 않는다. 세션 입력(쿠키)만 제공한다.
 vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
@@ -44,19 +41,20 @@ describe("premiumFeature", () => {
     await mongoose.disconnect();
   });
 
-  describe("createPremiumFeatureService", () => {
+  describe("createPremiumFeature", () => {
     it("정상 데이터로 프리미엄 기능을 생성한다", async () => {
       const input = buildPremiumFeatureInput({ code: "GALLERY_LIGHTBOX" });
 
-      const created = await createPremiumFeatureService(input);
+      await signIn({ role: "ADMIN" });
 
-      expect(created.code).toBe("GALLERY_LIGHTBOX");
+      await createPremiumFeature(input);
+
       const saved = await FeatureModel.findOne({ code: input.code }).lean();
       expect(saved).not.toBeNull();
     });
   });
 
-  describe("getAllPremiumFeatureService", () => {
+  describe("listPremiumFeatures", () => {
     it("FeatureDocument 기반으로 매핑된 PremiumFeature 목록을 리턴한다", async () => {
       await FeatureModel.create(
         buildPremiumFeatureDocumentInput({ code: "GUESTBOOK" }),
@@ -69,7 +67,7 @@ describe("premiumFeature", () => {
         }),
       );
 
-      const result = await getAllPremiumFeatureService();
+      const result = await listPremiumFeatures();
 
       expect(result).toHaveLength(2);
       expect(result.map((f) => f.code).sort()).toEqual(["GUESTBOOK", "MAP"]);
@@ -86,23 +84,21 @@ describe("premiumFeature", () => {
         additionalPrice: 1000,
       });
 
-      const result = await getAllPremiumFeatureService();
+      const result = await listPremiumFeatures();
 
       expect(result).toMatchObject([{ description: "" }]);
     });
   });
 
-  describe("getPremiumFeatureService", () => {
+  describe("listPremiumFeaturesByIds", () => {
     it("빈 배열을 받으면 DB 조회 없이 빈 배열을 리턴한다", async () => {
-      const result = await getPremiumFeatureService([]);
+      const result = await listPremiumFeaturesByIds([]);
 
       expect(result).toEqual([]);
     });
 
     it("id 목록에 해당하는 기능만 리턴한다", async () => {
-      const created = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+      const created = await FeatureModel.create(buildPremiumFeatureInput());
       await FeatureModel.create(
         buildPremiumFeatureDocumentInput({
           code: "OTHER",
@@ -111,37 +107,63 @@ describe("premiumFeature", () => {
         }),
       );
 
-      const result = await getPremiumFeatureService([String(created._id)]);
+      const result = await listPremiumFeaturesByIds([String(created._id)]);
 
       expect(result).toMatchObject([{ code: created.code }]);
     });
   });
 
-  describe("updatePremiumFeatureService", () => {
-    it("정상 수정하면 갱신된 문서를 리턴한다", async () => {
-      const created = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+  describe("updatePremiumFeature", () => {
+    beforeEach(async () => {
+      await signIn({ role: "ADMIN" });
+    });
 
-      const updated = await updatePremiumFeatureService(String(created._id), {
+    it("기능의 내용을 바꾼다", async () => {
+      const created = await FeatureModel.create(buildPremiumFeatureInput());
+
+      await updatePremiumFeature(String(created._id), {
         ...buildPremiumFeatureInput(),
         label: "수정된 라벨",
       });
 
-      expect(updated?.label).toBe("수정된 라벨");
+      const stored = await FeatureModel.findById(created._id).lean().orFail();
+      expect(stored.label).toBe("수정된 라벨");
     });
 
-    it("존재하지 않는 id면 null을 리턴한다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      const result = await updatePremiumFeatureService(
-        missingId,
-        buildPremiumFeatureInput(),
-      );
-
-      expect(result).toBeNull();
+    it.each([
+      { condition: "존재하지 않는 id", featureId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", featureId: "not-an-object-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ featureId }) => {
+      await expect(
+        updatePremiumFeature(featureId, buildPremiumFeatureInput()),
+      ).rejects.toMatchObject({ category: "NOT_FOUND" });
     });
   });
+
+  it.each([
+    { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+    { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+  ] as const)(
+    "$condition 등록·수정·삭제를 $category로 거절하고 기능을 그대로 둔다",
+    async ({ role, category }) => {
+      const input = buildPremiumFeatureInput();
+      const created = await FeatureModel.create(input);
+      const featureId = String(created._id);
+      if (role) await signIn({ role });
+      else signOut();
+
+      const results = await Promise.allSettled([
+        createPremiumFeature(input),
+        updatePremiumFeature(featureId, { ...input, label: "변경" }),
+        deletePremiumFeature(featureId),
+      ]);
+
+      expect(results).toMatchObject(Array(3).fill({ reason: { category } }));
+      expect(await FeatureModel.find().lean()).toMatchObject([
+        { label: input.label },
+      ]);
+    },
+  );
 
   describe("listAdminPremiumFeatures", () => {
     // createdAt은 timestamps가 자동으로 채우고 immutable로 잠그므로, 순서 검증을
@@ -157,24 +179,12 @@ describe("premiumFeature", () => {
       );
     };
 
-    const signIn = async (role: "ADMIN" | "USER") => {
-      const user = await UserModel.create(
-        buildUserDocumentInput({ name: "세션 사용자", role }),
-      );
-      const token = await encrypt({
-        id: user._id.toString(),
-        role,
-        type: "REFRESH",
-      });
-      vi.mocked(getCookie).mockResolvedValue({ name: "token", value: token });
-    };
-
     beforeEach(async () => {
-      await signIn("ADMIN");
+      await signIn({ role: "ADMIN" });
     });
 
     it("세션이 없으면 UNAUTHENTICATED를 던진다", async () => {
-      vi.mocked(getCookie).mockResolvedValue(undefined);
+      signOut();
 
       await expect(listAdminPremiumFeatures({})).rejects.toMatchObject({
         category: "UNAUTHENTICATED",
@@ -182,7 +192,7 @@ describe("premiumFeature", () => {
     });
 
     it("관리자가 아니면 FORBIDDEN을 던진다", async () => {
-      await signIn("USER");
+      await signIn();
 
       await expect(listAdminPremiumFeatures({})).rejects.toMatchObject({
         category: "FORBIDDEN",
@@ -441,75 +451,67 @@ describe("premiumFeature", () => {
       });
     });
   });
-  describe("deletePremiumFeatureService", () => {
+  describe("deletePremiumFeature", () => {
+    beforeEach(async () => {
+      await signIn({ role: "ADMIN" });
+    });
+
     const createReferencingProduct = async (featureId: string, title: string) =>
       insertProduct(
         buildProductInput({ title, isPremium: true, featureIds: [featureId] }),
       );
 
     it("참조하는 상품이 없으면 문서를 삭제한다", async () => {
-      const created = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+      const created = await FeatureModel.create(buildPremiumFeatureInput());
 
-      const result = await deletePremiumFeatureService(String(created._id));
+      await deletePremiumFeature(String(created._id));
 
-      expect(result).toBe(true);
       expect(await FeatureModel.findById(created._id).lean()).toBeNull();
     });
 
-    it("존재하지 않는 id면 false를 리턴한다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      expect(await deletePremiumFeatureService(missingId)).toBe(false);
-    });
-
-    it("ObjectId 형식이 아니면 false를 리턴한다", async () => {
-      expect(await deletePremiumFeatureService("not-an-object-id")).toBe(false);
+    it.each([
+      { condition: "존재하지 않는 id", featureId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", featureId: "not-an-object-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ featureId }) => {
+      await expect(deletePremiumFeature(featureId)).rejects.toMatchObject({
+        category: "NOT_FOUND",
+      });
     });
 
     it("참조 중인 상품이 있으면 VALIDATION을 던지고 기능을 남긴다", async () => {
-      const created = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+      const created = await FeatureModel.create(buildPremiumFeatureInput());
       await createReferencingProduct(String(created._id), "봄맞이 청첩장");
 
       await expect(
-        deletePremiumFeatureService(String(created._id)),
+        deletePremiumFeature(String(created._id)),
       ).rejects.toMatchObject({ category: "VALIDATION" });
       expect(await FeatureModel.findById(created._id).lean()).not.toBeNull();
     });
 
     it("차단 메시지에 막고 있는 상품명을 담는다", async () => {
-      const created = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+      const created = await FeatureModel.create(buildPremiumFeatureInput());
       await createReferencingProduct(String(created._id), "봄맞이 청첩장");
 
       await expect(
-        deletePremiumFeatureService(String(created._id)),
+        deletePremiumFeature(String(created._id)),
       ).rejects.toMatchObject({
         message: expect.stringContaining("봄맞이 청첩장"),
       });
     });
 
     it("참조 상품이 미리보기 개수를 넘으면 나머지를 건수로 요약한다", async () => {
-      const created = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+      const created = await FeatureModel.create(buildPremiumFeatureInput());
       for (const title of ["청첩장1", "청첩장2", "청첩장3", "청첩장4"]) {
         await createReferencingProduct(String(created._id), title);
       }
 
       await expect(
-        deletePremiumFeatureService(String(created._id)),
+        deletePremiumFeature(String(created._id)),
       ).rejects.toMatchObject({ message: expect.stringContaining("외 1건") });
     });
 
     it("휴지통에 있는 상품이 참조해도 삭제를 막는다", async () => {
-      const created = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+      const created = await FeatureModel.create(buildPremiumFeatureInput());
       await createReferencingProduct(String(created._id), "휴지통 청첩장");
       const product = await ProductModel.findOne({
         title: "휴지통 청첩장",
@@ -519,7 +521,7 @@ describe("premiumFeature", () => {
       await softDeleteProduct(String(product._id));
 
       await expect(
-        deletePremiumFeatureService(String(created._id)),
+        deletePremiumFeature(String(created._id)),
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
 
@@ -528,9 +530,7 @@ describe("premiumFeature", () => {
     // 발행된 청첩장이 그대로 동작하기 때문이다(order.model의 featureId는 살아
     // 있는 외래키가 아니라 그때의 식별자 기록이다).
     it("과거 주문만 참조하는 기능은 삭제되고 주문 스냅샷은 그대로 남는다", async () => {
-      const feature = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+      const feature = await FeatureModel.create(buildPremiumFeatureInput());
       await createReferencingProduct(String(feature._id), "주문된 청첩장");
       const product = await ProductModel.findOne({
         title: "주문된 청첩장",
@@ -560,7 +560,7 @@ describe("premiumFeature", () => {
         { $set: { isPremium: false, featureIds: [] } },
       );
 
-      expect(await deletePremiumFeatureService(String(feature._id))).toBe(true);
+      await deletePremiumFeature(String(feature._id));
 
       const saved = await OrderModel.findById(order._id).lean();
       expect(saved?.product.selectedFeatures[0]).toMatchObject({
@@ -571,18 +571,18 @@ describe("premiumFeature", () => {
     });
 
     it("다른 기능을 참조하는 상품은 삭제를 막지 않는다", async () => {
-      const referenced = await createPremiumFeatureService(
-        buildPremiumFeatureInput(),
-      );
+      const referenced = await FeatureModel.create(buildPremiumFeatureInput());
       const orphan = await FeatureModel.create(
         buildPremiumFeatureDocumentInput({ code: "MAP", label: "지도" }),
       );
       await createReferencingProduct(String(referenced._id), "봄맞이 청첩장");
 
-      expect(await deletePremiumFeatureService(String(orphan._id))).toBe(true);
+      await deletePremiumFeature(String(orphan._id));
+
+      expect(await FeatureModel.findById(orphan._id).lean()).toBeNull();
     });
   });
-  describe("getSelectablePremiumFeatureService", () => {
+  describe("listSelectablePremiumFeatures", () => {
     it("등록 가능(isActive: true) 기능만 리턴한다", async () => {
       await FeatureModel.create(
         buildPremiumFeatureDocumentInput({
@@ -597,7 +597,7 @@ describe("premiumFeature", () => {
         }),
       );
 
-      const result = await getSelectablePremiumFeatureService();
+      const result = await listSelectablePremiumFeatures();
 
       expect(result.map((feature) => feature.code)).toEqual(["ACTIVE_ONE"]);
     });
@@ -616,7 +616,7 @@ describe("premiumFeature", () => {
         }),
       );
 
-      const all = await getAllPremiumFeatureService();
+      const all = await listPremiumFeatures();
 
       expect(all.map((feature) => feature.code).sort()).toEqual([
         "ACTIVE_ONE",
@@ -632,7 +632,7 @@ describe("premiumFeature", () => {
         }),
       );
 
-      expect(await getSelectablePremiumFeatureService()).toEqual([]);
+      expect(await listSelectablePremiumFeatures()).toEqual([]);
     });
   });
 });

@@ -3,7 +3,7 @@
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
 import { premiumFeatureSchema } from "@/domain/schemas/premium-feature";
-import { createPremiumFeatureAsAdminService } from "@/server/data/premium-feature";
+import { createPremiumFeature } from "@/server/data/premium-feature";
 import { actionError } from "@/server/http/response";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { ROUTES } from "@/domain/route";
@@ -34,7 +34,7 @@ const createPremiumFeatureAction = async (
   }
 
   try {
-    await createPremiumFeatureAsAdminService(parsed.data);
+    await createPremiumFeature(parsed.data);
     revalidatePath(ROUTES.admin.premiumFeatures.root);
     return {
       success: true,

@@ -3,7 +3,6 @@ import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import { FeatureModel } from "@/server/db/feature";
-import { createPremiumFeatureService } from "@/server/data/premium-feature";
 import {
   buildPremiumFeatureInput,
   buildPremiumFeatureDocumentInput,
@@ -2046,9 +2045,7 @@ describe("featureProductBinding", () => {
   let featureId: string;
 
   beforeEach(async () => {
-    const feature = await createPremiumFeatureService(
-      buildPremiumFeatureInput(),
-    );
+    const feature = await FeatureModel.create(buildPremiumFeatureInput());
     featureId = String(feature._id);
     await signIn("ADMIN");
   });

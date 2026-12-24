@@ -6,6 +6,7 @@ import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { buildUserDocumentInput } from "@test/support/factories/user";
 import { insertProduct } from "@test/support/setup/seed-product";
+import { signIn, signOut } from "@test/support/setup/sign-in";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import type { AppError } from "@/domain/error";
 import { OrderModel } from "@/server/db/order";
@@ -13,29 +14,25 @@ import { ProductModel } from "@/server/db/product";
 import { ReviewModel } from "@/server/db/review";
 import { UserModel } from "@/server/db/user";
 import { getCookie } from "@/server/data/cookie";
-import { encrypt } from "@/server/data/jwt/encrypt";
 import {
-  createReviewService,
-  deleteReviewByAdminService,
-  deleteReviewService,
+  createReview,
+  deleteAdminReview,
+  deleteReview,
   listAdminReviews,
-  getProductReviewsPageService,
-  updateReviewService,
+  listProductReviews,
+  updateReview,
 } from "@/server/data/review";
 
 // requireAdmin은 대체하지 않는다. 세션 입력(쿠키)만 제공한다.
 vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
 
-const signIn = async (role: "ADMIN" | "USER") => {
-  const user = await UserModel.create(
-    buildUserDocumentInput({ name: "세션 사용자", role }),
-  );
-  const token = await encrypt({
-    id: user._id.toString(),
-    role,
-    type: "REFRESH",
-  });
-  vi.mocked(getCookie).mockResolvedValue({ name: "token", value: token });
+// 지정한 사용자로 로그인한 뒤 실제 공개 함수를 호출한다.
+const createReviewAs = async (
+  userId: string,
+  input: Parameters<typeof createReview>[0],
+) => {
+  await signIn({ userId });
+  return createReview(input);
 };
 
 describe("review", () => {
@@ -82,13 +79,12 @@ describe("review", () => {
     return { order, userId };
   };
 
-  describe("createReviewService", () => {
+  describe("createReview", () => {
     it("완료된 주문의 소유자는 리뷰를 작성할 수 있고 상품 평점 캐시가 갱신된다", async () => {
       const { order, userId } = await createOrder();
 
-      const review = await createReviewService({
+      const review = await createReviewAs(userId, {
         orderId: order._id.toString(),
-        userId,
         rating: 5,
         content: "만족스러운 상품이었어요.",
         images: [],
@@ -107,9 +103,8 @@ describe("review", () => {
       const otherUserId = new mongoose.Types.ObjectId().toString();
 
       await expect(
-        createReviewService({
+        createReviewAs(otherUserId, {
           orderId: order._id.toString(),
-          userId: otherUserId,
           rating: 5,
           content: "내 주문이 아님",
           images: [],
@@ -123,9 +118,8 @@ describe("review", () => {
       const { order, userId } = await createOrder({ orderStatus: "CONFIRMED" });
 
       await expect(
-        createReviewService({
+        createReviewAs(userId, {
           orderId: order._id.toString(),
-          userId,
           rating: 5,
           content: "아직 발행 전",
           images: [],
@@ -139,35 +133,56 @@ describe("review", () => {
       const { order, userId } = await createOrder();
       const input = {
         orderId: order._id.toString(),
-        userId,
         rating: 4,
         content: "첫 리뷰",
         images: [] as string[],
       };
-      await createReviewService(input);
+      await createReviewAs(userId, input);
 
       await expect(
-        createReviewService({ ...input, content: "중복 시도" }),
+        createReview({ ...input, content: "중복 시도" }),
       ).rejects.toMatchObject({
         category: "VALIDATION",
       } satisfies Partial<AppError>);
     });
+
+    it("세션이 없으면 작성·수정·삭제를 UNAUTHENTICATED로 거절한다", async () => {
+      const { order, userId } = await createOrder();
+      const input = {
+        orderId: order._id.toString(),
+        rating: 5,
+        content: "만족스러운 상품이었어요.",
+        images: [],
+      };
+      const review = await createReviewAs(userId, input);
+      signOut();
+
+      const results = await Promise.allSettled([
+        createReview(input),
+        updateReview({ reviewId: review.id, rating: 1 }),
+        deleteReview(review.id),
+      ]);
+
+      expect(results).toMatchObject(
+        Array(3).fill({ reason: { category: "UNAUTHENTICATED" } }),
+      );
+      const stored = await ReviewModel.findById(review.id).lean().orFail();
+      expect(stored.rating).toBe(5);
+    });
   });
 
-  describe("updateReviewService", () => {
+  describe("updateReview", () => {
     it("평점을 바꾸면 상품 평점 캐시가 재계산된다", async () => {
       const { order, userId } = await createOrder();
-      const review = await createReviewService({
+      const review = await createReviewAs(userId, {
         orderId: order._id.toString(),
-        userId,
         rating: 3,
         content: "보통이에요",
         images: [],
       });
 
-      await updateReviewService({
+      await updateReview({
         reviewId: review.id,
-        userId,
         rating: 1,
       });
 
@@ -177,18 +192,18 @@ describe("review", () => {
 
     it("작성자가 아니면 FORBIDDEN을 던진다", async () => {
       const { order, userId } = await createOrder();
-      const review = await createReviewService({
+      const review = await createReviewAs(userId, {
         orderId: order._id.toString(),
-        userId,
         rating: 3,
         content: "보통이에요",
         images: [],
       });
 
+      await signIn();
+
       await expect(
-        updateReviewService({
+        updateReview({
           reviewId: review.id,
-          userId: new mongoose.Types.ObjectId().toString(),
           content: "몰래 수정 시도",
         }),
       ).rejects.toMatchObject({
@@ -197,18 +212,17 @@ describe("review", () => {
     });
   });
 
-  describe("deleteReviewService / deleteReviewByAdminService", () => {
+  describe("deleteReview / deleteAdminReview", () => {
     it("마지막 리뷰를 삭제하면 평점 캐시가 0으로 되돌아간다", async () => {
       const { order, userId } = await createOrder();
-      const review = await createReviewService({
+      const review = await createReviewAs(userId, {
         orderId: order._id.toString(),
-        userId,
         rating: 5,
         content: "삭제될 리뷰",
         images: [],
       });
 
-      await deleteReviewService({ reviewId: review.id, userId });
+      await deleteReview(review.id);
 
       const product = await ProductModel.findById(productId).lean().orFail();
       expect(product.ratingAverage).toBe(0);
@@ -218,37 +232,32 @@ describe("review", () => {
 
     it("작성자가 아니면 삭제 시 FORBIDDEN을 던진다", async () => {
       const { order, userId } = await createOrder();
-      const review = await createReviewService({
+      const review = await createReviewAs(userId, {
         orderId: order._id.toString(),
-        userId,
         rating: 5,
         content: "삭제될 리뷰",
         images: [],
       });
 
-      await expect(
-        deleteReviewService({
-          reviewId: review.id,
-          userId: new mongoose.Types.ObjectId().toString(),
-        }),
-      ).rejects.toMatchObject({
+      await signIn();
+
+      await expect(deleteReview(review.id)).rejects.toMatchObject({
         category: "FORBIDDEN",
       } satisfies Partial<AppError>);
     });
 
     it("어드민은 작성자가 아니어도 삭제할 수 있다", async () => {
       const { order, userId } = await createOrder();
-      const review = await createReviewService({
+      const review = await createReviewAs(userId, {
         orderId: order._id.toString(),
-        userId,
         rating: 5,
         content: "어드민이 지울 리뷰",
         images: [],
       });
 
-      await signIn("ADMIN");
+      await signIn({ role: "ADMIN" });
 
-      await deleteReviewByAdminService(review.id);
+      await deleteAdminReview(review.id);
 
       expect(await ReviewModel.findById(review.id).lean()).toBeNull();
     });
@@ -260,18 +269,18 @@ describe("review", () => {
       "세션 역할이 %s이면 어드민 삭제를 %s로 거부하고 리뷰를 남긴다",
       async (role, category) => {
         const { order, userId } = await createOrder();
-        const review = await createReviewService({
+        const review = await createReviewAs(userId, {
           orderId: order._id.toString(),
-          userId,
           rating: 5,
           content: "남아야 할 리뷰",
           images: [],
         });
-        if (role) await signIn(role);
+        if (role) await signIn({ role });
+        else signOut();
 
-        await expect(
-          deleteReviewByAdminService(review.id),
-        ).rejects.toMatchObject({ category } satisfies Partial<AppError>);
+        await expect(deleteAdminReview(review.id)).rejects.toMatchObject({
+          category,
+        } satisfies Partial<AppError>);
 
         expect(await ReviewModel.findById(review.id).lean()).not.toBeNull();
         const product = await ProductModel.findById(productId).lean().orFail();
@@ -281,21 +290,20 @@ describe("review", () => {
     );
   });
 
-  describe("getProductReviewsPageService", () => {
+  describe("listProductReviews", () => {
     it("작성자 이름을 마스킹하고 조회자 기준 isOwner를 계산한다", async () => {
       const author = await UserModel.create(
         buildUserDocumentInput({ name: "김민준" }),
       );
       const { order } = await createOrder({ userId: author._id.toString() });
-      await createReviewService({
+      await createReviewAs(author._id.toString(), {
         orderId: order._id.toString(),
-        userId: author._id.toString(),
         rating: 4,
         content: "마스킹 확인용",
         images: [],
       });
 
-      const page = await getProductReviewsPageService({
+      const page = await listProductReviews({
         productId,
         viewerUserId: author._id.toString(),
       });
@@ -309,16 +317,15 @@ describe("review", () => {
       const ratings = [2, 5, 3];
       for (const rating of ratings) {
         const { order, userId } = await createOrder();
-        await createReviewService({
+        await createReviewAs(userId, {
           orderId: order._id.toString(),
-          userId,
           rating,
           content: `평점 ${rating}`,
           images: [],
         });
       }
 
-      const page = await getProductReviewsPageService({
+      const page = await listProductReviews({
         productId,
         sort: "RATING_HIGH",
       });
@@ -329,23 +336,22 @@ describe("review", () => {
     it("limit보다 리뷰가 많으면 nextCursor를 반환하고 더보기로 나머지를 가져온다", async () => {
       for (let i = 0; i < 3; i += 1) {
         const { order, userId } = await createOrder();
-        await createReviewService({
+        await createReviewAs(userId, {
           orderId: order._id.toString(),
-          userId,
           rating: 5,
           content: `리뷰 ${i}`,
           images: [],
         });
       }
 
-      const firstPage = await getProductReviewsPageService({
+      const firstPage = await listProductReviews({
         productId,
         limit: 2,
       });
       expect(firstPage.items).toHaveLength(2);
       assert.exists(firstPage.nextCursor);
 
-      const secondPage = await getProductReviewsPageService({
+      const secondPage = await listProductReviews({
         productId,
         limit: 2,
         cursor: firstPage.nextCursor,
@@ -357,7 +363,7 @@ describe("review", () => {
 
   describe("listAdminReviews", () => {
     beforeEach(async () => {
-      await signIn("ADMIN");
+      await signIn({ role: "ADMIN" });
     });
 
     it.each([
@@ -367,7 +373,7 @@ describe("review", () => {
       "세션 역할이 %s이면 목록 조회를 %s로 거부한다",
       async (role, category) => {
         vi.mocked(getCookie).mockResolvedValue(undefined);
-        if (role) await signIn(role);
+        if (role) await signIn({ role });
 
         await expect(listAdminReviews({})).rejects.toMatchObject({
           category,
@@ -618,14 +624,14 @@ describe("review", () => {
         buildUserDocumentInput({ name: "김민준" }),
       );
       const { order } = await createOrder({ userId: author._id.toString() });
-      await createReviewService({
+      await createReviewAs(author._id.toString(), {
         orderId: order._id.toString(),
-        userId: author._id.toString(),
         rating: 4,
         content: "표시명 저장 확인용",
         images: [],
       });
       await UserModel.updateOne({ _id: author._id }, { name: "박철수" });
+      await signIn({ role: "ADMIN" });
 
       const result = await listAdminReviews({});
 

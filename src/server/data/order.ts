@@ -35,7 +35,7 @@ import {
   ORDER_STATUSES,
   PENDING_ORDER_EXPIRE_HOURS,
 } from "@/domain/order";
-import { getPremiumFeatureService } from "./premium-feature";
+import { listPremiumFeaturesByIds } from "./premium-feature";
 import { findProductOrderTerms } from "./product";
 import { requireAdmin, requireAuth } from "./auth";
 
@@ -53,7 +53,7 @@ const resolveSelectedFeatures = async (
   requested: CreateOrderInput["product"]["selectedFeatures"],
   allowedFeatureIds: string[],
 ): Promise<CreateOrderInput["product"]["selectedFeatures"]> => {
-  const features = await getPremiumFeatureService(
+  const features = await listPremiumFeaturesByIds(
     requested.map((f) => f.featureId),
   );
   const featuresById = new Map(features.map((f) => [f.id, f]));

@@ -3,7 +3,7 @@
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
 import { createReviewSchema } from "@/domain/schemas/review";
-import { createReviewForCurrentUserService } from "@/server/data/review";
+import { createReview } from "@/server/data/review";
 import { actionError } from "@/server/http/response";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { ROUTES } from "@/domain/route";
@@ -33,7 +33,7 @@ const createReviewAction = async (
   }
 
   try {
-    await createReviewForCurrentUserService(parsed.data);
+    await createReview(parsed.data);
 
     revalidatePath(ROUTES.myOrders.root);
 

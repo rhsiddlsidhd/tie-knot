@@ -3,10 +3,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/data/premium-feature", () => ({
-  createPremiumFeatureAsAdminService: vi.fn(),
+  createPremiumFeature: vi.fn(),
 }));
 
-import { createPremiumFeatureAsAdminService } from "@/server/data/premium-feature";
+import { createPremiumFeature } from "@/server/data/premium-feature";
 import { createPremiumFeatureAction } from "./create-premium-feature-action";
 
 const buildFormData = (overrides?: Record<string, string>) => {
@@ -30,7 +30,7 @@ describe("createPremiumFeatureAction", () => {
   it("등록 가능 토글이 켜져 있으면 isActive: true로 넘긴다", async () => {
     await createPremiumFeatureAction(null, buildFormData());
 
-    expect(createPremiumFeatureAsAdminService).toHaveBeenCalledWith(
+    expect(createPremiumFeature).toHaveBeenCalledWith(
       expect.objectContaining({ isActive: true }),
     );
   });
@@ -41,7 +41,7 @@ describe("createPremiumFeatureAction", () => {
 
     await createPremiumFeatureAction(null, formData);
 
-    expect(createPremiumFeatureAsAdminService).toHaveBeenCalledWith(
+    expect(createPremiumFeature).toHaveBeenCalledWith(
       expect.objectContaining({ isActive: false }),
     );
   });
@@ -59,6 +59,6 @@ describe("createPremiumFeatureAction", () => {
         fieldErrors: { code: expect.any(Array) },
       },
     });
-    expect(createPremiumFeatureAsAdminService).not.toHaveBeenCalled();
+    expect(createPremiumFeature).not.toHaveBeenCalled();
   });
 });

@@ -28,13 +28,15 @@ const mapToPremiumFeature = (doc: FeatureDocument): PremiumFeature => ({
   createdAt: doc.createdAt.toISOString(),
 });
 
-const createPremiumFeatureService = async (data: PremiumFeatureInput) => {
+const createPremiumFeature = async (
+  data: PremiumFeatureInput,
+): Promise<void> => {
+  await requireAdmin();
   await dbConnect();
-  const newFeatureModel = await new FeatureModel(data).save();
-  return newFeatureModel;
+  await new FeatureModel(data).save();
 };
 
-const getAllPremiumFeatureService = async (): Promise<PremiumFeature[]> => {
+const listPremiumFeatures = async (): Promise<PremiumFeature[]> => {
   await dbConnect();
   const features = await FeatureModel.find().lean<FeatureDocument[]>();
   return features.map(mapToPremiumFeature);
@@ -42,15 +44,13 @@ const getAllPremiumFeatureService = async (): Promise<PremiumFeature[]> => {
 
 /**
  * 신규 상품에 붙일 수 있는 기능만 — `isActive: false`는 "더 이상 새로 붙이지 않는다"는
- * 뜻이다. 이 필터는 상품 등록 폼 경로에만 쓴다. `getAllPremiumFeatureService`와
+ * 뜻이다. 이 필터는 상품 등록 폼 경로에만 쓴다. `listPremiumFeatures`와
  * `/api/premium-features`는 전체를 그대로 돌려줘야 한다 — 고객 "특별 옵션" 필터에서
  * 배지가 사라지면 등록 중단된 기능을 가진 상품(계속 팔리는 중)을 걸러낼 수 없고,
  * 관리자 상품 수정 다이얼로그에서 목록이 좁아지면 이미 붙어 있던 기능이 저장 시
  * 조용히 빠진다.
  */
-const getSelectablePremiumFeatureService = async (): Promise<
-  PremiumFeature[]
-> => {
+const listSelectablePremiumFeatures = async (): Promise<PremiumFeature[]> => {
   await dbConnect();
   const features = await FeatureModel.find({ isActive: true }).lean<
     FeatureDocument[]
@@ -60,7 +60,7 @@ const getSelectablePremiumFeatureService = async (): Promise<
 
 /**
  * 관리자 프리미엄 기능 목록 한 페이지. 전체 목록이 필요한 소비처(상품 등록 폼,
- * `/api/premium-features`)는 페이징 없는 getAllPremiumFeatureService를 쓴다.
+ * `/api/premium-features`)는 페이징 없는 listPremiumFeatures를 쓴다.
  */
 const listAdminPremiumFeatures = async ({
   q,
@@ -134,7 +134,7 @@ const listAdminPremiumFeatures = async ({
   };
 };
 
-const getPremiumFeatureService = async (ids: string[] | []) => {
+const listPremiumFeaturesByIds = async (ids: string[] | []) => {
   if (ids.length === 0) return [];
   await dbConnect();
   const _ids = ids
@@ -146,19 +146,26 @@ const getPremiumFeatureService = async (ids: string[] | []) => {
   return features.map(mapToPremiumFeature);
 };
 
-const updatePremiumFeatureService = async (
-  id: string,
+const updatePremiumFeature = async (
+  featureId: string,
   data: PremiumFeatureInput,
-) => {
+): Promise<void> => {
+  await requireAdmin();
   await dbConnect();
 
+  if (!mongoose.isObjectIdOrHexString(featureId)) {
+    throw new AppError("NOT_FOUND", "프리미엄 기능을 찾을 수 없습니다.");
+  }
+
   const updatedFeature = await FeatureModel.findByIdAndUpdate(
-    id,
+    featureId,
     { $set: data },
     { new: true, runValidators: true },
   );
 
-  return updatedFeature;
+  if (!updatedFeature) {
+    throw new AppError("NOT_FOUND", "프리미엄 기능을 찾을 수 없습니다.");
+  }
 };
 
 // 차단 메시지에 상품명을 몇 개까지 나열할지 — 나머지는 건수로 요약한다.
@@ -173,13 +180,12 @@ const REFERENCING_PRODUCT_PREVIEW_LIMIT = 3;
  * 못해 이후 수정 저장이 전부 막힌다. 휴지통(deletedAt) 상품도 참조로 센다 — 복구하면
  * 같은 상태로 되살아나기 때문이다.
  */
-const deletePremiumFeatureService = async (
-  featureId: string,
-): Promise<boolean> => {
+const deletePremiumFeature = async (featureId: string): Promise<void> => {
+  await requireAdmin();
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(featureId)) {
-    return false;
+    throw new AppError("NOT_FOUND", "프리미엄 기능을 찾을 수 없습니다.");
   }
 
   const referencingCount = await ProductModel.countDocuments({
@@ -213,44 +219,17 @@ const deletePremiumFeatureService = async (
     },
   );
 
-  return !!deletedFeature;
-};
-
-const createPremiumFeatureAsAdminService = async (
-  data: PremiumFeatureInput,
-): Promise<void> => {
-  await requireAdmin();
-  await createPremiumFeatureService(data);
-};
-
-const updatePremiumFeatureAsAdminService = async (
-  id: string,
-  data: PremiumFeatureInput,
-): Promise<void> => {
-  await requireAdmin();
-  if (!(await updatePremiumFeatureService(id, data))) {
-    throw new AppError("NOT_FOUND", "프리미엄 기능을 찾을 수 없습니다.");
-  }
-};
-
-const deletePremiumFeatureAsAdminService = async (
-  featureId: string,
-): Promise<void> => {
-  await requireAdmin();
-  if (!(await deletePremiumFeatureService(featureId))) {
+  if (!deletedFeature) {
     throw new AppError("NOT_FOUND", "프리미엄 기능을 찾을 수 없습니다.");
   }
 };
 
 export {
-  createPremiumFeatureService,
-  deletePremiumFeatureService,
-  getAllPremiumFeatureService,
-  getPremiumFeatureService,
-  getSelectablePremiumFeatureService,
+  createPremiumFeature,
+  updatePremiumFeature,
+  deletePremiumFeature,
+  listPremiumFeatures,
+  listPremiumFeaturesByIds,
+  listSelectablePremiumFeatures,
   listAdminPremiumFeatures,
-  updatePremiumFeatureService,
-  createPremiumFeatureAsAdminService,
-  updatePremiumFeatureAsAdminService,
-  deletePremiumFeatureAsAdminService,
 };

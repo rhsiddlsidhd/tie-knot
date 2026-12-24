@@ -6,7 +6,7 @@ import { routeError, routeSuccess } from "@/server/http/response";
 import { AppError } from "@/domain/error";
 import { safeParseFeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
 import { requireAdmin } from "@/server/data/auth";
-import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
 import { listAdminFeatureProductBindings } from "@/server/data/product";
 
 const GET = async (
@@ -20,7 +20,7 @@ const GET = async (
       throw new AppError("VALIDATION", "기능 ID 형식이 올바르지 않습니다.");
     }
 
-    const [feature] = await getPremiumFeatureService([id]);
+    const [feature] = await listPremiumFeaturesByIds([id]);
     if (!feature) {
       throw new AppError("NOT_FOUND", "프리미엄 기능을 찾을 수 없습니다.");
     }

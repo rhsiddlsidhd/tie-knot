@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { deletePremiumFeatureAsAdminService } from "@/server/data/premium-feature";
+import { deletePremiumFeature } from "@/server/data/premium-feature";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 
@@ -12,7 +12,7 @@ const deletePremiumFeatureAction = async (
   featureId: string,
 ): Promise<ApiResponse<{ message: string }>> => {
   try {
-    await deletePremiumFeatureAsAdminService(featureId);
+    await deletePremiumFeature(featureId);
 
     revalidatePath(ROUTES.admin.premiumFeatures.root);
 

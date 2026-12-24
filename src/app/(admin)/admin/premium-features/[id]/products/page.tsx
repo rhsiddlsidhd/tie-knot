@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { verifySession } from "@/server/data/auth";
-import { getPremiumFeatureService } from "@/server/data/premium-feature";
+import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
 import { listAdminFeatureProductBindings } from "@/server/data/product";
 import { setProductPremiumFeatureAction } from "@/server/actions/set-product-premium-feature-action";
 import {
@@ -26,7 +26,7 @@ const FeatureProductsPage = async ({
   await verifySession("ADMIN");
 
   const { id } = await params;
-  const [feature] = await getPremiumFeatureService([id]);
+  const [feature] = await listPremiumFeaturesByIds([id]);
   if (!feature) notFound();
 
   const endpoint = `/api/admin/premium-features/${id}/products`;

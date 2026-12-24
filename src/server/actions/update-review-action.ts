@@ -4,7 +4,7 @@ import "server-only";
 import { definedFields } from "@/lib/defined-fields";
 import type { ApiResponse } from "@/domain/error";
 import { updateReviewSchema } from "@/domain/schemas/review";
-import { updateReviewForCurrentUserService } from "@/server/data/review";
+import { updateReview } from "@/server/data/review";
 import { actionError } from "@/server/http/response";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { ROUTES } from "@/domain/route";
@@ -39,7 +39,7 @@ const updateReviewAction = async (
 
   try {
     const { reviewId, ...changes } = parsed.data;
-    await updateReviewForCurrentUserService({
+    await updateReview({
       reviewId,
       ...definedFields(changes),
     });

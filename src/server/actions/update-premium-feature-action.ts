@@ -4,7 +4,7 @@ import "server-only";
 import type { ApiResponse } from "@/domain/error";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { premiumFeatureSchema } from "@/domain/schemas/premium-feature";
-import { updatePremiumFeatureAsAdminService } from "@/server/data/premium-feature";
+import { updatePremiumFeature } from "@/server/data/premium-feature";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
@@ -44,7 +44,7 @@ const updatePremiumFeatureAction = async (
   }
 
   try {
-    await updatePremiumFeatureAsAdminService(featureId, parsed.data);
+    await updatePremiumFeature(featureId, parsed.data);
 
     revalidatePath(ROUTES.admin.premiumFeatures.root);
 
