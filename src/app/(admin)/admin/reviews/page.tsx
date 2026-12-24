@@ -14,22 +14,25 @@ const ADMIN_REVIEWS_ENDPOINT = "/api/admin/reviews";
 
 const ReviewsPage = async () => {
   await verifySession("ADMIN");
-  const listInput = safeParseAdminReviewListQuery(new URLSearchParams());
-  if (!listInput.success) {
+  const reviewListQueryResult = safeParseAdminReviewListQuery(
+    new URLSearchParams(),
+  );
+  if (!reviewListQueryResult.success) {
     throw new AppError(
       "VALIDATION",
       "요청 값을 확인해주세요.",
-      listInput.error,
+      reviewListQueryResult.error,
     );
   }
-  const initialPage = await listAdminReviews({ ...listInput.data, page: 1 });
+  const reviewListQuery = reviewListQueryResult.data;
+  const reviewList = await listAdminReviews({ ...reviewListQuery, page: 1 });
 
   return (
     <div className="space-y-6">
       <AdminPageHeader title={ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.reviews]} />
       <AdminDataTable<AdminReviewListItem, AdminReviewSortKey>
         endpoint={ADMIN_REVIEWS_ENDPOINT}
-        initialPage={initialPage}
+        initialPage={reviewList}
         rowKey="id"
         columns={REVIEW_TABLE_COLUMNS}
         emptyMessage="작성된 리뷰가 없습니다"
