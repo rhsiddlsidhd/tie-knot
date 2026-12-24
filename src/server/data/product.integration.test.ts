@@ -1598,6 +1598,23 @@ describe("product", () => {
       expect(result.featureIds).toEqual(["64b0000000000000000000f1"]);
     });
 
+    it("일반 상품으로 바꾸면 연결된 프리미엄 기능을 비운다", async () => {
+      await insertProduct(
+        buildProductInput({
+          isPremium: true,
+          featureIds: ["64b0000000000000000000f1"],
+        }),
+      );
+      const saved = await ProductModel.findOne().lean().orFail();
+
+      const result = await updateProduct(
+        saved._id.toString(),
+        buildProductInput({ isPremium: false }),
+      );
+
+      expect(result.featureIds).toEqual([]);
+    });
+
     it("카테고리에 맞는 subCategory로 바꾼다", async () => {
       const input = buildProductInput();
       await insertProduct(input);
@@ -1682,6 +1699,24 @@ describe("product", () => {
       );
 
       expect(result.status).toBe("inactive");
+    });
+
+    it("상태를 바꿔도 연결된 프리미엄 기능을 유지한다", async () => {
+      const featureId = "64b0000000000000000000f1";
+      await insertProduct(
+        buildProductInput({ isPremium: true, featureIds: [featureId] }),
+      );
+      const saved = await ProductModel.findOne().lean().orFail();
+      await signIn("ADMIN");
+
+      const result = await updateProductStatus(
+        saved._id.toString(),
+        "inactive",
+      );
+
+      expect(result.featureIds).toEqual([featureId]);
+      const stored = await ProductModel.findById(saved._id).lean().orFail();
+      expect(stored.featureIds?.map(String)).toEqual([featureId]);
     });
 
     it.each([

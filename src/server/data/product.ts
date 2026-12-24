@@ -797,12 +797,19 @@ const updateProductDocument = async (
     throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }
 
+  // 프리미엄 여부를 함께 보낸 수정에서만 연결된 기능을 바꾼다. 상태만 바꾸는
+  // 수정에서 featureIds를 비우면 연결된 기능이 사라진다.
+  const { featureIds, ...fields } = data;
   const updateData = {
-    ...data,
-    featureIds:
-      data.isPremium && data.featureIds
-        ? data.featureIds.map((value) => new mongoose.Types.ObjectId(value))
-        : [],
+    ...fields,
+    ...(data.isPremium !== undefined
+      ? {
+          featureIds:
+            data.isPremium && featureIds
+              ? featureIds.map((value) => new mongoose.Types.ObjectId(value))
+              : [],
+        }
+      : {}),
   };
 
   const WritableProductModel = data.category
