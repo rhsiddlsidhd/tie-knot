@@ -47,7 +47,7 @@ const useOffsetTableList = <
   const cleanupKey = namesToRemove.join("\0");
   const key = useOffsetListKey<S, P>({ endpoint, sortKeys, params: paramSpec });
 
-  // 첫 데이터는 서버가 넘긴 cacheData로 받고, key 변경은 transition으로 이전 행을 유지한다.
+  // 조건 없는 첫 목록은 서버가 넘긴 SWR fallback으로 받고, key 변경은 transition으로 이전 행을 유지한다.
   const [isPending, startTransition] = useTransition();
   const { data, mutate } = useSWR<
     OffsetList<T>,

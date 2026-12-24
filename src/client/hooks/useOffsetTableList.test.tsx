@@ -66,15 +66,15 @@ const pageFromKey = (key: string) =>
   Number(new URL(key, "http://localhost").searchParams.get("page") ?? 1);
 
 const renderList = ({
-  cacheData,
+  fallback,
   provider = () => new Map(),
 }: {
-  cacheData?: Record<string, OffsetList<Row>>;
+  fallback?: Record<string, OffsetList<Row>>;
   provider?: SWRConfigValue["provider"];
 } = {}) => {
   const value: SWRConfigValue = {
     provider,
-    ...(cacheData ? { cacheData } : {}),
+    ...(fallback ? { fallback } : {}),
   };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <SWRConfig value={value}>
@@ -113,7 +113,7 @@ describe("useOffsetTableList", () => {
     replaceStateSpy.mockRestore();
   });
 
-  it("cacheData가 없으면 응답 전까지 Suspense fallback을 보여준다", async () => {
+  it("첫 목록이 없으면 응답 전까지 Suspense fallback을 보여준다", async () => {
     fetcherMock.mockReturnValue(new Promise(() => undefined));
 
     const { result } = renderList();
@@ -122,11 +122,12 @@ describe("useOffsetTableList", () => {
     expect(await screen.findByText("불러오는 중")).toBeVisible();
   });
 
-  it("첫 방문에 cacheData가 있으면 조회 없이 그 데이터를 첫 렌더에 돌려준다", async () => {
+  it("서버가 넘긴 첫 목록을 첫 렌더에 돌려주고 다시 조회해 최신 값으로 바꾼다", async () => {
     const page = buildPage({ total: 21, totalPages: 3 });
+    fetcherMock.mockResolvedValue(buildPage({ total: 22, totalPages: 3 }));
 
     const { result } = renderList({
-      cacheData: { "/api/admin/reviews?page=1": page },
+      fallback: { "/api/admin/reviews?page=1": page },
     });
 
     expect(result.current.data).toEqual(page);
@@ -138,26 +139,29 @@ describe("useOffsetTableList", () => {
       isFiltered: false,
     });
     expect(result.current.status).toEqual({ isPending: false });
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-    expect(fetcherMock).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(result.current.data.total).toBe(22));
+    expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
+      "/api/admin/reviews?page=1",
+    );
   });
 
   it("같은 provider로 다시 방문하면 기존 캐시를 먼저 보여준 뒤 다시 조회해 바꾼다", async () => {
     const cache = new Map();
+    fetcherMock.mockResolvedValue(buildPage({ total: 1 }));
     const provider = () => cache;
     const first = renderList({
       provider,
-      cacheData: { "/api/admin/reviews?page=1": buildPage({ total: 1 }) },
+      fallback: { "/api/admin/reviews?page=1": buildPage({ total: 0 }) },
     });
-    expect(first.result.current.data.total).toBe(1);
+    await waitFor(() => expect(first.result.current.data.total).toBe(1));
     first.unmount();
+    fetcherMock.mockClear();
     fetcherMock.mockResolvedValue(buildPage({ total: 3 }));
 
     const second = renderList({
       provider,
-      cacheData: { "/api/admin/reviews?page=1": buildPage({ total: 2 }) },
+      fallback: { "/api/admin/reviews?page=1": buildPage({ total: 2 }) },
     });
 
     expect(second.result.current.data.total).toBe(1);
@@ -173,7 +177,7 @@ describe("useOffsetTableList", () => {
       new Promise<OffsetList<Row>>((resolve) => (resolveNext = resolve)),
     );
     const { result } = renderList({
-      cacheData: {
+      fallback: {
         "/api/admin/reviews?page=1": buildPage({ total: 25, totalPages: 3 }),
       },
     });
@@ -197,7 +201,7 @@ describe("useOffsetTableList", () => {
 
   it("refresh를 호출하면 현재 key를 다시 조회해 응답을 바꾼다", async () => {
     const { result } = renderList({
-      cacheData: { "/api/admin/reviews?page=1": buildPage({ total: 1 }) },
+      fallback: { "/api/admin/reviews?page=1": buildPage({ total: 1 }) },
     });
     fetcherMock.mockResolvedValue(buildPage({ total: 7 }));
 
@@ -205,9 +209,7 @@ describe("useOffsetTableList", () => {
       await result.current.refresh();
     });
 
-    expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
-      "/api/admin/reviews?page=1",
-    );
+    expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/reviews?page=1");
     expect(result.current.data.total).toBe(7);
   });
 
