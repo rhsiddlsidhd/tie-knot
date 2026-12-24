@@ -5,7 +5,7 @@ import type { ApiResponse } from "@/domain/error";
 
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { registerSchema } from "@/domain/schemas/register";
-import { signupUserService } from "@/server/data/user";
+import { signupUser } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
 const signupUserAction = async (
   _prev: unknown,
@@ -33,7 +33,7 @@ const signupUserAction = async (
   }
 
   try {
-    await signupUserService(parsed.data);
+    await signupUser(parsed.data);
 
     return {
       success: true,

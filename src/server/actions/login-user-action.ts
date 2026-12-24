@@ -5,7 +5,7 @@ import type { ApiResponse } from "@/domain/error";
 
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { loginSchema } from "@/domain/schemas/login";
-import { loginUserService } from "@/server/data/auth";
+import { loginUser } from "@/server/data/auth";
 import type { UserRole } from "@/domain/user";
 import { actionError } from "@/server/http/response";
 
@@ -43,7 +43,7 @@ const loginUserAction = async (
   }
 
   try {
-    return { success: true, data: await loginUserService(parsed.data) };
+    return { success: true, data: await loginUser(parsed.data) };
   } catch (e) {
     return actionError(e);
   }

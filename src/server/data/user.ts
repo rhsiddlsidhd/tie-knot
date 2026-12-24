@@ -50,40 +50,7 @@ const getUserEmail = async ({
   return user.email;
 };
 
-// 유저 ID로 유저 찾기
-const getUserById = async (id: string): Promise<UserDocument> => {
-  await dbConnect();
-  const user = await UserModel.findById(id).lean<UserDocument>();
-  if (!user) throw new AppError("NOT_FOUND", "유저를 찾을 수가 없습니다.");
-  return user;
-};
-
-// 비밀번호 변경 함수
-const changePassword = async (
-  email: string,
-  newPassword: string,
-): Promise<boolean> => {
-  await dbConnect();
-
-  // 새 비밀번호 해싱
-  const hashedNewPassword = await hashPassword(newPassword);
-
-  // 비밀번호 업데이트
-  const userBeforeUpdate = await UserModel.findOneAndUpdate(
-    { email, deletedAt: null },
-    { password: hashedNewPassword },
-    { runValidators: true },
-  ).catch((err) => {
-    throw new AppError(
-      "INTERNAL",
-      err instanceof Error ? err.message : "비밀번호 변경에 실패했습니다.",
-    );
-  });
-
-  return !!userBeforeUpdate;
-};
-
-const signupUserService = async ({
+const signupUser = async ({
   email,
   name,
   phone,
@@ -124,7 +91,7 @@ const consumePasswordResetToken = async ({
   return !!updated;
 };
 
-const requestPasswordResetService = async (email: string): Promise<void> => {
+const requestPasswordReset = async (email: string): Promise<void> => {
   if (!(await checkEmailDuplicate(email))) {
     throw new AppError("VALIDATION", "등록되지 않은 이메일입니다.");
   }
@@ -160,7 +127,7 @@ const requestPasswordResetService = async (email: string): Promise<void> => {
   await sendEmail({ email, path });
 };
 
-const resetUserPasswordService = async ({
+const resetUserPassword = async ({
   token,
   password,
 }: {
@@ -292,13 +259,9 @@ const listAdminUsers = async ({
 };
 
 export {
-  createUser,
-  checkEmailDuplicate,
   getUserEmail,
-  getUserById,
-  changePassword,
-  signupUserService,
-  requestPasswordResetService,
-  resetUserPasswordService,
+  signupUser,
+  requestPasswordReset,
+  resetUserPassword,
   listAdminUsers,
 };

@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { clearUserEmailCookieAction } from "./clear-user-email-cookie-action";
 
 vi.mock("@/server/data/auth", () => ({
-  clearUserEmailCookieService: vi
+  clearUserEmailCookie: vi
     .fn()
     .mockRejectedValue(new Error("cookie-store-error")),
 }));

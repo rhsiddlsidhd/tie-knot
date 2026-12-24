@@ -23,7 +23,7 @@ import type {
   ReviewSortType,
 } from "@/domain/review";
 import { ADMIN_REVIEW_SORT_KEYS, REVIEW_PAGE_SIZE } from "@/domain/review";
-import { getUser, requireAdmin, requireAuth } from "./auth";
+import { findUser, requireAdmin, requireAuth } from "./auth";
 
 // 작성 시점 표시명(스냅샷)을 우선하고, 없으면 현재 이름을 마스킹해 쓴다.
 const resolveReviewAuthorName = ({
@@ -252,7 +252,7 @@ const createReview = async ({
     );
   }
 
-  const author = await getUser({ id: userId });
+  const author = await findUser({ id: userId });
   const authorName = author?.name ? maskName(author.name) : undefined;
 
   const review = await ReviewModel.create({
@@ -343,7 +343,7 @@ const updateReview = async ({
     await recomputeProductRating(updated.productId);
   }
 
-  const author = updated.authorName ? null : await getUser({ id: userId });
+  const author = updated.authorName ? null : await findUser({ id: userId });
   return toReviewJSON(
     updated,
     resolveReviewAuthorName({

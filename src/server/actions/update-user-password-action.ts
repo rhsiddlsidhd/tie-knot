@@ -4,7 +4,7 @@ import "server-only";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { passwordConfirmationSchema } from "@/domain/schemas/password-confirmation";
 import type { ApiResponse } from "@/domain/error";
-import { resetUserPasswordService } from "@/server/data/user";
+import { resetUserPassword } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
 
 // 유저가 비밀번호를 기억하지 못할 때 로그인하지 않은 상태에서 이메일로 비밀번호 변경
@@ -32,7 +32,7 @@ const updateUserPasswordAction = async (
   }
 
   try {
-    await resetUserPasswordService(parsed.data);
+    await resetUserPassword(parsed.data);
     return {
       success: true,
       data: { message: "비밀번호가 성공적으로 변경되었습니다." },

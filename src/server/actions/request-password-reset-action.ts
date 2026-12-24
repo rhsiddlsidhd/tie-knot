@@ -4,7 +4,7 @@ import "server-only";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { emailSchema } from "@/domain/schemas/email";
 import type { ApiResponse } from "@/domain/error";
-import { requestPasswordResetService } from "@/server/data/user";
+import { requestPasswordReset } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
 
 const requestPasswordResetAction = async (
@@ -33,7 +33,7 @@ const requestPasswordResetAction = async (
   const { email } = parsed.data;
 
   try {
-    await requestPasswordResetService(email);
+    await requestPasswordReset(email);
 
     return {
       success: true,

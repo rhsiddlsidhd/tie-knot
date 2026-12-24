@@ -25,12 +25,12 @@ import { getCookie, deleteCookie, setCookie } from "@/server/data/cookie";
 import { hashPassword } from "@/server/data/password";
 import { redirect } from "next/navigation";
 import {
-  getUser,
+  findUser,
   getAuth,
   requireAuth,
-  logoutService,
+  logout,
   verifySession,
-  loginUserService,
+  loginUser,
 } from "@/server/data/auth";
 
 describe("auth", () => {
@@ -44,12 +44,12 @@ describe("auth", () => {
     await mongoose.disconnect();
   });
 
-  describe("getUser", () => {
+  describe("findUser", () => {
     it("id로 존재하는 유저를 조회한다", async () => {
       const input = buildUserDocumentInput({ email: "member@example.com" });
       const saved = await UserModel.create(input);
 
-      const result = await getUser({ id: saved._id.toString() });
+      const result = await findUser({ id: saved._id.toString() });
 
       expect(result?.email).toBe("member@example.com");
     });
@@ -58,7 +58,7 @@ describe("auth", () => {
       const input = buildUserDocumentInput({ name: "이영희" });
       await UserModel.create(input);
 
-      const result = await getUser({ email: input.email });
+      const result = await findUser({ email: input.email });
 
       expect(result?.name).toBe("이영희");
     });
@@ -66,13 +66,13 @@ describe("auth", () => {
     it("존재하지 않는 id면 null을 리턴한다", async () => {
       const missingId = new mongoose.Types.ObjectId().toString();
 
-      const result = await getUser({ id: missingId });
+      const result = await findUser({ id: missingId });
 
       expect(result).toBeNull();
     });
 
     it("id 형식이 잘못되면 null을 리턴한다", async () => {
-      const result = await getUser({ id: "not-a-valid-id" });
+      const result = await findUser({ id: "not-a-valid-id" });
 
       expect(result).toBeNull();
     });
@@ -81,13 +81,13 @@ describe("auth", () => {
       const input = buildUserDocumentInput({ deletedAt: new Date() });
       await UserModel.create(input);
 
-      const result = await getUser({ email: input.email });
+      const result = await findUser({ email: input.email });
 
       expect(result).toBeNull();
     });
   });
 
-  describe("loginUserService", () => {
+  describe("loginUser", () => {
     it("비밀번호를 검증하고 refresh token 쿠키를 저장한다", async () => {
       const input = buildUserDocumentInput({
         email: "login@example.com",
@@ -96,7 +96,7 @@ describe("auth", () => {
       });
       const saved = await UserModel.create(input);
 
-      const result = await loginUserService({
+      const result = await loginUser({
         email: input.email,
         password: "pw1234!",
         remember: true,
@@ -121,7 +121,7 @@ describe("auth", () => {
       await UserModel.create(input);
 
       await expect(
-        loginUserService({
+        loginUser({
           email: input.email,
           password: "wrong",
           remember: false,
@@ -314,9 +314,9 @@ describe("auth", () => {
     });
   });
 
-  describe("logoutService", () => {
+  describe("logout", () => {
     it("token 쿠키만 삭제한다(access 쿠키 없음)", async () => {
-      await logoutService();
+      await logout();
 
       expect(deleteCookie).toHaveBeenCalledWith("token");
       expect(deleteCookie).toHaveBeenCalledTimes(1);

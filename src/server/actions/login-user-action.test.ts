@@ -2,7 +2,7 @@ import "server-only";
 import { expect, it, vi } from "vitest";
 import { loginUserAction } from "./login-user-action";
 
-vi.mock("@/server/data/auth", () => ({ loginUserService: vi.fn() }));
+vi.mock("@/server/data/auth", () => ({ loginUser: vi.fn() }));
 
 it("로그인 이메일 형식이 잘못되면 이메일 오류를 반환한다", async () => {
   const form = new FormData();

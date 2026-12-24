@@ -20,20 +20,21 @@ import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/domain/error";
 import { UserModel } from "@/server/db/user";
 import {
-  createUser,
-  checkEmailDuplicate,
   getUserEmail,
-  getUserById,
-  changePassword,
-  signupUserService,
-  requestPasswordResetService,
+  signupUser,
+  requestPasswordReset,
+  resetUserPassword,
   listAdminUsers,
 } from "@/server/data/user";
 import { getCookie } from "@/server/data/cookie";
+import { comparePasswords } from "@/server/data/password";
 import { encrypt } from "@/server/data/jwt/encrypt";
 
 // requireAdmin은 대체하지 않는다. 세션 입력(쿠키)만 제공한다.
-vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
+vi.mock("@/server/data/cookie", () => ({
+  getCookie: vi.fn(),
+  deleteCookie: vi.fn(),
+}));
 
 const sendEmailMock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock("@/server/integrations/nodemailer/send-email", () => ({
@@ -50,23 +51,11 @@ describe("user", () => {
     await mongoose.disconnect();
   });
 
-  describe("createUser", () => {
-    it("유저를 생성한다", async () => {
-      const input = buildUserInput({ email: "new@example.com" });
-
-      const created = await createUser(input);
-
-      expect(created.email).toBe("new@example.com");
-      const saved = await UserModel.findOne({ email: input.email });
-      expect(saved).not.toBeNull();
-    });
-  });
-
-  describe("signupUserService", () => {
+  describe("signupUser", () => {
     it("비밀번호를 해싱해 신규 유저를 생성한다", async () => {
       const input = buildUserInput();
 
-      await signupUserService({ ...input, password: "pw1234!" });
+      await signupUser({ ...input, password: "pw1234!" });
 
       const saved = await UserModel.findOne({ email: input.email });
       expect(saved).not.toBeNull();
@@ -78,12 +67,12 @@ describe("user", () => {
       await UserModel.create(input);
 
       await expect(
-        signupUserService({ ...input, password: "pw1234!" }),
+        signupUser({ ...input, password: "pw1234!" }),
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
   });
 
-  describe("requestPasswordResetService", () => {
+  describe("requestPasswordReset", () => {
     afterEach(() => {
       vi.unstubAllEnvs();
       sendEmailMock.mockClear();
@@ -94,7 +83,7 @@ describe("user", () => {
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
-      await requestPasswordResetService(input.email);
+      await requestPasswordReset(input.email);
 
       expect(sendEmailMock).toHaveBeenCalledOnce();
       expect(sendEmailMock).toHaveBeenCalledWith(
@@ -108,7 +97,7 @@ describe("user", () => {
 
     it("등록되지 않은 이메일이면 VALIDATION을 던진다", async () => {
       await expect(
-        requestPasswordResetService("no-such-user@example.com"),
+        requestPasswordReset("no-such-user@example.com"),
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
 
@@ -117,7 +106,7 @@ describe("user", () => {
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
-      await requestPasswordResetService(input.email);
+      await requestPasswordReset(input.email);
 
       expect(sendEmailMock).toHaveBeenCalledOnce();
       expect(sendEmailMock).toHaveBeenCalledWith(
@@ -159,9 +148,7 @@ describe("user", () => {
         async ({ requestedAt }) => {
           const email = await createUserRequestedAt(requestedAt);
 
-          await expect(
-            requestPasswordResetService(email),
-          ).rejects.toMatchObject({
+          await expect(requestPasswordReset(email)).rejects.toMatchObject({
             category: "VALIDATION",
             message: "잠시 후 다시 시도해주세요.",
           });
@@ -174,7 +161,7 @@ describe("user", () => {
           "2026-08-10T11:59:59.999+09:00",
         );
 
-        await requestPasswordResetService(email);
+        await requestPasswordReset(email);
 
         expect(sendEmailMock).toHaveBeenCalledOnce();
         const saved = await UserModel.findOne({ email }).lean();
@@ -187,28 +174,9 @@ describe("user", () => {
       const input = buildUserDocumentInput();
       await UserModel.create(input);
 
-      await expect(
-        requestPasswordResetService(input.email),
-      ).rejects.toMatchObject({
+      await expect(requestPasswordReset(input.email)).rejects.toMatchObject({
         category: "INTERNAL",
       });
-    });
-  });
-
-  describe("checkEmailDuplicate", () => {
-    it("이미 존재하는 이메일이면 true를 리턴한다", async () => {
-      const input = buildUserDocumentInput();
-      await UserModel.create(input);
-
-      const result = await checkEmailDuplicate(input.email);
-
-      expect(result).toBe(true);
-    });
-
-    it("존재하지 않는 이메일이면 false를 리턴한다", async () => {
-      const result = await checkEmailDuplicate("no-such-user@example.com");
-
-      expect(result).toBe(false);
     });
   });
 
@@ -248,60 +216,49 @@ describe("user", () => {
     });
   });
 
-  describe("getUserById", () => {
-    it("id로 유저를 조회한다", async () => {
-      const input = buildUserDocumentInput({ email: "found@example.com" });
-      const saved = await UserModel.create(input);
-
-      const result = await getUserById(saved._id.toString());
-
-      expect(result.email).toBe("found@example.com");
-    });
-
-    it("존재하지 않는 id면 AppError(NOT_FOUND)를 던진다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      await expect(getUserById(missingId)).rejects.toBeInstanceOf(AppError);
-      await expect(getUserById(missingId)).rejects.toMatchObject({
-        category: "NOT_FOUND",
-      });
-    });
-  });
-
-  describe("changePassword", () => {
-    it("비밀번호를 해싱해 갱신하고 true를 리턴한다", async () => {
-      const input = buildUserDocumentInput({ password: "old-hashed" });
-      await UserModel.create(input);
-
-      const result = await changePassword(input.email, "new-plain-password");
-
-      expect(result).toBe(true);
-      const updated = await UserModel.findOne({ email: input.email });
-      expect(updated?.password).not.toBe("old-hashed");
-      expect(updated?.password).not.toBe("new-plain-password");
-    });
-
-    it("존재하지 않는 이메일이면 false를 리턴한다", async () => {
-      const result = await changePassword(
-        "no-such-user@example.com",
-        "new-password",
+  describe("resetUserPassword", () => {
+    const requestToken = async (email: string) => {
+      await UserModel.create(
+        buildUserDocumentInput({ email, password: "old-hashed" }),
       );
+      await requestPasswordReset(email);
+      const { passwordResetTokenId } = await UserModel.findOne({ email })
+        .lean()
+        .orFail();
+      assert(passwordResetTokenId !== null);
+      return encrypt({ id: email, type: "ENTRY", jti: passwordResetTokenId });
+    };
 
-      expect(result).toBe(false);
+    beforeEach(() => {
+      vi.stubEnv("APP_URL", "https://example.com");
     });
 
-    it("탈퇴(deletedAt: 비-null)한 유저는 갱신되지 않는다", async () => {
-      const input = buildUserDocumentInput({
-        deletedAt: new Date(),
-        password: "old-hashed",
-      });
-      await UserModel.create(input);
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
 
-      const result = await changePassword(input.email, "new-password");
+    it("발급한 토큰으로 비밀번호를 해싱해 바꾼다", async () => {
+      const email = "reset@example.com";
+      const token = await requestToken(email);
 
-      expect(result).toBe(false);
-      const saved = await UserModel.findOne({ email: input.email }).lean();
-      expect(saved?.password).toBe("old-hashed");
+      await resetUserPassword({ token, password: "new-password" });
+
+      const saved = await UserModel.findOne({ email }).lean().orFail();
+      expect(await comparePasswords("new-password", saved.password)).toBe(true);
+    });
+
+    it("이미 쓴 토큰은 UNAUTHENTICATED로 거절하고 비밀번호를 유지한다", async () => {
+      const email = "reused@example.com";
+      const token = await requestToken(email);
+      await resetUserPassword({ token, password: "first-password" });
+
+      await expect(
+        resetUserPassword({ token, password: "second-password" }),
+      ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+      const saved = await UserModel.findOne({ email }).lean().orFail();
+      expect(await comparePasswords("first-password", saved.password)).toBe(
+        true,
+      );
     });
   });
 
