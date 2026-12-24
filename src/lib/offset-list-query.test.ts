@@ -4,7 +4,6 @@ import {
   buildOffsetListSearchParams,
   getSortKeys,
   parseOffsetListQuery,
-  resolveOffsetListRequest,
   toParamSpec,
 } from "./offset-list-query";
 
@@ -130,47 +129,5 @@ describe("toParamSpec", () => {
 
   it("필터가 없으면 빈 사양을 반환한다", () => {
     expect(toParamSpec()).toEqual({});
-  });
-});
-
-describe("resolveOffsetListRequest", () => {
-  const columns = [{ sort: "name" }, { sort: null }] as const;
-  const filters = [
-    {
-      param: "status",
-      options: [{ value: "active" }, { value: "hidden" }],
-    },
-  ];
-
-  it("같은 URL과 필터면 서버 첫 조회 key가 클라이언트 key와 같고 필터 값을 담는다", () => {
-    const { initialKey, listSearchParams } = resolveOffsetListRequest(
-      "/api/admin/rows",
-      { status: "hidden", q: "카드", sort: "name", page: ["2", "3"] },
-      { columns, filters },
-    );
-    const clientKey = buildOffsetListKey(
-      "/api/admin/rows",
-      parseOffsetListQuery(
-        new URLSearchParams("status=hidden&q=카드&sort=name&page=2"),
-        { sortKeys: getSortKeys(columns), params: toParamSpec(filters) },
-      ),
-    );
-
-    expect(initialKey).toBe(clientKey);
-    expect(initialKey).toBe(
-      "/api/admin/rows?page=2&q=%EC%B9%B4%EB%93%9C&sort=name&direction=desc&status=hidden",
-    );
-    expect(listSearchParams.get("status")).toBe("hidden");
-    expect(listSearchParams.get("page")).toBe("2");
-  });
-
-  it("필터에 없는 이름과 허용값 밖의 값은 key에서 뺀다", () => {
-    const { initialKey } = resolveOffsetListRequest(
-      "/api/admin/rows",
-      { status: "deleted", role: "ADMIN", q: undefined },
-      { columns, filters },
-    );
-
-    expect(initialKey).toBe("/api/admin/rows?page=1");
   });
 });
