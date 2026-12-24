@@ -24,5 +24,6 @@ API와 Server Action은 페이지를 거치지 않고 호출할 수 있으므로
 
 ## 오류가 화면에 도달하는 경로
 
+- 두 경로의 실패 응답은 `error: { status, message, errors? }`로 같다. [toErrorPayload](../../src/domain/error.ts)가 `AppError`를 이 모양으로 바꾸고, 내부 오류와 알 수 없는 오류의 원문은 공통 문구로 가린다. `errors`는 입력 이름별 오류 문구다.
 - Server Action에서 [actionError](../../src/server/http/response.ts)가 반환한 실패 결과를 폼이 `useActionState`로 받아 메시지와 필드 오류를 표시한다.
-- HTTP API에서 [routeError](../../src/server/http/response.ts)가 반환한 JSON 응답의 `error`를 `fetcher`가 던지면 목록의 Error Boundary가 받아 인라인 메시지와 다시 시도 버튼으로 표시한다. 서버 조회가 실패하면 `error.tsx`가 받는다.
+- HTTP API에서 [routeError](../../src/server/http/response.ts)가 반환한 JSON 응답의 `error`를 `fetcher`가 던지면 목록의 [ListErrorBoundary](<../../src/app/(admin)/admin/_components/ListErrorBoundary.tsx>)가 받아 인라인 메시지와 다시 시도 버튼으로 표시한다. 네트워크 오류처럼 서버 응답이 없는 실패도 여기서 `toErrorPayload`를 거친다. 서버 조회가 실패하면 `error.tsx`가 받는다.
