@@ -1,11 +1,12 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { registerSchema } from "@/domain/schemas/register";
-import { signupUserService } from "@/server/data/user";
+import { signupUser } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
 const signupUserAction = async (
   _prev: unknown,
@@ -22,18 +23,15 @@ const signupUserAction = async (
   const parsed = validateAndFlatten(registerSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
-    await signupUserService(parsed.data);
+    await signupUser(parsed.data);
 
     return {
       success: true,

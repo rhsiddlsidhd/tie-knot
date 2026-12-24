@@ -50,13 +50,16 @@ const ROUTES = {
     products: {
       root: "/admin/products",
       new: "/admin/products/new",
+      edit: (productId: string) => `/admin/products/${productId}/edit`,
     },
     premiumFeatures: {
       root: "/admin/premium-features",
       new: "/admin/premium-features/new",
+      edit: (featureId: string) => `/admin/premium-features/${featureId}/edit`,
       products: (featureId: string) =>
         `/admin/premium-features/${featureId}/products`,
     },
+    deletedProducts: "/admin/deleted-products",
   },
 } as const;
 

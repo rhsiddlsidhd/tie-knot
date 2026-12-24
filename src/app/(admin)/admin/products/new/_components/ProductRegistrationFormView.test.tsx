@@ -24,7 +24,7 @@ vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
 }));
 
 const buildFeature = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
-  _id: "feature-1",
+  id: "feature-1",
   code: "GUESTBOOK",
   label: "방명록",
   description: "방명록 기능",
@@ -268,9 +268,9 @@ describe("ProductRegistrationFormView", () => {
         state={{
           success: false,
           error: {
-            category: "VALIDATION",
+            status: 400,
             message: "입력값을 확인해주세요",
-            fieldErrors: {
+            errors: {
               title: ["상품명을 입력해주세요."],
               description: ["상품 설명은 최소 10자 이상이어야 합니다."],
               price: ["가격은 0 이상이어야 합니다."],
@@ -651,9 +651,9 @@ describe("ProductRegistrationFormView — 상세 이미지 갤러리(REQ-2/3)", 
         state={{
           success: false,
           error: {
-            category: "VALIDATION",
+            status: 400,
             message: "입력값을 확인해주세요",
-            fieldErrors: { images: ["상세 이미지를 1장 이상 등록해주세요."] },
+            errors: { images: ["상세 이미지를 1장 이상 등록해주세요."] },
           },
         }}
         onCancel={vi.fn()}
@@ -719,9 +719,9 @@ describe("ProductRegistrationFormView — 구매 수량(REQ-2/3, §3-4 무제한
         state={{
           success: false,
           error: {
-            category: "VALIDATION",
+            status: 400,
             message: "입력값을 확인해주세요",
-            fieldErrors: {
+            errors: {
               minQuantity: ["최소 구매 수량은 1 이상이어야 합니다."],
               maxQuantity: [
                 "최대 구매 수량은 최소 구매 수량보다 크거나 같아야 합니다.",

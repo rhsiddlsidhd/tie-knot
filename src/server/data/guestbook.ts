@@ -1,5 +1,4 @@
 import "server-only";
-import type { GuestbookDocument } from "@/server/db/guestbook";
 import { GuestbookModel } from "@/server/db/guestbook";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import type { CreateGuestbookInput } from "@/domain/schemas/guestbook";
@@ -11,11 +10,9 @@ import { comparePasswords, hashPassword } from "@/server/data/password";
 
 import mongoose from "mongoose";
 
-const createGuestbookService = async ({
-  data,
-}: {
-  data: CreateGuestbookInput;
-}) => {
+const createGuestbookEntry = async (
+  data: CreateGuestbookInput,
+): Promise<void> => {
   await dbConnect();
 
   const invitation = await MobileInvitationModel.findOne({
@@ -26,11 +23,11 @@ const createGuestbookService = async ({
     throw new AppError("NOT_FOUND", "청첩장을 찾을 수 없습니다.");
   const entry = {
     author: data.author,
-    password: data.password,
+    password: await hashPassword(data.password),
     message: data.message,
     isPrivate: data.isPrivate,
   };
-  return GuestbookModel.create({
+  await GuestbookModel.create({
     ...entry,
     mobileInvitationId: invitation._id,
   }).catch((err) => {
@@ -41,7 +38,7 @@ const createGuestbookService = async ({
   });
 };
 
-const getGuestbookService = async (
+const listGuestbookEntries = async (
   publicKey: string,
   { cursor, viewerUserId }: { cursor?: string; viewerUserId?: string } = {},
 ): Promise<GuestbookListPage> => {
@@ -104,75 +101,30 @@ const getGuestbookService = async (
   };
 };
 
-const getPrivateGuestbookService = async (
-  id: string,
-): Promise<GuestbookDocument | null> => {
-  await dbConnect();
-
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    return null;
-  }
-
-  const _id = new mongoose.Types.ObjectId(id);
-  const guestbook = await GuestbookModel.findById(_id).lean();
-
-  if (!guestbook) return null;
-
-  return {
-    ...guestbook,
-    _id: guestbook._id.toString(),
-    mobileInvitationId: guestbook.mobileInvitationId.toString(),
-  };
-};
-
-const deleteGuestbookService = async (
-  id: string,
-): Promise<{ acknowledged: boolean; deletedCount: number }> => {
-  await dbConnect();
-
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    return { acknowledged: false, deletedCount: 0 };
-  }
-
-  const _id = new mongoose.Types.ObjectId(id);
-  const result = await GuestbookModel.deleteOne({ _id });
-
-  return result;
-};
-
-const createGuestbookWithPasswordService = async (
-  data: CreateGuestbookInput,
-): Promise<void> => {
-  await createGuestbookService({
-    data: { ...data, password: await hashPassword(data.password) },
-  });
-};
-
-const deleteGuestbookWithPasswordService = async ({
+const deleteGuestbookEntry = async ({
   guestbookId,
   password,
 }: {
   guestbookId: string;
   password: string;
 }): Promise<void> => {
-  const guestbook = await getPrivateGuestbookService(guestbookId);
+  await dbConnect();
+
+  const guestbook = mongoose.isObjectIdOrHexString(guestbookId)
+    ? await GuestbookModel.findById(guestbookId).select("password").lean()
+    : null;
   if (!guestbook) {
     throw new AppError("NOT_FOUND", "해당 게시글을 찾을 수 없습니다.");
   }
   if (!(await comparePasswords(password, guestbook.password))) {
     throw new AppError("UNAUTHENTICATED", "비밀번호가 일치하지 않습니다.");
   }
-  const result = await deleteGuestbookService(guestbookId);
-  if (!result.acknowledged || result.deletedCount === 0) {
+  const { deletedCount } = await GuestbookModel.deleteOne({
+    _id: guestbookId,
+  });
+  if (deletedCount === 0) {
     throw new AppError("INTERNAL", "게시글 삭제에 실패했습니다.");
   }
 };
 
-export {
-  createGuestbookService,
-  getGuestbookService,
-  getPrivateGuestbookService,
-  deleteGuestbookService,
-  createGuestbookWithPasswordService,
-  deleteGuestbookWithPasswordService,
-};
+export { createGuestbookEntry, deleteGuestbookEntry, listGuestbookEntries };

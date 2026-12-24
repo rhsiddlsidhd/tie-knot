@@ -7,18 +7,16 @@ import { PopularProductsSection } from "./_components/PopularProductsSection";
 import { POPULAR_PRODUCTS_LIMIT, type Product } from "@/domain/product";
 import type { AvailableSubCategory } from "@/domain/product-category";
 import {
-  getAvailableSubCategoriesService,
-  getPopularProductsService,
+  listAvailableSubCategories,
+  listPopularProducts,
 } from "@/server/data/product";
 
 const Page = async () => {
   // 카테고리 둘러보기는 헤더 nav와 같은 조회를 쓴다 — 공개 상품이 없는
   // 서브카테고리 링크는 클릭해도 전체 목록으로 되돌아가 죽은 링크가 된다.
   const [popularProducts, availableSubCategories] = await Promise.all([
-    getPopularProductsService(POPULAR_PRODUCTS_LIMIT).catch(
-      () => [] as Product[],
-    ),
-    getAvailableSubCategoriesService().catch(
+    listPopularProducts(POPULAR_PRODUCTS_LIMIT).catch(() => [] as Product[]),
+    listAvailableSubCategories().catch(
       (): AvailableSubCategory[] | null => null,
     ),
   ]);

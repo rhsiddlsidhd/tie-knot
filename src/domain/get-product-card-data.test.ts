@@ -2,14 +2,14 @@ import { expect, it } from "vitest";
 import { getProductCardData } from "./get-product-card-data";
 
 const product = {
-  _id: "one",
+  id: "one",
   title: "봄",
   category: "mobile-invitation" as const,
   subCategory: "wedding" as const,
   isPremium: false,
   isFeatured: false,
   thumbnail: "/image.jpg",
-  likes: ["one", "two"],
+  likesCount: 2,
   price: 10000,
 };
 

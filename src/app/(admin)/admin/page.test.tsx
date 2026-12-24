@@ -2,16 +2,16 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import type { DashboardStats } from "@/domain/dashboard";
 
-const { verifySessionMock, getDashboardStatsServiceMock } = vi.hoisted(() => ({
+const { verifySessionMock, getDashboardStatsMock } = vi.hoisted(() => ({
   verifySessionMock: vi.fn(),
-  getDashboardStatsServiceMock: vi.fn(),
+  getDashboardStatsMock: vi.fn(),
 }));
 
 vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 vi.mock("@/server/data/dashboard", () => ({
-  getDashboardStatsService: getDashboardStatsServiceMock,
+  getDashboardStats: getDashboardStatsMock,
 }));
 
 import AdminDashboard from "./page";
@@ -39,7 +39,7 @@ const buildStats = (overrides?: Partial<DashboardStats>): DashboardStats => ({
 });
 
 const renderPage = async (overrides?: Partial<DashboardStats>) => {
-  getDashboardStatsServiceMock.mockResolvedValue(buildStats(overrides));
+  getDashboardStatsMock.mockResolvedValue(buildStats(overrides));
   render(await AdminDashboard());
 };
 
@@ -82,7 +82,7 @@ describe("관리자 홈 /admin", () => {
 
     await expect(AdminDashboard()).rejects.toThrow();
 
-    expect(getDashboardStatsServiceMock).not.toHaveBeenCalled();
+    expect(getDashboardStatsMock).not.toHaveBeenCalled();
   });
 
   it("통계 카드 4개의 값과 증감, 최근 주문을 보여준다", async () => {

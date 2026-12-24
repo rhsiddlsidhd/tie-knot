@@ -61,7 +61,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
   const { mobileInvitationPublicKey, product } = order;
   const hasDiscount = order.discountRate > 0 || order.discountAmount > 0;
   const customerInputRoute = product.category
-    ? CUSTOMER_INPUT_ROUTES[product.category]?.(order._id)
+    ? CUSTOMER_INPUT_ROUTES[product.category]?.(order.id)
     : undefined;
   // 결제는 완료됐지만 청첩장 콘텐츠를 아직 입력하지 않은 주문.
   const needsCustomerInput =
@@ -84,7 +84,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
 
   const handleCancel = () => {
     startCancelling(async () => {
-      const result = await cancelOrderAction(order._id);
+      const result = await cancelOrderAction(order.id);
       if (result.success === false) {
         // 실패하면 확인창을 열어둔 채 재시도할 수 있게 남긴다.
         toast.error(result.error.message);
@@ -131,7 +131,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
               주문번호 복사
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link href={ROUTES.myOrders.detail(order._id)}>상세보기</Link>
+              <Link href={ROUTES.myOrders.detail(order.id)}>상세보기</Link>
             </DropdownMenuItem>
             {isAbandonedPending && (
               <DropdownMenuItem
@@ -194,7 +194,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
             {order.orderStatus === "COMPLETED" && (
               <ReviewFormDialog
                 key={order.review?.id ?? "new"}
-                orderId={order._id}
+                orderId={order.id}
                 review={order.review}
                 {...(onOrderChanged !== undefined ? { onOrderChanged } : {})}
               />
@@ -255,7 +255,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
 
         {needsCustomerInput && (
           <PendingCoupleInfoBanner
-            orderId={order._id}
+            orderId={order.id}
             {...(order.confirmedAt
               ? {
                   daysLeft: getMobileInvitationInputDaysLeft(order.confirmedAt),

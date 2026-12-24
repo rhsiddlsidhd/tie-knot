@@ -20,7 +20,7 @@ import { ConfirmDialog } from "@/ui/components/molecules/ConfirmDialog";
 import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
 import { ImageField } from "@/ui/components/molecules/ImageField";
 import { REVIEW_RATING_MAX } from "@/domain/review";
-import { RatingStars } from "@/ui/components/organisms/RatingStars";
+import { RatingStars } from "@/ui/components/molecules/RatingStars";
 import { useImageList } from "@/client/hooks/useImageList";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";

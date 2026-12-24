@@ -5,6 +5,7 @@ import { NavigationIcon } from "@/ui/components/atoms/NavigationIcon";
 import { ChevronRight } from "lucide-react";
 import type { NavigationGroup, NavigationItem } from "@/domain/navigation";
 import { NAVIGATION_BY_TYPE } from "@/domain/navigation";
+import { ROUTES } from "@/domain/route";
 import { cn } from "@/lib/cn";
 import {
   Popover,
@@ -42,8 +43,10 @@ const buildSortedEntries = (
     })),
   ].sort((a, b) => a.order - b.order);
 
+// 대시보드 경로는 모든 관리자 경로의 앞부분이라, 정확히 그 화면일 때만 일치로 본다.
 const isWithinHref = (pathname: string, href: string) =>
-  pathname === href || pathname.startsWith(`${href}/`);
+  pathname === href ||
+  (href !== ROUTES.admin.dashboard && pathname.startsWith(`${href}/`));
 
 // 하위 경로(/admin/products/new, /admin/premium-features/{id}/products)에서도 메뉴 하나가
 // 활성으로 보이도록, 현재 경로를 포함하는 메뉴 경로 중 가장 긴 것을 고른다.

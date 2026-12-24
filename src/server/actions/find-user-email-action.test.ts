@@ -31,9 +31,9 @@ describe("findUserEmailAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "VALIDATION",
-        message: "입력 값을 확인해주세요.",
-        fieldErrors: expect.any(Object),
+        status: 400,
+        message: "입력값을 확인해주세요.",
+        errors: expect.any(Object),
       },
     });
     expect(getUserEmail).not.toHaveBeenCalled();
@@ -61,9 +61,9 @@ describe("findUserEmailAction", () => {
     expect(result).toEqual({
       success: false,
       error: {
-        category: "NOT_FOUND",
+        status: 404,
         message: "유저를 찾을 수가 없습니다.",
-        fieldErrors: undefined,
+        errors: undefined,
       },
     });
   });

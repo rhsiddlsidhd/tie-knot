@@ -7,7 +7,7 @@ import { ProductOptions } from "./ProductOptions";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildOption = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
-  _id: "feature-1",
+  id: "feature-1",
   code: "GUEST_BOOK",
   label: "방명록",
   description: "모바일 방명록",
@@ -19,8 +19,7 @@ const buildOption = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
-    _id: "product-1",
-    authorId: "author-1",
+    id: "product-1",
     title: "봄맞이 청첩장",
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     thumbnail: "https://example.com/thumb.jpg",
@@ -32,7 +31,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     priority: 0,
     discount: { discountType: "rate", value: 0 },
     status: "active",
-    likes: [],
+    likesCount: 0,
     featureIds: [],
     isLiked: false,
     discountedPrice: 10000,
@@ -215,7 +214,7 @@ describe("ProductOptions — 프리미엄 옵션 선택/해제", () => {
         product={buildProduct({ minQuantity: 1, maxQuantity: 1 })}
         options={[
           buildOption(),
-          buildOption({ _id: "feature-2", code: "PHOTO", label: "포토북" }),
+          buildOption({ id: "feature-2", code: "PHOTO", label: "포토북" }),
         ]}
         onPurchase={vi.fn()}
       />,

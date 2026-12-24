@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { Dialog, DialogContent } from "@/ui/components/ui/dialog";
 import type { ApiResponse } from "@/domain/error";
-import { parseGuestbookFormData } from "@/domain/schemas/guestbook";
+import { safeParseGuestbookFormData } from "@/domain/schemas/guestbook";
 import { CreateGuestbookForm } from "./CreateGuestbookForm";
 
 type Props = React.ComponentProps<typeof CreateGuestbookForm>;
@@ -85,7 +85,7 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
       const [call] = action.mock.calls;
       assert.isDefined(call);
       const [formData] = call;
-      expect(parseGuestbookFormData(formData)).toMatchObject({
+      expect(safeParseGuestbookFormData(formData)).toMatchObject({
         success: true,
         data: { isPrivate: testCase.isPrivate },
       });
@@ -110,9 +110,9 @@ describe("CreateGuestbookForm (프레젠테이션)", () => {
     const state: ApiResponse<{ message: string }> = {
       success: false,
       error: {
-        category: "VALIDATION",
+        status: 400,
         message: "입력값을 확인해주세요",
-        fieldErrors: {
+        errors: {
           author: ["이름을 입력해주세요"],
           password: ["비밀번호는 최소 4자 이상이어야 합니다"],
         },

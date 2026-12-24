@@ -4,7 +4,7 @@ import { SUB_CATEGORY_LABELS } from "./product-category";
 
 type CardSource = Pick<
   Product,
-  | "_id"
+  | "id"
   | "title"
   | "thumbnail"
   | "category"
@@ -13,7 +13,7 @@ type CardSource = Pick<
   | "isFeatured"
   | "price"
   | "discount"
-  | "likes"
+  | "likesCount"
 >;
 
 const getProductCardData = (product: CardSource) => {
@@ -22,7 +22,7 @@ const getProductCardData = (product: CardSource) => {
   const finalPrice = hasDiscount ? calculatePrice(price, discount) : price;
 
   return {
-    _id: product._id,
+    id: product.id,
     title: product.title,
     thumbnail: product.thumbnail,
     category: product.category,
@@ -30,7 +30,7 @@ const getProductCardData = (product: CardSource) => {
     isFeatured: product.isFeatured,
     subCategoryLabel:
       SUB_CATEGORY_LABELS[product.subCategory] ?? product.subCategory,
-    likeCount: product.likes?.length ?? 0,
+    likeCount: product.likesCount,
     originalPriceLabel: hasDiscount ? `${price.toLocaleString()}원` : null,
     priceLabel: finalPrice === 0 ? "무료" : `${finalPrice.toLocaleString()}원`,
     discountLabel: hasDiscount

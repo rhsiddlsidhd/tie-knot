@@ -2,9 +2,10 @@
 
 import "server-only";
 import { definedFields } from "@/lib/defined-fields";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { updateReviewSchema } from "@/domain/schemas/review";
-import { updateReviewForCurrentUserService } from "@/server/data/review";
+import { updateReview } from "@/server/data/review";
 import { actionError } from "@/server/http/response";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { ROUTES } from "@/domain/route";
@@ -27,19 +28,16 @@ const updateReviewAction = async (
 
   const parsed = validateAndFlatten(updateReviewSchema, data);
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
     const { reviewId, ...changes } = parsed.data;
-    await updateReviewForCurrentUserService({
+    await updateReview({
       reviewId,
       ...definedFields(changes),
     });

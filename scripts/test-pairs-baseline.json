@@ -1,8 +1,5 @@
 [
   "src/app/(account)/my-orders/_components/OrderFilters.tsx",
-  "src/app/(admin)/admin/orders/_constants/filterOptions.ts",
-  "src/app/(admin)/admin/products/_constants/filterOptions.ts",
-  "src/app/(admin)/admin/users/_constants/filterOptions.ts",
   "src/app/(checkout)/_components/PageTitle.tsx",
   "src/app/(preview)/_components/GuestbookModal.tsx",
   "src/app/(preview)/preview/sample/_constants/sampleInvitation.ts",

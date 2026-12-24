@@ -63,7 +63,7 @@ describe("fetchSeoulOpenApi", () => {
     await expect(
       fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], rowSchema),
     ).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 
@@ -75,7 +75,7 @@ describe("fetchSeoulOpenApi", () => {
     await expect(
       fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], rowSchema),
     ).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
       message: expect.stringContaining("500"),
     });
   });
@@ -88,7 +88,7 @@ describe("fetchSeoulOpenApi", () => {
     await expect(
       fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], rowSchema),
     ).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 
@@ -98,7 +98,7 @@ describe("fetchSeoulOpenApi", () => {
     await expect(
       fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], rowSchema),
     ).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
     });
   });
 
@@ -116,7 +116,7 @@ describe("fetchSeoulOpenApi", () => {
     await expect(
       fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], rowSchema),
     ).rejects.toMatchObject({
-      category: "EXTERNAL_SERVICE",
+      code: "EXTERNAL_SERVICE",
       message: expect.stringContaining("ERROR-336"),
     });
   });
@@ -135,7 +135,7 @@ describe("fetchSeoulOpenApi", () => {
 
     await expect(
       fetchSeoulOpenApi(SERVICE_NAME, [1, 1000], rowSchema),
-    ).rejects.toMatchObject({ category: "EXTERNAL_SERVICE" });
+    ).rejects.toMatchObject({ code: "EXTERNAL_SERVICE" });
   });
 
   it("결과 0건(INFO-200)은 실패가 아니라 빈 배열이다", async () => {

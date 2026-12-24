@@ -1,8 +1,9 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
-import { createProductWorkflow } from "@/server/data/product";
+import { createProduct } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { productSchema } from "@/domain/schemas/product";
 import { ROUTES } from "@/domain/route";
@@ -44,19 +45,16 @@ const createProductAction = async (
   const parsed = validateAndFlatten(productSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
     const previewUrl = formData.get("previewUrl");
-    await createProductWorkflow({
+    await createProduct({
       ...parsed.data,
       ...(typeof previewUrl === "string" && previewUrl !== ""
         ? { previewUrl }

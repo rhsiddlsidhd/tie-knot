@@ -4,14 +4,14 @@ import { AppError } from "@/domain/error";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/data/product", () => ({
-  attachPremiumFeatureToProductService: vi.fn(),
-  detachPremiumFeatureFromProductService: vi.fn(),
+  attachPremiumFeatureToProduct: vi.fn(),
+  detachPremiumFeatureFromProduct: vi.fn(),
 }));
 
 import { revalidatePath } from "next/cache";
 import {
-  attachPremiumFeatureToProductService,
-  detachPremiumFeatureFromProductService,
+  attachPremiumFeatureToProduct,
+  detachPremiumFeatureFromProduct,
 } from "@/server/data/product";
 import { setProductPremiumFeatureAction } from "./set-product-premium-feature-action";
 
@@ -21,41 +21,37 @@ describe("setProductPremiumFeatureAction", () => {
   });
 
   it("attached가 true면 연결 서비스를 호출한다", async () => {
-    const result = await setProductPremiumFeatureAction({
-      productId: "product-1",
-      featureId: "feature-1",
-      attached: true,
-    });
+    const result = await setProductPremiumFeatureAction(
+      "feature-1",
+      "product-1",
+      true,
+    );
 
-    expect(attachPremiumFeatureToProductService).toHaveBeenCalledWith(
+    expect(attachPremiumFeatureToProduct).toHaveBeenCalledWith(
       "product-1",
       "feature-1",
     );
-    expect(detachPremiumFeatureFromProductService).not.toHaveBeenCalled();
+    expect(detachPremiumFeatureFromProduct).not.toHaveBeenCalled();
     expect(result.success).toBe(true);
   });
 
   it("attached가 false면 해제 서비스를 호출한다", async () => {
-    const result = await setProductPremiumFeatureAction({
-      productId: "product-1",
-      featureId: "feature-1",
-      attached: false,
-    });
+    const result = await setProductPremiumFeatureAction(
+      "feature-1",
+      "product-1",
+      false,
+    );
 
-    expect(detachPremiumFeatureFromProductService).toHaveBeenCalledWith(
+    expect(detachPremiumFeatureFromProduct).toHaveBeenCalledWith(
       "product-1",
       "feature-1",
     );
-    expect(attachPremiumFeatureToProductService).not.toHaveBeenCalled();
+    expect(attachPremiumFeatureToProduct).not.toHaveBeenCalled();
     expect(result.success).toBe(true);
   });
 
   it("성공하면 기능별 상품 연결 경로를 재검증한다", async () => {
-    await setProductPremiumFeatureAction({
-      productId: "product-1",
-      featureId: "feature-1",
-      attached: true,
-    });
+    await setProductPremiumFeatureAction("feature-1", "product-1", true);
 
     expect(revalidatePath).toHaveBeenCalledWith(
       "/admin/premium-features/feature-1/products",
@@ -63,15 +59,15 @@ describe("setProductPremiumFeatureAction", () => {
   });
 
   it("마지막 기능이라 막히면 실패 응답으로 바꾸고 재검증하지 않는다", async () => {
-    vi.mocked(detachPremiumFeatureFromProductService).mockRejectedValue(
+    vi.mocked(detachPremiumFeatureFromProduct).mockRejectedValue(
       new AppError("VALIDATION", "마지막 프리미엄 기능이라 뗄 수 없습니다."),
     );
 
-    const result = await setProductPremiumFeatureAction({
-      productId: "product-1",
-      featureId: "feature-1",
-      attached: false,
-    });
+    const result = await setProductPremiumFeatureAction(
+      "feature-1",
+      "product-1",
+      false,
+    );
 
     expect(result.success).toBe(false);
     expect(result.success === false && result.error.message).toBe(

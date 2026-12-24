@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { restoreProductAsAdminService } from "@/server/data/product";
+import { restoreProduct } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 
@@ -12,9 +12,10 @@ const restoreProductAction = async (
   productId: string,
 ): Promise<ApiResponse<{ message: string }>> => {
   try {
-    await restoreProductAsAdminService(productId);
+    await restoreProduct(productId);
 
     revalidatePath(ROUTES.admin.products.root);
+    revalidatePath(ROUTES.admin.deletedProducts);
     revalidatePath(ROUTES.products.root);
     // 가용 서브카테고리 집합이 바뀌면 홈의 카테고리 둘러보기와 헤더 nav가
     // 같이 틀어진다 — 홈은 ISR(600초)이라 재검증하지 않으면 그동안 죽은

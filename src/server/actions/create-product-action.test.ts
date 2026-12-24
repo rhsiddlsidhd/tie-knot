@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/data/product", () => ({
-  createProductWorkflow: vi.fn(),
+  createProduct: vi.fn(),
 }));
 
 import { revalidatePath } from "next/cache";
-import { createProductWorkflow } from "@/server/data/product";
+import { createProduct } from "@/server/data/product";
 import { ROUTES } from "@/domain/route";
 import { DISCOUNT_TYPE } from "@/domain/product";
 import { createProductAction } from "./create-product-action";
@@ -39,16 +39,16 @@ const buildFormData = (overrides?: Record<string, string>): FormData => {
 describe("createProductAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(createProductWorkflow).mockResolvedValue(undefined);
+    vi.mocked(createProduct).mockResolvedValue(undefined);
   });
 
   it("등록 성공 시 관리자·공개 목록과 홈을 재검증한다", async () => {
     const result = await createProductAction(null, buildFormData());
 
-    expect(createProductWorkflow).toHaveBeenCalledOnce();
-    expect(
-      vi.mocked(createProductWorkflow).mock.calls[0]?.[0],
-    ).not.toHaveProperty("previewUrl");
+    expect(createProduct).toHaveBeenCalledOnce();
+    expect(vi.mocked(createProduct).mock.calls[0]?.[0]).not.toHaveProperty(
+      "previewUrl",
+    );
     // 새 상품이 첫 공개 상품이면 그 서브카테고리가 비로소 가용해진다 — 홈의
     // 카테고리 둘러보기가 ISR 주기를 기다리지 않고 바로 반영되어야 한다.
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
@@ -63,13 +63,13 @@ describe("createProductAction", () => {
       buildFormData({ description: "짧다" }),
     );
 
-    expect(createProductWorkflow).not.toHaveBeenCalled();
+    expect(createProduct).not.toHaveBeenCalled();
     expect(revalidatePath).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       success: false,
       error: {
-        category: "VALIDATION",
-        fieldErrors: { description: expect.any(Array) },
+        status: 400,
+        errors: { description: expect.any(Array) },
       },
     });
   });

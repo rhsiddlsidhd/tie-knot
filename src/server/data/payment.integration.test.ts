@@ -2,15 +2,15 @@ import "server-only";
 import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
+import { insertOrder } from "@test/support/setup/insert-order";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { ProductModel } from "@/server/db/product";
 import { OrderModel } from "@/server/db/order";
 import { PaymentModel } from "@/server/db/payment";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
-import { createProductService } from "@/server/data/product";
-import { createOrderService } from "@/server/data/order";
 import type * as AuthModule from "@/server/data/auth";
 
 const { getPaymentMock, cancelPaymentMock } = vi.hoisted(() => ({
@@ -61,7 +61,7 @@ import {
   cancelExpiredAwaitingMobileInvitationOrdersForAllUsers,
   cancelExpiredPendingOrders,
   cancelExpiredPendingOrdersForAllUsers,
-  completePaymentService,
+  completePayment,
 } from "@/server/data/payment";
 
 describe("payment", () => {
@@ -77,14 +77,14 @@ describe("payment", () => {
 
   const setupProductAndOrder = async (quantity: number) => {
     const productInput = buildProductInput({ price: 9900 });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
     })
       .lean()
       .orFail();
 
-    const order = await createOrderService(
+    const order = await insertOrder(
       buildOrderInput({
         product: {
           productId: savedProduct._id.toString(),
@@ -222,7 +222,7 @@ describe("payment", () => {
         );
 
         await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-          category: "VALIDATION",
+          code: "VALIDATION",
         });
 
         const updatedProduct = await ProductModel.findById(
@@ -245,7 +245,7 @@ describe("payment", () => {
       });
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 
@@ -257,7 +257,7 @@ describe("payment", () => {
       );
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 
@@ -272,7 +272,7 @@ describe("payment", () => {
       );
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "VALIDATION",
+        code: "VALIDATION",
       });
     });
 
@@ -825,7 +825,7 @@ describe("payment", () => {
       await expect(
         syncPayment("존재하지-않는-merchantUid"),
       ).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -849,7 +849,7 @@ describe("payment", () => {
       });
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "EXTERNAL_SERVICE",
+        code: "EXTERNAL_SERVICE",
       });
     });
 
@@ -861,7 +861,7 @@ describe("payment", () => {
       });
 
       await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
-        category: "EXTERNAL_SERVICE",
+        code: "EXTERNAL_SERVICE",
       });
     });
 
@@ -879,7 +879,7 @@ describe("payment", () => {
 
       const error = await syncPayment(order.merchantUid).catch((e) => e);
 
-      expect(error).toMatchObject({ category: "EXTERNAL_SERVICE" });
+      expect(error).toMatchObject({ code: "EXTERNAL_SERVICE" });
       // RestError가 아닌 PortOneError는 type을 알 수 없다 — UNKNOWN 폴백.
       expect(error.message).toContain("type=UNKNOWN");
       expect(error.message).toContain(order.merchantUid);
@@ -897,7 +897,7 @@ describe("payment", () => {
 
       const error = await syncPayment(order.merchantUid).catch((e) => e);
 
-      expect(error).toMatchObject({ category: "EXTERNAL_SERVICE" });
+      expect(error).toMatchObject({ code: "EXTERNAL_SERVICE" });
       expect(error.message).toContain("type=UNAUTHORIZED");
       expect(error.message).toContain(order.merchantUid);
       expect(error.message).toContain("(SDK 메시지 없음)");
@@ -918,7 +918,7 @@ describe("payment", () => {
 
       const error = await syncPayment(order.merchantUid).catch((e) => e);
 
-      expect(error).toMatchObject({ category: "EXTERNAL_SERVICE" });
+      expect(error).toMatchObject({ code: "EXTERNAL_SERVICE" });
       expect(error.message).toContain("type=PAYMENT_NOT_FOUND");
       expect(error.message).toContain("결제 건을 찾을 수 없습니다");
       expect(error.message).not.toContain("(SDK 메시지 없음)");
@@ -967,7 +967,7 @@ describe("payment", () => {
       await expect(
         cancelPayment("존재하지-않는-merchantUid", "사유"),
       ).rejects.toMatchObject({
-        category: "NOT_FOUND",
+        code: "NOT_FOUND",
       });
     });
 
@@ -989,7 +989,7 @@ describe("payment", () => {
       await expect(
         cancelPayment(order.merchantUid, "사유"),
       ).rejects.toMatchObject({
-        category: "EXTERNAL_SERVICE",
+        code: "EXTERNAL_SERVICE",
       });
 
       const updatedOrder = await OrderModel.findById(order._id).lean();
@@ -1019,7 +1019,7 @@ describe("payment", () => {
         (e) => e,
       );
 
-      expect(error).toMatchObject({ category: "EXTERNAL_SERVICE" });
+      expect(error).toMatchObject({ code: "EXTERNAL_SERVICE" });
       expect(error.message).toContain("type=UNAUTHORIZED");
       expect(error.message).toContain(order.merchantUid);
 
@@ -1623,7 +1623,7 @@ describe("payment", () => {
     });
   });
 
-  describe("completePaymentService", () => {
+  describe("completePayment", () => {
     it("본인 소유 주문이면 PG 상태를 동기화하고 결과를 리턴한다", async () => {
       const { savedProduct, order } = await setupProductAndOrder(1);
       authState.userId = order.userId.toString();
@@ -1635,7 +1635,7 @@ describe("payment", () => {
         ),
       );
 
-      const status = await completePaymentService(order.merchantUid);
+      const status = await completePayment(order.merchantUid);
 
       expect(status).toBe("PAID");
     });
@@ -1644,9 +1644,9 @@ describe("payment", () => {
       const { order } = await setupProductAndOrder(1);
       authState.userId = new mongoose.Types.ObjectId().toString();
 
-      await expect(
-        completePaymentService(order.merchantUid),
-      ).rejects.toMatchObject({ category: "FORBIDDEN" });
+      await expect(completePayment(order.merchantUid)).rejects.toMatchObject({
+        code: "FORBIDDEN",
+      });
       expect(getPaymentMock).not.toHaveBeenCalled();
     });
 
@@ -1654,8 +1654,8 @@ describe("payment", () => {
       authState.userId = new mongoose.Types.ObjectId().toString();
 
       await expect(
-        completePaymentService("no-such-merchant-uid"),
-      ).rejects.toMatchObject({ category: "NOT_FOUND" });
+        completePayment("no-such-merchant-uid"),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
       expect(getPaymentMock).not.toHaveBeenCalled();
     });
   });

@@ -26,7 +26,7 @@ describe("deleteProductAsset", () => {
 
     await expect(deleteProductAsset("products/images/a")).rejects.toMatchObject(
       {
-        category: "EXTERNAL_SERVICE",
+        code: "EXTERNAL_SERVICE",
       },
     );
   });

@@ -7,7 +7,7 @@ import { PRODUCT_CATEGORIES } from "@/domain/product-category";
 const emptyToUndefined = (value: unknown) =>
   value === "" || value === null ? undefined : value;
 
-const orderListRequestSchema = z.object({
+const orderListQuerySchema = z.object({
   status: z.preprocess(emptyToUndefined, z.enum(ORDER_STATUSES).optional()),
   category: z.preprocess(
     emptyToUndefined,
@@ -16,6 +16,6 @@ const orderListRequestSchema = z.object({
   cursor: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
 });
 
-type OrderListRequest = z.infer<typeof orderListRequestSchema>;
+type OrderListQuery = z.infer<typeof orderListQuerySchema>;
 
-export { orderListRequestSchema, type OrderListRequest };
+export { orderListQuerySchema, type OrderListQuery };

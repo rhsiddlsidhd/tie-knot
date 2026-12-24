@@ -27,7 +27,7 @@ const PaymentButton = ({ order }: { order: OrderJson }) => {
     setIsChecking(false);
 
     if (result.success && result.data.status === "PAID") {
-      router.push(ROUTES.myOrders.detail(order._id));
+      router.push(ROUTES.myOrders.detail(order.id));
       return;
     }
 

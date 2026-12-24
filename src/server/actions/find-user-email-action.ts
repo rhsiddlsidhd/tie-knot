@@ -6,6 +6,7 @@ import "server-only";
  * DB에서 아이디 가져오기
  */
 
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 
 import { userEmailSchema } from "@/domain/schemas/user-email";
@@ -25,14 +26,11 @@ const findUserEmailAction = async (
 
   const parsed = validateAndFlatten(userEmailSchema, data);
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력 값을 확인해주세요.",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
   const { name, phone } = parsed.data;
 

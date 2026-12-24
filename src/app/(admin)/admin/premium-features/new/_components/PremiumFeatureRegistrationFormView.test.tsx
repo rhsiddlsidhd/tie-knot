@@ -29,9 +29,9 @@ describe("PremiumFeatureRegistrationFormView", () => {
         state={{
           success: false,
           error: {
-            category: "VALIDATION",
+            status: 400,
             message: "입력값을 확인해주세요",
-            fieldErrors: {
+            errors: {
               code: ["지원하지 않는 기능 코드입니다."],
               label: ["기능 이름을 입력해주세요."],
               description: ["설명은 최소 20자 이상이어야 합니다."],

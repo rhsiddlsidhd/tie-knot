@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/data/product", () => ({
-  updateProductWorkflow: vi.fn(),
+  updateProduct: vi.fn(),
 }));
 
 import { revalidatePath } from "next/cache";
-import { updateProductWorkflow } from "@/server/data/product";
+import { updateProduct } from "@/server/data/product";
 import { ROUTES } from "@/domain/route";
 import { DISCOUNT_TYPE } from "@/domain/product";
 import { updateProductAction } from "./update-product-action";
@@ -42,9 +42,9 @@ describe("updateProductAction", () => {
 
   it("미리보기 입력이 없으면 기존 URL을 지우는 값을 전달하지 않는다", async () => {
     await updateProductAction("product-1", null, buildFormData());
-    expect(
-      vi.mocked(updateProductWorkflow).mock.calls[0]?.[1],
-    ).not.toHaveProperty("currentPreviewUrl");
+    expect(vi.mocked(updateProduct).mock.calls[0]?.[1]).not.toHaveProperty(
+      "currentPreviewUrl",
+    );
   });
 
   it("수정 성공 시 상세·목록과 홈을 재검증한다", async () => {
@@ -54,7 +54,7 @@ describe("updateProductAction", () => {
       buildFormData(),
     );
 
-    expect(updateProductWorkflow).toHaveBeenCalledOnce();
+    expect(updateProduct).toHaveBeenCalledOnce();
     // status·category·subCategory 수정은 가용 서브카테고리 집합을 바꾼다.
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
@@ -71,13 +71,13 @@ describe("updateProductAction", () => {
       buildFormData({ subCategory: "candle" }),
     );
 
-    expect(updateProductWorkflow).not.toHaveBeenCalled();
+    expect(updateProduct).not.toHaveBeenCalled();
     expect(revalidatePath).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       success: false,
       error: {
-        category: "VALIDATION",
-        fieldErrors: { subCategory: expect.any(Array) },
+        status: 400,
+        errors: { subCategory: expect.any(Array) },
       },
     });
   });

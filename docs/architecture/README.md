@@ -2,8 +2,8 @@
 
 ## 조회 경로
 
-서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 페이지 이동·검색·정렬·필터에 따라 바뀌는 관리자 목록은 첫 조회부터 브라우저에서 불러온다.
-[useOffsetList](../../src/client/hooks/useOffsetList.ts)가 URL 조건으로 SWR 키를 만들면 [fetcher](../../src/client/fetcher.ts)가 목록 API를 호출한다.
+서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 관리자 목록 페이지는 `searchParams`를 [resolveOffsetListRequest](../../src/lib/offset-list-query.ts)로 해석해 SWR 키와 조회 조건을 함께 만들고, 조회한 목록을 그 키의 `SWRConfig` `fallback`으로 넘긴다. 브라우저도 같은 함수로 키를 만들므로 조건이 있는 주소도 서버가 목록까지 그린다. 키가 어긋나면 서버 렌더링에서 `suspense` 조회가 오류를 던진다. 조회할 수 없는 조건이면 조건 없는 목록으로 보낸다. 같은 키의 SWR 캐시가 이미 있으면 그 값이 먼저 보이고, 어느 쪽이든 마운트 후 재조회로 바로잡힌다.
+표 안에서 페이지를 이동하거나 검색·정렬을 바꾸면 [useOffsetListQuery](../../src/client/hooks/useOffsetListQuery.ts)가 URL을 갱신하고 새 SWR 키를 만든다. 서버 페이지는 다시 실행되지 않고 [useOffsetTableList](../../src/client/hooks/useOffsetTableList.ts)가 [fetcher](../../src/client/fetcher.ts)로 목록 API를 호출한다. 필터와 검색창은 Suspense와 Error Boundary 바깥에 있어 표가 로딩이나 오류 상태여도 유지된다.
 
 ## DB와 외부 연동
 
@@ -13,7 +13,7 @@
 
 ## 변경 후 캐시 갱신
 
-서버 렌더링 결과와 브라우저 목록이 모두 바뀌면 Server Action은 관련 경로를 재검증하고 목록은 성공 후 현재 SWR 키의 `mutate()`를 호출한다. 서버 재검증만으로는 SWR 캐시가 갱신되지 않는다.
+서버 렌더링 결과와 브라우저 목록이 모두 바뀌면 Server Action은 관련 경로를 재검증하고 목록은 성공 후 현재 SWR 키의 `mutate()`를 호출한다. 서버 재검증만으로는 SWR 캐시가 갱신되지 않는다. SWR 캐시가 채워진 뒤에는 `fallback`이 바뀌어도 화면에 반영되지 않으므로 목록 갱신에 `router.refresh()`를 쓰지 않는다.
 [공개 초대장 조회](../../src/server/data/mobile-invitation.ts)는 공개 키별로 캐시하므로 [저장](../../src/server/actions/save-mobile-invitation-action.ts)과 [발행 상태 변경](../../src/server/actions/set-mobile-invitation-status-action.ts) 양쪽에서 해당 키의 태그를 만료시킨다.
 
 ## 권한 경계
@@ -24,5 +24,6 @@ API와 Server Action은 페이지를 거치지 않고 호출할 수 있으므로
 
 ## 오류가 화면에 도달하는 경로
 
+- 두 경로의 실패 응답은 `error: { status, message, errors? }`로 같다. [toErrorPayload](../../src/domain/error.ts)가 `AppError`를 이 모양으로 바꾸고, 내부 오류와 알 수 없는 오류의 원문은 공통 문구로 가린다. `errors`는 입력 이름별 오류 문구다.
 - Server Action에서 [actionError](../../src/server/http/response.ts)가 반환한 실패 결과를 폼이 `useActionState`로 받아 메시지와 필드 오류를 표시한다.
-- HTTP API에서 [routeError](../../src/server/http/response.ts)가 반환한 JSON 응답의 `error`를 `fetcher`가 던지면 목록이 SWR의 `error`로 받는다.
+- HTTP API에서 [routeError](../../src/server/http/response.ts)가 반환한 JSON 응답의 `error`를 `fetcher`가 던지면 목록의 [ListErrorBoundary](<../../src/app/(admin)/admin/_components/ListErrorBoundary.tsx>)가 받아 인라인 메시지와 다시 시도 버튼으로 표시한다. 네트워크 오류처럼 서버 응답이 없는 실패도 여기서 `toErrorPayload`를 거친다. 서버 조회가 실패하면 `error.tsx`가 받는다.

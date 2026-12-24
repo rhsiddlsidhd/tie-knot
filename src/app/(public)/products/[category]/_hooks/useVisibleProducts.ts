@@ -70,7 +70,7 @@ const useVisibleProducts = ({
     const sorted = [...filtered].sort((a, b) => {
       switch (state.sortBy) {
         case "POPULAR":
-          return b.likes.length - a.likes.length;
+          return b.likesCount - a.likesCount;
         case "RECOMENDED":
           if (a.isFeatured !== b.isFeatured) {
             return b.isFeatured ? 1 : -1;

@@ -29,7 +29,12 @@ describe("ProductLikeBadge", () => {
   it("로그인하지 않은 상태에서 클릭하면 안내 토스트만 띄우고 서버 액션을 호출하지 않는다", async () => {
     const user = userEvent.setup();
     render(
-      <ProductLikeBadge productId="product-1" productLikes={[]} showCount />,
+      <ProductLikeBadge
+        productId="product-1"
+        isLiked={false}
+        likesCount={0}
+        showCount
+      />,
     );
 
     await user.click(screen.getByText("0"));
@@ -52,7 +57,12 @@ describe("ProductLikeBadge", () => {
     const user = userEvent.setup();
 
     render(
-      <ProductLikeBadge productId="product-1" productLikes={[]} showCount />,
+      <ProductLikeBadge
+        productId="product-1"
+        isLiked={false}
+        likesCount={0}
+        showCount
+      />,
     );
 
     await user.click(screen.getByText("0"));
@@ -63,6 +73,30 @@ describe("ProductLikeBadge", () => {
     });
   });
 
+  it("이미 좋아요한 상품을 클릭하면 낙관적으로 카운트를 내린다", async () => {
+    useAuthMock.mockReturnValue({
+      session: { role: "USER", email: "a@b.com", userId: "user-1" },
+      isLoading: false,
+    });
+    vi.mocked(toggleProductLikeAction).mockResolvedValue({
+      success: true,
+      data: { message: "좋아요 업데이트에 성공하였습니다." },
+    });
+
+    render(
+      <ProductLikeBadge
+        productId="product-1"
+        isLiked
+        likesCount={3}
+        showCount
+      />,
+    );
+
+    await userEvent.click(screen.getByText("3"));
+
+    expect(await screen.findByText("2")).toBeInTheDocument();
+  });
+
   it("서버 액션 실패 시 낙관적 업데이트를 롤백하고 에러 토스트를 띄운다", async () => {
     useAuthMock.mockReturnValue({
       session: { role: "USER", email: "a@b.com", userId: "user-1" },
@@ -70,12 +104,17 @@ describe("ProductLikeBadge", () => {
     });
     vi.mocked(toggleProductLikeAction).mockResolvedValue({
       success: false,
-      error: { category: "NOT_FOUND", message: "상품을 찾을 수 없습니다." },
+      error: { status: 404, message: "상품을 찾을 수 없습니다." },
     });
     const user = userEvent.setup();
 
     render(
-      <ProductLikeBadge productId="product-1" productLikes={[]} showCount />,
+      <ProductLikeBadge
+        productId="product-1"
+        isLiked={false}
+        likesCount={0}
+        showCount
+      />,
     );
 
     await user.click(screen.getByText("0"));

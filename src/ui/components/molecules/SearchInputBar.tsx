@@ -1,59 +1,46 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-
+import { useEffect, useId } from "react";
 import { Input } from "@/ui/components/ui/input";
 import { Label } from "@/ui/components/ui/label";
+import { useDebounce } from "@/client/hooks/useDebounce";
+import { useSearchInput } from "@/client/hooks/useSearchInput";
+
+type SearchInputTrigger = "onChange" | "enter";
 
 interface SearchInputBarProps {
-  value: string;
-  onSearch: (value: string) => void;
-  placeholder?: string;
   label: string;
+  query: string;
+  onSearch: (query: string) => void;
+  placeholder?: string;
+  maxLength?: number;
+  options?: {
+    trigger: SearchInputTrigger;
+  };
 }
 
 const SEARCH_DEBOUNCE_MS = 300;
 
 const SearchInputBar = ({
-  value,
+  query,
   onSearch,
   placeholder,
+  maxLength,
   label,
+  options = { trigger: "onChange" },
 }: SearchInputBarProps) => {
   const inputId = useId();
-  const [inputValue, setInputValue] = useState(value);
-  const [debouncedValue, setDebouncedValue] = useState(value);
-  const lastSearchValue = useRef(value);
-  const onSearchRef = useRef(onSearch);
-
-  // onSearch는 URL이 바뀔 때마다 새 함수로 올 수 있다 — effect 의존성에 두면
-  // debounce가 아직 들고 있는 이전 값으로 검색이 다시 실행된다.
-  useEffect(() => {
-    onSearchRef.current = onSearch;
-  }, [onSearch]);
+  const { trigger } = options;
+  const { schedule, cancel } = useDebounce(SEARCH_DEBOUNCE_MS);
+  const { inputValue, setInputValue, submitSearch } = useSearchInput({
+    query,
+    onSearch,
+    onInputReset: cancel,
+  });
 
   useEffect(() => {
-    const timer = setTimeout(
-      () => setDebouncedValue(inputValue),
-      SEARCH_DEBOUNCE_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [inputValue]);
-
-  useEffect(() => {
-    const nextValue = debouncedValue.trim();
-    if (nextValue === lastSearchValue.current) return;
-
-    lastSearchValue.current = nextValue;
-    onSearchRef.current(nextValue);
-  }, [debouncedValue]);
-
-  useEffect(() => {
-    if (value === lastSearchValue.current) return;
-
-    lastSearchValue.current = value;
-    setInputValue(value);
-  }, [value]);
+    if (trigger === "enter") cancel();
+  }, [cancel, trigger]);
 
   return (
     <div className="space-y-2">
@@ -63,9 +50,21 @@ const SearchInputBar = ({
         type="search"
         value={inputValue}
         placeholder={placeholder}
-        onChange={(event) => setInputValue(event.target.value)}
+        maxLength={maxLength}
+        onChange={(event) => {
+          const nextValue = event.currentTarget.value;
+          setInputValue(nextValue);
+          if (trigger === "onChange") {
+            schedule(() => submitSearch(nextValue));
+          }
+        }}
         onKeyDown={(event) => {
-          if (event.key === "Enter") event.preventDefault();
+          if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+
+          event.preventDefault();
+          if (trigger === "enter") {
+            submitSearch(event.currentTarget.value);
+          }
         }}
       />
     </div>

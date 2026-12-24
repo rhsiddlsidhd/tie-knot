@@ -6,7 +6,7 @@ import type { ApiResponse } from "@/domain/error";
 import { actionError } from "@/server/http/response";
 import {
   mobileInvitationCacheTag,
-  setMobileInvitationStatusForCurrentUser,
+  updateMobileInvitationStatus,
 } from "@/server/data/mobile-invitation";
 
 const setMobileInvitationStatusAction = async (
@@ -16,10 +16,7 @@ const setMobileInvitationStatusAction = async (
   ApiResponse<{ publicKey: string; status: "draft" | "published" }>
 > => {
   try {
-    const result = await setMobileInvitationStatusForCurrentUser(
-      orderId,
-      status,
-    );
+    const result = await updateMobileInvitationStatus(orderId, status);
     updateTag(mobileInvitationCacheTag(result.publicKey));
     return { success: true, data: result };
   } catch (error) {

@@ -1,9 +1,10 @@
 "use server";
 
 import "server-only";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { premiumFeatureSchema } from "@/domain/schemas/premium-feature";
-import { createPremiumFeatureAsAdminService } from "@/server/data/premium-feature";
+import { createPremiumFeature } from "@/server/data/premium-feature";
 import { actionError } from "@/server/http/response";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { ROUTES } from "@/domain/route";
@@ -23,18 +24,15 @@ const createPremiumFeatureAction = async (
 
   const parsed = validateAndFlatten(premiumFeatureSchema, data);
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력 값을 확인해주세요",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
 
   try {
-    await createPremiumFeatureAsAdminService(parsed.data);
+    await createPremiumFeature(parsed.data);
     revalidatePath(ROUTES.admin.premiumFeatures.root);
     return {
       success: true,

@@ -153,7 +153,7 @@ describe("MobileInvitationForm", () => {
     });
     saveMobileInvitationMock.mockResolvedValue({
       success: false,
-      error: { category: "VALIDATION", message: "저장에 실패했습니다." },
+      error: { status: 400, message: "저장에 실패했습니다." },
     });
     const user = userEvent.setup();
     render(<MobileInvitationForm />);

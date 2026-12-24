@@ -188,21 +188,99 @@ test("기존 상세 이미지와 thumbnail을 유지한 채 상품명을 수정�
   await loginAsAdmin(page);
   await page.goto("/admin/products");
   const row = page.getByRole("row").filter({ hasText: "E2E 기존 이미지 상품" });
-  await row.getByRole("button").first().click();
-  const dialog = page.getByRole("dialog", { name: "상품 수정" });
-  await expect(dialog).toBeVisible();
-  await dialog
+  await row.getByRole("link", { name: "E2E 기존 이미지 상품" }).click();
+  await expect(page).toHaveURL(/\/admin\/products\/[^/]+\/edit$/);
+  const form = page
+    .locator("form")
+    .filter({ has: page.getByRole("button", { name: "상품 수정" }) });
+  await form
     .getByLabel("상품명", { exact: true })
     .fill("E2E 기존 이미지 유지 완료");
-  await expect(dialog.locator('input[name="images"]')).toHaveValue(
+  await expect(form.locator('input[name="images"]')).toHaveValue(
     "https://res.cloudinary.com/e2e/image/upload/existing-detail.png",
   );
-  await expect(dialog.locator('input[name="thumbnail"]')).toHaveValue(
+  await expect(form.locator('input[name="thumbnail"]')).toHaveValue(
     "https://res.cloudinary.com/e2e/image/upload/existing-thumbnail.png",
   );
-  await dialog.getByRole("button", { name: "상품 수정" }).click();
-  await expect(dialog).not.toBeVisible({ timeout: 20_000 });
+  await form.getByRole("button", { name: "상품 수정" }).click();
+  await expect(page).toHaveURL(/\/admin\/products$/, { timeout: 20_000 });
   await expect(page.getByText("E2E 기존 이미지 유지 완료")).toBeVisible();
+});
+
+test("조건이 있는 상품 목록 주소를 새로고침하면 오류 없이 조건에 맞는 목록을 보여준다", async ({
+  page,
+}) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await loginAsAdmin(page);
+  const listUrl = `/admin/products?q=${encodeURIComponent("E2E 기존")}&status=active`;
+  await page.goto(listUrl);
+  await page.reload();
+
+  await expect(
+    page.getByRole("link", { name: "E2E 기존 이미지 상품" }),
+  ).toBeVisible();
+  await expect(page.getByRole("searchbox")).toHaveValue("E2E 기존");
+  const html = await (await page.request.get(listUrl)).text();
+  // React가 큰 표를 나눠 보내며 Spinner를 앞에 넣을 수 있으므로, 서버가 그린 표가 있는지로 확인한다.
+  expect(html).toContain('aria-label="목록"');
+  expect(pageErrors).toEqual([]);
+});
+
+test("필터를 바꿔 목록을 기다리는 동안에도 열 제목의 위치와 모양이 그대로다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+  await page.goto("/admin/products");
+  await expect(
+    page.getByRole("link", { name: "E2E 기존 이미지 상품" }),
+  ).toBeVisible();
+  const readHeadings = () =>
+    page.getByRole("columnheader").evaluateAll((headings) =>
+      headings.map((heading) => {
+        const { x, width } = heading.getBoundingClientRect();
+        const label = document.createRange();
+        label.selectNodeContents(heading);
+        return {
+          text: heading.textContent,
+          x: Math.round(x),
+          width: Math.round(width),
+          labelX: Math.round(label.getBoundingClientRect().x),
+          icons: heading.querySelectorAll("svg").length,
+        };
+      }),
+    );
+  const loadedHeadings = await readHeadings();
+
+  let releaseList!: () => void;
+  const listReleased = new Promise<void>((resolve) => (releaseList = resolve));
+  await page.route("**/api/admin/products?*", async (route) => {
+    await listReleased;
+    await route.continue();
+  });
+  await page.getByRole("combobox", { name: "상태" }).first().click();
+  await page.getByRole("option", { name: "품절" }).click();
+
+  await expect(page.getByLabel("목록 불러오는 중")).toBeVisible();
+  expect(await readHeadings()).toEqual(loadedHeadings);
+
+  releaseList();
+  await expect(page.getByLabel("목록", { exact: true })).toBeVisible();
+  expect(await readHeadings()).toEqual(loadedHeadings);
+});
+
+test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 404를 보여준다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+  await page.goto("/admin/products/000000000000000000000000/edit");
+
+  await expect(
+    page.getByRole("heading", { name: "요청한 항목을 찾을 수 없습니다" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "주문 관리" })).toBeVisible();
+  await page.getByRole("link", { name: "대시보드로 이동" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
 });
 
 test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한다", async ({

@@ -8,13 +8,13 @@ import { NextRequest } from "next/server";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import { AppError } from "@/domain/error";
+import { insertOrder } from "@test/support/setup/insert-order";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { ProductModel } from "@/server/db/product";
 import type * as AuthServiceModule from "@/server/data/auth";
-import { createOrderService } from "@/server/data/order";
-import { createProductService } from "@/server/data/product";
 import { GET } from "./route";
 
 const authState = vi.hoisted((): { userId: string | null } => ({ userId: "" }));
@@ -48,7 +48,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     await clearCollections();
 
     const productInput = buildProductInput({ minQuantity: 1, maxQuantity: 0 });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const product = await ProductModel.findOne({
       title: productInput.title,
     })
@@ -63,7 +63,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
 
   const createOrderFor = async (userId: string) => {
     const input = buildOrderInput({ userId });
-    return createOrderService({
+    return insertOrder({
       ...input,
       product: { ...input.product, productId },
     });
@@ -77,7 +77,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
 
     expect(res.status).toBe(401);
     expect(body.success).toBe(false);
-    expect(body.error.category).toBe("UNAUTHENTICATED");
+    expect(body.error.status).toBe(401);
   });
 
   it("골든패스: 본인 주문 페이지를 envelope에 담아 반환한다", async () => {
@@ -92,7 +92,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     expect(res.status).toBe(200);
     expect(body.success).toBe(true);
     expect(body.data.items).toHaveLength(1);
-    expect(body.data.items[0]._id).toBe(order._id.toString());
+    expect(body.data.items[0].id).toBe(order._id.toString());
     expect(body.data.nextCursor).toBe(null);
   });
 
@@ -103,7 +103,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     const body = await res.json();
 
     expect(res.status).toBe(400);
-    expect(body.error.category).toBe("VALIDATION");
+    expect(body.error.status).toBe(400);
   });
 
   it("형식이 깨진 커서는 400을 반환한다", async () => {
@@ -113,6 +113,6 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     const body = await res.json();
 
     expect(res.status).toBe(400);
-    expect(body.error.category).toBe("VALIDATION");
+    expect(body.error.status).toBe(400);
   });
 });

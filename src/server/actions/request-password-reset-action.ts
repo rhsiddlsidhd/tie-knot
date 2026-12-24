@@ -3,8 +3,9 @@
 import "server-only";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { emailSchema } from "@/domain/schemas/email";
+import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
-import { requestPasswordResetService } from "@/server/data/user";
+import { requestPasswordReset } from "@/server/data/user";
 import { actionError } from "@/server/http/response";
 
 const requestPasswordResetAction = async (
@@ -21,19 +22,16 @@ const requestPasswordResetAction = async (
   const parsed = validateAndFlatten(emailSchema, data);
 
   if (!parsed.success) {
-    return {
-      success: false,
-      error: {
-        category: "VALIDATION",
-        message: "입력 값을 확인해주세요.",
-        fieldErrors: parsed.error,
-      },
-    };
+    return actionError(
+      new AppError("VALIDATION", "입력값을 확인해주세요.", {
+        errors: parsed.error,
+      }),
+    );
   }
   const { email } = parsed.data;
 
   try {
-    await requestPasswordResetService(email);
+    await requestPasswordReset(email);
 
     return {
       success: true,

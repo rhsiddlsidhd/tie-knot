@@ -1,7 +1,7 @@
 import type { MobileInvitationTheme } from "./theme";
 import type { ProductCategory, SubCategory } from "./product-category";
 import type { CursorPage } from "./cursor";
-import type { OffsetPage } from "./offset";
+import type { OffsetList } from "./offset";
 
 // 0. Home 인기 상품 섹션(좋아요순 Top N) 관련 상수 — service 기본값과 UI 노출 게이트가 같은 값을 본다.
 const POPULAR_PRODUCTS_LIMIT = 8;
@@ -50,8 +50,7 @@ interface Discount {
 }
 
 interface ProductJson {
-  _id: string;
-  authorId: string;
+  id: string;
   title: string;
   description: string;
   thumbnail: string;
@@ -62,7 +61,7 @@ interface ProductJson {
   featureIds: string[];
   isFeatured: boolean;
   priority: number;
-  likes: string[];
+  likesCount: number;
   views: number;
   salesCount: number;
   discount: Discount;
@@ -92,22 +91,44 @@ const ADMIN_PRODUCT_SORT_KEYS = [
   "likesCount",
   "salesCount",
   "priority",
-  "deletedAt",
 ] as const;
 
 type AdminProductSortKey = (typeof ADMIN_PRODUCT_SORT_KEYS)[number];
 
-// 관리자 상품 목록의 휴지통(soft delete) 스위치 값 — 서버 요청 스키마와 클라이언트 URL
-// 파싱이 같은 값을 본다. URL 쿼리는 문자열이라 boolean을 "true"/"false"로 싣는다.
-const ADMIN_PRODUCT_SOFT_DELETED_VALUES = ["true", "false"] as const;
+const ADMIN_DELETED_PRODUCT_SORT_KEYS = [
+  "deletedAt",
+  "createdAt",
+  "title",
+  "price",
+] as const;
 
-// 상품 목록 "타입" 필터 — isPremium/isFeatured 두 boolean 컬럼을 단일값 필터 하나로
-// 노출한다. 두 조건을 동시에 켜는 UI는 없다(FilterSelect는 단일값 전용).
-const ADMIN_PRODUCT_TYPE_FILTERS = ["premium", "featured"] as const;
+type AdminDeletedProductSortKey =
+  (typeof ADMIN_DELETED_PRODUCT_SORT_KEYS)[number];
 
-type AdminProductTypeFilter = (typeof ADMIN_PRODUCT_TYPE_FILTERS)[number];
+/**
+ * 관리자 상품 목록의 행. 표와 행 작업에 필요한 필드만 담는다 —
+ * 좋아요는 개수(likesCount)로만 내리고 좋아요한 사용자 목록(likes)은 내리지 않는다.
+ */
+interface AdminProductListItem {
+  id: string;
+  title: string;
+  description: string;
+  thumbnail: string;
+  price: number;
+  views: number;
+  likesCount: number;
+  salesCount: number;
+  priority: number;
+  category: ProductCategory;
+  subCategory: SubCategory;
+  isPremium: boolean;
+  isFeatured: boolean;
+  status: ProductStatus;
+  createdAt: string;
+  deletedAt: string | null;
+}
 
-type AdminProductListPage = OffsetPage<ProductJson>;
+type AdminProductList = OffsetList<AdminProductListItem>;
 
 type PublicProductListPage = CursorPage<ProductJson>;
 
@@ -165,17 +186,17 @@ export {
   PRODUCT_SORT_OPTIONS,
   PRODUCT_PRICE_OPTIONS,
   ADMIN_PRODUCT_SORT_KEYS,
-  ADMIN_PRODUCT_SOFT_DELETED_VALUES,
-  ADMIN_PRODUCT_TYPE_FILTERS,
+  ADMIN_DELETED_PRODUCT_SORT_KEYS,
   type DiscountType,
   type Discount,
   type ProductStatus,
   type EditableProductStatus,
   type ProductJson,
   type Product,
-  type AdminProductListPage,
+  type AdminProductList,
   type AdminProductSortKey,
-  type AdminProductTypeFilter,
+  type AdminDeletedProductSortKey,
+  type AdminProductListItem,
   type PublicProductListPage,
   type ProductSortType,
   type ProductPriceType,

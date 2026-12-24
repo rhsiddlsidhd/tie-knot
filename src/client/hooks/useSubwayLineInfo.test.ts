@@ -83,7 +83,7 @@ describe("useSubwayLineInfo", () => {
   });
 
   it("에러가 있으면 isError로 노출한다", () => {
-    const error = { category: "EXTERNAL_SERVICE", message: "노선 조회 실패" };
+    const error = { status: 502, message: "노선 조회 실패" };
     useSWRMock.mockReturnValue({ data: undefined, error, isLoading: false });
 
     const { result } = renderHook(() => useSubwayLineInfo("강남역"));

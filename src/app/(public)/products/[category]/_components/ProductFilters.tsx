@@ -201,16 +201,14 @@ const ProductFilters = ({
               {premiumFeatures.map((value) => (
                 <Badge
                   variant={
-                    state.premiumFeat.includes(value._id)
-                      ? "default"
-                      : "outline"
+                    state.premiumFeat.includes(value.id) ? "default" : "outline"
                   }
                   className="cursor-pointer"
-                  key={value._id}
+                  key={value.id}
                   onClick={() =>
                     dispatch({
                       type: "SELECT_PREMIUM_FEAT",
-                      payload: value._id,
+                      payload: value.id,
                     })
                   }
                 >

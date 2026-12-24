@@ -50,7 +50,7 @@ describe("decrypt", () => {
       AppError,
     );
     await expect(decrypt({ token, type: "REFRESH" })).rejects.toMatchObject({
-      category: "UNAUTHENTICATED",
+      code: "UNAUTHENTICATED",
     });
   });
 

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cancelOrderAction } from "./cancel-order-action";
 
 vi.mock("@/server/data/order", () => ({
-  cancelPendingOrderForCurrentUser: vi.fn().mockResolvedValue(undefined),
+  cancelPendingOrder: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 

@@ -1,18 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { featureProductBindingListRequestSchema } from "./feature-product-binding-list";
+import {
+  featureProductBindingListQuerySchema,
+  safeParseFeatureProductBindingListQuery,
+} from "./feature-product-binding-list";
 
 const parse = (input: Record<string, unknown>) =>
-  featureProductBindingListRequestSchema.safeParse(input);
+  featureProductBindingListQuerySchema.safeParse(input);
 
-describe("featureProductBindingListRequestSchema", () => {
-  it("목록 기본값을 적용한다", () => {
-    const result = parse({});
-
-    expect(result.data).toMatchObject({
-      page: 1,
-      limit: 10,
-      direction: "desc",
-    });
+describe("featureProductBindingListQuerySchema", () => {
+  it("생략한 목록 조건은 서비스에서 기본값을 적용할 수 있게 비워 둔다", () => {
+    const query = featureProductBindingListQuerySchema.parse({});
+    expect(query.page).toBeUndefined();
+    expect(query.limit).toBeUndefined();
+    expect(query.direction).toBeUndefined();
   });
 
   it("검색어 앞뒤 공백을 제거한다", () => {
@@ -24,10 +24,10 @@ describe("featureProductBindingListRequestSchema", () => {
   // URL은 "값 없음"을 빈 문자열로도 표현한다(`?q=`) — 검색 해제와 같은 의미다.
   it("빈 검색어는 조건 없음으로 정규화한다", () => {
     expect(
-      featureProductBindingListRequestSchema.parse({ q: "" }).q,
+      featureProductBindingListQuerySchema.parse({ q: "" }).q,
     ).toBeUndefined();
     expect(
-      featureProductBindingListRequestSchema.parse({ q: "   " }).q,
+      featureProductBindingListQuerySchema.parse({ q: "   " }).q,
     ).toBeUndefined();
   });
 
@@ -55,5 +55,32 @@ describe("featureProductBindingListRequestSchema", () => {
 
   it("허용되지 않은 attached를 거부한다", () => {
     expect(parse({ attached: "yes" }).success).toBe(false);
+  });
+});
+
+describe("safeParseFeatureProductBindingListQuery", () => {
+  it("URL의 목록 조건을 읽어 정규화한다", () => {
+    const params = new URLSearchParams(
+      "page=3&limit=20&q=+봄+&attached=attached&sort=title&direction=asc",
+    );
+    expect(safeParseFeatureProductBindingListQuery(params)).toStrictEqual({
+      success: true,
+      data: {
+        page: 3,
+        limit: 20,
+        q: "봄",
+        attached: "attached",
+        sort: "title",
+        direction: "asc",
+      },
+    });
+  });
+
+  it("허용되지 않은 attached 필터를 거부한다", () => {
+    expect(
+      safeParseFeatureProductBindingListQuery(
+        new URLSearchParams("attached=yes"),
+      ).success,
+    ).toBe(false);
   });
 });

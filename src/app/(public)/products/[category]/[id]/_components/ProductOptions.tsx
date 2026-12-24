@@ -56,7 +56,7 @@ const ProductOptions = ({
 
   const optionsMap = useMemo(() => {
     const map = new Map<string, PremiumFeature>();
-    options.forEach((option) => map.set(option._id.toString(), option));
+    options.forEach((option) => map.set(option.id, option));
     return map;
   }, [options]);
 
@@ -79,7 +79,7 @@ const ProductOptions = ({
       label: `${option.label} (+${formatPriceWithComma(
         option.additionalPrice,
       )}원)`,
-      value: option._id.toString(),
+      value: option.id,
       originalFeature: option,
     }));
   }, [options]);
@@ -96,7 +96,7 @@ const ProductOptions = ({
       const selectedOpt = optionsMap.get(id);
       if (selectedOpt) {
         currentSelectedOptionsDetails.push({
-          featureId: selectedOpt._id.toString(),
+          featureId: selectedOpt.id,
           code: selectedOpt.code,
           label: selectedOpt.label,
           price: selectedOpt.additionalPrice,
@@ -125,7 +125,7 @@ const ProductOptions = ({
     const discountAmount = product.price - discountedPrice;
 
     const checkoutData: CheckoutItem = {
-      productId: product._id.toString(),
+      productId: product.id,
       category: product.category,
       title: product.title,
       thumbnail: product.thumbnail,

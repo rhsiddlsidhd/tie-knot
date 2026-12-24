@@ -6,13 +6,13 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { BasicInfoForm } from "./_components/BasicInfoForm";
 import { ChangePasswordForm } from "./_components/ChangePasswordForm";
 
-import { verifySession, getUser } from "@/server/data/auth";
+import { verifySession, findUser } from "@/server/data/auth";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/domain/route";
 
 const Page = async () => {
   const session = await verifySession();
-  const user = await getUser({ id: session.userId });
+  const user = await findUser({ id: session.userId });
   if (!user) return redirect(ROUTES.login);
   const { email, name, phone } = user;
 

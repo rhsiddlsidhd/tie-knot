@@ -162,7 +162,7 @@ describe("ReviewFormDialog", () => {
   it("삭제에 실패하면 확인창과 리뷰 다이얼로그가 모두 남는다", async () => {
     actions.deleteReviewAction.mockResolvedValue({
       success: false,
-      error: { category: "INTERNAL", message: "삭제에 실패했습니다." },
+      error: { status: 500, message: "삭제에 실패했습니다." },
     });
     const user = await openDeleteConfirm();
 

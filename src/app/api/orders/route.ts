@@ -2,9 +2,9 @@ import { definedFields } from "@/lib/defined-fields";
 import type { NextRequest } from "next/server";
 import type { ApiRouteResponse } from "@/server/http/response";
 import { routeSuccess, routeError } from "@/server/http/response";
-import { getOrdersPageForUser } from "@/server/data/order";
+import { listOrdersForUser } from "@/server/data/order";
 import { requireAuth } from "@/server/data/auth";
-import { orderListRequestSchema } from "@/domain/schemas/order-list";
+import { orderListQuerySchema } from "@/domain/schemas/order-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import type { OrderListPage } from "@/domain/order";
 import { AppError } from "@/domain/error";
@@ -22,17 +22,19 @@ const GET = async (
     const { userId } = await requireAuth();
 
     const { searchParams } = new URL(request.url);
-    const parsed = validateAndFlatten(orderListRequestSchema, {
+    const parsed = validateAndFlatten(orderListQuerySchema, {
       status: searchParams.get("status"),
       category: searchParams.get("category"),
       cursor: searchParams.get("cursor"),
     });
 
     if (!parsed.success) {
-      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", parsed.error);
+      throw new AppError("VALIDATION", "요청 값을 확인해주세요.", {
+        errors: parsed.error,
+      });
     }
 
-    const page = await getOrdersPageForUser({
+    const page = await listOrdersForUser({
       userId,
       ...definedFields(parsed.data),
     });

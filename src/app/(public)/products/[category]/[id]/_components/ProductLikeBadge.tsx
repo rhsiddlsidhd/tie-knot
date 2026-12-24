@@ -9,44 +9,45 @@ import { toggleProductLikeAction } from "@/server/actions/toggle-product-like-ac
 import { useAuth } from "@/client/hooks/useAuth";
 interface ProductLikeBadgeProps {
   productId: string;
-  productLikes: string[];
+  isLiked: boolean;
+  likesCount: number;
   showCount?: boolean;
   className?: string;
 }
 
 const ProductLikeBadge = ({
   productId,
-  productLikes,
+  isLiked,
+  likesCount,
   showCount = false,
   className,
 }: ProductLikeBadgeProps) => {
   const { session } = useAuth();
-  const userId = session?.userId ?? null;
-  const [localLikes, setLocalLikes] = useState<string[]>(productLikes);
+  const [like, setLike] = useState({ isLiked, likesCount });
   const [, startTransition] = useTransition();
-  const isLiked = userId ? localLikes.includes(userId) : false;
 
   const updateProductLike = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
-    if (!userId) {
+    if (!session) {
       toast.error("좋아요를 누르려면 로그인이 필요합니다.");
       return;
     }
 
-    const previousLikes = localLikes;
+    const previousLike = like;
 
     // Optimistic update
-    setLocalLikes((prev) =>
-      isLiked ? prev.filter((id) => id !== userId) : [...prev, userId],
-    );
+    setLike((prev) => ({
+      isLiked: !prev.isLiked,
+      likesCount: prev.likesCount + (prev.isLiked ? -1 : 1),
+    }));
 
     startTransition(async () => {
       const result = await toggleProductLikeAction(productId);
 
       if (result.success === false) {
-        setLocalLikes(previousLikes);
+        setLike(previousLike);
         toast.error(result.error.message);
       }
     });
@@ -65,17 +66,17 @@ const ProductLikeBadge = ({
       <Heart
         className={cn(
           "h-4 w-4 transition-colors",
-          isLiked ? "fill-red-500 text-red-500" : "text-muted-foreground",
+          like.isLiked ? "fill-red-500 text-red-500" : "text-muted-foreground",
         )}
       />
       {showCount && (
         <span
           className={cn(
             "text-xs font-bold",
-            isLiked ? "text-red-500" : "text-muted-foreground",
+            like.isLiked ? "text-red-500" : "text-muted-foreground",
           )}
         >
-          {localLikes.length}
+          {like.likesCount}
         </span>
       )}
     </Badge>

@@ -32,7 +32,7 @@ const Page = async ({ params }: { params: Promise<{ orderId: string }> }) => {
     (error) => {
       if (
         error instanceof AppError &&
-        (error.category === "NOT_FOUND" || error.category === "FORBIDDEN")
+        (error.code === "NOT_FOUND" || error.code === "FORBIDDEN")
       ) {
         notFound();
       }
