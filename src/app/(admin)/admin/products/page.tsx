@@ -52,12 +52,6 @@ const ProductsPage = async () => {
         actions={{
           commands: [
             {
-              kind: "link",
-              key: "edit",
-              label: "수정",
-              href: ROUTES.admin.products.edit("{id}"),
-            },
-            {
               kind: "action",
               key: "delete",
               label: "휴지통으로 이동",

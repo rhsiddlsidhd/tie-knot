@@ -8,6 +8,7 @@ import {
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
 } from "@/domain/product-category";
+import { ROUTES } from "@/domain/route";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
 const PRODUCT_TABLE_COLUMNS = [
@@ -21,7 +22,11 @@ const PRODUCT_TABLE_COLUMNS = [
     key: "title",
     label: "상품명",
     sort: "title",
-    cell: { type: "text", secondaryKey: "description" },
+    cell: {
+      type: "text",
+      secondaryKey: "description",
+      href: ROUTES.admin.products.edit("{id}"),
+    },
   },
   {
     key: "category",

@@ -188,7 +188,7 @@ test("기존 상세 이미지와 thumbnail을 유지한 채 상품명을 수정�
   await loginAsAdmin(page);
   await page.goto("/admin/products");
   const row = page.getByRole("row").filter({ hasText: "E2E 기존 이미지 상품" });
-  await row.getByRole("link", { name: "수정" }).click();
+  await row.getByRole("link", { name: "E2E 기존 이미지 상품" }).click();
   await expect(page).toHaveURL(/\/admin\/products\/[^/]+\/edit$/);
   const form = page
     .locator("form")

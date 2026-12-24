@@ -283,13 +283,14 @@ describe("관리자 상품 목록 페이지", () => {
     expect(screen.queryByRole("link", { name: "휴지통" })).toBeNull();
   });
 
-  it("수정 링크는 상품 수정 페이지로 이동한다", async () => {
+  it("상품명은 상품 수정 페이지로 이동하는 링크이고 관리 열에는 수정을 두지 않는다", async () => {
     await renderPage();
 
-    expect(screen.getByRole("link", { name: "수정" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "봄맞이 청첩장" })).toHaveAttribute(
       "href",
       "/admin/products/product-1/edit",
     );
+    expect(screen.queryByRole("link", { name: "수정" })).toBeNull();
   });
 
   it("판매 상태를 고르면 행 식별자와 고른 상태로 상태 변경을 요청한다", async () => {
