@@ -7,10 +7,9 @@ import { GuestbookModel } from "@/server/db/guestbook";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import {
-  createGuestbookService,
-  deleteGuestbookService,
-  getGuestbookService,
-  getPrivateGuestbookService,
+  createGuestbookEntry,
+  deleteGuestbookEntry,
+  listGuestbookEntries,
 } from "@/server/data/guestbook";
 
 const buildGuestbookInput = (publicKey: string) => ({
@@ -56,12 +55,12 @@ describe("guestbook", () => {
     const { invitation } = await createInvitation();
     const input = buildGuestbookInput(invitation.publicKey);
 
-    const result = await createGuestbookService({ data: input });
+    await createGuestbookEntry(input);
 
-    expect(result.author).toBe("하객1");
-    expect(result.mobileInvitationId.toString()).toBe(
-      invitation._id.toString(),
-    );
+    const saved = await GuestbookModel.findOne().lean().orFail();
+    expect(saved.author).toBe("하객1");
+    expect(saved.mobileInvitationId.toString()).toBe(invitation._id.toString());
+    expect(saved.password).not.toBe(input.password);
   });
 
   it("draft 청첩장에는 방명록을 생성하지 않는다", async () => {
@@ -72,9 +71,7 @@ describe("guestbook", () => {
     );
 
     await expect(
-      createGuestbookService({
-        data: buildGuestbookInput(invitation.publicKey),
-      }),
+      createGuestbookEntry(buildGuestbookInput(invitation.publicKey)),
     ).rejects.toMatchObject({ category: "NOT_FOUND" });
   });
 
@@ -97,7 +94,7 @@ describe("guestbook", () => {
       },
     ]);
 
-    const result = await getGuestbookService(invitation.publicKey);
+    const result = await listGuestbookEntries(invitation.publicKey);
 
     expect(result.items.map((entry) => entry.message)).toEqual(["공개 글"]);
   });
@@ -116,7 +113,7 @@ describe("guestbook", () => {
       isPrivate: false,
     });
 
-    expect(await getGuestbookService(invitation.publicKey)).toEqual({
+    expect(await listGuestbookEntries(invitation.publicKey)).toEqual({
       items: [],
       nextCursor: null,
     });
@@ -141,7 +138,7 @@ describe("guestbook", () => {
       },
     ]);
 
-    const result = await getGuestbookService(invitation.publicKey, {
+    const result = await listGuestbookEntries(invitation.publicKey, {
       viewerUserId: userId,
     });
 
@@ -152,7 +149,7 @@ describe("guestbook", () => {
   });
 
   it("알 수 없는 publicKey면 빈 페이지를 반환한다", async () => {
-    expect(await getGuestbookService("missing-public-key")).toEqual({
+    expect(await listGuestbookEntries("missing-public-key")).toEqual({
       items: [],
       nextCursor: null,
     });
@@ -165,21 +162,46 @@ describe("guestbook", () => {
       author: "",
     };
 
-    await expect(
-      createGuestbookService({ data: input }),
-    ).rejects.toBeInstanceOf(AppError);
-    await expect(createGuestbookService({ data: input })).rejects.toMatchObject(
-      {
-        category: "INTERNAL",
-      },
-    );
+    await expect(createGuestbookEntry(input)).rejects.toBeInstanceOf(AppError);
+    await expect(createGuestbookEntry(input)).rejects.toMatchObject({
+      category: "INTERNAL",
+    });
   });
 
-  it("내부 조회와 삭제는 유효하지 않은 id를 정상적인 미존재로 처리한다", async () => {
-    expect(await getPrivateGuestbookService("not-a-valid-id")).toBeNull();
-    expect(await deleteGuestbookService("not-a-valid-id")).toEqual({
-      acknowledged: false,
-      deletedCount: 0,
+  it("작성할 때 정한 비밀번호로 글을 삭제한다", async () => {
+    const { invitation } = await createInvitation();
+    const input = buildGuestbookInput(invitation.publicKey);
+    await createGuestbookEntry(input);
+    const saved = await GuestbookModel.findOne().lean().orFail();
+
+    await deleteGuestbookEntry({
+      guestbookId: saved._id.toString(),
+      password: input.password,
     });
+
+    expect(await GuestbookModel.countDocuments()).toBe(0);
+  });
+
+  it("비밀번호가 다르면 UNAUTHENTICATED로 거절하고 글을 남긴다", async () => {
+    const { invitation } = await createInvitation();
+    await createGuestbookEntry(buildGuestbookInput(invitation.publicKey));
+    const saved = await GuestbookModel.findOne().lean().orFail();
+
+    await expect(
+      deleteGuestbookEntry({
+        guestbookId: saved._id.toString(),
+        password: "9999",
+      }),
+    ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+    expect(await GuestbookModel.countDocuments()).toBe(1);
+  });
+
+  it.each([
+    { condition: "존재하지 않는 id", guestbookId: "64b0000000000000000000ff" },
+    { condition: "잘못된 형식의 id", guestbookId: "not-a-valid-id" },
+  ])("$condition의 삭제는 NOT_FOUND로 거절한다", async ({ guestbookId }) => {
+    await expect(
+      deleteGuestbookEntry({ guestbookId, password: "1234" }),
+    ).rejects.toMatchObject({ category: "NOT_FOUND" });
   });
 });

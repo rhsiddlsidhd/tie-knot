@@ -2,12 +2,12 @@ import type { ApiRouteResponse } from "@/server/http/response";
 import { routeSuccess, routeError } from "@/server/http/response";
 import type { GuestbookListPage } from "@/domain/guestbook";
 import { AppError } from "@/domain/error";
-import { getGuestbookService } from "@/server/data/guestbook";
+import { listGuestbookEntries } from "@/server/data/guestbook";
 import { getAuth } from "@/server/data/auth";
 import type { GuestbookListResponse } from "@/domain/schemas/guestbook";
 import type { NextRequest } from "next/server";
 
-// getGuestbookService가 이미 password/__v/updatedAt은 select에서 제외한다 —
+// listGuestbookEntries가 이미 password/__v/updatedAt은 select에서 제외한다 —
 // 여기선 응답 계약(GuestbookListResponse)에 맞춰 createdAt만 ISO 문자열로 명시 변환한다.
 const toGuestbookListResponse = (
   page: GuestbookListPage,
@@ -33,7 +33,7 @@ const GET = async (
     const cursor = req.nextUrl.searchParams.get("cursor") ?? undefined;
 
     const auth = await getAuth();
-    const page = await getGuestbookService(publicKey, {
+    const page = await listGuestbookEntries(publicKey, {
       ...(cursor !== undefined ? { cursor } : {}),
       ...(auth ? { viewerUserId: auth.userId } : {}),
     });

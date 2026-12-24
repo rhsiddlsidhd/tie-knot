@@ -3,7 +3,7 @@
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
 import { safeParseGuestbookFormData } from "@/domain/schemas/guestbook";
-import { createGuestbookWithPasswordService } from "@/server/data/guestbook";
+import { createGuestbookEntry } from "@/server/data/guestbook";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
@@ -25,7 +25,7 @@ const createGuestbookAction = async (
   }
 
   try {
-    await createGuestbookWithPasswordService(parsed.data);
+    await createGuestbookEntry(parsed.data);
 
     revalidatePath(ROUTES.preview.detail(parsed.data.publicKey));
 

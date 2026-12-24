@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { createGuestbookAction } from "./create-guestbook-action";
 
 vi.mock("@/server/data/guestbook", () => ({
-  createGuestbookWithPasswordService: vi.fn(),
+  createGuestbookEntry: vi.fn(),
 }));
 
 it("방명록 비밀번호가 네 글자 미만이면 비밀번호 오류를 반환한다", async () => {

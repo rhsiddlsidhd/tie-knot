@@ -3,7 +3,7 @@
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
 import { safeParseDeleteGuestbookFormData } from "@/domain/schemas/guestbook";
-import { deleteGuestbookWithPasswordService } from "@/server/data/guestbook";
+import { deleteGuestbookEntry } from "@/server/data/guestbook";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 import { revalidatePath } from "next/cache";
@@ -26,7 +26,7 @@ const deleteGuestbookAction = async (
   }
 
   try {
-    await deleteGuestbookWithPasswordService(parsed.data);
+    await deleteGuestbookEntry(parsed.data);
 
     revalidatePath(ROUTES.preview.detail(parsed.data.publicKey));
 
