@@ -3,6 +3,7 @@ import {
   type AdminPremiumFeatureSortKey,
   type PremiumFeature,
 } from "@/domain/premium-feature";
+import { ROUTES } from "@/domain/route";
 import type { DataTableColumn } from "@/ui/components/organisms/DataTable";
 
 const PREMIUM_FEATURE_TABLE_COLUMNS = [
@@ -16,7 +17,7 @@ const PREMIUM_FEATURE_TABLE_COLUMNS = [
     key: "label",
     label: "기능 이름",
     sort: "label",
-    cell: { type: "text" },
+    cell: { type: "text", href: ROUTES.admin.premiumFeatures.edit("{id}") },
   },
   {
     key: "description",

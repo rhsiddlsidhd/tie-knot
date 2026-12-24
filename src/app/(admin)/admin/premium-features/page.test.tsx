@@ -4,8 +4,6 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 
 import type * as UseOffsetTableListModule from "@/client/hooks/useOffsetTableList";
-import { createAppStore } from "@/client/stores/create-app-store";
-import { StoreProvider } from "@/client/stores/StoreProvider";
 
 const {
   useSWRMock,
@@ -96,17 +94,8 @@ const createList = () => ({
   setParam: vi.fn(),
 });
 
-const renderPage = async (
-  searchParams: Record<string, string> = {},
-  store = createAppStore(),
-) =>
-  render(
-    <StoreProvider store={store}>
-      {await Page({
-        searchParams: Promise.resolve(searchParams),
-      })}
-    </StoreProvider>,
-  );
+const renderPage = async (searchParams: Record<string, string> = {}) =>
+  render(await Page({ searchParams: Promise.resolve(searchParams) }));
 
 const getFallback = () => swrConfigMock.mock.calls[0]?.[0].value.fallback;
 
@@ -279,17 +268,16 @@ describe("관리자 프리미엄 기능 목록 페이지", () => {
     );
   });
 
-  it("수정을 누르면 행 데이터로 프리미엄 기능 수정 모달을 연다", async () => {
-    const store = createAppStore();
-    await renderPage({}, store);
+  it("기능 이름은 기능 수정 페이지로 이동하는 링크이고 관리 열에는 삭제만 둔다", async () => {
+    await renderPage();
 
-    await userEvent.click(screen.getByRole("button", { name: "수정" }));
-
-    expect(store.getState()).toMatchObject({
-      adminModalIsOpen: true,
-      adminModalType: "EDIT-PREMIUMFEATURE",
-      props: { premiumFeature: feature },
-    });
+    expect(screen.getByRole("link", { name: "갤러리 확대" })).toHaveAttribute(
+      "href",
+      "/admin/premium-features/feature-1/edit",
+    );
+    expect(screen.queryByRole("button", { name: "수정" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "연결 상품" })).toBeNull();
+    expect(screen.getByRole("button", { name: "삭제" })).toBeVisible();
   });
 
   it("삭제를 누르면 기능 이름을 보여주는 확인 창을 열고, 확인하면 행 식별자로 삭제한다", async () => {
@@ -313,15 +301,6 @@ describe("관리자 프리미엄 기능 목록 페이지", () => {
       expect(deletePremiumFeatureActionMock).toHaveBeenCalledExactlyOnceWith(
         "feature-1",
       ),
-    );
-  });
-
-  it("연결 상품 링크는 기능별 상품 연결 화면으로 이동한다", async () => {
-    await renderPage();
-
-    expect(screen.getByRole("link", { name: "연결 상품" })).toHaveAttribute(
-      "href",
-      "/admin/premium-features/feature-1/products",
     );
   });
 });

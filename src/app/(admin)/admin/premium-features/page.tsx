@@ -52,12 +52,6 @@ const Page = async () => {
         actions={{
           commands: [
             {
-              kind: "modal",
-              key: "edit",
-              label: "수정",
-              modal: "EDIT-PREMIUMFEATURE",
-            },
-            {
               kind: "action",
               key: "delete",
               label: "삭제",
@@ -68,12 +62,6 @@ const Page = async () => {
                 fields: [{ key: "label", label: "기능 이름" }],
               },
               action: deletePremiumFeatureAction,
-            },
-            {
-              kind: "link",
-              key: "products",
-              label: "연결 상품",
-              href: ROUTES.admin.premiumFeatures.products("{id}"),
             },
           ],
         }}
