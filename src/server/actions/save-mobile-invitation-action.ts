@@ -5,7 +5,7 @@ import { updateTag } from "next/cache";
 import type { ApiResponse } from "@/domain/error";
 import {
   mobileInvitationCacheTag,
-  saveMobileInvitationForCurrentUser,
+  saveMobileInvitation,
 } from "@/server/data/mobile-invitation";
 import { actionError } from "@/server/http/response";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
@@ -86,10 +86,7 @@ const saveMobileInvitationAction = async (
         error: { category: "VALIDATION", message: "주문 ID가 필요합니다." },
       };
     }
-    const invitation = await saveMobileInvitationForCurrentUser(
-      orderId,
-      parsed.data,
-    );
+    const invitation = await saveMobileInvitation(orderId, parsed.data);
     updateTag(mobileInvitationCacheTag(invitation.publicKey));
 
     return {

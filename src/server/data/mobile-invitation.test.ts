@@ -1,6 +1,6 @@
 import "server-only";
 import { expect, it, vi } from "vitest";
-import { getPublishedMobileInvitationByPublicKey } from "./mobile-invitation";
+import { findPublishedMobileInvitationByPublicKey } from "./mobile-invitation";
 
 vi.mock("next/cache", () => ({
   unstable_cache: (read: () => Promise<unknown>) => read,
@@ -24,7 +24,7 @@ vi.mock("@/server/db/mobile-invitation", () => ({
 }));
 
 it("지하철역을 입력하지 않으면 공개 콘텐츠에서 역 이름을 생략한다", async () => {
-  const result = await getPublishedMobileInvitationByPublicKey("public");
+  const result = await findPublishedMobileInvitationByPublicKey("public");
   expect(result).toMatchObject({
     status: "published",
     content: { venue: "예식장" },

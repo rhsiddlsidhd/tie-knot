@@ -10,7 +10,7 @@ const {
   navigationMocks,
   swrConfigMock,
   verifySessionMock,
-  getPremiumFeatureServiceMock,
+  listPremiumFeaturesByIdsMock,
   listAdminFeatureProductBindingsMock,
   setProductPremiumFeatureActionMock,
   useOffsetTableListMock,
@@ -27,7 +27,7 @@ const {
     }) => children,
   ),
   verifySessionMock: vi.fn(),
-  getPremiumFeatureServiceMock: vi.fn(),
+  listPremiumFeaturesByIdsMock: vi.fn(),
   listAdminFeatureProductBindingsMock: vi.fn(),
   setProductPremiumFeatureActionMock: vi.fn(),
   useOffsetTableListMock: vi.fn(),
@@ -49,7 +49,7 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/client/fetcher", () => ({ fetcher: vi.fn() }));
 vi.mock("@/server/data/auth", () => ({ verifySession: verifySessionMock }));
 vi.mock("@/server/data/premium-feature", () => ({
-  listPremiumFeaturesByIds: getPremiumFeatureServiceMock,
+  listPremiumFeaturesByIds: listPremiumFeaturesByIdsMock,
 }));
 vi.mock("@/server/data/product", () => ({
   listAdminFeatureProductBindings: listAdminFeatureProductBindingsMock,
@@ -126,7 +126,7 @@ describe("기능별 연결 상품 페이지", () => {
     vi.clearAllMocks();
     navigationMocks.searchParams = new URLSearchParams();
     verifySessionMock.mockResolvedValue({ role: "ADMIN" });
-    getPremiumFeatureServiceMock.mockResolvedValue([
+    listPremiumFeaturesByIdsMock.mockResolvedValue([
       { id: "feature-1", label: "갤러리 확대 보기" },
     ]);
     listAdminFeatureProductBindingsMock.mockResolvedValue(pageData);
@@ -276,7 +276,7 @@ describe("기능별 연결 상품 페이지", () => {
   });
 
   it("기능이 없으면 notFound를 호출하고 목록을 조회하지 않는다", async () => {
-    getPremiumFeatureServiceMock.mockResolvedValue([]);
+    listPremiumFeaturesByIdsMock.mockResolvedValue([]);
 
     await expect(callPage()).rejects.toThrow("NEXT_NOT_FOUND");
     expect(listAdminFeatureProductBindingsMock).not.toHaveBeenCalled();
@@ -286,6 +286,6 @@ describe("기능별 연결 상품 페이지", () => {
     verifySessionMock.mockRejectedValue(new Error("redirect"));
 
     await expect(callPage()).rejects.toThrow("redirect");
-    expect(getPremiumFeatureServiceMock).not.toHaveBeenCalled();
+    expect(listPremiumFeaturesByIdsMock).not.toHaveBeenCalled();
   });
 });

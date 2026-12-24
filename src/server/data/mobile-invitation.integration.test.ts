@@ -9,8 +9,10 @@ import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import type * as AuthModule from "@/server/data/auth";
 import {
-  saveMobileInvitationForOrder,
-  setMobileInvitationStatusForCurrentUser,
+  findOwnedMobileInvitationByOrder,
+  findOwnedMobileInvitationPreviewByOrder,
+  saveMobileInvitation,
+  updateMobileInvitationStatus,
 } from "@/server/data/mobile-invitation";
 
 // 세션 조회만 대체한다(partial mock) — 쿠키/JWT는 이 파일의 검증 대상이 아니다.
@@ -27,6 +29,15 @@ vi.mock("@/server/data/auth", async (importOriginal) => {
     }),
   };
 });
+
+// 지정한 사용자로 로그인한 상태에서 실제 공개 함수를 호출한다.
+const saveMobileInvitationAs = (
+  userId: string,
+  ...input: Parameters<typeof saveMobileInvitation>
+) => {
+  authState.userId = userId;
+  return saveMobileInvitation(...input);
+};
 
 describe("invitation", () => {
   beforeEach(async () => {
@@ -69,9 +80,9 @@ describe("invitation", () => {
     const userId = new mongoose.Types.ObjectId().toString();
     const order = await createEligibleOrder(userId);
 
-    const invitation = await saveMobileInvitationForOrder(
-      order._id.toString(),
+    const invitation = await saveMobileInvitationAs(
       userId,
+      order._id.toString(),
       buildContent(),
     );
 
@@ -81,24 +92,21 @@ describe("invitation", () => {
   it("같은 주문을 수정하면 기존 공개 키를 유지한다", async () => {
     const userId = new mongoose.Types.ObjectId().toString();
     const order = await createEligibleOrder(userId);
-    const first = await saveMobileInvitationForOrder(
-      order._id.toString(),
+    const first = await saveMobileInvitationAs(
       userId,
+      order._id.toString(),
       buildContent(),
     );
 
-    const second = await saveMobileInvitationForOrder(
-      order._id.toString(),
-      userId,
-      {
-        ...buildContent(),
-        venue: "변경된 예식장",
-      },
-    );
+    const second = await saveMobileInvitationAs(userId, order._id.toString(), {
+      ...buildContent(),
+      venue: "변경된 예식장",
+    });
 
-    expect(second._id.toString()).toBe(first._id.toString());
-    expect(second.publicKey).toBe(first.publicKey);
-    expect(second.venue).toBe("변경된 예식장");
+    expect(second).toStrictEqual({ publicKey: first.publicKey });
+    expect(await MobileInvitationModel.find().lean()).toMatchObject([
+      { publicKey: first.publicKey, venue: "변경된 예식장" },
+    ]);
   });
 
   it("같은 사용자의 서로 다른 주문에 별도 청첩장을 생성한다", async () => {
@@ -106,18 +114,17 @@ describe("invitation", () => {
     const firstOrder = await createEligibleOrder(userId);
     const secondOrder = await createEligibleOrder(userId);
 
-    const first = await saveMobileInvitationForOrder(
-      firstOrder._id.toString(),
+    const first = await saveMobileInvitationAs(
       userId,
+      firstOrder._id.toString(),
       buildContent(),
     );
-    const second = await saveMobileInvitationForOrder(
-      secondOrder._id.toString(),
+    const second = await saveMobileInvitationAs(
       userId,
+      secondOrder._id.toString(),
       buildContent(),
     );
 
-    expect(second._id.toString()).not.toBe(first._id.toString());
     expect(second.publicKey).not.toBe(first.publicKey);
     expect(await MobileInvitationModel.countDocuments({ userId })).toBe(2);
   });
@@ -127,16 +134,16 @@ describe("invitation", () => {
     const order = await createEligibleOrder(ownerId);
 
     await expect(
-      saveMobileInvitationForOrder(
-        order._id.toString(),
+      saveMobileInvitationAs(
         new mongoose.Types.ObjectId().toString(),
+        order._id.toString(),
         buildContent(),
       ),
     ).rejects.toMatchObject({ category: "FORBIDDEN" });
     await expect(
-      saveMobileInvitationForOrder(
-        order._id.toString(),
+      saveMobileInvitationAs(
         new mongoose.Types.ObjectId().toString(),
+        order._id.toString(),
         buildContent(),
       ),
     ).rejects.toBeInstanceOf(AppError);
@@ -153,29 +160,64 @@ describe("invitation", () => {
     });
 
     await expect(
-      saveMobileInvitationForOrder(
-        order._id.toString(),
-        userId,
-        buildContent(),
-      ),
+      saveMobileInvitationAs(userId, order._id.toString(), buildContent()),
     ).rejects.toMatchObject({ category: "VALIDATION" });
   });
 
-  describe("setMobileInvitationStatusForCurrentUser", () => {
+  it("소유자의 조회는 화면에 필요한 값만 돌려주고 DB 식별자를 내보내지 않는다", async () => {
+    const userId = new mongoose.Types.ObjectId().toString();
+    const order = await createEligibleOrder(userId);
+    const orderId = order._id.toString();
+    const { publicKey } = await saveMobileInvitationAs(
+      userId,
+      orderId,
+      buildContent(),
+    );
+
+    const invitation = await findOwnedMobileInvitationByOrder(orderId, userId);
+    const preview = await findOwnedMobileInvitationPreviewByOrder(
+      orderId,
+      userId,
+    );
+
+    expect(invitation).toMatchObject({
+      publicKey,
+      status: "draft",
+      theme: "default",
+    });
+    for (const field of ["_id", "userId", "orderId", "subwayStation"])
+      expect(invitation).not.toHaveProperty(field);
+    expect(preview).toMatchObject({
+      publicKey,
+      productId: order.product.productId.toString(),
+      content: { venue: "그랜드 웨딩홀" },
+      features: [],
+    });
+  });
+
+  it("청첩장이 없는 주문의 조회는 null을 돌려준다", async () => {
+    const userId = new mongoose.Types.ObjectId().toString();
+    const order = await createEligibleOrder(userId);
+    const orderId = order._id.toString();
+
+    expect(await findOwnedMobileInvitationByOrder(orderId, userId)).toBeNull();
+    expect(
+      await findOwnedMobileInvitationPreviewByOrder(orderId, userId),
+    ).toBeNull();
+  });
+
+  describe("updateMobileInvitationStatus", () => {
     it("발행하면 주문을 COMPLETED로 전이한다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
       authState.userId = userId;
       const order = await createEligibleOrder(userId);
-      await saveMobileInvitationForOrder(
-        order._id.toString(),
+      await saveMobileInvitationAs(
         userId,
+        order._id.toString(),
         buildContent(),
       );
 
-      await setMobileInvitationStatusForCurrentUser(
-        order._id.toString(),
-        "published",
-      );
+      await updateMobileInvitationStatus(order._id.toString(), "published");
 
       const updated = await OrderModel.findById(order._id).lean();
       expect(updated?.orderStatus).toBe("COMPLETED");
@@ -185,20 +227,14 @@ describe("invitation", () => {
       const userId = new mongoose.Types.ObjectId().toString();
       authState.userId = userId;
       const order = await createEligibleOrder(userId);
-      await saveMobileInvitationForOrder(
-        order._id.toString(),
+      await saveMobileInvitationAs(
         userId,
+        order._id.toString(),
         buildContent(),
       );
-      await setMobileInvitationStatusForCurrentUser(
-        order._id.toString(),
-        "published",
-      );
+      await updateMobileInvitationStatus(order._id.toString(), "published");
 
-      await setMobileInvitationStatusForCurrentUser(
-        order._id.toString(),
-        "draft",
-      );
+      await updateMobileInvitationStatus(order._id.toString(), "draft");
 
       const updated = await OrderModel.findById(order._id).lean();
       expect(updated?.orderStatus).toBe("CONFIRMED");

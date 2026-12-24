@@ -6,15 +6,15 @@ import type { ReviewListPage } from "@/domain/review";
 
 const {
   getAuthMock,
-  getPremiumFeatureServiceMock,
-  getProductReviewsPageServiceMock,
-  getProductServiceMock,
+  listPremiumFeaturesByIdsMock,
+  listProductReviewsMock,
+  findProductMock,
   notFoundMock,
 } = vi.hoisted(() => ({
   getAuthMock: vi.fn(),
-  getPremiumFeatureServiceMock: vi.fn(),
-  getProductReviewsPageServiceMock: vi.fn(),
-  getProductServiceMock: vi.fn(),
+  listPremiumFeaturesByIdsMock: vi.fn(),
+  listProductReviewsMock: vi.fn(),
+  findProductMock: vi.fn(),
   notFoundMock: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
@@ -24,13 +24,13 @@ vi.mock("@/server/data/auth", () => ({
   getAuth: getAuthMock,
 }));
 vi.mock("@/server/data/premium-feature", () => ({
-  listPremiumFeaturesByIds: getPremiumFeatureServiceMock,
+  listPremiumFeaturesByIds: listPremiumFeaturesByIdsMock,
 }));
 vi.mock("@/server/data/review", () => ({
-  listProductReviews: getProductReviewsPageServiceMock,
+  listProductReviews: listProductReviewsMock,
 }));
 vi.mock("@/server/data/product", () => ({
-  findProduct: getProductServiceMock,
+  findProduct: findProductMock,
 }));
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
@@ -102,12 +102,12 @@ describe("상품 상세 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getAuthMock.mockResolvedValue(null);
-    getPremiumFeatureServiceMock.mockResolvedValue([]);
-    getProductReviewsPageServiceMock.mockResolvedValue(emptyReviews);
+    listPremiumFeaturesByIdsMock.mockResolvedValue([]);
+    listProductReviewsMock.mockResolvedValue(emptyReviews);
   });
 
   it("상품이 없으면 notFound를 호출하고 이후 옵션/리뷰 조회는 하지 않는다", async () => {
-    getProductServiceMock.mockResolvedValue(null);
+    findProductMock.mockResolvedValue(null);
 
     await expect(
       ProductDetailPage({
@@ -116,12 +116,12 @@ describe("상품 상세 페이지", () => {
       }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
 
-    expect(getPremiumFeatureServiceMock).not.toHaveBeenCalled();
-    expect(getProductReviewsPageServiceMock).not.toHaveBeenCalled();
+    expect(listPremiumFeaturesByIdsMock).not.toHaveBeenCalled();
+    expect(listProductReviewsMock).not.toHaveBeenCalled();
   });
 
   it("상품을 조회한 뒤 그 featureIds로 프리미엄 옵션을 조회한다", async () => {
-    getProductServiceMock.mockResolvedValue(
+    findProductMock.mockResolvedValue(
       buildProduct({ featureIds: ["feature-1", "feature-2"] }),
     );
 
@@ -130,15 +130,15 @@ describe("상품 상세 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getProductServiceMock).toHaveBeenCalledWith("product-1", undefined);
-    expect(getPremiumFeatureServiceMock).toHaveBeenCalledWith([
+    expect(findProductMock).toHaveBeenCalledWith("product-1", undefined);
+    expect(listPremiumFeaturesByIdsMock).toHaveBeenCalledWith([
       "feature-1",
       "feature-2",
     ]);
   });
 
   it("로그인 세션이 있으면 좋아요 여부를 알 수 있게 사용자 id로 상품을 조회한다", async () => {
-    getProductServiceMock.mockResolvedValue(buildProduct());
+    findProductMock.mockResolvedValue(buildProduct());
     getAuthMock.mockResolvedValue({
       role: "USER",
       email: "a@x.com",
@@ -150,11 +150,11 @@ describe("상품 상세 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getProductServiceMock).toHaveBeenCalledWith("product-1", "user-1");
+    expect(findProductMock).toHaveBeenCalledWith("product-1", "user-1");
   });
 
   it("로그인 세션이 있으면 viewerUserId를 포함해 리뷰를 조회한다", async () => {
-    getProductServiceMock.mockResolvedValue(buildProduct());
+    findProductMock.mockResolvedValue(buildProduct());
     getAuthMock.mockResolvedValue({
       role: "USER",
       email: "a@x.com",
@@ -166,7 +166,7 @@ describe("상품 상세 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getProductReviewsPageServiceMock.mock.calls[0]?.[0]).toStrictEqual({
+    expect(listProductReviewsMock.mock.calls[0]?.[0]).toStrictEqual({
       productId: "product-1",
       sort: "LATEST",
       viewerUserId: "user-1",
@@ -174,21 +174,21 @@ describe("상품 상세 페이지", () => {
   });
 
   it("세션이 없으면 viewerUserId 없이 리뷰를 조회한다", async () => {
-    getProductServiceMock.mockResolvedValue(buildProduct());
+    findProductMock.mockResolvedValue(buildProduct());
 
     await ProductDetailPage({
       params: buildParams(),
       searchParams: buildSearchParams(),
     });
 
-    expect(getProductReviewsPageServiceMock.mock.calls[0]?.[0]).toStrictEqual({
+    expect(listProductReviewsMock.mock.calls[0]?.[0]).toStrictEqual({
       productId: "product-1",
       sort: "LATEST",
     });
   });
 
   it("searchParams의 sort/reviewCursor를 검증해 리뷰 조회에 그대로 전달한다", async () => {
-    getProductServiceMock.mockResolvedValue(buildProduct());
+    findProductMock.mockResolvedValue(buildProduct());
 
     await ProductDetailPage({
       params: buildParams(),
@@ -198,29 +198,27 @@ describe("상품 상세 페이지", () => {
       }),
     });
 
-    expect(getProductReviewsPageServiceMock).toHaveBeenCalledWith(
+    expect(listProductReviewsMock).toHaveBeenCalledWith(
       expect.objectContaining({ sort: "RATING_HIGH", cursor: "cursor-abc" }),
     );
   });
 
   it("sort가 없으면 LATEST를 기본값으로 사용한다", async () => {
-    getProductServiceMock.mockResolvedValue(buildProduct());
+    findProductMock.mockResolvedValue(buildProduct());
 
     await ProductDetailPage({
       params: buildParams(),
       searchParams: buildSearchParams(),
     });
 
-    expect(getProductReviewsPageServiceMock).toHaveBeenCalledWith(
+    expect(listProductReviewsMock).toHaveBeenCalledWith(
       expect.objectContaining({ sort: "LATEST" }),
     );
   });
 
   it("조회한 상품/옵션/리뷰/정렬을 각 구역에 전달한다", async () => {
-    getProductServiceMock.mockResolvedValue(
-      buildProduct({ title: "봄맞이 청첩장" }),
-    );
-    getPremiumFeatureServiceMock.mockResolvedValue([
+    findProductMock.mockResolvedValue(buildProduct({ title: "봄맞이 청첩장" }));
+    listPremiumFeaturesByIdsMock.mockResolvedValue([
       {
         id: "feature-1",
         code: "CUSTOM_FONT",
@@ -231,7 +229,7 @@ describe("상품 상세 페이지", () => {
         createdAt: "2026-01-01T00:00:00.000Z",
       },
     ] as PremiumFeature[]);
-    getProductReviewsPageServiceMock.mockResolvedValue({
+    listProductReviewsMock.mockResolvedValue({
       items: [
         {
           id: "review-1",
@@ -264,8 +262,8 @@ describe("상품 상세 페이지", () => {
   });
 
   it("상품 요약과 상세 옵션, 리뷰 섹션을 함께 렌더링한다", async () => {
-    getProductServiceMock.mockResolvedValue(buildProduct());
-    getPremiumFeatureServiceMock.mockResolvedValue([{ label: "고급 테마" }]);
+    findProductMock.mockResolvedValue(buildProduct());
+    listPremiumFeaturesByIdsMock.mockResolvedValue([{ label: "고급 테마" }]);
     render(
       await ProductDetailPage({
         params: buildParams(),

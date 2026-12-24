@@ -10,15 +10,16 @@ import { render, screen } from "@testing-library/react";
 import type { Product } from "@/domain/product";
 import type { AvailableSubCategory } from "@/domain/product-category";
 
-const { getPopularProductsServiceMock, getAvailableSubCategoriesServiceMock } =
-  vi.hoisted(() => ({
-    getPopularProductsServiceMock: vi.fn(),
-    getAvailableSubCategoriesServiceMock: vi.fn(),
-  }));
+const { listPopularProductsMock, listAvailableSubCategoriesMock } = vi.hoisted(
+  () => ({
+    listPopularProductsMock: vi.fn(),
+    listAvailableSubCategoriesMock: vi.fn(),
+  }),
+);
 
 vi.mock("@/server/data/product", () => ({
-  listPopularProducts: getPopularProductsServiceMock,
-  listAvailableSubCategories: getAvailableSubCategoriesServiceMock,
+  listPopularProducts: listPopularProductsMock,
+  listAvailableSubCategories: listAvailableSubCategoriesMock,
 }));
 
 vi.mock("./_components/PromotionHero", () => ({
@@ -51,8 +52,8 @@ function sectionProps<Props>(
 describe("홈 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    getPopularProductsServiceMock.mockResolvedValue([]);
-    getAvailableSubCategoriesServiceMock.mockResolvedValue([]);
+    listPopularProductsMock.mockResolvedValue([]);
+    listAvailableSubCategoriesMock.mockResolvedValue([]);
   });
 
   it("10분 ISR 주기를 사용한다", () => {
@@ -60,18 +61,16 @@ describe("홈 페이지", () => {
   });
 
   it("인기 상품과 공개 서브카테고리를 조회해 각 구역에 전달한다", async () => {
-    getPopularProductsServiceMock.mockResolvedValue([
-      { id: "product-1" } as Product,
-    ]);
-    getAvailableSubCategoriesServiceMock.mockResolvedValue([
+    listPopularProductsMock.mockResolvedValue([{ id: "product-1" } as Product]);
+    listAvailableSubCategoriesMock.mockResolvedValue([
       { category: "mobile-invitation", subCategory: "wedding" },
     ] satisfies AvailableSubCategory[]);
 
     const page = await HomePage();
     render(page);
 
-    expect(getPopularProductsServiceMock).toHaveBeenCalledOnce();
-    expect(getAvailableSubCategoriesServiceMock).toHaveBeenCalledOnce();
+    expect(listPopularProductsMock).toHaveBeenCalledOnce();
+    expect(listAvailableSubCategoriesMock).toHaveBeenCalledOnce();
     expect(sectionProps(page, PopularProductsSection).products).toEqual([
       { id: "product-1" },
     ]);
@@ -81,7 +80,7 @@ describe("홈 페이지", () => {
   });
 
   it("인기 상품 조회가 실패해도 빈 목록으로 렌더링한다", async () => {
-    getPopularProductsServiceMock.mockRejectedValue(new Error("boom"));
+    listPopularProductsMock.mockRejectedValue(new Error("boom"));
 
     const page = await HomePage();
     render(page);
@@ -90,7 +89,7 @@ describe("홈 페이지", () => {
   });
 
   it("서브카테고리 조회가 실패하면 null을 넘겨 정적 폴백에 맡긴다", async () => {
-    getAvailableSubCategoriesServiceMock.mockRejectedValue(new Error("boom"));
+    listAvailableSubCategoriesMock.mockRejectedValue(new Error("boom"));
 
     const page = await HomePage();
     render(page);
@@ -120,10 +119,8 @@ const buildProducts = (count: number): Product[] =>
 
 describe("홈 화면 구성", () => {
   it("hero와 라이브 데모 섹션은 항상 렌더링한다", async () => {
-    getPopularProductsServiceMock.mockResolvedValue([]);
-    getAvailableSubCategoriesServiceMock.mockResolvedValue(
-      AVAILABLE_SUB_CATEGORIES,
-    );
+    listPopularProductsMock.mockResolvedValue([]);
+    listAvailableSubCategoriesMock.mockResolvedValue(AVAILABLE_SUB_CATEGORIES);
     render(await HomePage());
 
     expect(screen.getByText("hero")).toBeInTheDocument();
@@ -131,10 +128,8 @@ describe("홈 화면 구성", () => {
   });
 
   it("SubCategoryNavigationSection → 인기 상품 순서로 배치된다", async () => {
-    getPopularProductsServiceMock.mockResolvedValue(buildProducts(3));
-    getAvailableSubCategoriesServiceMock.mockResolvedValue(
-      AVAILABLE_SUB_CATEGORIES,
-    );
+    listPopularProductsMock.mockResolvedValue(buildProducts(3));
+    listAvailableSubCategoriesMock.mockResolvedValue(AVAILABLE_SUB_CATEGORIES);
     render(await HomePage());
 
     const html = document.body.innerHTML;
@@ -146,8 +141,8 @@ describe("홈 화면 구성", () => {
   });
 
   it("공개 상품이 없으면 카테고리 둘러보기 섹션이 빠진 채 렌더된다", async () => {
-    getPopularProductsServiceMock.mockResolvedValue([]);
-    getAvailableSubCategoriesServiceMock.mockResolvedValue([]);
+    listPopularProductsMock.mockResolvedValue([]);
+    listAvailableSubCategoriesMock.mockResolvedValue([]);
     render(await HomePage());
 
     expect(screen.queryByText("카테고리 둘러보기")).toBeNull();

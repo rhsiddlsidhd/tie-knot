@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-const { verifySessionMock, getOwnedMobileInvitationByOrderMock } = vi.hoisted(
+const { verifySessionMock, findOwnedMobileInvitationByOrderMock } = vi.hoisted(
   () => ({
     verifySessionMock: vi.fn(),
-    getOwnedMobileInvitationByOrderMock: vi.fn(),
+    findOwnedMobileInvitationByOrderMock: vi.fn(),
   }),
 );
 
@@ -12,7 +12,7 @@ vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 vi.mock("@/server/data/mobile-invitation", () => ({
-  getOwnedMobileInvitationByOrder: getOwnedMobileInvitationByOrderMock,
+  findOwnedMobileInvitationByOrder: findOwnedMobileInvitationByOrderMock,
 }));
 
 vi.mock("./_components/MobileInvitationStatusControls", () => ({
@@ -40,14 +40,14 @@ describe("모바일 청첩장 편집 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     verifySessionMock.mockResolvedValue(session);
-    getOwnedMobileInvitationByOrderMock.mockResolvedValue(null);
+    findOwnedMobileInvitationByOrderMock.mockResolvedValue(null);
   });
 
   it("세션을 확인한 뒤 그 userId로 주문 소유 청첩장을 조회한다", async () => {
     await Page({ params: Promise.resolve({ orderId: "order-1" }) });
 
     expect(verifySessionMock).toHaveBeenCalled();
-    expect(getOwnedMobileInvitationByOrderMock).toHaveBeenCalledWith(
+    expect(findOwnedMobileInvitationByOrderMock).toHaveBeenCalledWith(
       "order-1",
       "user-1",
     );
@@ -60,11 +60,11 @@ describe("모바일 청첩장 편집 페이지", () => {
       Page({ params: Promise.resolve({ orderId: "order-1" }) }),
     ).rejects.toThrow();
 
-    expect(getOwnedMobileInvitationByOrderMock).not.toHaveBeenCalled();
+    expect(findOwnedMobileInvitationByOrderMock).not.toHaveBeenCalled();
   });
 
   it("저장된 청첩장이 없으면 status 없이 StatusControls를 렌더한다", async () => {
-    getOwnedMobileInvitationByOrderMock.mockResolvedValue(null);
+    findOwnedMobileInvitationByOrderMock.mockResolvedValue(null);
 
     render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
 
@@ -74,7 +74,7 @@ describe("모바일 청첩장 편집 페이지", () => {
   });
 
   it("저장된 청첩장의 status를 StatusControls에 전달한다", async () => {
-    getOwnedMobileInvitationByOrderMock.mockResolvedValue({ status: "draft" });
+    findOwnedMobileInvitationByOrderMock.mockResolvedValue({ status: "draft" });
 
     render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
 

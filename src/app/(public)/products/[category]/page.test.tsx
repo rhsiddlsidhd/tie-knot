@@ -8,13 +8,13 @@ import type {
 } from "@/domain/product-category";
 
 const {
-  getPublicProductsPageServiceMock,
-  getAvailableSubCategoriesServiceMock,
+  listPublicProductsMock,
+  listAvailableSubCategoriesMock,
   notFoundMock,
   redirectMock,
 } = vi.hoisted(() => ({
-  getPublicProductsPageServiceMock: vi.fn(),
-  getAvailableSubCategoriesServiceMock: vi.fn(),
+  listPublicProductsMock: vi.fn(),
+  listAvailableSubCategoriesMock: vi.fn(),
   notFoundMock: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
@@ -24,8 +24,8 @@ const {
 }));
 
 vi.mock("@/server/data/product", () => ({
-  listPublicProducts: getPublicProductsPageServiceMock,
-  listAvailableSubCategories: getAvailableSubCategoriesServiceMock,
+  listPublicProducts: listPublicProductsMock,
+  listAvailableSubCategories: listAvailableSubCategoriesMock,
 }));
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
@@ -70,8 +70,8 @@ const buildAvailable = (
 describe("상품 카테고리 목록 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    getAvailableSubCategoriesServiceMock.mockResolvedValue([]);
-    getPublicProductsPageServiceMock.mockResolvedValue(emptyPage);
+    listAvailableSubCategoriesMock.mockResolvedValue([]);
+    listPublicProductsMock.mockResolvedValue(emptyPage);
   });
 
   it("유효하지 않은 카테고리 세그먼트면 notFound를 호출하고 상품을 조회하지 않는다", async () => {
@@ -82,8 +82,8 @@ describe("상품 카테고리 목록 페이지", () => {
       }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
 
-    expect(getAvailableSubCategoriesServiceMock).not.toHaveBeenCalled();
-    expect(getPublicProductsPageServiceMock).not.toHaveBeenCalled();
+    expect(listAvailableSubCategoriesMock).not.toHaveBeenCalled();
+    expect(listPublicProductsMock).not.toHaveBeenCalled();
   });
 
   it("유효한 카테고리면 그 카테고리의 사용 가능한 서브카테고리를 조회한다", async () => {
@@ -92,13 +92,13 @@ describe("상품 카테고리 목록 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getAvailableSubCategoriesServiceMock).toHaveBeenCalledWith(
+    expect(listAvailableSubCategoriesMock).toHaveBeenCalledWith(
       "mobile-invitation",
     );
   });
 
   it("쿼리 subCategory가 사용 가능한 목록에 있으면 그 값으로 상품을 필터링해 조회한다", async () => {
-    getAvailableSubCategoriesServiceMock.mockResolvedValue(
+    listAvailableSubCategoriesMock.mockResolvedValue(
       buildAvailable("mobile-invitation", ["wedding", "first-birthday"]),
     );
 
@@ -107,14 +107,14 @@ describe("상품 카테고리 목록 페이지", () => {
       searchParams: buildSearchParams("wedding"),
     });
 
-    expect(getPublicProductsPageServiceMock).toHaveBeenCalledWith({
+    expect(listPublicProductsMock).toHaveBeenCalledWith({
       category: "mobile-invitation",
       subCategory: "wedding",
     });
   });
 
   it("쿼리 subCategory가 없으면 subCategory 없이 전체 상품을 조회한다", async () => {
-    getAvailableSubCategoriesServiceMock.mockResolvedValue(
+    listAvailableSubCategoriesMock.mockResolvedValue(
       buildAvailable("mobile-invitation", ["wedding"]),
     );
 
@@ -123,13 +123,13 @@ describe("상품 카테고리 목록 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getPublicProductsPageServiceMock.mock.calls[0]?.[0]).toStrictEqual({
+    expect(listPublicProductsMock.mock.calls[0]?.[0]).toStrictEqual({
       category: "mobile-invitation",
     });
   });
 
   it("쿼리 subCategory가 사용 가능한 목록에 없으면 쿼리를 떼고 리다이렉트한다", async () => {
-    getAvailableSubCategoriesServiceMock.mockResolvedValue(
+    listAvailableSubCategoriesMock.mockResolvedValue(
       buildAvailable("mobile-invitation", ["wedding"]),
     );
 
@@ -141,11 +141,11 @@ describe("상품 카테고리 목록 페이지", () => {
     ).rejects.toThrow("NEXT_REDIRECT");
 
     expect(redirectMock).toHaveBeenCalledWith("/products/mobile-invitation");
-    expect(getPublicProductsPageServiceMock).not.toHaveBeenCalled();
+    expect(listPublicProductsMock).not.toHaveBeenCalled();
   });
 
   it("쿼리 subCategory가 없으면 리다이렉트하지 않는다", async () => {
-    getAvailableSubCategoriesServiceMock.mockResolvedValue(
+    listAvailableSubCategoriesMock.mockResolvedValue(
       buildAvailable("mobile-invitation", ["wedding"]),
     );
 
@@ -158,10 +158,10 @@ describe("상품 카테고리 목록 페이지", () => {
   });
 
   it("조회한 상품/서브카테고리와 카테고리 라벨을 표시한다", async () => {
-    getAvailableSubCategoriesServiceMock.mockResolvedValue(
+    listAvailableSubCategoriesMock.mockResolvedValue(
       buildAvailable("mobile-invitation", ["wedding", "first-birthday"]),
     );
-    getPublicProductsPageServiceMock.mockResolvedValue({
+    listPublicProductsMock.mockResolvedValue({
       items: [
         {
           id: "product-1",
