@@ -207,6 +207,20 @@ test("기존 상세 이미지와 thumbnail을 유지한 채 상품명을 수정�
   await expect(page.getByText("E2E 기존 이미지 유지 완료")).toBeVisible();
 });
 
+test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 404를 보여준다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+  await page.goto("/admin/products/000000000000000000000000/edit");
+
+  await expect(
+    page.getByRole("heading", { name: "요청한 항목을 찾을 수 없습니다" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "주문 관리" })).toBeVisible();
+  await page.getByRole("link", { name: "대시보드로 이동" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+});
+
 test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한다", async ({
   page,
 }) => {

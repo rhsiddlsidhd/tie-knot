@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 const server = ["src/server/**/*", "src/app/api/**/*"];
 const client = ["src/client/**/*", "src/app/**/{_components,_hooks}/**/*"];
 
-const screens = ["src/app/**/{page,layout,error,global-error}"];
+const screens = ["src/app/**/{page,layout,error,global-error,not-found}"];
 
 const unit = (targets: string[]) =>
   targets.map((path) => path + ".test.{ts,tsx}");
