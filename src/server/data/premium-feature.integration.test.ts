@@ -8,6 +8,10 @@ import {
 } from "@test/support/factories/premium-feature";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
+import {
+  insertProduct,
+  softDeleteProduct,
+} from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { FeatureModel } from "@/server/db/feature";
 import { OrderModel } from "@/server/db/order";
@@ -21,10 +25,6 @@ import {
   getPremiumFeatureService,
   updatePremiumFeatureService,
 } from "@/server/data/premium-feature";
-import {
-  createProductService,
-  deleteProductService,
-} from "@/server/data/product";
 import { createOrderService } from "@/server/data/order";
 import { getCookie } from "@/server/data/cookie";
 import { encrypt } from "@/server/data/jwt/encrypt";
@@ -443,7 +443,7 @@ describe("premiumFeature", () => {
   });
   describe("deletePremiumFeatureService", () => {
     const createReferencingProduct = async (featureId: string, title: string) =>
-      createProductService(
+      insertProduct(
         buildProductInput({ title, isPremium: true, featureIds: [featureId] }),
       );
 
@@ -516,7 +516,7 @@ describe("premiumFeature", () => {
       })
         .lean()
         .orFail();
-      await deleteProductService(String(product._id));
+      await softDeleteProduct(String(product._id));
 
       await expect(
         deletePremiumFeatureService(String(created._id)),

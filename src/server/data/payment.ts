@@ -12,7 +12,7 @@ import { PaymentModel } from "@/server/db/payment";
 import { OrderModel, setOrderCancelReason } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 
-import { getProductService } from "./product";
+import { findProduct } from "./product";
 import {
   getOrderSeviceByMerchantUid,
   findExpiredAwaitingMobileInvitationOrders,
@@ -226,7 +226,7 @@ const verifyPayment = async (payment: PaidPayment): Promise<boolean> => {
 
     // 2. DB에서 주문 및 상품 정보 병렬 조회
     const [product, order] = await Promise.all([
-      getProductService(productId),
+      findProduct(productId),
       getOrderSeviceByMerchantUid(payment.id), // payment.id는 우리가 보낸 merchantUid
     ]);
 

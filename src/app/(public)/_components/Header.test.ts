@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/server/data/product", () => ({
-  getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
+  listAvailableSubCategories: getAvailableSubCategoriesServiceMock,
 }));
 
 import { Header } from "./Header";

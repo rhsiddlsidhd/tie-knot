@@ -3,8 +3,8 @@
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
 import {
-  attachPremiumFeatureToProductService,
-  detachPremiumFeatureFromProductService,
+  attachPremiumFeatureToProduct,
+  detachPremiumFeatureFromProduct,
 } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
@@ -25,9 +25,9 @@ const setProductPremiumFeatureAction = async (
 ): Promise<ApiResponse<{ message: string }>> => {
   try {
     if (attached) {
-      await attachPremiumFeatureToProductService(productId, featureId);
+      await attachPremiumFeatureToProduct(productId, featureId);
     } else {
-      await detachPremiumFeatureFromProductService(productId, featureId);
+      await detachPremiumFeatureFromProduct(productId, featureId);
     }
 
     revalidatePath(ROUTES.admin.premiumFeatures.products(featureId));

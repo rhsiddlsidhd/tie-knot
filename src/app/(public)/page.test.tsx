@@ -17,8 +17,8 @@ const { getPopularProductsServiceMock, getAvailableSubCategoriesServiceMock } =
   }));
 
 vi.mock("@/server/data/product", () => ({
-  getPopularProductsService: getPopularProductsServiceMock,
-  getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
+  listPopularProducts: getPopularProductsServiceMock,
+  listAvailableSubCategories: getAvailableSubCategoriesServiceMock,
 }));
 
 vi.mock("./_components/PromotionHero", () => ({

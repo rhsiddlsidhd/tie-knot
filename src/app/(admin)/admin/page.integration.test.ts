@@ -24,6 +24,7 @@ import { dbConnect } from "@/server/db/connect";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { buildUserDocumentInput } from "@test/support/factories/user";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { OrderModel } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
@@ -61,7 +62,6 @@ vi.mock("@/server/data/auth", async (importOriginal) => {
 });
 
 import { createOrderService } from "@/server/data/order";
-import { createProductService } from "@/server/data/product";
 import { getDashboardStatsService } from "@/server/data/dashboard";
 import { verifySession } from "@/server/data/auth";
 import { UserModel } from "@/server/db/user";
@@ -110,7 +110,7 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
 
   it("골든패스: DB에 시딩한 실제 데이터가 getDashboardStatsService를 거쳐 통계 카드와 최근 주문에 전달된다", async () => {
     const productInput = buildProductInput({ title: "실데이터 검증용 상품" });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const product = await ProductModel.findOne({
       title: productInput.title,
     })

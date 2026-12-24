@@ -10,11 +10,11 @@ import { dbConnect } from "@/server/db/connect";
 import { AppError } from "@/domain/error";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { ProductModel } from "@/server/db/product";
 import type * as AuthServiceModule from "@/server/data/auth";
 import { createOrderService } from "@/server/data/order";
-import { createProductService } from "@/server/data/product";
 import { GET } from "./route";
 
 const authState = vi.hoisted((): { userId: string | null } => ({ userId: "" }));
@@ -48,7 +48,7 @@ describe("GET /api/orders — 통합(DB~route)", () => {
     await clearCollections();
 
     const productInput = buildProductInput({ minQuantity: 1, maxQuantity: 0 });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const product = await ProductModel.findOne({
       title: productInput.title,
     })

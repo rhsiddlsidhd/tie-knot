@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { updateProductStatusAsAdminService } from "@/server/data/product";
+import { updateProductStatus } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 import { editableProductStatusSchema } from "@/domain/schemas/product";
@@ -25,10 +25,7 @@ const updateProductStatusAction = async (
   }
 
   try {
-    const updated = await updateProductStatusAsAdminService(
-      productId,
-      parsedStatus.data,
-    );
+    const updated = await updateProductStatus(productId, parsedStatus.data);
 
     revalidatePath(ROUTES.admin.products.root);
     revalidatePath(ROUTES.products.root);

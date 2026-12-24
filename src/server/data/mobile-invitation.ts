@@ -13,7 +13,7 @@ import { OrderModel } from "@/server/db/order";
 import { dbConnect } from "@/server/db/connect";
 import { requireAuth } from "./auth";
 import { isValidSubwayStationName } from "./subway";
-import { getProductService } from "./product";
+import { findProduct } from "./product";
 
 const mobileInvitationCacheTag = (publicKey: string) =>
   `mobile-invitation:${publicKey}`;
@@ -105,7 +105,7 @@ const saveMobileInvitationForOrder = async (
   };
   // 상품 theme을 저장 시점에 스냅샷한다 — 관리자가 나중에 상품 theme을 바꿔도
   // 이미 저장된 청첩장은 다시 저장하기 전까지 조용히 안 바뀐다.
-  const product = await getProductService(order.product.productId.toString());
+  const product = await findProduct(order.product.productId.toString());
   const theme: MobileInvitationTheme = product?.theme ?? "default";
   try {
     const existing = await MobileInvitationModel.findOne({

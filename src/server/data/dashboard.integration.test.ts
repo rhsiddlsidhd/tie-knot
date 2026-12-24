@@ -5,6 +5,7 @@ import { dbConnect } from "@/server/db/connect";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { buildUserDocumentInput } from "@test/support/factories/user";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { getKstMonthRange } from "@/lib/date";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
@@ -12,7 +13,6 @@ import { OrderModel } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 import { UserModel } from "@/server/db/user";
 import { createOrderService } from "@/server/data/order";
-import { createProductService } from "@/server/data/product";
 import { getDashboardStatsService } from "@/server/data/dashboard";
 
 describe("getDashboardStatsService", () => {
@@ -39,7 +39,7 @@ describe("getDashboardStatsService", () => {
       minQuantity: 1,
       maxQuantity: 0,
     });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
     })
@@ -101,7 +101,7 @@ describe("getDashboardStatsService", () => {
   describe("상품/회원 저량 지표", () => {
     it("소프트 삭제된 상품은 totalProducts에서 제외된다", async () => {
       const deletedInput = buildProductInput({ title: "삭제된 상품" });
-      await createProductService(deletedInput);
+      await insertProduct(deletedInput);
       await ProductModel.updateOne(
         { title: deletedInput.title },
         { $set: { deletedAt: new Date(), status: "deleted" } },
@@ -114,7 +114,7 @@ describe("getDashboardStatsService", () => {
 
     it("이번 달(KST) 등록 상품만 productsCreatedThisMonth에 잡힌다", async () => {
       const oldInput = buildProductInput({ title: "지난 달 등록 상품" });
-      await createProductService(oldInput);
+      await insertProduct(oldInput);
       await ProductModel.updateOne(
         { title: oldInput.title },
         { $set: { createdAt: previousMonth } },

@@ -5,13 +5,13 @@ import { dbConnect } from "@/server/db/connect";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { buildUserDocumentInput } from "@test/support/factories/user";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import type { AppError } from "@/domain/error";
 import { OrderModel } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 import { ReviewModel } from "@/server/db/review";
 import { UserModel } from "@/server/db/user";
-import { createProductService } from "@/server/data/product";
 import { getCookie } from "@/server/data/cookie";
 import { encrypt } from "@/server/data/jwt/encrypt";
 import {
@@ -47,7 +47,7 @@ describe("review", () => {
     vi.mocked(getCookie).mockReset().mockResolvedValue(undefined);
 
     const productInput = buildProductInput({ title: "리뷰 대상 상품" });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
     })
@@ -385,7 +385,7 @@ describe("review", () => {
       const user = await UserModel.create(
         buildUserDocumentInput(overrides?.userInput),
       );
-      await createProductService(buildProductInput(overrides?.productInput));
+      await insertProduct(buildProductInput(overrides?.productInput));
       const product = await ProductModel.findOne({
         title: overrides?.productInput?.title ?? "테스트 샘플 상품",
       })

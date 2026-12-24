@@ -30,7 +30,7 @@ vi.mock("@/server/data/review", () => ({
   getProductReviewsPageService: getProductReviewsPageServiceMock,
 }));
 vi.mock("@/server/data/product", () => ({
-  getProductService: getProductServiceMock,
+  findProduct: getProductServiceMock,
 }));
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,

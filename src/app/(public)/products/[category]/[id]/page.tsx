@@ -8,7 +8,7 @@ import { ReviewsSection } from "./_components/ReviewsSection";
 import { getAuth } from "@/server/data/auth";
 import { getPremiumFeatureService } from "@/server/data/premium-feature";
 import { getProductReviewsPageService } from "@/server/data/review";
-import { getProductService } from "@/server/data/product";
+import { findProduct } from "@/server/data/product";
 import { productReviewListQuerySchema } from "@/domain/schemas/product-review-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
@@ -37,7 +37,7 @@ const generateMetadata = async ({
 }): Promise<Metadata> => {
   const { id } = await params;
 
-  const product = await getProductService(id);
+  const product = await findProduct(id);
 
   // 존재하지 않는 상품의 404는 page가 처리한다.
   if (!product) return {};
@@ -72,7 +72,7 @@ export default async function ProductDetailPage({
   const { id } = await params;
 
   const session = await getAuth();
-  const product = await getProductService(id, session?.userId);
+  const product = await findProduct(id, session?.userId);
 
   if (!product) notFound();
   const options = await getPremiumFeatureService(product.featureIds);

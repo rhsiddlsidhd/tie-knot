@@ -3,24 +3,24 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/server/data/product", () => ({
-  forceDeleteProductAsAdminService: vi.fn(),
+  forceDeleteProduct: vi.fn(),
 }));
 
 import { revalidatePath } from "next/cache";
-import { forceDeleteProductAsAdminService } from "@/server/data/product";
+import { forceDeleteProduct } from "@/server/data/product";
 import { ROUTES } from "@/domain/route";
 import { forceDeleteProductAction } from "./force-delete-product-action";
 
 describe("forceDeleteProductAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(forceDeleteProductAsAdminService).mockResolvedValue(undefined);
+    vi.mocked(forceDeleteProduct).mockResolvedValue(undefined);
   });
 
   it("휴지통 목록만 재검증한다 — 대상은 이미 상품 목록과 공개 카탈로그에서 빠진 상품이다", async () => {
     const result = await forceDeleteProductAction("product-1");
 
-    expect(forceDeleteProductAsAdminService).toHaveBeenCalledWith("product-1");
+    expect(forceDeleteProduct).toHaveBeenCalledWith("product-1");
     expect(revalidatePath).toHaveBeenCalledExactlyOnceWith(
       "/admin/deleted-products",
     );
@@ -31,9 +31,7 @@ describe("forceDeleteProductAction", () => {
   });
 
   it("서비스가 실패하면 재검증하지 않고 원본 메시지를 숨긴 에러를 반환한다", async () => {
-    vi.mocked(forceDeleteProductAsAdminService).mockRejectedValue(
-      new Error("boom"),
-    );
+    vi.mocked(forceDeleteProduct).mockRejectedValue(new Error("boom"));
 
     const result = await forceDeleteProductAction("product-1");
 

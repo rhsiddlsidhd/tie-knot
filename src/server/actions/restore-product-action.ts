@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { restoreProductAsAdminService } from "@/server/data/product";
+import { restoreProduct } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { ROUTES } from "@/domain/route";
 
@@ -12,7 +12,7 @@ const restoreProductAction = async (
   productId: string,
 ): Promise<ApiResponse<{ message: string }>> => {
   try {
-    await restoreProductAsAdminService(productId);
+    await restoreProduct(productId);
 
     revalidatePath(ROUTES.admin.products.root);
     revalidatePath(ROUTES.admin.deletedProducts);

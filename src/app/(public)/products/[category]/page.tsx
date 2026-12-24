@@ -5,8 +5,8 @@ import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ProductCatalog } from "./_components/ProductCatalog";
 import {
-  getPublicProductsPageService,
-  getAvailableSubCategoriesService,
+  listPublicProducts,
+  listAvailableSubCategories,
 } from "@/server/data/product";
 import {
   isProductCategory,
@@ -52,7 +52,7 @@ export default async function ProductsPage({
   // 실제로 로드된 상품 일부가 아니라 카테고리 전체를 기준으로 조회한다(더보기로
   // 아직 안 불러온 서브카테고리도 탭에는 항상 보여야 한다).
   const availableSubCategories = (
-    await getAvailableSubCategoriesService(category)
+    await listAvailableSubCategories(category)
   ).map(({ subCategory }) => subCategory);
 
   const { subCategory: querySubCategory } = await searchParams;
@@ -67,7 +67,7 @@ export default async function ProductsPage({
     redirect(ROUTES.products.byCategory(category));
   }
 
-  const firstPage = await getPublicProductsPageService({
+  const firstPage = await listPublicProducts({
     category,
     ...(initialSubCategory === "all"
       ? {}

@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 import { getOwnedMobileInvitationPreviewByOrder } from "@/server/data/mobile-invitation";
-import { getProductService } from "@/server/data/product";
+import { findProduct } from "@/server/data/product";
 import { verifySession } from "@/server/data/auth";
 import { MobileInvitation } from "../../../../../_components/MobileInvitation";
 
@@ -19,7 +19,7 @@ export default async function Page({
   );
   if (!preview) notFound();
   const { invitation, features } = preview;
-  const product = await getProductService(invitation.productId.toString());
+  const product = await findProduct(invitation.productId.toString());
   return (
     <MobileInvitation
       content={invitation}

@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { updateProductWorkflow } from "@/server/data/product";
+import { updateProduct } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
@@ -59,7 +59,7 @@ const updateProductAction = async (
 
   try {
     const currentPreviewUrl = formData.get("currentPreviewUrl");
-    await updateProductWorkflow(productId, {
+    await updateProduct(productId, {
       ...parsed.data,
       ...(typeof currentPreviewUrl === "string" ? { currentPreviewUrl } : {}),
     });

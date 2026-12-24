@@ -9,6 +9,11 @@ import {
   buildPremiumFeatureDocumentInput,
 } from "@test/support/factories/premium-feature";
 import { buildProductInput } from "@test/support/factories/build-product-input";
+import {
+  addProductLike,
+  insertProduct,
+  softDeleteProduct,
+} from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/domain/error";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
@@ -31,27 +36,26 @@ vi.mock("@/server/integrations/cloudinary/delete-product-asset", () => ({
 vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
 
 import {
-  attachPremiumFeatureToProductService,
-  detachPremiumFeatureFromProductService,
+  attachPremiumFeatureToProduct,
+  detachPremiumFeatureFromProduct,
   listAdminFeatureProductBindings,
-  createProductService,
-  getProductService,
-  incrementProductViewsService,
+  findProduct,
+  incrementProductViews,
   listAdminProducts,
   listAdminDeletedProducts,
   findAdminProduct,
-  restoreProductAsAdminService,
-  forceDeleteProductAsAdminService,
-  getPublicProductsPageService,
-  getAvailableSubCategoriesService,
-  getPopularProductsService,
-  updateProductService,
-  deleteProductService,
-  restoreProductService,
-  forceDeleteProductService,
-  updateProductLikeService,
-  searchProductsService,
-  getProductOrderTermsService,
+  restoreProduct,
+  forceDeleteProduct,
+  listPublicProducts,
+  listAvailableSubCategories,
+  listPopularProducts,
+  searchProducts,
+  findProductOrderTerms,
+  createProduct,
+  updateProduct,
+  updateProductStatus,
+  deleteProduct,
+  toggleProductLike,
 } from "@/server/data/product";
 
 beforeEach(async () => {
@@ -65,13 +69,15 @@ afterAll(async () => {
 });
 
 describe("product", () => {
-  describe("createProductService", () => {
+  describe("createProduct", () => {
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
     it("정상 데이터로 상품을 생성한다", async () => {
       const input = buildProductInput();
 
-      const result = await createProductService(input);
-
-      expect(result).toBe(true);
+      await createProduct(input);
 
       const saved = await ProductModel.findOne({ title: input.title }).lean();
       expect(saved).not.toBeNull();
@@ -82,7 +88,7 @@ describe("product", () => {
         discount: { discountType: "rate", value: 1.01 },
       });
 
-      await expect(createProductService(input)).rejects.toMatchObject({
+      await expect(createProduct(input)).rejects.toMatchObject({
         category: "INTERNAL",
       });
       expect(await ProductModel.findOne({ title: input.title })).toBeNull();
@@ -93,10 +99,8 @@ describe("product", () => {
         title: undefined as unknown as string,
       });
 
-      await expect(createProductService(input)).rejects.toBeInstanceOf(
-        AppError,
-      );
-      await expect(createProductService(input)).rejects.toMatchObject({
+      await expect(createProduct(input)).rejects.toBeInstanceOf(AppError);
+      await expect(createProduct(input)).rejects.toMatchObject({
         category: "INTERNAL",
       });
     });
@@ -106,7 +110,7 @@ describe("product", () => {
         previewUrl: "https://example.com/preview.jpg",
       });
 
-      await createProductService(input);
+      await createProduct(input);
 
       const saved = await MobileInvitationProductModel.findOne({
         title: input.title,
@@ -117,7 +121,7 @@ describe("product", () => {
     it("theme을 지정하지 않으면 기본값 default가 저장된다", async () => {
       const input = buildProductInput();
 
-      await createProductService(input);
+      await createProduct(input);
 
       const saved = await MobileInvitationProductModel.findOne({
         title: input.title,
@@ -128,24 +132,40 @@ describe("product", () => {
     it("theme을 지정하면 그 값으로 저장된다", async () => {
       const input = buildProductInput({ theme: "blossom" });
 
-      await createProductService(input);
+      await createProduct(input);
 
       const saved = await MobileInvitationProductModel.findOne({
         title: input.title,
       }).lean();
       expect(saved?.theme).toBe("blossom");
     });
+
+    it.each([
+      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    ] as const)(
+      "$condition $category로 거절하고 상품을 저장하지 않는다",
+      async ({ role, category }) => {
+        if (role) await signIn(role);
+        else vi.mocked(getCookie).mockResolvedValue(undefined);
+
+        await expect(createProduct(buildProductInput())).rejects.toMatchObject({
+          category,
+        });
+        expect(await ProductModel.countDocuments()).toBe(0);
+      },
+    );
   });
 
-  describe("getProductService", () => {
+  describe("findProduct", () => {
     it("존재하는 id면 상품을 리턴한다", async () => {
       const input = buildProductInput({ title: "조회 대상 상품" });
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await getProductService(saved._id.toString());
+      const result = await findProduct(saved._id.toString());
 
       expect(result?.title).toBe("조회 대상 상품");
     });
@@ -153,27 +173,27 @@ describe("product", () => {
     it("존재하지 않는 id면 null을 리턴한다", async () => {
       const missingId = new mongoose.Types.ObjectId().toString();
 
-      const result = await getProductService(missingId);
+      const result = await findProduct(missingId);
 
       expect(result).toBeNull();
     });
 
     it("id 형식이 잘못되면 null을 리턴한다", async () => {
-      const result = await getProductService("not-a-valid-id");
+      const result = await findProduct("not-a-valid-id");
 
       expect(result).toBeNull();
     });
 
     it("userId가 좋아요 목록에 있으면 isLiked를 true로 리턴한다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
       const userId = new mongoose.Types.ObjectId().toString();
-      await updateProductLikeService(saved._id.toString(), userId);
+      await addProductLike(saved._id.toString(), userId);
 
-      const result = await getProductService(saved._id.toString(), userId);
+      const result = await findProduct(saved._id.toString(), userId);
 
       expect(result?.isLiked).toBe(true);
       expect(result?.likesCount).toBe(1);
@@ -184,12 +204,12 @@ describe("product", () => {
 
     it("삭제되지 않은 상품은 deletedAt을 null로 리턴한다 (optional이 아닌 nullable)", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await getProductService(saved._id.toString());
+      const result = await findProduct(saved._id.toString());
 
       expect(result?.deletedAt).toBeNull();
     });
@@ -200,12 +220,12 @@ describe("product", () => {
         minQuantity: 3,
         maxQuantity: 10,
       });
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await getProductService(saved._id.toString());
+      const result = await findProduct(saved._id.toString());
 
       expect(result?.images).toEqual(["https://example.com/a.jpg"]);
       expect(result?.minQuantity).toBe(3);
@@ -214,12 +234,12 @@ describe("product", () => {
 
     it("minQuantity/maxQuantity를 생략하고 생성하면 mongoose default(1/0)가 저장된다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await getProductService(saved._id.toString());
+      const result = await findProduct(saved._id.toString());
 
       expect(result?.minQuantity).toBe(1);
       expect(result?.maxQuantity).toBe(0);
@@ -227,27 +247,27 @@ describe("product", () => {
 
     it("좋아요는 개수만 내보내고 사용자 목록은 내보내지 않는다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
       const userId = new mongoose.Types.ObjectId().toString();
-      await updateProductLikeService(saved._id.toString(), userId);
+      await addProductLike(saved._id.toString(), userId);
 
-      const result = await getProductService(saved._id.toString());
+      const result = await findProduct(saved._id.toString());
 
       expect(result).toHaveProperty("likesCount", 1);
       expect(result).not.toHaveProperty("likes");
     });
   });
 
-  describe("휴지통 상품 관리자 변경", () => {
+  describe("삭제된 상품 관리자 변경", () => {
     const createDeletedProduct = async () => {
-      await createProductService(buildProductInput({ title: "휴지통 상품" }));
+      await insertProduct(buildProductInput({ title: "휴지통 상품" }));
       const product = await ProductModel.findOne({ title: "휴지통 상품" })
         .lean()
         .orFail();
-      await deleteProductService(product._id.toString());
+      await softDeleteProduct(product._id.toString());
       return product._id.toString();
     };
 
@@ -261,9 +281,9 @@ describe("product", () => {
         if (role) await signIn(role);
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
-        await expect(
-          restoreProductAsAdminService(productId),
-        ).rejects.toMatchObject({ category });
+        await expect(restoreProduct(productId)).rejects.toMatchObject({
+          category,
+        });
         const stored = await ProductModel.findById(productId).lean().orFail();
         expect(stored.status).toBe("deleted");
         expect(stored.deletedAt).toBeInstanceOf(Date);
@@ -280,9 +300,9 @@ describe("product", () => {
         if (role) await signIn(role);
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
-        await expect(
-          forceDeleteProductAsAdminService(productId),
-        ).rejects.toMatchObject({ category });
+        await expect(forceDeleteProduct(productId)).rejects.toMatchObject({
+          category,
+        });
         expect(await ProductModel.findById(productId).lean()).not.toBeNull();
         expect(deleteProductAsset).not.toHaveBeenCalled();
       },
@@ -292,7 +312,7 @@ describe("product", () => {
       const productId = await createDeletedProduct();
       await signIn("ADMIN");
 
-      await restoreProductAsAdminService(productId);
+      await restoreProduct(productId);
 
       const stored = await ProductModel.findById(productId).lean().orFail();
       expect(stored.deletedAt).toBeNull();
@@ -302,86 +322,111 @@ describe("product", () => {
       const productId = await createDeletedProduct();
       await signIn("ADMIN");
 
-      await forceDeleteProductAsAdminService(productId);
+      await forceDeleteProduct(productId);
 
       expect(await ProductModel.findById(productId).lean()).toBeNull();
     });
   });
 
-  describe("updateProductLikeService", () => {
-    it("좋아요하면 likesCount가 1 증가한다", async () => {
+  describe("toggleProductLike", () => {
+    it("좋아요가 없으면 사용자를 추가하고 likesCount를 1 늘린다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
+      const productId = saved._id.toString();
+      const userId = await signIn("USER");
 
-      await updateProductLikeService(saved._id.toString(), userId);
+      await toggleProductLike(productId);
 
-      const updated = await ProductModel.findById(saved._id).lean();
-      expect(updated?.likesCount).toBe(1);
+      const updated = await ProductModel.findById(productId).lean().orFail();
+      expect(updated.likes.map(String)).toEqual([userId]);
+      expect(updated.likesCount).toBe(1);
     });
 
-    it("좋아요를 취소하면 likesCount가 1 감소한다", async () => {
+    it("이미 좋아요면 사용자를 빼고 likesCount를 1 줄인다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
-      await updateProductLikeService(saved._id.toString(), userId);
+      const productId = saved._id.toString();
+      const userId = await signIn("USER");
+      await addProductLike(productId, userId);
 
-      await updateProductLikeService(saved._id.toString(), userId);
+      await toggleProductLike(productId);
 
-      const updated = await ProductModel.findById(saved._id).lean();
-      expect(updated?.likesCount).toBe(0);
+      const updated = await ProductModel.findById(productId).lean().orFail();
+      expect(updated.likes).toHaveLength(0);
+      expect(updated.likesCount).toBe(0);
     });
 
     it("같은 사용자의 좋아요 요청이 동시에 들어와도 likesCount가 이중 증가하지 않는다 (경쟁 상황)", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
+      const productId = saved._id.toString();
+      await signIn("USER");
 
-      const results = await Promise.all([
-        updateProductLikeService(saved._id.toString(), userId),
-        updateProductLikeService(saved._id.toString(), userId),
+      const results = await Promise.allSettled([
+        toggleProductLike(productId),
+        toggleProductLike(productId),
       ]);
 
-      // 두 요청이 모두 findOne 시점엔 hasLiked=false를 읽을 수 있다. 한쪽이 먼저
-      // 커밋되면 다른 쪽의 findOneAndUpdate 필터(likes: { $ne: userId })가
-      // 더 이상 매치하지 않아 false를 리턴한다 — 최소 하나는 false다.
-      expect(results).toContain(false);
-      const updated = await ProductModel.findById(saved._id).lean();
-      expect(updated?.likesCount).toBe(1);
-      expect(updated?.likes).toHaveLength(1);
+      // 두 요청이 모두 좋아요 없음을 읽으면 먼저 커밋된 쪽만 성공한다.
+      expect(results.map(({ status }) => status)).toContain("rejected");
+
+      const updated = await ProductModel.findById(productId).lean().orFail();
+      expect(updated.likesCount).toBe(1);
+      expect(updated.likes).toHaveLength(1);
     });
 
     it("같은 사용자의 취소 요청이 동시에 들어와도 likesCount가 음수가 되지 않는다 (경쟁 상황)", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
-      await updateProductLikeService(saved._id.toString(), userId);
+      const productId = saved._id.toString();
+      const userId = await signIn("USER");
+      await addProductLike(productId, userId);
 
-      const results = await Promise.all([
-        updateProductLikeService(saved._id.toString(), userId),
-        updateProductLikeService(saved._id.toString(), userId),
+      const results = await Promise.allSettled([
+        toggleProductLike(productId),
+        toggleProductLike(productId),
       ]);
 
-      expect(results).toContain(false);
-      const updated = await ProductModel.findById(saved._id).lean();
-      expect(updated?.likesCount).toBe(0);
-      expect(updated?.likes).toHaveLength(0);
+      expect(results.map(({ status }) => status)).toContain("rejected");
+
+      const updated = await ProductModel.findById(productId).lean().orFail();
+      expect(updated.likesCount).toBe(0);
+      expect(updated.likes).toHaveLength(0);
+    });
+
+    it("세션이 없으면 UNAUTHENTICATED로 거절한다", async () => {
+      vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(
+        toggleProductLike("64b0000000000000000000ff"),
+      ).rejects.toMatchObject({ category: "UNAUTHENTICATED" });
+    });
+
+    it.each([
+      { condition: "존재하지 않는 id", productId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
+      await signIn("USER");
+
+      await expect(toggleProductLike(productId)).rejects.toMatchObject({
+        category: "NOT_FOUND",
+      });
     });
   });
 
-  describe("getProductOrderTermsService", () => {
+  describe("findProductOrderTerms", () => {
     it("저장된 수량 범위·카테고리·옵션과 할인을 적용한 가격을 리턴한다", async () => {
       const featureId = new mongoose.Types.ObjectId().toString();
       const input = buildProductInput({
@@ -392,12 +437,12 @@ describe("product", () => {
         isPremium: true,
         featureIds: [featureId],
       });
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await getProductOrderTermsService(saved._id.toString());
+      const result = await findProductOrderTerms(saved._id.toString());
 
       expect(result).toEqual({
         minQuantity: 2,
@@ -413,73 +458,67 @@ describe("product", () => {
     it("존재하지 않는 id면 null을 리턴한다", async () => {
       const missingId = new mongoose.Types.ObjectId().toString();
 
-      const result = await getProductOrderTermsService(missingId);
+      const result = await findProductOrderTerms(missingId);
 
       expect(result).toBeNull();
     });
 
     it("id 형식이 잘못되면 null을 리턴한다", async () => {
-      const result = await getProductOrderTermsService("not-a-valid-id");
+      const result = await findProductOrderTerms("not-a-valid-id");
 
       expect(result).toBeNull();
     });
 
     it("삭제된(deletedAt 존재) 상품이면 null을 리턴한다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
-      await deleteProductService(saved._id.toString());
+      await softDeleteProduct(saved._id.toString());
 
-      const result = await getProductOrderTermsService(saved._id.toString());
+      const result = await findProductOrderTerms(saved._id.toString());
 
       expect(result).toBeNull();
     });
   });
 
-  describe("incrementProductViewsService", () => {
-    it("views를 1 증가시키고 true를 리턴한다", async () => {
+  describe("incrementProductViews", () => {
+    it("views를 1 증가시킨다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await incrementProductViewsService(saved._id.toString());
+      await incrementProductViews(saved._id.toString());
 
-      expect(result).toBe(true);
       const updated = await ProductModel.findById(saved._id).lean();
       expect(updated?.views).toBe(1);
     });
 
     it("여러 번 호출하면 그만큼 누적 증가한다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      await incrementProductViewsService(saved._id.toString());
-      await incrementProductViewsService(saved._id.toString());
-      await incrementProductViewsService(saved._id.toString());
+      await incrementProductViews(saved._id.toString());
+      await incrementProductViews(saved._id.toString());
+      await incrementProductViews(saved._id.toString());
 
       const updated = await ProductModel.findById(saved._id).lean();
       expect(updated?.views).toBe(3);
     });
 
-    it("존재하지 않는 id면 false를 리턴한다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      const result = await incrementProductViewsService(missingId);
-
-      expect(result).toBe(false);
-    });
-
-    it("id 형식이 잘못되면 false를 리턴한다", async () => {
-      const result = await incrementProductViewsService("not-a-valid-id");
-
-      expect(result).toBe(false);
+    it.each([
+      { condition: "존재하지 않는 id", productId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
+      await expect(incrementProductViews(productId)).rejects.toMatchObject({
+        category: "NOT_FOUND",
+      });
     });
   });
 
@@ -496,7 +535,7 @@ describe("product", () => {
     };
 
     const createAndFetch = async (title: string) => {
-      await createProductService(buildProductInput({ title }));
+      await insertProduct(buildProductInput({ title }));
       return ProductModel.findOne({ title }).lean().orFail();
     };
 
@@ -526,7 +565,7 @@ describe("product", () => {
       // 라벨 역조회로 함께 걸린다. 순수 title 매칭만 검증할 때는 그 충돌을 피하려고
       // 라벨/key와 안 겹치는 subCategory("first-birthday")로 고정해 만든다.
       const createTitled = async (title: string) => {
-        await createProductService(
+        await insertProduct(
           buildProductInput({ title, subCategory: "first-birthday" }),
         );
         return ProductModel.findOne({ title }).lean().orFail();
@@ -561,7 +600,7 @@ describe("product", () => {
       });
 
       it("카테고리 라벨로 검색한다 ('답례품' -> favor)", async () => {
-        await createProductService(
+        await insertProduct(
           buildProductInput({
             title: "무관한 제목1",
             category: "favor",
@@ -577,13 +616,13 @@ describe("product", () => {
       });
 
       it("서브카테고리 라벨로 검색한다 ('돌잔' -> first-birthday)", async () => {
-        await createProductService(
+        await insertProduct(
           buildProductInput({
             title: "무관한 제목1",
             subCategory: "first-birthday",
           }),
         );
-        await createProductService(
+        await insertProduct(
           buildProductInput({ title: "무관한 제목2", subCategory: "wedding" }),
         );
 
@@ -695,7 +734,7 @@ describe("product", () => {
     it("휴지통으로 옮긴 상품은 목록과 건수에서 제외한다", async () => {
       const active = await createAndFetch("정상상품");
       const deletedProduct = await createAndFetch("삭제될상품");
-      await deleteProductService(deletedProduct._id.toString());
+      await softDeleteProduct(deletedProduct._id.toString());
 
       const result = await listAdminProducts({});
 
@@ -704,13 +743,13 @@ describe("product", () => {
     });
 
     it("status 필터로 특정 상태의 상품만 좁힌다", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "판매중", status: "active" }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "비활성", status: "inactive" }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "품절", status: "soldOut" }),
       );
 
@@ -720,14 +759,14 @@ describe("product", () => {
     });
 
     it("status와 검색어를 함께 적용한다", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "봄맞이 카드",
           subCategory: "first-birthday",
           status: "inactive",
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "봄맞이 청첩장",
           subCategory: "first-birthday",
@@ -858,7 +897,7 @@ describe("product", () => {
 
   describe("listAdminDeletedProducts", () => {
     const createDeleted = async (title: string, deletedAt: Date) => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title, subCategory: "first-birthday" }),
       );
       const product = await ProductModel.findOne({ title }).lean().orFail();
@@ -886,7 +925,7 @@ describe("product", () => {
     });
 
     it("휴지통으로 옮긴 상품만 목록과 건수에 담는다", async () => {
-      await createProductService(buildProductInput({ title: "판매 중 상품" }));
+      await insertProduct(buildProductInput({ title: "판매 중 상품" }));
       const deletedProduct = await createDeleted(
         "삭제한 상품",
         new Date("2026-03-01T00:00:00.000Z"),
@@ -923,13 +962,13 @@ describe("product", () => {
       const deletedAt = new Date("2026-01-01T00:00:00.000Z");
       await createDeleted("봄맞이 카드", deletedAt);
       await createDeleted("겨울 카드", deletedAt);
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "삭제 안 한 봄맞이",
           subCategory: "first-birthday",
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "삭제한 답례품",
           category: "favor",
@@ -939,7 +978,7 @@ describe("product", () => {
       const favor = await ProductModel.findOne({ title: "삭제한 답례품" })
         .lean()
         .orFail();
-      await deleteProductService(favor._id.toString());
+      await softDeleteProduct(favor._id.toString());
 
       const byTitle = await listAdminDeletedProducts({ q: "봄맞이" });
       const byCategory = await listAdminDeletedProducts({ q: "답례품" });
@@ -973,7 +1012,7 @@ describe("product", () => {
 
   describe("findAdminProduct", () => {
     const createAndFetch = async (title: string) => {
-      await createProductService(buildProductInput({ title }));
+      await insertProduct(buildProductInput({ title }));
       return ProductModel.findOne({ title }).lean().orFail();
     };
 
@@ -1006,7 +1045,7 @@ describe("product", () => {
 
     it("휴지통으로 옮긴 상품이나 없는 id면 null을 반환한다", async () => {
       const deletedProduct = await createAndFetch("삭제될 상품");
-      await deleteProductService(deletedProduct._id.toString());
+      await softDeleteProduct(deletedProduct._id.toString());
       await signIn("ADMIN");
 
       await expect(
@@ -1018,7 +1057,7 @@ describe("product", () => {
     });
   });
 
-  describe("getPublicProductsPageService", () => {
+  describe("listPublicProducts", () => {
     const setCreatedAt = async (
       productId: mongoose.Types.ObjectId,
       createdAt: Date,
@@ -1034,25 +1073,25 @@ describe("product", () => {
       title: string,
       overrides?: Parameters<typeof buildProductInput>[0],
     ) => {
-      await createProductService(buildProductInput({ title, ...overrides }));
+      await insertProduct(buildProductInput({ title, ...overrides }));
       return ProductModel.findOne({ title }).lean().orFail();
     };
 
     it("active이면서 삭제되지 않은 상품만 반환하고 관리자 목록 상태 계약은 유지한다", async () => {
-      await createProductService(buildProductInput({ title: "공개상품" }));
-      await createProductService(
+      await insertProduct(buildProductInput({ title: "공개상품" }));
+      await insertProduct(
         buildProductInput({ title: "비활성상품", status: "inactive" }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "품절상품", status: "soldOut" }),
       );
-      await createProductService(buildProductInput({ title: "삭제상품" }));
+      await insertProduct(buildProductInput({ title: "삭제상품" }));
       const deleted = await ProductModel.findOne({ title: "삭제상품" })
         .lean()
         .orFail();
-      await deleteProductService(deleted._id.toString());
+      await softDeleteProduct(deleted._id.toString());
 
-      const publicPage = await getPublicProductsPageService({});
+      const publicPage = await listPublicProducts({});
       await signIn("ADMIN");
       const adminProducts = (await listAdminProducts({})).items;
 
@@ -1068,8 +1107,8 @@ describe("product", () => {
     });
 
     it("category를 지정하면 해당 카테고리 공개 상품만 반환한다", async () => {
-      await createProductService(buildProductInput({ title: "초대장" }));
-      await createProductService(
+      await insertProduct(buildProductInput({ title: "초대장" }));
+      await insertProduct(
         buildProductInput({
           title: "캔들",
           category: "favor",
@@ -1077,8 +1116,8 @@ describe("product", () => {
         }),
       );
 
-      const result = await getPublicProductsPageService({ category: "favor" });
-      const noMatch = await getPublicProductsPageService({
+      const result = await listPublicProducts({ category: "favor" });
+      const noMatch = await listPublicProducts({
         category: "nonexistent",
       });
 
@@ -1087,17 +1126,17 @@ describe("product", () => {
     });
 
     it("subCategory를 지정하면 같은 카테고리 안에서도 해당 subCategory 상품만 반환한다", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "청첩장", subCategory: "wedding" }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "돌잔치 초대장",
           subCategory: "first-birthday",
         }),
       );
 
-      const result = await getPublicProductsPageService({
+      const result = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
         subCategory: "wedding",
       });
@@ -1113,14 +1152,14 @@ describe("product", () => {
         created.push(product._id.toString());
       }
 
-      const firstPage = await getPublicProductsPageService({
+      const firstPage = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
         limit: 2,
       });
       expect(firstPage.items).toHaveLength(2);
       assert.exists(firstPage.nextCursor);
 
-      const secondPage = await getPublicProductsPageService({
+      const secondPage = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
         limit: 2,
         cursor: firstPage.nextCursor,
@@ -1128,7 +1167,7 @@ describe("product", () => {
       expect(secondPage.items).toHaveLength(2);
       assert.exists(secondPage.nextCursor);
 
-      const thirdPage = await getPublicProductsPageService({
+      const thirdPage = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
         limit: 2,
         cursor: secondPage.nextCursor,
@@ -1157,12 +1196,12 @@ describe("product", () => {
         created.push(product._id.toString());
       }
 
-      const firstPage = await getPublicProductsPageService({
+      const firstPage = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
         limit: 2,
       });
       assert.exists(firstPage.nextCursor);
-      const secondPage = await getPublicProductsPageService({
+      const secondPage = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
         limit: 2,
         cursor: firstPage.nextCursor,
@@ -1194,12 +1233,12 @@ describe("product", () => {
       await setCreatedAt(featuredB._id, new Date("2026-01-02T00:00:00.000Z"));
       await setCreatedAt(notFeatured._id, new Date("2026-01-03T00:00:00.000Z"));
 
-      const firstPage = await getPublicProductsPageService({
+      const firstPage = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
         limit: 2,
       });
       assert.exists(firstPage.nextCursor);
-      const secondPage = await getPublicProductsPageService({
+      const secondPage = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
         limit: 2,
         cursor: firstPage.nextCursor,
@@ -1211,21 +1250,21 @@ describe("product", () => {
     });
 
     it("isFeatured/priority 우선순위 정렬을 유지한다", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "일반-낮은우선순위",
           isFeatured: false,
           priority: 0,
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "추천-낮은우선순위",
           isFeatured: true,
           priority: 0,
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "추천-높은우선순위",
           isFeatured: true,
@@ -1233,7 +1272,7 @@ describe("product", () => {
         }),
       );
 
-      const page = await getPublicProductsPageService({
+      const page = await listPublicProducts({
         category: MOBILE_INVITATION_CATEGORY,
       });
 
@@ -1246,33 +1285,33 @@ describe("product", () => {
 
     it("잘못된 형식의 cursor는 VALIDATION 에러를 던진다", async () => {
       await expect(
-        getPublicProductsPageService({ cursor: "invalid-cursor" }),
+        listPublicProducts({ cursor: "invalid-cursor" }),
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
   });
 
-  describe("getAvailableSubCategoriesService", () => {
+  describe("listAvailableSubCategories", () => {
     it("공개 상품의 유효 pair만 중복 없이 코드 정의 순서로 반환한다", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "순서상마지막",
           category: "ceremony",
           subCategory: "program-book",
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "돌잔치", subCategory: "first-birthday" }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "비누",
           category: "favor",
           subCategory: "soap",
         }),
       );
-      await createProductService(buildProductInput({ title: "청첩장1" }));
-      await createProductService(buildProductInput({ title: "청첩장2" }));
-      await createProductService(
+      await insertProduct(buildProductInput({ title: "청첩장1" }));
+      await insertProduct(buildProductInput({ title: "청첩장2" }));
+      await insertProduct(
         buildProductInput({
           title: "비활성캔들",
           category: "favor",
@@ -1280,7 +1319,7 @@ describe("product", () => {
           status: "inactive",
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "품절디퓨저",
           category: "favor",
@@ -1288,7 +1327,7 @@ describe("product", () => {
           status: "soldOut",
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "삭제마그넷",
           category: "favor",
@@ -1300,7 +1339,7 @@ describe("product", () => {
       })
         .lean()
         .orFail();
-      await deleteProductService(deleted._id.toString());
+      await softDeleteProduct(deleted._id.toString());
       await ProductModel.collection.insertMany([
         {
           category: "favor",
@@ -1316,7 +1355,7 @@ describe("product", () => {
         },
       ] as never[]);
 
-      const result = await getAvailableSubCategoriesService();
+      const result = await listAvailableSubCategories();
 
       expect(result).toEqual([
         { category: MOBILE_INVITATION_CATEGORY, subCategory: "wedding" },
@@ -1327,8 +1366,8 @@ describe("product", () => {
     });
 
     it("category를 지정하면 해당 카테고리의 pair만 반환한다", async () => {
-      await createProductService(buildProductInput({ title: "청첩장" }));
-      await createProductService(
+      await insertProduct(buildProductInput({ title: "청첩장" }));
+      await insertProduct(
         buildProductInput({
           title: "비누",
           category: "favor",
@@ -1336,18 +1375,18 @@ describe("product", () => {
         }),
       );
 
-      const result = await getAvailableSubCategoriesService("favor");
+      const result = await listAvailableSubCategories("favor");
 
       expect(result).toEqual([{ category: "favor", subCategory: "soap" }]);
     });
   });
 
-  describe("getPopularProductsService", () => {
+  describe("listPopularProducts", () => {
     // 좋아요 N개를 만들기 위해 서로 다른 userId N명으로 각각 1회씩 toggle한다
-    // (updateProductLikeService는 유저 1명당 1회 토글이라 이렇게 해야 정확한 개수가 만들어진다).
+    // (좋아요는 사용자마다 한 번만 셀 수 있다).
     const likeNTimes = async (productId: string, n: number) => {
       for (let i = 0; i < n; i++) {
-        await updateProductLikeService(
+        await addProductLike(
           productId,
           new mongoose.Types.ObjectId().toString(),
         );
@@ -1355,15 +1394,15 @@ describe("product", () => {
     };
 
     it("좋아요 수 내림차순으로 정렬하고, 동점은 isFeatured가 앞선다 (0개/soft-deleted/likes필드없음 제외)", async () => {
-      await createProductService(buildProductInput({ title: "A-3좋아요" }));
-      await createProductService(
+      await insertProduct(buildProductInput({ title: "A-3좋아요" }));
+      await insertProduct(
         buildProductInput({ title: "B-2좋아요-일반", isFeatured: false }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "C-2좋아요-featured", isFeatured: true }),
       );
-      await createProductService(buildProductInput({ title: "D-1좋아요" }));
-      await createProductService(buildProductInput({ title: "E-0좋아요" }));
+      await insertProduct(buildProductInput({ title: "D-1좋아요" }));
+      await insertProduct(buildProductInput({ title: "E-0좋아요" }));
 
       const a = await ProductModel.findOne({ title: "A-3좋아요" })
         .lean()
@@ -1386,12 +1425,12 @@ describe("product", () => {
       // E는 좋아요 0개(제외 대상) — 아무것도 하지 않는다.
 
       // soft-deleted: 좋아요가 많아도(5개) 제외돼야 한다.
-      await createProductService(buildProductInput({ title: "F-삭제됨" }));
+      await insertProduct(buildProductInput({ title: "F-삭제됨" }));
       const f = await ProductModel.findOne({ title: "F-삭제됨" })
         .lean()
         .orFail();
       await likeNTimes(f._id.toString(), 5);
-      await deleteProductService(f._id.toString());
+      await softDeleteProduct(f._id.toString());
 
       // likes 필드 자체가 없는 레거시 문서 — mongoose 경로를 우회해 직접 삽입한다.
       await ProductModel.collection.insertOne({
@@ -1415,7 +1454,7 @@ describe("product", () => {
         updatedAt: new Date(),
       });
 
-      const result = await getPopularProductsService();
+      const result = await listPopularProducts();
 
       expect(result.map((p) => p.title)).toEqual([
         "A-3좋아요",
@@ -1426,9 +1465,9 @@ describe("product", () => {
     });
 
     it("limit을 넘겨주면 그 개수만큼만 리턴한다", async () => {
-      await createProductService(buildProductInput({ title: "1" }));
-      await createProductService(buildProductInput({ title: "2" }));
-      await createProductService(buildProductInput({ title: "3" }));
+      await insertProduct(buildProductInput({ title: "1" }));
+      await insertProduct(buildProductInput({ title: "2" }));
+      await insertProduct(buildProductInput({ title: "3" }));
       const p1 = await ProductModel.findOne({ title: "1" }).lean().orFail();
       const p2 = await ProductModel.findOne({ title: "2" }).lean().orFail();
       const p3 = await ProductModel.findOne({ title: "3" }).lean().orFail();
@@ -1436,17 +1475,17 @@ describe("product", () => {
       await likeNTimes(p2._id.toString(), 2);
       await likeNTimes(p3._id.toString(), 1);
 
-      const result = await getPopularProductsService(2);
+      const result = await listPopularProducts(2);
 
       expect(result).toHaveLength(2);
       expect(result.map((p) => p.title)).toEqual(["1", "2"]);
     });
 
     it("좋아요가 있어도 inactive와 soldOut 상품은 제외한다", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "비활성인기", status: "inactive" }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "품절인기", status: "soldOut" }),
       );
       const inactive = await ProductModel.findOne({
@@ -1460,242 +1499,314 @@ describe("product", () => {
       await likeNTimes(inactive._id.toString(), 2);
       await likeNTimes(soldOut._id.toString(), 1);
 
-      expect(await getPopularProductsService()).toEqual([]);
+      expect(await listPopularProducts()).toEqual([]);
     });
 
     it("좋아요 1개 이상인 상품이 없으면 빈 배열을 리턴한다 (throw 아님)", async () => {
-      await createProductService(buildProductInput({ title: "좋아요없음" }));
+      await insertProduct(buildProductInput({ title: "좋아요없음" }));
 
-      const result = await getPopularProductsService();
+      const result = await listPopularProducts();
 
       expect(result).toEqual([]);
     });
 
     it("limit이 0 이하여도 에러 없이 클램프되어 최소 1개는 조회를 시도한다", async () => {
-      await createProductService(buildProductInput({ title: "클램프테스트" }));
+      await insertProduct(buildProductInput({ title: "클램프테스트" }));
       const p = await ProductModel.findOne({ title: "클램프테스트" })
         .lean()
         .orFail();
       await likeNTimes(p._id.toString(), 1);
 
-      await expect(getPopularProductsService(0)).resolves.toHaveLength(1);
-      await expect(getPopularProductsService(-5)).resolves.toHaveLength(1);
+      await expect(listPopularProducts(0)).resolves.toHaveLength(1);
+      await expect(listPopularProducts(-5)).resolves.toHaveLength(1);
     });
 
     it("userId를 넘기면 isLiked를 반영하고, 넘기지 않으면 항상 false다", async () => {
-      await createProductService(buildProductInput({ title: "좋아요반영" }));
+      await insertProduct(buildProductInput({ title: "좋아요반영" }));
       const p = await ProductModel.findOne({ title: "좋아요반영" })
         .lean()
         .orFail();
       const userId = new mongoose.Types.ObjectId().toString();
-      await updateProductLikeService(p._id.toString(), userId);
+      await addProductLike(p._id.toString(), userId);
 
-      const withUser = await getPopularProductsService(8, userId);
-      const withoutUser = await getPopularProductsService(8);
+      const withUser = await listPopularProducts(8, userId);
+      const withoutUser = await listPopularProducts(8);
 
       expect(withUser).toMatchObject([{ isLiked: true }]);
       expect(withoutUser).toMatchObject([{ isLiked: false }]);
     });
 
     it("좋아요는 개수만 내보내고 사용자 목록은 내보내지 않는다", async () => {
-      await createProductService(buildProductInput({ title: "unset확인" }));
+      await insertProduct(buildProductInput({ title: "unset확인" }));
       const p = await ProductModel.findOne({ title: "unset확인" })
         .lean()
         .orFail();
       await likeNTimes(p._id.toString(), 1);
 
-      const result = await getPopularProductsService();
+      const result = await listPopularProducts();
 
       expect(result[0]).toHaveProperty("likesCount", 1);
       expect(result[0]).not.toHaveProperty("likes");
     });
   });
 
-  describe("updateProductService", () => {
-    it("정상 업데이트하면 갱신된 상품을 리턴한다", async () => {
+  describe("updateProduct", () => {
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
+    it("정상 업데이트하면 갱신된 상품을 돌려준다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await updateProductService(saved._id.toString(), {
-        title: "수정된 제목",
-      });
+      const result = await updateProduct(
+        saved._id.toString(),
+        buildProductInput({ title: "수정된 제목" }),
+      );
 
-      expect(result?.title).toBe("수정된 제목");
+      expect(result.title).toBe("수정된 제목");
     });
 
-    it("존재하지 않는 id면 null을 리턴한다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      const result = await updateProductService(missingId, { title: "x" });
-
-      expect(result).toBeNull();
-    });
-
-    it("존재하지 않는 id + category 없이 subCategory만 보내도 null을 리턴한다 (#49)", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      const result = await updateProductService(missingId, {
-        subCategory: "first-birthday",
+    it.each([
+      { condition: "존재하지 않는 id", productId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
+      await expect(
+        updateProduct(productId, buildProductInput()),
+      ).rejects.toMatchObject({
+        category: "NOT_FOUND",
       });
-
-      expect(result).toBeNull();
-    });
-
-    it("id 형식이 잘못되면 null을 리턴한다", async () => {
-      const result = await updateProductService("not-a-valid-id", {
-        title: "x",
-      });
-
-      expect(result).toBeNull();
     });
 
     it("isPremium과 featureIds를 같이 보내면 featureIds를 ObjectId로 변환해 저장한다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
-      const saved = await ProductModel.findOne({ title: input.title })
-        .lean()
-        .orFail();
-      const featureId = new mongoose.Types.ObjectId().toString();
-
-      const result = await updateProductService(saved._id.toString(), {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-
-      expect(result?.featureIds).toEqual([featureId]);
-    });
-
-    it("category 없이 맞는 subCategory로 바꾸면 통과한다 (runValidators)", async () => {
-      const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await updateProductService(saved._id.toString(), {
-        subCategory: "first-birthday",
-      });
+      const result = await updateProduct(
+        saved._id.toString(),
+        buildProductInput({
+          isPremium: true,
+          featureIds: ["64b0000000000000000000f1"],
+        }),
+      );
 
-      expect(result?.subCategory).toBe("first-birthday");
+      expect(result.featureIds).toEqual(["64b0000000000000000000f1"]);
     });
 
-    it("category 없이 맞지 않는 subCategory로 바꾸면 AppError(INTERNAL)를 던진다 (runValidators)", async () => {
+    it("카테고리에 맞는 subCategory로 바꾼다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
+      const saved = await ProductModel.findOne({ title: input.title })
+        .lean()
+        .orFail();
+
+      const result = await updateProduct(
+        saved._id.toString(),
+        buildProductInput({ subCategory: "first-birthday" }),
+      );
+
+      expect(result.subCategory).toBe("first-birthday");
+    });
+
+    it("카테고리에 맞지 않는 subCategory면 INTERNAL로 거절한다 (runValidators)", async () => {
+      const input = buildProductInput();
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
       await expect(
-        updateProductService(saved._id.toString(), {
-          subCategory: "store",
-        }),
+        updateProduct(
+          saved._id.toString(),
+          buildProductInput({ subCategory: "store" }),
+        ),
       ).rejects.toMatchObject({ category: "INTERNAL" });
     });
 
-    it("invitation 상품의 previewUrl을 category와 함께 보내면 갱신된다 (discriminator 모델 경유)", async () => {
+    it("모바일 초대장 상품의 previewUrl을 갱신한다 (discriminator 모델 경유)", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await updateProductService(saved._id.toString(), {
-        category: MOBILE_INVITATION_CATEGORY,
-        previewUrl: "https://example.com/updated-preview.jpg",
-      });
-
-      expect(result?.previewUrl).toBe(
-        "https://example.com/updated-preview.jpg",
+      const result = await updateProduct(
+        saved._id.toString(),
+        buildProductInput({
+          previewUrl: "https://example.com/updated-preview.jpg",
+        }),
       );
+
+      expect(result.previewUrl).toBe("https://example.com/updated-preview.jpg");
     });
+
+    it.each([
+      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    ] as const)(
+      "$condition $category로 거절하고 상품을 바꾸지 않는다",
+      async ({ role, category }) => {
+        await insertProduct(buildProductInput());
+        const saved = await ProductModel.findOne().lean().orFail();
+        if (role) await signIn(role);
+        else vi.mocked(getCookie).mockResolvedValue(undefined);
+
+        await expect(
+          updateProduct(
+            saved._id.toString(),
+            buildProductInput({ title: "변경" }),
+          ),
+        ).rejects.toMatchObject({
+          category,
+        });
+        const stored = await ProductModel.findById(saved._id).lean().orFail();
+        expect(stored.title).toBe(saved.title);
+      },
+    );
   });
 
-  describe("deleteProductService", () => {
-    it("정상 삭제하면 true를 리턴한다", async () => {
+  describe("updateProductStatus", () => {
+    it("관리자면 상품 상태를 바꾸고 갱신된 상품을 돌려준다", async () => {
+      await insertProduct(buildProductInput());
+      const saved = await ProductModel.findOne().lean().orFail();
+      await signIn("ADMIN");
+
+      const result = await updateProductStatus(
+        saved._id.toString(),
+        "inactive",
+      );
+
+      expect(result.status).toBe("inactive");
+    });
+
+    it.each([
+      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    ] as const)(
+      "$condition $category로 거절하고 상품을 바꾸지 않는다",
+      async ({ role, category }) => {
+        await insertProduct(buildProductInput());
+        const saved = await ProductModel.findOne().lean().orFail();
+        if (role) await signIn(role);
+        else vi.mocked(getCookie).mockResolvedValue(undefined);
+
+        await expect(
+          updateProductStatus(saved._id.toString(), "inactive"),
+        ).rejects.toMatchObject({
+          category,
+        });
+        const stored = await ProductModel.findById(saved._id).lean().orFail();
+        expect(stored.status).toBe("active");
+      },
+    );
+  });
+
+  describe("deleteProduct", () => {
+    it("상품을 소프트 삭제한다", async () => {
       const input = buildProductInput();
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
+      await signIn("ADMIN");
 
-      const result = await deleteProductService(saved._id.toString());
-
-      expect(result).toBe(true);
+      await deleteProduct(saved._id.toString());
 
       const deleted = await ProductModel.findById(saved._id).lean();
       expect(deleted?.status).toBe("deleted");
       expect(deleted?.deletedAt).toBeInstanceOf(Date);
     });
 
-    it("존재하지 않는 id면 false를 리턴한다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
+    it.each([
+      { condition: "존재하지 않는 id", productId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
+      await signIn("ADMIN");
 
-      const result = await deleteProductService(missingId);
-
-      expect(result).toBe(false);
+      await expect(deleteProduct(productId)).rejects.toMatchObject({
+        category: "NOT_FOUND",
+      });
     });
 
-    it("id 형식이 잘못되면 false를 리턴한다", async () => {
-      const result = await deleteProductService("not-a-valid-id");
+    it.each([
+      { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
+      { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
+    ] as const)(
+      "$condition $category로 거절하고 상품을 남긴다",
+      async ({ role, category }) => {
+        await insertProduct(buildProductInput());
+        const saved = await ProductModel.findOne().lean().orFail();
+        if (role) await signIn(role);
+        else vi.mocked(getCookie).mockResolvedValue(undefined);
 
-      expect(result).toBe(false);
-    });
+        await expect(deleteProduct(saved._id.toString())).rejects.toMatchObject(
+          {
+            category,
+          },
+        );
+        const stored = await ProductModel.findById(saved._id).lean().orFail();
+        expect(stored.deletedAt).toBeNull();
+      },
+    );
   });
 
-  describe("restoreProductService", () => {
-    it("삭제된 상품을 복구하면 true를 리턴하고 status를 active로, deletedAt을 null로 되돌린다", async () => {
+  describe("restoreProduct", () => {
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
+    it("삭제된 상품을 복구하면 status를 active로, deletedAt을 null로 되돌린다", async () => {
       const input = buildProductInput({
         title: "복구될상품",
         status: "soldOut",
       });
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
-      await deleteProductService(saved._id.toString());
+      await softDeleteProduct(saved._id.toString());
 
-      const result = await restoreProductService(saved._id.toString());
-
-      expect(result).toBe(true);
+      await restoreProduct(saved._id.toString());
 
       const restored = await ProductModel.findById(saved._id).lean();
       expect(restored?.status).toBe("active");
       expect(restored?.deletedAt).toBeNull();
     });
 
-    it("삭제되지 않은(deletedAt이 null인) 상품이면 false를 리턴한다", async () => {
+    it("삭제되지 않은(deletedAt이 null인) 상품이면 NOT_FOUND로 거절한다", async () => {
       const input = buildProductInput({ title: "정상상품" });
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await restoreProductService(saved._id.toString());
-
-      expect(result).toBe(false);
+      await expect(restoreProduct(saved._id.toString())).rejects.toMatchObject({
+        category: "NOT_FOUND",
+      });
     });
 
-    it("존재하지 않는 id면 false를 리턴한다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      const result = await restoreProductService(missingId);
-
-      expect(result).toBe(false);
-    });
-
-    it("id 형식이 잘못되면 false를 리턴한다", async () => {
-      const result = await restoreProductService("not-a-valid-id");
-
-      expect(result).toBe(false);
+    it.each([
+      { condition: "존재하지 않는 id", productId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
+      await expect(restoreProduct(productId)).rejects.toMatchObject({
+        category: "NOT_FOUND",
+      });
     });
   });
 
-  describe("forceDeleteProductService", () => {
-    it("소프트 삭제된 상품을 영구 삭제하면 true를 리턴하고 문서를 지우고 Cloudinary 이미지를 정리한다", async () => {
+  describe("forceDeleteProduct", () => {
+    beforeEach(async () => {
+      await signIn("ADMIN");
+    });
+
+    it("소프트 삭제된 상품을 영구 삭제하면 문서를 지우고 Cloudinary 이미지를 정리한다", async () => {
       const input = buildProductInput({
         title: "영구삭제될상품",
         thumbnail:
@@ -1704,15 +1815,13 @@ describe("product", () => {
           "https://res.cloudinary.com/demo/image/upload/v1690000000/products/images/img1.jpg",
         ],
       });
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
-      await deleteProductService(saved._id.toString());
+      await softDeleteProduct(saved._id.toString());
 
-      const result = await forceDeleteProductService(saved._id.toString());
-
-      expect(result).toBe(true);
+      await forceDeleteProduct(saved._id.toString());
       expect(await ProductModel.findById(saved._id).lean()).toBeNull();
       expect(deleteProductAsset).toHaveBeenCalledWith(
         "products/thumbnails/thumb1",
@@ -1720,32 +1829,27 @@ describe("product", () => {
       expect(deleteProductAsset).toHaveBeenCalledWith("products/images/img1");
     });
 
-    it("삭제되지 않은(deletedAt이 null인) 상품이면 false를 리턴하고 문서/이미지를 건드리지 않는다", async () => {
+    it("삭제되지 않은(deletedAt이 null인) 상품이면 NOT_FOUND로 거절하고 문서/이미지를 건드리지 않는다", async () => {
       const input = buildProductInput({ title: "정상상품" });
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
 
-      const result = await forceDeleteProductService(saved._id.toString());
-
-      expect(result).toBe(false);
+      await expect(
+        forceDeleteProduct(saved._id.toString()),
+      ).rejects.toMatchObject({ category: "NOT_FOUND" });
       expect(await ProductModel.findById(saved._id).lean()).not.toBeNull();
       expect(deleteProductAsset).not.toHaveBeenCalled();
     });
 
-    it("존재하지 않는 id면 false를 리턴한다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      const result = await forceDeleteProductService(missingId);
-
-      expect(result).toBe(false);
-    });
-
-    it("id 형식이 잘못되면 false를 리턴한다", async () => {
-      const result = await forceDeleteProductService("not-a-valid-id");
-
-      expect(result).toBe(false);
+    it.each([
+      { condition: "존재하지 않는 id", productId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
+      await expect(forceDeleteProduct(productId)).rejects.toMatchObject({
+        category: "NOT_FOUND",
+      });
     });
 
     it("Cloudinary 정리가 실패하면 AppError로 전파하고 문서를 지우지 않는다", async () => {
@@ -1754,162 +1858,103 @@ describe("product", () => {
         thumbnail:
           "https://res.cloudinary.com/demo/image/upload/v1690000000/products/thumbnails/broken.jpg",
       });
-      await createProductService(input);
+      await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
         .orFail();
-      await deleteProductService(saved._id.toString());
+      await softDeleteProduct(saved._id.toString());
       deleteProductAsset.mockRejectedValue(
         new AppError("EXTERNAL_SERVICE", "이미지 정리에 실패했습니다."),
       );
 
       await expect(
-        forceDeleteProductService(saved._id.toString()),
+        forceDeleteProduct(saved._id.toString()),
       ).rejects.toMatchObject({ category: "EXTERNAL_SERVICE" });
       expect(await ProductModel.findById(saved._id).lean()).not.toBeNull();
     });
   });
 
-  describe("updateProductLikeService", () => {
-    it("좋아요가 없으면 추가하고 true를 리턴한다", async () => {
-      const input = buildProductInput();
-      await createProductService(input);
-      const saved = await ProductModel.findOne({ title: input.title })
-        .lean()
-        .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
-
-      const result = await updateProductLikeService(
-        saved._id.toString(),
-        userId,
-      );
-
-      expect(result).toBe(true);
-      const updated = await ProductModel.findById(saved._id).lean();
-      expect(updated?.likes.map((id) => id.toString())).toContain(userId);
-    });
-
-    it("이미 좋아요면 취소하고 true를 리턴한다", async () => {
-      const input = buildProductInput();
-      await createProductService(input);
-      const saved = await ProductModel.findOne({ title: input.title })
-        .lean()
-        .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
-
-      await updateProductLikeService(saved._id.toString(), userId);
-      const result = await updateProductLikeService(
-        saved._id.toString(),
-        userId,
-      );
-
-      expect(result).toBe(true);
-      const updated = await ProductModel.findById(saved._id).lean();
-      expect(updated?.likes.map((id) => id.toString())).not.toContain(userId);
-    });
-
-    it("존재하지 않는 id면 false를 리턴한다", async () => {
-      const missingId = new mongoose.Types.ObjectId().toString();
-
-      const result = await updateProductLikeService(
-        missingId,
-        new mongoose.Types.ObjectId().toString(),
-      );
-
-      expect(result).toBe(false);
-    });
-
-    it("id 형식이 잘못되면 false를 리턴한다", async () => {
-      const result = await updateProductLikeService(
-        "not-a-valid-id",
-        new mongoose.Types.ObjectId().toString(),
-      );
-
-      expect(result).toBe(false);
-    });
-  });
-
-  describe("searchProductsService", () => {
+  describe("searchProducts", () => {
     it("q가 undefined면 DB를 치지 않고 빈 배열을 리턴한다", async () => {
-      await createProductService(buildProductInput({ title: "봄맞이 청첩장" }));
+      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
 
-      const result = await searchProductsService(undefined);
+      const result = await searchProducts(undefined);
 
       expect(result).toEqual([]);
     });
 
     it("q가 공백뿐이면 빈 배열을 리턴한다", async () => {
-      await createProductService(buildProductInput({ title: "봄맞이 청첩장" }));
+      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
 
-      const result = await searchProductsService("   ");
+      const result = await searchProducts("   ");
 
       expect(result).toEqual([]);
     });
 
     it("title에 부분일치(대소문자 무시)하는 상품을 리턴한다", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "Spring Wedding Card",
           subCategory: "first-birthday",
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "가을 청첩장",
           subCategory: "first-birthday",
         }),
       );
 
-      const result = await searchProductsService("wedding");
+      const result = await searchProducts("wedding");
 
       expect(result).toMatchObject([{ title: "Spring Wedding Card" }]);
     });
 
     it("regex 메타문자가 포함된 검색어도 리터럴로 취급해 에러 없이 처리한다", async () => {
-      await createProductService(buildProductInput({ title: "a.b(c)" }));
-      await createProductService(buildProductInput({ title: "axbc" }));
+      await insertProduct(buildProductInput({ title: "a.b(c)" }));
+      await insertProduct(buildProductInput({ title: "axbc" }));
 
-      const result = await searchProductsService("a.b(c)");
+      const result = await searchProducts("a.b(c)");
 
       expect(result).toMatchObject([{ title: "a.b(c)" }]);
     });
 
     it("카테고리 라벨 부분일치로 역조회해 매칭한다 ('초대' -> '모바일초대장' -> mobile-invitation)", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "무관한 제목",
           category: MOBILE_INVITATION_CATEGORY,
         }),
       );
 
-      const result = await searchProductsService("초대");
+      const result = await searchProducts("초대");
 
       expect(result).toHaveLength(1);
     });
 
     it("서브카테고리 라벨 부분일치로 역조회해 매칭한다 ('돌잔' -> '돌잔치' -> first-birthday)", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({
           title: "무관한 제목1",
           subCategory: "first-birthday",
         }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "무관한 제목2", subCategory: "wedding" }),
       );
 
-      const result = await searchProductsService("돌잔");
+      const result = await searchProducts("돌잔");
 
       expect(result).toMatchObject([{ subCategory: "first-birthday" }]);
     });
 
     it("검색어 1글자는 title regex만 적용하고 라벨 역조회는 건너뛴다", async () => {
-      await createProductService(
+      await insertProduct(
         // title에 "장"이 없어야 한다 — 기존 "가을맞이 청첩장"은 title에도 "장"이 있어 교체 필수
         buildProductInput({ title: "가을맞이 카드", subCategory: "wedding" }),
       );
 
-      const result = await searchProductsService("장");
+      const result = await searchProducts("장");
 
       // "장"은 SUB_CATEGORY_LABELS.wedding === "청첩장"과 PRODUCT_CATEGORY_LABELS["mobile-invitation"] === "모바일초대장"에
       // 모두 포함되지만, 2글자 미만이라 라벨 역조회가 스킵된다.
@@ -1918,74 +1963,68 @@ describe("product", () => {
     });
 
     it("어떤 라벨과도 안 겹치는 검색어는 title 조건만으로 정상 조회된다 (에러 아님)", async () => {
-      await createProductService(
-        buildProductInput({ title: "웨딩드레스 특가" }),
-      );
+      await insertProduct(buildProductInput({ title: "웨딩드레스 특가" }));
 
-      const result = await searchProductsService("웨딩드레스");
+      const result = await searchProducts("웨딩드레스");
 
       expect(result).toHaveLength(1);
     });
 
     it("삭제된 상품(deletedAt 존재)은 결과에서 제외한다", async () => {
-      await createProductService(
-        buildProductInput({ title: "청첩장 매칭 대상" }),
-      );
+      await insertProduct(buildProductInput({ title: "청첩장 매칭 대상" }));
       const saved = await ProductModel.findOne({
         title: "청첩장 매칭 대상",
       })
         .lean()
         .orFail();
-      await deleteProductService(saved._id.toString());
+      await softDeleteProduct(saved._id.toString());
 
-      const result = await searchProductsService("청첩장");
+      const result = await searchProducts("청첩장");
 
       expect(result).toEqual([]);
     });
 
     it("inactive와 soldOut 상품은 결과에서 제외한다", async () => {
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "비활성 청첩장", status: "inactive" }),
       );
-      await createProductService(
+      await insertProduct(
         buildProductInput({ title: "품절 청첩장", status: "soldOut" }),
       );
 
-      expect(await searchProductsService("청첩장")).toEqual([]);
+      expect(await searchProducts("청첩장")).toEqual([]);
     });
 
     it("매칭되는 상품이 없으면 빈 배열을 리턴한다 (에러 아님)", async () => {
-      await createProductService(buildProductInput({ title: "봄맞이 청첩장" }));
+      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
 
-      const result = await searchProductsService("전혀다른검색어XYZ");
+      const result = await searchProducts("전혀다른검색어XYZ");
 
       expect(result).toEqual([]);
     });
 
     it("userId를 넘기면 좋아요 여부(isLiked)를 반영한다", async () => {
-      await createProductService(
-        buildProductInput({ title: "좋아요 테스트 청첩장" }),
-      );
+      await insertProduct(buildProductInput({ title: "좋아요 테스트 청첩장" }));
       const saved = await ProductModel.findOne({
         title: "좋아요 테스트 청첩장",
       })
         .lean()
         .orFail();
       const userId = new mongoose.Types.ObjectId().toString();
-      await updateProductLikeService(saved._id.toString(), userId);
+      await addProductLike(saved._id.toString(), userId);
 
-      const result = await searchProductsService("청첩장", userId);
+      const result = await searchProducts("청첩장", userId);
 
       expect(result).toMatchObject([{ isLiked: true }]);
     });
   });
 });
 
-const createProduct = async (
+const createBindableProduct = async (
   title: string,
   overrides?: Parameters<typeof buildProductInput>[0],
 ) => {
-  await createProductService(buildProductInput({ title, ...overrides }));
+  await insertProduct(buildProductInput({ title, ...overrides }));
   const product = await ProductModel.findOne({ title }).lean().orFail();
   return String(product._id);
 };
@@ -2000,6 +2039,7 @@ const signIn = async (role: "ADMIN" | "USER") => {
     type: "REFRESH",
   });
   vi.mocked(getCookie).mockResolvedValue({ name: "token", value: token });
+  return user._id.toString();
 };
 
 describe("featureProductBinding", () => {
@@ -2031,11 +2071,11 @@ describe("featureProductBinding", () => {
     });
 
     it("프리미엄 상품만 리턴한다", async () => {
-      await createProduct("프리미엄 청첩장", {
+      await createBindableProduct("프리미엄 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
-      await createProduct("일반 청첩장", { isPremium: false });
+      await createBindableProduct("일반 청첩장", { isPremium: false });
 
       const page = await listAdminFeatureProductBindings(featureId, {});
 
@@ -2043,11 +2083,11 @@ describe("featureProductBinding", () => {
     });
 
     it("휴지통에 있는 상품은 제외한다", async () => {
-      const productId = await createProduct("삭제될 청첩장", {
+      const productId = await createBindableProduct("삭제될 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
-      await deleteProductService(productId);
+      await softDeleteProduct(productId);
 
       const page = await listAdminFeatureProductBindings(featureId, {});
 
@@ -2055,14 +2095,14 @@ describe("featureProductBinding", () => {
     });
 
     it("이 기능을 쓰는 상품은 attached로 표시한다", async () => {
-      await createProduct("붙은 청첩장", {
+      await createBindableProduct("붙은 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
       const other = await FeatureModel.create(
         buildPremiumFeatureDocumentInput({ code: "OTHER" }),
       );
-      await createProduct("안 붙은 청첩장", {
+      await createBindableProduct("안 붙은 청첩장", {
         isPremium: true,
         featureIds: [String(other._id)],
       });
@@ -2077,11 +2117,11 @@ describe("featureProductBinding", () => {
     });
 
     it("attached=attached면 연결된 상품만, unattached면 연결 안 된 상품만 좁힌다", async () => {
-      await createProduct("붙은 청첩장", {
+      await createBindableProduct("붙은 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
-      await createProduct("안 붙은 청첩장", {
+      await createBindableProduct("안 붙은 청첩장", {
         isPremium: true,
       });
 
@@ -2101,11 +2141,11 @@ describe("featureProductBinding", () => {
     });
 
     it("검색어로 상품명을 부분일치 조회한다", async () => {
-      await createProduct("봄맞이 청첩장", {
+      await createBindableProduct("봄맞이 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
-      await createProduct("겨울 청첩장", {
+      await createBindableProduct("겨울 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
@@ -2118,7 +2158,7 @@ describe("featureProductBinding", () => {
     });
 
     it("검색어 대소문자를 무시한다", async () => {
-      await createProduct("Spring Invitation", {
+      await createBindableProduct("Spring Invitation", {
         isPremium: true,
         featureIds: [featureId],
       });
@@ -2132,11 +2172,11 @@ describe("featureProductBinding", () => {
 
     // 정규식 특수문자가 그대로 들어가면 쿼리가 깨지거나 의도치 않게 매칭된다.
     it("정규식 특수문자를 글자 그대로 찾는다", async () => {
-      await createProduct("청첩장 (봄)", {
+      await createBindableProduct("청첩장 (봄)", {
         isPremium: true,
         featureIds: [featureId],
       });
-      await createProduct("청첩장 봄", {
+      await createBindableProduct("청첩장 봄", {
         isPremium: true,
         featureIds: [featureId],
       });
@@ -2150,7 +2190,7 @@ describe("featureProductBinding", () => {
 
     it("offset 페이지가 total과 totalPages를 반환한다", async () => {
       for (let i = 0; i < 3; i += 1) {
-        await createProduct(`청첩장 ${i}`, {
+        await createBindableProduct(`청첩장 ${i}`, {
           isPremium: true,
           featureIds: [featureId],
         });
@@ -2180,7 +2220,7 @@ describe("featureProductBinding", () => {
     });
 
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
-      await createProduct("청첩장", {
+      await createBindableProduct("청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
@@ -2194,12 +2234,12 @@ describe("featureProductBinding", () => {
     it.each(["createdAt", "title", "price"] as const)(
       "%s를 양방향 정렬한다",
       async (sort) => {
-        const firstId = await createProduct("가 상품", {
+        const firstId = await createBindableProduct("가 상품", {
           isPremium: true,
           featureIds: [featureId],
           price: 1000,
         });
-        const secondId = await createProduct("나 상품", {
+        const secondId = await createBindableProduct("나 상품", {
           isPremium: true,
           featureIds: [featureId],
           price: 2000,
@@ -2230,7 +2270,7 @@ describe("featureProductBinding", () => {
     );
   });
 
-  describe("attachPremiumFeatureToProductService", () => {
+  describe("attachPremiumFeatureToProduct", () => {
     it.each([
       { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
       { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
@@ -2240,7 +2280,7 @@ describe("featureProductBinding", () => {
         const other = await FeatureModel.create(
           buildPremiumFeatureDocumentInput({ code: "OTHER" }),
         );
-        const productId = await createProduct("봄맞이 청첩장", {
+        const productId = await createBindableProduct("봄맞이 청첩장", {
           isPremium: true,
           featureIds: [String(other._id)],
         });
@@ -2248,7 +2288,7 @@ describe("featureProductBinding", () => {
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
         await expect(
-          attachPremiumFeatureToProductService(productId, featureId),
+          attachPremiumFeatureToProduct(productId, featureId),
         ).rejects.toMatchObject({ category });
 
         const saved = await ProductModel.findById(productId).lean();
@@ -2260,12 +2300,12 @@ describe("featureProductBinding", () => {
       const other = await FeatureModel.create(
         buildPremiumFeatureDocumentInput({ code: "OTHER" }),
       );
-      const productId = await createProduct("봄맞이 청첩장", {
+      const productId = await createBindableProduct("봄맞이 청첩장", {
         isPremium: true,
         featureIds: [String(other._id)],
       });
 
-      await attachPremiumFeatureToProductService(productId, featureId);
+      await attachPremiumFeatureToProduct(productId, featureId);
 
       const saved = await ProductModel.findById(productId).lean();
       expect(saved?.featureIds?.map(String)).toEqual([
@@ -2275,12 +2315,12 @@ describe("featureProductBinding", () => {
     });
 
     it("이미 붙어 있으면 중복으로 넣지 않는다", async () => {
-      const productId = await createProduct("봄맞이 청첩장", {
+      const productId = await createBindableProduct("봄맞이 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
 
-      await attachPremiumFeatureToProductService(productId, featureId);
+      await attachPremiumFeatureToProduct(productId, featureId);
 
       const saved = await ProductModel.findById(productId).lean();
       expect(saved?.featureIds).toHaveLength(1);
@@ -2288,41 +2328,41 @@ describe("featureProductBinding", () => {
 
     // isPremium이 false면 서비스가 featureIds를 비우므로, 붙여도 조용히 사라진다.
     it("프리미엄 상품이 아니면 VALIDATION을 던진다", async () => {
-      const productId = await createProduct("일반 청첩장", {
+      const productId = await createBindableProduct("일반 청첩장", {
         isPremium: false,
       });
 
       await expect(
-        attachPremiumFeatureToProductService(productId, featureId),
+        attachPremiumFeatureToProduct(productId, featureId),
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
 
     it("휴지통에 있는 상품이면 NOT_FOUND를 던진다", async () => {
-      const productId = await createProduct("삭제될 청첩장", {
+      const productId = await createBindableProduct("삭제될 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
-      await deleteProductService(productId);
+      await softDeleteProduct(productId);
 
       await expect(
-        attachPremiumFeatureToProductService(productId, featureId),
+        attachPremiumFeatureToProduct(productId, featureId),
       ).rejects.toMatchObject({ category: "NOT_FOUND" });
     });
 
     it("존재하지 않는 기능이면 NOT_FOUND를 던진다", async () => {
-      const productId = await createProduct("봄맞이 청첩장", {
+      const productId = await createBindableProduct("봄맞이 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
       const missingFeatureId = new mongoose.Types.ObjectId().toString();
 
       await expect(
-        attachPremiumFeatureToProductService(productId, missingFeatureId),
+        attachPremiumFeatureToProduct(productId, missingFeatureId),
       ).rejects.toMatchObject({ category: "NOT_FOUND" });
     });
   });
 
-  describe("detachPremiumFeatureFromProductService", () => {
+  describe("detachPremiumFeatureFromProduct", () => {
     it.each([
       { condition: "세션이 없으면", role: null, category: "UNAUTHENTICATED" },
       { condition: "관리자가 아니면", role: "USER", category: "FORBIDDEN" },
@@ -2332,7 +2372,7 @@ describe("featureProductBinding", () => {
         const other = await FeatureModel.create(
           buildPremiumFeatureDocumentInput({ code: "OTHER" }),
         );
-        const productId = await createProduct("봄맞이 청첩장", {
+        const productId = await createBindableProduct("봄맞이 청첩장", {
           isPremium: true,
           featureIds: [featureId, String(other._id)],
         });
@@ -2340,7 +2380,7 @@ describe("featureProductBinding", () => {
         else vi.mocked(getCookie).mockResolvedValue(undefined);
 
         await expect(
-          detachPremiumFeatureFromProductService(productId, featureId),
+          detachPremiumFeatureFromProduct(productId, featureId),
         ).rejects.toMatchObject({ category });
 
         const saved = await ProductModel.findById(productId).lean();
@@ -2355,12 +2395,12 @@ describe("featureProductBinding", () => {
       const other = await FeatureModel.create(
         buildPremiumFeatureDocumentInput({ code: "OTHER" }),
       );
-      const productId = await createProduct("봄맞이 청첩장", {
+      const productId = await createBindableProduct("봄맞이 청첩장", {
         isPremium: true,
         featureIds: [featureId, String(other._id)],
       });
 
-      await detachPremiumFeatureFromProductService(productId, featureId);
+      await detachPremiumFeatureFromProduct(productId, featureId);
 
       const saved = await ProductModel.findById(productId).lean();
       expect(saved?.featureIds?.map(String)).toEqual([String(other._id)]);
@@ -2369,13 +2409,13 @@ describe("featureProductBinding", () => {
     // 마지막 기능을 빼면 isPremium인데 featureIds가 비어 product.schema의 refine을
     // 통과하지 못해 그 상품은 이후 수정 저장이 전부 막힌다.
     it("마지막 기능이면 차단하고 그대로 둔다", async () => {
-      const productId = await createProduct("봄맞이 청첩장", {
+      const productId = await createBindableProduct("봄맞이 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
 
       await expect(
-        detachPremiumFeatureFromProductService(productId, featureId),
+        detachPremiumFeatureFromProduct(productId, featureId),
       ).rejects.toMatchObject({ category: "VALIDATION" });
 
       const saved = await ProductModel.findById(productId).lean();
@@ -2383,13 +2423,13 @@ describe("featureProductBinding", () => {
     });
 
     it("차단 메시지에 상품명을 담는다", async () => {
-      const productId = await createProduct("봄맞이 청첩장", {
+      const productId = await createBindableProduct("봄맞이 청첩장", {
         isPremium: true,
         featureIds: [featureId],
       });
 
       await expect(
-        detachPremiumFeatureFromProductService(productId, featureId),
+        detachPremiumFeatureFromProduct(productId, featureId),
       ).rejects.toMatchObject({
         message: expect.stringContaining("봄맞이 청첩장"),
       });
@@ -2399,7 +2439,7 @@ describe("featureProductBinding", () => {
       const missingProductId = new mongoose.Types.ObjectId().toString();
 
       await expect(
-        detachPremiumFeatureFromProductService(missingProductId, featureId),
+        detachPremiumFeatureFromProduct(missingProductId, featureId),
       ).rejects.toMatchObject({ category: "NOT_FOUND" });
     });
   });

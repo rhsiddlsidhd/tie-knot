@@ -24,8 +24,8 @@ const {
 }));
 
 vi.mock("@/server/data/product", () => ({
-  getPublicProductsPageService: getPublicProductsPageServiceMock,
-  getAvailableSubCategoriesService: getAvailableSubCategoriesServiceMock,
+  listPublicProducts: getPublicProductsPageServiceMock,
+  listAvailableSubCategories: getAvailableSubCategoriesServiceMock,
 }));
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,

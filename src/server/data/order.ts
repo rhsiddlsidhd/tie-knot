@@ -36,7 +36,7 @@ import {
   PENDING_ORDER_EXPIRE_HOURS,
 } from "@/domain/order";
 import { getPremiumFeatureService } from "./premium-feature";
-import { getProductOrderTermsService } from "./product";
+import { findProductOrderTerms } from "./product";
 import { requireAdmin, requireAuth } from "./auth";
 
 const assertObjectIdLike = (id: string, label: string): void => {
@@ -94,7 +94,7 @@ const createOrderService = async (
 
   // REQ-5: 클라이언트가 보낸 수량을 신뢰하지 않고 DB에서 minQuantity/maxQuantity를
   // 다시 읽어 범위를 검증한다(요청 본문에는 이 두 값이 애초에 실리지 않는다).
-  const terms = await getProductOrderTermsService(data.product.productId);
+  const terms = await findProductOrderTerms(data.product.productId);
   if (!terms) {
     throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }

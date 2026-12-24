@@ -14,6 +14,7 @@ import { dbConnect } from "@/server/db/connect";
 import { buildPremiumFeatureDocumentInput } from "@test/support/factories/premium-feature";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { EXPIRED_ORDER_BATCH_LIMIT } from "@/domain/order";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
@@ -37,7 +38,6 @@ import {
   findExpiredAwaitingMobileInvitationOrdersForAllUsers,
   findExpiredPendingOrdersForAllUsers,
 } from "@/server/data/order";
-import { createProductService } from "@/server/data/product";
 import { getCookie } from "@/server/data/cookie";
 import { encrypt } from "@/server/data/jwt/encrypt";
 import { UserModel } from "@/server/db/user";
@@ -78,7 +78,7 @@ describe("order", () => {
       minQuantity: 1,
       maxQuantity: 0,
     });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
     })
@@ -129,7 +129,7 @@ describe("order", () => {
       featureIds: features.map((feature) => feature._id.toString()),
       ...productOverrides,
     });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const product = await ProductModel.findOne({
       title: productInput.title,
     })
@@ -172,7 +172,7 @@ describe("order", () => {
           minQuantity: 3,
           maxQuantity: 10,
         });
-        await createProductService(productInput);
+        await insertProduct(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
         })
@@ -203,7 +203,7 @@ describe("order", () => {
           minQuantity: 1,
           maxQuantity: 5,
         });
-        await createProductService(productInput);
+        await insertProduct(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
         })
@@ -233,7 +233,7 @@ describe("order", () => {
           minQuantity: 1,
           maxQuantity: 0,
         });
-        await createProductService(productInput);
+        await insertProduct(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
         })
@@ -262,7 +262,7 @@ describe("order", () => {
           minQuantity: 2,
           maxQuantity: 10,
         });
-        await createProductService(productInput);
+        await insertProduct(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
         })
@@ -314,7 +314,7 @@ describe("order", () => {
           minQuantity: 1,
           maxQuantity: 0,
         });
-        await createProductService(productInput);
+        await insertProduct(productInput);
         const product = await ProductModel.findOne({
           title: productInput.title,
         })
@@ -1189,7 +1189,7 @@ describe("order", () => {
         minQuantity: 1,
         maxQuantity: 0,
       });
-      await createProductService(favorProductInput);
+      await insertProduct(favorProductInput);
       const favorProduct = await ProductModel.findOne({
         title: favorProductInput.title,
       })

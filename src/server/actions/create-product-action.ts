@@ -2,7 +2,7 @@
 
 import "server-only";
 import type { ApiResponse } from "@/domain/error";
-import { createProductWorkflow } from "@/server/data/product";
+import { createProduct } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
 import { productSchema } from "@/domain/schemas/product";
 import { ROUTES } from "@/domain/route";
@@ -56,7 +56,7 @@ const createProductAction = async (
 
   try {
     const previewUrl = formData.get("previewUrl");
-    await createProductWorkflow({
+    await createProduct({
       ...parsed.data,
       ...(typeof previewUrl === "string" && previewUrl !== ""
         ? { previewUrl }

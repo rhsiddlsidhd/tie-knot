@@ -4,12 +4,12 @@ import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { ProductModel } from "@/server/db/product";
 import { OrderModel } from "@/server/db/order";
 import { PaymentModel } from "@/server/db/payment";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
-import { createProductService } from "@/server/data/product";
 import { createOrderService } from "@/server/data/order";
 import type * as AuthModule from "@/server/data/auth";
 
@@ -77,7 +77,7 @@ describe("payment", () => {
 
   const setupProductAndOrder = async (quantity: number) => {
     const productInput = buildProductInput({ price: 9900 });
-    await createProductService(productInput);
+    await insertProduct(productInput);
     const savedProduct = await ProductModel.findOne({
       title: productInput.title,
     })

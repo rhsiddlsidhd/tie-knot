@@ -173,7 +173,7 @@ const productDocumentSchema = new Schema<ProductDocument>(
   },
 );
 
-// 공개 상품 목록 cursor 페이징(getPublicProductsPageService) 전용 — equality 필드
+// 공개 상품 목록 cursor 페이징(listPublicProducts) 전용 — equality 필드
 // (deletedAt/status/category)를 앞에, 정렬 필드(isFeatured/priority/createdAt/_id)를
 // 뒤에 두는 순서를 따른다(mongoose 공식 문서 compound index 가이드). subCategory는
 // 쿼리에 있을 때만 equality로 쓰여 아래 index만으로는 커버되지 않아, subCategory
@@ -239,7 +239,7 @@ productDocumentSchema.index({
   _id: -1,
 });
 
-// Home 인기 상품 섹션(getPopularProductsService) 전용 — deletedAt/status는 equality,
+// Home 인기 상품 섹션(listPopularProducts) 전용 — deletedAt/status는 equality,
 // likesCount는 $gt 필터와 정렬을 겸하고, 나머지는 정렬 전용 필드다(위 공개 목록
 // index들과 동일하게 equality → range/sort → 나머지 sort 순서를 따른다).
 productDocumentSchema.index({

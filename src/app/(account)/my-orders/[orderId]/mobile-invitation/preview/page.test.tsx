@@ -23,7 +23,7 @@ vi.mock("@/server/data/mobile-invitation", () => ({
     getOwnedMobileInvitationPreviewByOrderMock,
 }));
 vi.mock("@/server/data/product", () => ({
-  getProductService: getProductServiceMock,
+  findProduct: getProductServiceMock,
 }));
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,

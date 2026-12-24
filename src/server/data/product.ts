@@ -122,7 +122,7 @@ interface ProductOrderTerms {
 
 // 주문 생성 전용 — 클라이언트가 보낸 수량 범위·가격·카테고리·옵션을 신뢰하지 않고
 // order.service가 이 함수로 DB를 재조회한다.
-const getProductOrderTermsService = async (
+const findProductOrderTerms = async (
   productId: string,
 ): Promise<ProductOrderTerms | null> => {
   await dbConnect();
@@ -151,21 +151,16 @@ const getProductOrderTermsService = async (
   };
 };
 
-// 상품생성
-const createProductService = async (
-  data: Omit<ProductInput, "thumbnail" | "images"> & {
-    thumbnail: string;
-    images: string[];
-    authorId: string;
-    previewUrl?: string;
-  },
-): Promise<boolean> => {
+// 상품 생성
+const createProduct = async (data: ProductUploadInput): Promise<void> => {
+  const { userId } = await requireAdmin();
   await dbConnect();
 
   const WritableProductModel = getWritableProductModel(data.category);
 
-  const newProduct = await new WritableProductModel({
+  await new WritableProductModel({
     ...data,
+    authorId: userId,
     status: data.status || "active",
     featureIds:
       data.isPremium && data.featureIds
@@ -179,8 +174,6 @@ const createProductService = async (
         err instanceof Error ? err.message : "상품 등록에 실패했습니다.",
       );
     });
-
-  return !!newProduct;
 };
 
 // cache()로 감싸 상세 page와 generateMetadata가 같은 상품을 두 번 조회하지 않게 한다.
@@ -196,7 +189,7 @@ const findProductDocument = cache(async (productId: string) => {
 });
 
 // 단일 상품 조회
-const getProductService = async (
+const findProduct = async (
   productId: string,
   userId?: string,
 ): Promise<ProductJson | null> => {
@@ -204,16 +197,14 @@ const getProductService = async (
   return product ? transformProduct(product, userId) : null;
 };
 
-// 상품 상세페이지 방문 시 조회수 증가 — getProductService에는 안 넣는다.
+// 상품 상세페이지 방문 시 조회수 증가 — findProduct에는 안 넣는다.
 // payment.service.ts(결제 검증용 조회)와 (public)/page.tsx(고정 미리보기)도
-// getProductService를 호출하는데 그 두 호출까지 조회수로 잡히면 안 되기 때문.
-const incrementProductViewsService = async (
-  productId: string,
-): Promise<boolean> => {
+// findProduct를 호출하는데 그 두 호출까지 조회수로 잡히면 안 되기 때문.
+const incrementProductViews = async (productId: string): Promise<void> => {
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(productId)) {
-    return false;
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }
 
   const updated = await ProductModel.findOneAndUpdate(
@@ -227,7 +218,9 @@ const incrementProductViewsService = async (
     );
   });
 
-  return !!updated;
+  if (!updated) {
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
+  }
 };
 
 interface LeanAdminProductListItem {
@@ -390,7 +383,7 @@ const findAdminProduct = async (
   productId: string,
 ): Promise<ProductJson | null> => {
   await requireAdmin();
-  return getProductService(productId);
+  return findProduct(productId);
 };
 
 interface LeanBindableProduct {
@@ -503,7 +496,7 @@ const findBindableProduct = async (productId: string) => {
   return product;
 };
 
-const attachPremiumFeatureToProductService = async (
+const attachPremiumFeatureToProduct = async (
   productId: string,
   featureId: string,
 ): Promise<void> => {
@@ -535,7 +528,7 @@ const attachPremiumFeatureToProductService = async (
   );
 };
 
-const detachPremiumFeatureFromProductService = async (
+const detachPremiumFeatureFromProduct = async (
   productId: string,
   featureId: string,
 ): Promise<void> => {
@@ -612,7 +605,7 @@ interface PublicProductListQuery {
 // active 상품만 노출하고, isFeatured/priority 우선순위 정렬(공개 노출 우선순위 의미)을
 // 유지한 채 cursor 페이징한다. limit+1 조회로 다음 페이지 존재 여부를 판정하는 계약은
 // admin/review와 동일하다.
-const getPublicProductsPageService = async ({
+const listPublicProducts = async ({
   category,
   subCategory,
   theme,
@@ -671,7 +664,7 @@ const getPublicProductsPageService = async ({
 // 공개 상품이 하나 이상 있는 유효 pair만 코드 taxonomy 순서로 반환한다.
 // cache()로 감싸 같은 렌더 패스 안 반복 호출(layout의 헤더 nav + 홈의 카테고리
 // 둘러보기)이 같은 aggregate를 두 번 치지 않게 한다.
-const getAvailableSubCategoriesService = cache(
+const listAvailableSubCategories = cache(
   async (category?: ProductCategory): Promise<AvailableSubCategory[]> => {
     await dbConnect();
 
@@ -716,7 +709,7 @@ const getAvailableSubCategoriesService = cache(
 
 // 상품 검색 — title 부분일치(대소문자 무시) OR 카테고리/서브카테고리 라벨 부분일치(역조회 후 $in).
 // q가 없거나 공백뿐이면 DB를 치지 않고 즉시 빈 배열을 리턴한다 — 빈 $or는 MongoDB가 reject한다.
-const searchProductsService = async (
+const searchProducts = async (
   q?: string,
   userId?: string,
 ): Promise<ProductJson[]> => {
@@ -753,9 +746,9 @@ const searchProductsService = async (
 
 // Home 인기 상품 섹션 — likesCount 내림차순 Top N 조회. likesCount는 좋아요 토글이
 // likes 배열과 원자적으로 동기화하는 비정규화 카운터라(src/server/db/product.ts,
-// updateProductLikeService) find().sort()로 바로 정렬할 수 있다 — 배열 길이(likes.length)
+// toggleProductLike) find().sort()로 바로 정렬할 수 있다 — 배열 길이(likes.length)
 // 자체를 정렬 기준으로 쓰던 이전 버전만 aggregation이 필요했다.
-const getPopularProductsService = async (
+const listPopularProducts = async (
   limit: number = POPULAR_PRODUCTS_LIMIT,
   userId?: string,
 ): Promise<ProductJson[]> => {
@@ -788,8 +781,7 @@ const getPopularProductsService = async (
   return products.map((p) => transformProduct(p, userId));
 };
 
-// 상품 업데이트
-const updateProductService = async (
+const updateProductDocument = async (
   productId: string,
   data: Partial<Omit<ProductInput, "thumbnail" | "images">> & {
     thumbnail?: string;
@@ -798,11 +790,11 @@ const updateProductService = async (
     isPremium?: boolean;
     featureIds?: string[];
   },
-): Promise<ProductJson | null> => {
+): Promise<ProductJson> => {
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(productId)) {
-    return null;
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }
 
   const updateData = {
@@ -828,15 +820,19 @@ const updateProductService = async (
     );
   });
 
-  return updatedProduct ? transformProduct(updatedProduct) : null;
+  if (!updatedProduct) {
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
+  }
+  return transformProduct(updatedProduct);
 };
 
 // 상품 삭제
-const deleteProductService = async (productId: string): Promise<boolean> => {
+const deleteProduct = async (productId: string): Promise<void> => {
+  await requireAdmin();
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(productId)) {
-    return false;
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }
 
   const deletedProduct = await ProductModel.findOneAndUpdate(
@@ -850,17 +846,20 @@ const deleteProductService = async (productId: string): Promise<boolean> => {
     );
   });
 
-  return !!deletedProduct;
+  if (!deletedProduct) {
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
+  }
 };
 
 // 상품 복구(휴지통 → 복원) — 항상 status를 "active"로 되돌린다. 삭제 전 상태
 // (inactive/soldOut)는 보존하지 않는다 — 삭제와 복구를 대칭적인 명시 상태 전이로
 // 고정해 "복구했더니 무슨 상태인지" 추측할 필요가 없게 한다(관계 정의 참고).
-const restoreProductService = async (productId: string): Promise<boolean> => {
+const restoreProduct = async (productId: string): Promise<void> => {
+  await requireAdmin();
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(productId)) {
-    return false;
+    throw new AppError("NOT_FOUND", "삭제된 상품을 찾을 수 없습니다.");
   }
 
   const restoredProduct = await ProductModel.findOneAndUpdate(
@@ -874,7 +873,9 @@ const restoreProductService = async (productId: string): Promise<boolean> => {
     );
   });
 
-  return !!restoredProduct;
+  if (!restoredProduct) {
+    throw new AppError("NOT_FOUND", "삭제된 상품을 찾을 수 없습니다.");
+  }
 };
 
 // 상품 영구 삭제(휴지통 전용) — 소프트 삭제(deletedAt 존재)된 상품만 대상이다.
@@ -882,13 +883,12 @@ const restoreProductService = async (productId: string): Promise<boolean> => {
 // 아니라 이 시점에 Cloudinary 이미지 정리를 건다(#135, #136 관계 정의 참고).
 // Cloudinary 정리가 실패하면 DB 문서를 지우지 않는다 — 고아 에셋보다 고아 문서(다시
 // 삭제를 시도할 수 있음)가 낫다.
-const forceDeleteProductService = async (
-  productId: string,
-): Promise<boolean> => {
+const forceDeleteProduct = async (productId: string): Promise<void> => {
+  await requireAdmin();
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(productId)) {
-    return false;
+    throw new AppError("NOT_FOUND", "삭제된 상품을 찾을 수 없습니다.");
   }
 
   const product = await ProductModel.findOne({
@@ -898,7 +898,9 @@ const forceDeleteProductService = async (
     .select("thumbnail images")
     .lean();
 
-  if (!product) return false;
+  if (!product) {
+    throw new AppError("NOT_FOUND", "삭제된 상품을 찾을 수 없습니다.");
+  }
 
   const publicIds = [
     ...new Set(
@@ -920,18 +922,21 @@ const forceDeleteProductService = async (
     );
   });
 
-  return deletedCount === 1;
+  if (deletedCount !== 1) {
+    throw new AppError("NOT_FOUND", "삭제된 상품을 찾을 수 없습니다.");
+  }
 };
 
 // 상품 좋아요 토글
-const updateProductLikeService = async (
-  productId: string,
-  userId: string,
-): Promise<boolean> => {
+const toggleProductLike = async (productId: string): Promise<void> => {
+  const { userId } = await requireAuth();
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(productId)) {
-    return false;
+    throw new AppError(
+      "NOT_FOUND",
+      "상품을 찾을 수 없거나 좋아요 업데이트에 실패했습니다.",
+    );
   }
 
   const userObjectId = new mongoose.Types.ObjectId(userId);
@@ -941,14 +946,19 @@ const updateProductLikeService = async (
     deletedAt: null,
   }).select("likes");
 
-  if (!product) return false;
+  if (!product) {
+    throw new AppError(
+      "NOT_FOUND",
+      "상품을 찾을 수 없거나 좋아요 업데이트에 실패했습니다.",
+    );
+  }
 
   const hasLiked = product.likes.some((id) => id.equals(userObjectId));
 
   // 배열 변경과 카운터 증감을 한 update에서 원자적으로 묶는다. 필터에 멤버십
   // 조건(likes: userObjectId 있음/없음)을 넣어 findOne 이후 동시 요청으로 멤버십이
   // 바뀌었으면 이 update가 아무 문서도 매칭하지 않게 한다 — updated는 null이 되고
-  // 아래에서 기존 "잘못된 id·존재하지 않는 상품" 케이스와 동일하게 false를 반환한다.
+  // 아래에서 기존 "잘못된 id·존재하지 않는 상품" 케이스와 동일하게 NOT_FOUND로 거절한다.
   const updated = await ProductModel.findOneAndUpdate(
     hasLiked
       ? { _id: productId, deletedAt: null, likes: userObjectId }
@@ -964,17 +974,15 @@ const updateProductLikeService = async (
     );
   });
 
-  return !!updated;
+  if (!updated) {
+    throw new AppError(
+      "NOT_FOUND",
+      "상품을 찾을 수 없거나 좋아요 업데이트에 실패했습니다.",
+    );
+  }
 };
 
-const createProductWorkflow = async (
-  data: ProductUploadInput,
-): Promise<void> => {
-  const { userId } = await requireAdmin();
-  await createProductService({ ...data, authorId: userId });
-};
-
-const updateProductWorkflow = async (
+const updateProduct = async (
   productId: string,
   data: ProductUploadInput,
 ): Promise<ProductJson> => {
@@ -985,93 +993,40 @@ const updateProductWorkflow = async (
     previewUrl = currentPreviewUrl,
     ...fields
   } = data;
-  const updated = await updateProductService(productId, {
+  return updateProductDocument(productId, {
     ...fields,
     ...(featureIds !== undefined ? { featureIds } : {}),
     ...(previewUrl !== undefined ? { previewUrl } : {}),
   });
-  if (!updated) {
-    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
-  }
-  return updated;
 };
 
-const deleteProductAsAdminService = async (
-  productId: string,
-): Promise<void> => {
-  await requireAdmin();
-  if (!(await deleteProductService(productId))) {
-    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
-  }
-};
-
-const restoreProductAsAdminService = async (
-  productId: string,
-): Promise<void> => {
-  await requireAdmin();
-  if (!(await restoreProductService(productId))) {
-    throw new AppError("NOT_FOUND", "삭제된 상품을 찾을 수 없습니다.");
-  }
-};
-
-const forceDeleteProductAsAdminService = async (
-  productId: string,
-): Promise<void> => {
-  await requireAdmin();
-  if (!(await forceDeleteProductService(productId))) {
-    throw new AppError("NOT_FOUND", "삭제된 상품을 찾을 수 없습니다.");
-  }
-};
-
-const updateProductStatusAsAdminService = async (
+const updateProductStatus = async (
   productId: string,
   status: EditableProductStatus,
 ): Promise<ProductJson> => {
   await requireAdmin();
-  const updated = await updateProductService(productId, { status });
-  if (!updated) {
-    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
-  }
-  return updated;
-};
-
-const toggleProductLikeForCurrentUserService = async (
-  productId: string,
-): Promise<void> => {
-  const { userId } = await requireAuth();
-  if (!(await updateProductLikeService(productId, userId))) {
-    throw new AppError(
-      "NOT_FOUND",
-      "상품을 찾을 수 없거나 좋아요 업데이트에 실패했습니다.",
-    );
-  }
+  return updateProductDocument(productId, { status });
 };
 
 export {
-  getProductOrderTermsService,
-  createProductService,
-  getProductService,
-  incrementProductViewsService,
+  createProduct,
+  updateProduct,
+  updateProductStatus,
+  deleteProduct,
+  restoreProduct,
+  forceDeleteProduct,
+  toggleProductLike,
+  incrementProductViews,
+  findProduct,
+  findProductOrderTerms,
+  findAdminProduct,
+  listPublicProducts,
+  listPopularProducts,
+  searchProducts,
+  listAvailableSubCategories,
   listAdminProducts,
   listAdminDeletedProducts,
-  findAdminProduct,
-  getPublicProductsPageService,
-  getAvailableSubCategoriesService,
-  searchProductsService,
   listAdminFeatureProductBindings,
-  attachPremiumFeatureToProductService,
-  detachPremiumFeatureFromProductService,
-  getPopularProductsService,
-  updateProductService,
-  deleteProductService,
-  restoreProductService,
-  forceDeleteProductService,
-  updateProductLikeService,
-  createProductWorkflow,
-  updateProductWorkflow,
-  deleteProductAsAdminService,
-  restoreProductAsAdminService,
-  forceDeleteProductAsAdminService,
-  updateProductStatusAsAdminService,
-  toggleProductLikeForCurrentUserService,
+  attachPremiumFeatureToProduct,
+  detachPremiumFeatureFromProduct,
 };

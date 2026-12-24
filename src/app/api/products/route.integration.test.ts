@@ -1,7 +1,7 @@
 // @vitest-environment node
 //
 // GET /api/products는 상품 목록 "더보기" 전용 route.ts다 — 첫 페이지는
-// Server Component(page.tsx)가 getPublicProductsPageService를 직접 호출하고,
+// Server Component(page.tsx)가 listPublicProducts를 직접 호출하고,
 // 이 route.ts는 cursor 기반 다음 페이지 요청과 category/subCategory 필터를 검증한다
 // (feat/product-list-cursor-pagination, issue #81).
 import { describe, it, expect, beforeEach, afterAll } from "vitest";
@@ -9,8 +9,8 @@ import { NextRequest } from "next/server";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import { buildProductInput } from "@test/support/factories/build-product-input";
+import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { createProductService } from "@/server/data/product";
 import { GET } from "./route";
 import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 
@@ -28,8 +28,8 @@ describe("GET /api/products", () => {
   });
 
   it("category 파라미터 없이 호출하면 전체 상품을 페이지 envelope으로 반환한다", async () => {
-    await createProductService(buildProductInput({ title: "상품1" }));
-    await createProductService(buildProductInput({ title: "상품2" }));
+    await insertProduct(buildProductInput({ title: "상품1" }));
+    await insertProduct(buildProductInput({ title: "상품2" }));
 
     const res = await GET(buildRequest(""));
     const body = await res.json();
@@ -41,7 +41,7 @@ describe("GET /api/products", () => {
   });
 
   it("category=mobile-invitation으로 필터링하면 해당 카테고리 상품만 반환한다", async () => {
-    await createProductService(
+    await insertProduct(
       buildProductInput({
         title: "상품1",
         category: MOBILE_INVITATION_CATEGORY,
@@ -59,10 +59,10 @@ describe("GET /api/products", () => {
   });
 
   it("subCategory로 필터링하면 해당 subCategory 상품만 반환한다", async () => {
-    await createProductService(
+    await insertProduct(
       buildProductInput({ title: "청첩장", subCategory: "wedding" }),
     );
-    await createProductService(
+    await insertProduct(
       buildProductInput({
         title: "돌잔치 초대장",
         subCategory: "first-birthday",
@@ -82,7 +82,7 @@ describe("GET /api/products", () => {
   });
 
   it("PRODUCT_CATEGORIES에 없는 category 값이면 400 VALIDATION 에러를 반환한다 (orderListQuerySchema와 동일한 enum 검증 방침)", async () => {
-    await createProductService(buildProductInput({ title: "상품1" }));
+    await insertProduct(buildProductInput({ title: "상품1" }));
 
     const res = await GET(buildRequest("?category=nonexistent"));
     const body = await res.json();
@@ -93,11 +93,11 @@ describe("GET /api/products", () => {
   });
 
   it("active이면서 삭제되지 않은 공개 상품만 반환한다", async () => {
-    await createProductService(buildProductInput({ title: "공개상품" }));
-    await createProductService(
+    await insertProduct(buildProductInput({ title: "공개상품" }));
+    await insertProduct(
       buildProductInput({ title: "비활성상품", status: "inactive" }),
     );
-    await createProductService(
+    await insertProduct(
       buildProductInput({ title: "품절상품", status: "soldOut" }),
     );
 
