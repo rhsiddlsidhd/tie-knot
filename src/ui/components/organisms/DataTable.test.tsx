@@ -18,7 +18,13 @@ interface Row {
 }
 
 const columns = [
-  { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
+  {
+    key: "name",
+    label: "이름",
+    sort: "name",
+    width: 100,
+    cell: { type: "text" },
+  },
 ] as const;
 
 const buildTableState = (
@@ -153,8 +159,20 @@ describe("DataTable", () => {
   it("정렬 키가 null인 열은 정렬 버튼 없이 표시하고 활성 열에 방향을 표시한다", () => {
     renderTable({
       columns: [
-        { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
-        { key: "id", label: "메모", sort: null, cell: { type: "text" } },
+        {
+          key: "name",
+          label: "이름",
+          sort: "name",
+          width: 100,
+          cell: { type: "text" },
+        },
+        {
+          key: "id",
+          label: "메모",
+          sort: null,
+          width: 100,
+          cell: { type: "text" },
+        },
       ],
       tableState: buildTableState({
         sortState: { key: "name", direction: "desc" },
@@ -174,8 +192,20 @@ describe("DataTable", () => {
   it("같은 label의 열이 있어도 각 열을 렌더링한다", () => {
     renderTable({
       columns: [
-        { key: "name", label: "관리", sort: null, cell: { type: "text" } },
-        { key: "id", label: "관리", sort: null, cell: { type: "text" } },
+        {
+          key: "name",
+          label: "관리",
+          sort: null,
+          width: 100,
+          cell: { type: "text" },
+        },
+        {
+          key: "id",
+          label: "관리",
+          sort: null,
+          width: 100,
+          cell: { type: "text" },
+        },
       ],
     });
 
@@ -255,6 +285,7 @@ describe("DataTable", () => {
             key: "attached",
             label: "연결",
             sort: null,
+            width: 100,
             cell: { type: "toggle", label: "연결 여부", action },
           },
         ]}

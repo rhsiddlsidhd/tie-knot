@@ -45,6 +45,7 @@ const FeatureProductsPage = async ({
       key: "attached",
       label: "연결",
       sort: null,
+      width: 64,
       cell: {
         type: "toggle",
         label: "연결",

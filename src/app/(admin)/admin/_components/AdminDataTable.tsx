@@ -9,7 +9,7 @@ import {
 } from "@/client/hooks/useOffsetTableList";
 import { SEARCH_TERM_MAX_LENGTH } from "@/domain/search";
 import { getSortKeys, toParamSpec } from "@/lib/offset-list-query";
-import { DataTableSpinner } from "@/ui/components/atoms/DataTableSpinner";
+import { DataTableSpinner } from "@/ui/components/molecules/DataTableSpinner";
 import {
   DataTable,
   type DataTableProps,
@@ -78,8 +78,6 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
     sortKeys: getSortKeys(columns),
     params: toParamSpec(filters),
   });
-  const headings = columns.map((column) => column.label);
-  if (props.actions?.length) headings.push("관리");
 
   return (
     <div className="space-y-4">
@@ -92,7 +90,16 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
         onFilterChange={setParam}
       />
       <ListErrorBoundary listKey={listKey}>
-        <Suspense fallback={<DataTableSpinner headings={headings} />}>
+        <Suspense
+          fallback={
+            <DataTableSpinner
+              columns={columns}
+              hasActions={Boolean(props.actions?.length)}
+              sortState={query.sortState}
+              onSort={toggleSort}
+            />
+          }
+        >
           <AdminDataTableContent<T, S>
             listKey={listKey}
             replacePage={replacePage}

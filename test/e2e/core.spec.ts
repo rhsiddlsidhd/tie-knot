@@ -227,6 +227,48 @@ test("조건이 있는 상품 목록 주소를 새로고침하면 오류 없이 
   expect(pageErrors).toEqual([]);
 });
 
+test("필터를 바꿔 목록을 기다리는 동안에도 열 제목의 위치와 모양이 그대로다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+  await page.goto("/admin/products");
+  await expect(
+    page.getByRole("link", { name: "E2E 기존 이미지 상품" }),
+  ).toBeVisible();
+  const readHeadings = () =>
+    page.getByRole("columnheader").evaluateAll((headings) =>
+      headings.map((heading) => {
+        const { x, width } = heading.getBoundingClientRect();
+        const label = document.createRange();
+        label.selectNodeContents(heading);
+        return {
+          text: heading.textContent,
+          x: Math.round(x),
+          width: Math.round(width),
+          labelX: Math.round(label.getBoundingClientRect().x),
+          icons: heading.querySelectorAll("svg").length,
+        };
+      }),
+    );
+  const loadedHeadings = await readHeadings();
+
+  let releaseList!: () => void;
+  const listReleased = new Promise<void>((resolve) => (releaseList = resolve));
+  await page.route("**/api/admin/products?*", async (route) => {
+    await listReleased;
+    await route.continue();
+  });
+  await page.getByRole("combobox", { name: "상태" }).first().click();
+  await page.getByRole("option", { name: "품절" }).click();
+
+  await expect(page.getByLabel("목록 불러오는 중")).toBeVisible();
+  expect(await readHeadings()).toEqual(loadedHeadings);
+
+  releaseList();
+  await expect(page.getByLabel("목록", { exact: true })).toBeVisible();
+  expect(await readHeadings()).toEqual(loadedHeadings);
+});
+
 test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 404를 보여준다", async ({
   page,
 }) => {

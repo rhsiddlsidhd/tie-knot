@@ -45,8 +45,14 @@ interface Row {
 }
 
 const columns = [
-  { key: "name", label: "이름", sort: "name", cell: { type: "text" } },
-  { key: "id", label: "번호", sort: null, cell: { type: "text" } },
+  {
+    key: "name",
+    label: "이름",
+    sort: "name",
+    width: 100,
+    cell: { type: "text" },
+  },
+  { key: "id", label: "번호", sort: null, width: 100, cell: { type: "text" } },
 ] as const;
 
 const DEFAULT_KEY = "/api/admin/rows?page=1";

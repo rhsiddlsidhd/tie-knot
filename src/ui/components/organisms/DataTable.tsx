@@ -10,23 +10,17 @@ import {
   DataTableCell,
   type DataTableCellDefinition,
 } from "@/ui/components/molecules/DataTableCell";
-import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination";
-import { TableColumnHeader } from "@/ui/components/molecules/TableColumnHeader";
-
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/ui/components/ui/table";
+  DataTableFrame,
+  type DataTableHeading,
+} from "@/ui/components/molecules/DataTableFrame";
+import { OffsetPagination } from "@/ui/components/molecules/OffsetPagination";
+
+import { TableBody, TableCell, TableRow } from "@/ui/components/ui/table";
 import { Empty, EmptyDescription } from "../ui/empty";
 
-interface DataTableColumn<S extends string, T> {
+interface DataTableColumn<S extends string, T> extends DataTableHeading<S> {
   key: keyof T;
-  label: string;
-  sort: S | null;
   cell: DataTableCellDefinition<T>;
 }
 
@@ -68,21 +62,12 @@ const DataTable = <T extends { id: string }, S extends string>({
 
   return (
     <div className="space-y-4">
-      <Table>
-        <TableHeader className="bg-muted border-b">
-          <TableRow>
-            {columns.map((column) => (
-              <TableColumnHeader
-                key={String(column.key)}
-                label={column.label}
-                sortKey={column.sort}
-                sortState={query.sortState}
-                onSort={tableState.toggleSort}
-              />
-            ))}
-            {hasActions && <TableHead>관리</TableHead>}
-          </TableRow>
-        </TableHeader>
+      <DataTableFrame
+        columns={columns}
+        hasActions={hasActions}
+        sortState={query.sortState}
+        onSort={tableState.toggleSort}
+      >
         <TableBody
           aria-label="목록"
           aria-busy={isPending ? "true" : undefined}
@@ -122,7 +107,7 @@ const DataTable = <T extends { id: string }, S extends string>({
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+      </DataTableFrame>
 
       <OffsetPagination
         page={query.page}

@@ -12,18 +12,21 @@ const FEATURE_PRODUCT_BINDING_TABLE_COLUMNS = [
     key: "title",
     label: "상품명",
     sort: "title",
+    width: 280,
     cell: { type: "text" },
   },
   {
     key: "price",
     label: "가격",
     sort: "price",
+    width: 120,
     cell: { type: "currency" },
   },
   {
     key: "status",
     label: "상태",
     sort: null,
+    width: 104,
     cell: {
       type: "status",
       labels: PRODUCT_STATUS_LABELS,
