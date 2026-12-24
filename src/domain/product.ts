@@ -51,7 +51,6 @@ interface Discount {
 
 interface ProductJson {
   id: string;
-  authorId: string;
   title: string;
   description: string;
   thumbnail: string;
@@ -62,7 +61,7 @@ interface ProductJson {
   featureIds: string[];
   isFeatured: boolean;
   priority: number;
-  likes: string[];
+  likesCount: number;
   views: number;
   salesCount: number;
   discount: Discount;

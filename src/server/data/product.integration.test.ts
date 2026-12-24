@@ -176,7 +176,10 @@ describe("product", () => {
       const result = await getProductService(saved._id.toString(), userId);
 
       expect(result?.isLiked).toBe(true);
-      expect(result?.likes).toContain(userId);
+      expect(result?.likesCount).toBe(1);
+      // 좋아요한 사용자와 등록한 관리자는 응답에 내보내지 않는다.
+      expect(result).not.toHaveProperty("likes");
+      expect(result).not.toHaveProperty("authorId");
     });
 
     it("삭제되지 않은 상품은 deletedAt을 null로 리턴한다 (optional이 아닌 nullable)", async () => {
@@ -222,7 +225,7 @@ describe("product", () => {
       expect(result?.maxQuantity).toBe(0);
     });
 
-    it("likesCount 내부 카운터 필드가 응답에 섞여 나가지 않는다", async () => {
+    it("좋아요는 개수만 내보내고 사용자 목록은 내보내지 않는다", async () => {
       const input = buildProductInput();
       await createProductService(input);
       const saved = await ProductModel.findOne({ title: input.title })
@@ -233,7 +236,8 @@ describe("product", () => {
 
       const result = await getProductService(saved._id.toString());
 
-      expect(result).not.toHaveProperty("likesCount");
+      expect(result).toHaveProperty("likesCount", 1);
+      expect(result).not.toHaveProperty("likes");
     });
   });
 
@@ -1493,7 +1497,7 @@ describe("product", () => {
       expect(withoutUser).toMatchObject([{ isLiked: false }]);
     });
 
-    it("응답 객체에 likesCount 내부 카운터 필드가 섞여 나가지 않는다 (select exclude 확인)", async () => {
+    it("좋아요는 개수만 내보내고 사용자 목록은 내보내지 않는다", async () => {
       await createProductService(buildProductInput({ title: "unset확인" }));
       const p = await ProductModel.findOne({ title: "unset확인" })
         .lean()
@@ -1502,7 +1506,8 @@ describe("product", () => {
 
       const result = await getPopularProductsService();
 
-      expect(result[0]).not.toHaveProperty("likesCount");
+      expect(result[0]).toHaveProperty("likesCount", 1);
+      expect(result[0]).not.toHaveProperty("likes");
     });
   });
 

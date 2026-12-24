@@ -9,7 +9,7 @@ const product = {
   isPremium: false,
   isFeatured: false,
   thumbnail: "/image.jpg",
-  likes: ["one", "two"],
+  likesCount: 2,
   price: 10000,
 };
 

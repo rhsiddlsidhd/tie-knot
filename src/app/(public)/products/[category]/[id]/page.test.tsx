@@ -69,7 +69,6 @@ import ProductDetailPage from "./page";
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
     id: "product-1",
-    authorId: "author-1",
     title: "봄맞이 청첩장",
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     thumbnail: "https://example.com/thumb.jpg",
@@ -81,7 +80,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     priority: 0,
     discount: { discountType: "rate", value: 0 },
     status: "active",
-    likes: [],
+    likesCount: 0,
     featureIds: ["feature-1"],
     isLiked: false,
     discountedPrice: 10000,
@@ -131,11 +130,27 @@ describe("상품 상세 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(getProductServiceMock).toHaveBeenCalledWith("product-1");
+    expect(getProductServiceMock).toHaveBeenCalledWith("product-1", undefined);
     expect(getPremiumFeatureServiceMock).toHaveBeenCalledWith([
       "feature-1",
       "feature-2",
     ]);
+  });
+
+  it("로그인 세션이 있으면 좋아요 여부를 알 수 있게 사용자 id로 상품을 조회한다", async () => {
+    getProductServiceMock.mockResolvedValue(buildProduct());
+    getAuthMock.mockResolvedValue({
+      role: "USER",
+      email: "a@x.com",
+      userId: "user-1",
+    });
+
+    await ProductDetailPage({
+      params: buildParams(),
+      searchParams: buildSearchParams(),
+    });
+
+    expect(getProductServiceMock).toHaveBeenCalledWith("product-1", "user-1");
   });
 
   it("로그인 세션이 있으면 viewerUserId를 포함해 리뷰를 조회한다", async () => {

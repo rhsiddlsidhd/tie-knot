@@ -88,18 +88,17 @@ const transformProduct = (
     likes,
     createdAt,
     updatedAt,
-    // likesCount는 좋아요 토글이 likes 배열과 함께 원자적으로 갱신하는 내부 비정규화
-    // 카운터다(src/server/db/product.ts) — ProductJson엔 없는 필드라 spread에
-    // 섞여 나가지 않도록 여기서 제외한다.
+    // 등록한 관리자의 식별자는 화면에서 쓰지 않으므로 응답에서 제외한다.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    likesCount: _likesCount,
+    authorId: _authorId,
     ...rest
   } = product;
 
   return {
     ...rest,
     id: _id.toString(),
-    likes: likes?.map((id) => id.toString()) || [],
+    // 좋아요한 사용자 목록은 내보내지 않고 개수와 요청자의 좋아요 여부만 내보낸다.
+    likesCount: likes?.length ?? 0,
     featureIds: featureIds?.map((id) => id.toString()) || [],
     isLiked: userId
       ? (likes || []).some((id) => id.toString() === userId)
@@ -184,24 +183,26 @@ const createProductService = async (
   return !!newProduct;
 };
 
+// cache()로 감싸 상세 page와 generateMetadata가 같은 상품을 두 번 조회하지 않게 한다.
+// 사용자마다 달라지는 값은 넣지 않아 userId 전달 여부와 관계없이 조회를 공유한다.
+const findProductDocument = cache(async (productId: string) => {
+  await dbConnect();
+
+  if (!mongoose.isObjectIdOrHexString(productId)) {
+    return null;
+  }
+
+  return ProductModel.findOne({ _id: productId, deletedAt: null }).lean();
+});
+
 // 단일 상품 조회
-// cache()로 감싸 상세 page와 generateMetadata가 같은 id로 두 번 조회하지 않게 한다.
-const getProductService = cache(
-  async (productId: string, userId?: string): Promise<ProductJson | null> => {
-    await dbConnect();
-
-    if (!mongoose.isObjectIdOrHexString(productId)) {
-      return null;
-    }
-
-    const product = await ProductModel.findOne({
-      _id: productId,
-      deletedAt: null,
-    }).lean();
-
-    return product ? transformProduct(product, userId) : null;
-  },
-);
+const getProductService = async (
+  productId: string,
+  userId?: string,
+): Promise<ProductJson | null> => {
+  const product = await findProductDocument(productId);
+  return product ? transformProduct(product, userId) : null;
+};
 
 // 상품 상세페이지 방문 시 조회수 증가 — getProductService에는 안 넣는다.
 // payment.service.ts(결제 검증용 조회)와 (public)/page.tsx(고정 미리보기)도
@@ -768,9 +769,6 @@ const getPopularProductsService = async (
     status: "active",
     likesCount: { $gt: 0 },
   })
-    // likesCount는 필터·정렬 전용 내부 카운터라 응답에는 노출하지 않는다
-    // (기존 aggregate 버전의 $addFields+$unset과 동일한 효과).
-    .select("-likesCount")
     .sort({
       likesCount: -1,
       isFeatured: -1,

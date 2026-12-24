@@ -28,7 +28,7 @@ const resolveReviewQuery = (
   return parsed.success ? parsed.data : {};
 };
 
-// page와 같은 getProductService(id) 호출이라 cache()로 한 렌더 패스에 한 번만 조회된다.
+// 상품 DB 조회는 page와 cache()로 공유해 한 렌더 패스에 한 번만 실행된다.
 // openGraph/twitter는 상위 값을 통째로 대체(얕은 병합)하므로 공통 필드까지 다시 적는다.
 const generateMetadata = async ({
   params,
@@ -71,7 +71,8 @@ export default async function ProductDetailPage({
 }) {
   const { id } = await params;
 
-  const product = await getProductService(id);
+  const session = await getAuth();
+  const product = await getProductService(id, session?.userId);
 
   if (!product) notFound();
   const options = await getPremiumFeatureService(product.featureIds);
@@ -79,7 +80,6 @@ export default async function ProductDetailPage({
   const { sort = "LATEST", reviewCursor } = resolveReviewQuery(
     await searchParams,
   );
-  const session = await getAuth();
   const reviews = await getProductReviewsPageService({
     productId: product.id,
     sort,
