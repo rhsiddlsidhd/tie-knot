@@ -108,7 +108,6 @@ const renderTable = (
       <SWRConfig value={value}>
         <AdminDataTable<Row, "name">
           endpoint="/api/admin/rows"
-          rowKey="id"
           columns={columns}
           search={{ label: "이름 검색" }}
           {...props}
@@ -181,7 +180,6 @@ describe("AdminDataTable", () => {
       >
         <AdminDataTable<Row, "name">
           endpoint="/api/admin/rows"
-          rowKey="id"
           columns={columns}
           search={{ label: "이름 검색" }}
         />
@@ -428,7 +426,6 @@ describe("AdminDataTable", () => {
           >
             <AdminDataTable<PremiumFeature, "label">
               endpoint="/api/admin/premium-features"
-              rowKey="id"
               columns={[
                 {
                   key: "label",

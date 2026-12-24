@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Component,
-  Suspense,
-  useTransition,
-  type ReactNode,
-} from "react";
+import { Component, Suspense, useTransition, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { SWRConfig, useSWRConfig } from "swr";
 
@@ -78,7 +73,7 @@ interface AdminDataTableActionsConfig<T> {
   commands: readonly AdminDataTableCommand<T>[];
 }
 
-type AdminDataTableProps<T, S extends string> = Omit<
+type AdminDataTableProps<T extends { id: string }, S extends string> = Omit<
   DataTableProps<T, S>,
   "list" | "filterGroup" | "actions"
 > & {
@@ -182,7 +177,7 @@ class ListErrorBoundary extends Component<
 }
 
 // 모달 명령이 있는 표만 관리자 모달 스토어를 읽는다.
-const ModalCommandDataTable = <T, S extends string>({
+const ModalCommandDataTable = <T extends { id: string }, S extends string>({
   list,
   actions,
   ...props
@@ -197,7 +192,7 @@ const ModalCommandDataTable = <T, S extends string>({
     openModal(
       modal,
       MODAL_PROPS_BUILDERS[modal](
-        item as AdminRowModalRow<typeof modal>,
+        item as T & AdminRowModalRow<typeof modal>,
         onRefreshed,
       ),
     );
@@ -211,7 +206,7 @@ const ModalCommandDataTable = <T, S extends string>({
   );
 };
 
-const AdminDataTableContent = <T, S extends string>({
+const AdminDataTableContent = <T extends { id: string }, S extends string>({
   endpoint,
   columns,
   filters,
@@ -253,7 +248,7 @@ const AdminDataTableContent = <T, S extends string>({
 
 // 어드민 목록 표에 URL 상태와 SWR 조회를 연결한다.
 // 첫 로딩은 Suspense, 조회 오류는 Error Boundary가 맡는다.
-const AdminDataTable = <T, S extends string>({
+const AdminDataTable = <T extends { id: string }, S extends string>({
   initialPage,
   ...props
 }: AdminDataTableProps<T, S>) => {

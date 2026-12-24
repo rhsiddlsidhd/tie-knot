@@ -44,7 +44,6 @@ const Page = async () => {
       <AdminDataTable<AdminUserListItem, AdminUserSortKey>
         endpoint={ADMIN_USERS_ENDPOINT}
         initialPage={userList}
-        rowKey="id"
         columns={USER_TABLE_COLUMNS}
         emptyMessage="가입한 회원이 없습니다"
         filters={filters}

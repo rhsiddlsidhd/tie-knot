@@ -27,7 +27,6 @@ const DeletedProductsPage = async () => {
       <AdminDataTable<AdminProductListItem, AdminDeletedProductSortKey>
         endpoint={ADMIN_DELETED_PRODUCTS_ENDPOINT}
         initialPage={deletedProductList}
-        rowKey="id"
         columns={DELETED_PRODUCT_TABLE_COLUMNS}
         emptyMessage="삭제된 상품이 없습니다"
         actions={{

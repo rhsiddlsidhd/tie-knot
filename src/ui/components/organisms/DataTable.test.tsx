@@ -75,7 +75,6 @@ const renderTable = ({
         setSearch: list.setSearch,
         toggleSort: list.toggleSort,
       }}
-      rowKey="id"
       columns={columns}
       search={{ label: "이름 검색", placeholder: "이름" }}
       {...props}
@@ -236,6 +235,7 @@ describe("DataTable", () => {
 
   it("셀 타입에 맞게 금액·날짜·평점·상태 값을 표시한다", () => {
     interface TypedRow {
+      id: string;
       price: number;
       createdAt: string;
       rating: number;
@@ -243,11 +243,11 @@ describe("DataTable", () => {
     }
     render(
       <DataTable<TypedRow, "price">
-        rowKey="status"
         list={{
           data: {
             items: [
               {
+                id: "1",
                 price: 12000,
                 createdAt: "2026-09-01T00:00:00.000Z",
                 rating: 4,
@@ -305,14 +305,13 @@ describe("DataTable", () => {
 
   it("status 셀에 variants가 있으면 값에 맞는 배지 모양을, 없으면 outline을 쓴다", () => {
     render(
-      <DataTable<{ status: string }, string>
-        rowKey="status"
+      <DataTable<{ id: string; status: string }, string>
         list={{
           data: {
             items: [
-              { status: "PAID" },
-              { status: "CANCELLED" },
-              { status: "REFUNDED" },
+              { id: "1", status: "PAID" },
+              { id: "2", status: "CANCELLED" },
+              { id: "3", status: "REFUNDED" },
             ],
             total: 3,
             totalPages: 1,
@@ -333,7 +332,11 @@ describe("DataTable", () => {
             sort: null,
             cell: {
               type: "status",
-              labels: { PAID: "결제 완료", CANCELLED: "취소", REFUNDED: "환불" },
+              labels: {
+                PAID: "결제 완료",
+                CANCELLED: "취소",
+                REFUNDED: "환불",
+              },
               variants: { PAID: "default", CANCELLED: "destructive" },
             },
           },
@@ -342,18 +345,23 @@ describe("DataTable", () => {
       />,
     );
 
-    expect(screen.getByText("결제 완료")).toHaveAttribute("data-variant", "default");
-    expect(screen.getByText("취소")).toHaveAttribute("data-variant", "destructive");
+    expect(screen.getByText("결제 완료")).toHaveAttribute(
+      "data-variant",
+      "default",
+    );
+    expect(screen.getByText("취소")).toHaveAttribute(
+      "data-variant",
+      "destructive",
+    );
     expect(screen.getByText("환불")).toHaveAttribute("data-variant", "outline");
   });
 
   it("상태 라벨에 없는 값은 원래 값을 그대로 표시한다", () => {
     render(
-      <DataTable<{ status: string }, string>
-        rowKey="status"
+      <DataTable<{ id: string; status: string }, string>
         list={{
           data: {
-            items: [{ status: "UNKNOWN" }],
+            items: [{ id: "4", status: "UNKNOWN" }],
             total: 1,
             totalPages: 1,
             page: 1,
@@ -448,13 +456,12 @@ describe("DataTable", () => {
     );
   });
 
-  it("rowKey 필드 값을 관리 작업의 행 식별자로 쓴다", async () => {
+  it("행의 id를 관리 작업의 행 식별자로 쓴다", async () => {
     const action = vi.fn().mockResolvedValue({
       success: true,
       data: { message: "처리했습니다." },
     });
     renderTable({
-      rowKey: "name",
       actions: {
         commands: [{ kind: "action", key: "run", label: "실행", action }],
       },
@@ -462,15 +469,12 @@ describe("DataTable", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "실행" }));
 
-    await waitFor(() =>
-      expect(action).toHaveBeenCalledExactlyOnceWith("청첩장"),
-    );
+    await waitFor(() => expect(action).toHaveBeenCalledExactlyOnceWith("1"));
   });
 
   it("상태 셀은 불리언 값을 문자열 키로 찾아 표시한다", () => {
     render(
       <DataTable<{ id: string; isActive: boolean }, never>
-        rowKey="id"
         list={buildStaticList([
           { id: "1", isActive: true },
           { id: "2", isActive: false },
@@ -497,7 +501,6 @@ describe("DataTable", () => {
   it("text 셀에 secondaryKey가 있으면 같은 행의 다른 필드를 아래 줄에 표시한다", () => {
     render(
       <DataTable<{ id: string; title: string; description: string }, never>
-        rowKey="id"
         list={buildStaticList([
           { id: "1", title: "봄빛 청첩장", description: "꽃 무늬 카드" },
         ])}
@@ -523,7 +526,6 @@ describe("DataTable", () => {
   it("image 셀은 altKey 필드 값을 대체 텍스트로 쓴 썸네일을 표시한다", () => {
     render(
       <DataTable<{ id: string; thumbnail: string; title: string }, never>
-        rowKey="id"
         list={buildStaticList([
           { id: "1", thumbnail: "/product.jpg", title: "봄빛 청첩장" },
         ])}
@@ -548,7 +550,6 @@ describe("DataTable", () => {
   it("badges 셀은 값이 true인 불리언 필드의 라벨만 표시한다", () => {
     render(
       <DataTable<{ id: string; isPremium: boolean; isFeatured: boolean }, never>
-        rowKey="id"
         list={buildStaticList([
           { id: "1", isPremium: true, isFeatured: false },
         ])}
@@ -629,7 +630,6 @@ describe("DataTable", () => {
       ];
       return (
         <DataTable<InlineRow, never>
-          rowKey="id"
           list={{ ...buildStaticList(items), refresh }}
           columns={columns}
           search={{ label: "검색" }}
@@ -757,7 +757,6 @@ describe("DataTable", () => {
             { id: "p-1", title: "봄 청첩장", attached: true },
             { id: "p-2", title: "겨울 청첩장", attached: false },
           ])}
-          rowKey="id"
           columns={columns}
           search={{ label: "검색", placeholder: "검색" }}
         />,

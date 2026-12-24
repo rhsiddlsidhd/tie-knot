@@ -14,7 +14,6 @@ import {
 import {
   DataTableActions,
   type DataTableActionsConfig,
-  type StringField,
 } from "@/ui/components/molecules/DataTableActions";
 import {
   DataTableFilterGroup,
@@ -106,9 +105,8 @@ interface DataTableList<T, S extends string> {
   refresh: () => unknown;
 }
 
-interface DataTableProps<T, S extends string> {
+interface DataTableProps<T extends { id: string }, S extends string> {
   list: DataTableList<T, S>;
-  rowKey: StringField<T>;
   columns: readonly DataTableColumn<S, T>[];
   search: Omit<SearchInputBarProps, "query" | "onSearch">;
   filterGroup?: DataTableFilterGroupProps;
@@ -326,9 +324,8 @@ function renderCell<T, S extends string>(
   }
 }
 
-const DataTable = <T, S extends string>({
+const DataTable = <T extends { id: string }, S extends string>({
   list,
-  rowKey,
   columns,
   search,
   filterGroup,
@@ -388,28 +385,25 @@ const DataTable = <T, S extends string>({
             </TableRow>
           )}
 
-          {items.map((item) => {
-            const rowId = String(item[rowKey]);
-            return (
-              <TableRow key={rowId}>
-                {columns.map((column) => (
-                  <TableCell key={String(column.key)}>
-                    {renderCell(item, column, rowId, list.refresh)}
-                  </TableCell>
-                ))}
-                {hasActions && actions && (
-                  <TableCell>
-                    <DataTableActions
-                      id={rowId}
-                      item={item}
-                      commands={actions.commands}
-                      onChanged={refresh}
-                    />
-                  </TableCell>
-                )}
-              </TableRow>
-            );
-          })}
+          {items.map((item) => (
+            <TableRow key={item.id}>
+              {columns.map((column) => (
+                <TableCell key={String(column.key)}>
+                  {renderCell(item, column, item.id, list.refresh)}
+                </TableCell>
+              ))}
+              {hasActions && actions && (
+                <TableCell>
+                  <DataTableActions
+                    id={item.id}
+                    item={item}
+                    commands={actions.commands}
+                    onChanged={refresh}
+                  />
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
 

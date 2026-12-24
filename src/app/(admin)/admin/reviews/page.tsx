@@ -20,7 +20,6 @@ const ReviewsPage = async () => {
       <AdminDataTable<AdminReviewListItem, AdminReviewSortKey>
         endpoint={ADMIN_REVIEWS_ENDPOINT}
         initialPage={reviewList}
-        rowKey="id"
         columns={REVIEW_TABLE_COLUMNS}
         emptyMessage="작성된 리뷰가 없습니다"
         actions={{

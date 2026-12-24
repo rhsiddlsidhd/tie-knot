@@ -189,5 +189,4 @@ export type {
   DataTableCommand,
   DataTableLinkCommand,
   DataTableOpenCommand,
-  StringField,
 };
