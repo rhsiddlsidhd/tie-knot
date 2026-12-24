@@ -72,10 +72,10 @@ const FeatureProductsPage = async ({
           <LinkButton
             variant="ghost"
             size="sm"
-            href={ROUTES.admin.premiumFeatures.root}
+            href={ROUTES.admin.premiumFeatures.edit(id)}
           >
             <ArrowLeft className="mr-1 h-4 w-4" />
-            기능 목록
+            기능 수정
           </LinkButton>
         }
       />

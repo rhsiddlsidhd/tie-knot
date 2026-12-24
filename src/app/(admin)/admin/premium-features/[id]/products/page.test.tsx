@@ -258,7 +258,7 @@ describe("기능별 연결 상품 페이지", () => {
     expect(screen.getByText(testCase.message)).toBeInTheDocument();
   });
 
-  it("기능 이름이 들어간 제목·설명과 기능 목록 이동 링크를 보여준다", async () => {
+  it("기능 이름이 들어간 제목·설명과 기능 수정 화면 이동 링크를 보여준다", async () => {
     await renderPage();
 
     expect(
@@ -269,9 +269,9 @@ describe("기능별 연결 상품 페이지", () => {
         "체크하면 바로 반영됩니다. 프리미엄 상품만 목록에 표시됩니다.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "기능 목록" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "기능 수정" })).toHaveAttribute(
       "href",
-      "/admin/premium-features",
+      "/admin/premium-features/feature-1/edit",
     );
   });
 

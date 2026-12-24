@@ -35,6 +35,7 @@ const PROTECTED_ROUTES = [
   "/admin/products/new",
   "/admin/premium-features",
   "/admin/premium-features/new",
+  "/admin/premium-features/feature-smoke/edit",
   "/admin/premium-features/feature-smoke/products",
   "/admin/reviews",
   "/admin/settings",
