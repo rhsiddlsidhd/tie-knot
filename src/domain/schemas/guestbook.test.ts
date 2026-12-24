@@ -35,7 +35,7 @@ describe("safeParseGuestbookFormData", () => {
 
 it("방명록 응답에 비밀번호가 노출되면 거부한다", () => {
   const entry = {
-    _id: "g1",
+    id: "g1",
     author: "하객",
     message: "축하합니다",
     isPrivate: false,

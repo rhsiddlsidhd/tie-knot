@@ -14,7 +14,7 @@ const toGuestbookListResponse = (
 ): GuestbookListResponse => {
   return {
     items: page.items.map(({ id, author, message, isPrivate, createdAt }) => ({
-      _id: id,
+      id,
       author,
       message,
       isPrivate,

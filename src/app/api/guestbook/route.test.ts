@@ -66,7 +66,7 @@ describe("GET /api/guestbook", () => {
       data: {
         items: [
           {
-            _id: "gb-1",
+            id: "gb-1",
             author: "홍길동",
             message: "축하합니다",
             isPrivate: false,

@@ -55,7 +55,7 @@ const isoDateStringSchema = z.string().refine((v) => !isNaN(Date.parse(v)), {
 // 나중에 password 같은 필드가 실수로 다시 새면 파싱 단계에서 걸리게 한다.
 // (.strict()는 Zod 4에서 deprecated, z.strictObject()가 공식 대체)
 const guestbookEntryResponseSchema = z.strictObject({
-  _id: z.string(),
+  id: z.string(),
   author: z.string(),
   message: z.string(),
   isPrivate: z.boolean(),
