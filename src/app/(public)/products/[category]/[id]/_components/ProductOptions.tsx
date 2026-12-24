@@ -125,7 +125,7 @@ const ProductOptions = ({
     const discountAmount = product.price - discountedPrice;
 
     const checkoutData: CheckoutItem = {
-      productId: product._id.toString(),
+      productId: product.id,
       category: product.category,
       title: product.title,
       thumbnail: product.thumbnail,

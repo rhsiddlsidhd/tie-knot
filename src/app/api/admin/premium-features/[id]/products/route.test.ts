@@ -95,7 +95,7 @@ describe("GET /api/admin/premium-features/[id]/products", () => {
     const page = {
       items: [
         {
-          _id: "p1",
+          id: "p1",
           title: "봄 청첩장",
           price: 1000,
           status: "active" as const,

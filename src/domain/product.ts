@@ -50,7 +50,7 @@ interface Discount {
 }
 
 interface ProductJson {
-  _id: string;
+  id: string;
   authorId: string;
   title: string;
   description: string;
@@ -111,7 +111,7 @@ type AdminDeletedProductSortKey =
  * 좋아요는 개수(likesCount)로만 내리고 좋아요한 사용자 목록(likes)은 내리지 않는다.
  */
 interface AdminProductListItem {
-  _id: string;
+  id: string;
   title: string;
   description: string;
   thumbnail: string;

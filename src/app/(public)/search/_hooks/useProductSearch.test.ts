@@ -91,7 +91,7 @@ describe("useProductSearch", () => {
   });
 
   it("응답 결과를 products로 노출한다", () => {
-    const products = [{ _id: "p1", title: "청첩장" }] as unknown as Product[];
+    const products = [{ id: "p1", title: "청첩장" }] as unknown as Product[];
     useSWRMock.mockReturnValue({
       data: products,
       error: undefined,

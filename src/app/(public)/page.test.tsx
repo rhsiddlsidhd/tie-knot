@@ -29,7 +29,7 @@ vi.mock("./_components/LiveDemoSection", () => ({
 }));
 vi.mock("@/ui/components/molecules/ProductCard", () => ({
   ProductCard: ({ product }: { product: Product }) => (
-    <div>card-{product._id}</div>
+    <div>card-{product.id}</div>
   ),
 }));
 
@@ -61,7 +61,7 @@ describe("홈 페이지", () => {
 
   it("인기 상품과 공개 서브카테고리를 조회해 각 구역에 전달한다", async () => {
     getPopularProductsServiceMock.mockResolvedValue([
-      { _id: "product-1" } as Product,
+      { id: "product-1" } as Product,
     ]);
     getAvailableSubCategoriesServiceMock.mockResolvedValue([
       { category: "mobile-invitation", subCategory: "wedding" },
@@ -73,7 +73,7 @@ describe("홈 페이지", () => {
     expect(getPopularProductsServiceMock).toHaveBeenCalledOnce();
     expect(getAvailableSubCategoriesServiceMock).toHaveBeenCalledOnce();
     expect(sectionProps(page, PopularProductsSection).products).toEqual([
-      { _id: "product-1" },
+      { id: "product-1" },
     ]);
     expect(
       sectionProps(page, SubCategoryNavigationSection).availableSubCategories,
@@ -107,7 +107,7 @@ const AVAILABLE_SUB_CATEGORIES: AvailableSubCategory[] = [
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
-    _id: "product-1",
+    id: "product-1",
     price: 10000,
     title: "봄맞이 청첩장",
     ...overrides,
@@ -115,7 +115,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 
 const buildProducts = (count: number): Product[] =>
   Array.from({ length: count }, (_, i) =>
-    buildProduct({ _id: `product-${i + 1}` }),
+    buildProduct({ id: `product-${i + 1}` }),
   );
 
 describe("홈 화면 구성", () => {

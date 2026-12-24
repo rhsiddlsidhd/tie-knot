@@ -47,7 +47,7 @@ interface ProductEditFormProps {
 
 const ProductEditForm = ({ product }: ProductEditFormProps) => {
   const [state, action, pending] = useActionState(
-    updateProductAction.bind(null, product._id),
+    updateProductAction.bind(null, product.id),
     null,
   );
   const router = useRouter();

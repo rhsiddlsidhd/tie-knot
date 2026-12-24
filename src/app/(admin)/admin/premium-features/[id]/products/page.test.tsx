@@ -70,14 +70,14 @@ const Page: (props: {
 }) => Promise<ReactNode> = FeatureProductsPage;
 
 const attachedProduct = {
-  _id: "product-1",
+  id: "product-1",
   title: "봄 청첩장",
   price: 30000,
   status: "active",
   attached: true,
 };
 const unattachedProduct = {
-  _id: "product-2",
+  id: "product-2",
   title: "겨울 청첩장",
   price: 45000,
   status: "soldOut",

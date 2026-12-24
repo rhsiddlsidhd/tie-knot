@@ -635,7 +635,7 @@ describe("product", () => {
 
       const result = await listAdminProducts({});
 
-      expect(result.items.map((p) => p._id)).toEqual([
+      expect(result.items.map((p) => p.id)).toEqual([
         newer._id.toString(),
         older._id.toString(),
       ]);
@@ -652,7 +652,7 @@ describe("product", () => {
 
       const result = await listAdminProducts({});
 
-      expect(result.items.map((p) => p._id)).toEqual(
+      expect(result.items.map((p) => p.id)).toEqual(
         [...created].sort().reverse(),
       );
     });
@@ -683,7 +683,7 @@ describe("product", () => {
         totalPages: 2,
       });
 
-      const paged = [...firstPage.items, ...secondPage.items].map((p) => p._id);
+      const paged = [...firstPage.items, ...secondPage.items].map((p) => p.id);
       expect(new Set(paged).size).toBe(3);
       expect(paged.sort()).toEqual([...created].sort());
     });
@@ -695,7 +695,7 @@ describe("product", () => {
 
       const result = await listAdminProducts({});
 
-      expect(result.items.map((p) => p._id)).toEqual([active._id.toString()]);
+      expect(result.items.map((p) => p.id)).toEqual([active._id.toString()]);
       expect(result.total).toBe(1);
     });
 
@@ -793,7 +793,7 @@ describe("product", () => {
 
       expect(result.items).toStrictEqual([
         {
-          _id: product._id.toString(),
+          id: product._id.toString(),
           title: "특별한 청첩장",
           description: product.description,
           thumbnail: product.thumbnail,
@@ -840,11 +840,11 @@ describe("product", () => {
         const asc = await listAdminProducts({ sort, direction: "asc" });
         const desc = await listAdminProducts({ sort, direction: "desc" });
 
-        expect(asc.items.map((item) => item._id)).toEqual([
+        expect(asc.items.map((item) => item.id)).toEqual([
           first._id.toString(),
           second._id.toString(),
         ]);
-        expect(desc.items.map((item) => item._id)).toEqual([
+        expect(desc.items.map((item) => item.id)).toEqual([
           second._id.toString(),
           first._id.toString(),
         ]);
@@ -890,7 +890,7 @@ describe("product", () => {
 
       const result = await listAdminDeletedProducts({});
 
-      expect(result.items.map((p) => p._id)).toEqual([
+      expect(result.items.map((p) => p.id)).toEqual([
         deletedProduct._id.toString(),
       ]);
       expect(result.items[0]?.deletedAt).toBe("2026-03-01T00:00:00.000Z");
@@ -909,7 +909,7 @@ describe("product", () => {
 
       const result = await listAdminDeletedProducts({});
 
-      expect(result.items.map((p) => p._id)).toEqual([
+      expect(result.items.map((p) => p.id)).toEqual([
         newer._id.toString(),
         older._id.toString(),
       ]);
@@ -993,7 +993,7 @@ describe("product", () => {
       const result = await findAdminProduct(product._id.toString());
 
       expect(result).toMatchObject({
-        _id: product._id.toString(),
+        id: product._id.toString(),
         title: "수정할 상품",
         images: product.images,
         discount: { discountType: product.discount.discountType },
@@ -1136,7 +1136,7 @@ describe("product", () => {
         ...firstPage.items,
         ...secondPage.items,
         ...thirdPage.items,
-      ].map((product) => product._id);
+      ].map((product) => product.id);
       expect(new Set(allIds).size).toBe(5);
       expect(allIds.sort()).toEqual([...created].sort());
     });
@@ -1164,10 +1164,10 @@ describe("product", () => {
         cursor: firstPage.nextCursor,
       });
 
-      expect(firstPage.items.map((p) => p._id)).toEqual(
+      expect(firstPage.items.map((p) => p.id)).toEqual(
         [...created].sort().reverse().slice(0, 2),
       );
-      expect(secondPage.items.map((p) => p._id)).toEqual(
+      expect(secondPage.items.map((p) => p.id)).toEqual(
         [...created].sort().reverse().slice(2),
       );
       expect(secondPage.nextCursor).toBeNull();
@@ -2219,8 +2219,8 @@ describe("featureProductBinding", () => {
           sort,
           direction: "desc",
         });
-        expect(asc.items.map((item) => item._id)).toEqual([firstId, secondId]);
-        expect(desc.items.map((item) => item._id)).toEqual([secondId, firstId]);
+        expect(asc.items.map((item) => item.id)).toEqual([firstId, secondId]);
+        expect(desc.items.map((item) => item.id)).toEqual([secondId, firstId]);
       },
     );
   });

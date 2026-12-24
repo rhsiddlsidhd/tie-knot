@@ -396,7 +396,7 @@ describe("productSchema", () => {
 });
 
 const buildValidProduct = (overrides?: Record<string, unknown>) => ({
-  _id: "507f1f77bcf86cd799439011",
+  id: "507f1f77bcf86cd799439011",
   authorId: "507f1f77bcf86cd799439012",
   title: "봄맞이 청첩장",
   description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",

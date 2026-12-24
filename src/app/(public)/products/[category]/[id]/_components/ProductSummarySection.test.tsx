@@ -60,7 +60,7 @@ describe("ProductSummarySection", () => {
   });
 
   it("product/options를 순수 컴포넌트에 그대로 전달한다", () => {
-    const product = { _id: "product-1", title: "봄맞이 청첩장" } as never;
+    const product = { id: "product-1", title: "봄맞이 청첩장" } as never;
     const options = [{ id: "feature-1" }] as never;
 
     render(<ProductSummarySection product={product} options={options} />);
@@ -72,7 +72,7 @@ describe("ProductSummarySection", () => {
   it("구매 시 주문 정보를 store에 저장하고 /payment로 이동한다", () => {
     render(
       <ProductSummarySection
-        product={{ _id: "product-1" } as never}
+        product={{ id: "product-1" } as never}
         options={[]}
       />,
     );
@@ -92,7 +92,7 @@ describe("ProductSummarySection", () => {
 
     render(
       <ProductSummarySection
-        product={{ _id: "product-1" } as never}
+        product={{ id: "product-1" } as never}
         options={[]}
       />,
     );

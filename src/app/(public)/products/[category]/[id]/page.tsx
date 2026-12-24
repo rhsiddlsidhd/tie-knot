@@ -81,7 +81,7 @@ export default async function ProductDetailPage({
   );
   const session = await getAuth();
   const reviews = await getProductReviewsPageService({
-    productId: product._id,
+    productId: product.id,
     sort,
     ...(reviewCursor !== undefined ? { cursor: reviewCursor } : {}),
     ...(session ? { viewerUserId: session.userId } : {}),
@@ -89,7 +89,7 @@ export default async function ProductDetailPage({
 
   return (
     <main className="bg-background min-h-screen">
-      <ProductViewTracker productId={product._id} />
+      <ProductViewTracker productId={product.id} />
       <div className="container mx-auto px-4 pt-24 pb-16">
         <div className="mx-auto max-w-4xl">
           <ProductSummarySection product={product} options={options} />

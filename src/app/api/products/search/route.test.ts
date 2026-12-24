@@ -39,7 +39,7 @@ describe("GET /api/products/search", () => {
   });
 
   it("정상 검색어를 서비스에 그대로 전달하고 결과를 200으로 리턴한다", async () => {
-    const mockProduct = { _id: "1", title: "돌잔치 카드" };
+    const mockProduct = { id: "1", title: "돌잔치 카드" };
     vi.mocked(searchProductsService).mockResolvedValue([mockProduct] as never);
 
     const res = await GET(buildRequest("?q=돌잔"));

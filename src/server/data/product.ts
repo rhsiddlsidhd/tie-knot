@@ -98,7 +98,7 @@ const transformProduct = (
 
   return {
     ...rest,
-    _id: _id.toString(),
+    id: _id.toString(),
     likes: likes?.map((id) => id.toString()) || [],
     featureIds: featureIds?.map((id) => id.toString()) || [],
     isLiked: userId
@@ -255,7 +255,7 @@ const toAdminProductListItem = ({
   deletedAt,
   ...rest
 }: LeanAdminProductListItem): AdminProductListItem => ({
-  _id: _id.toString(),
+  id: _id.toString(),
   title: rest.title,
   description: rest.description,
   thumbnail: rest.thumbnail,
@@ -469,7 +469,7 @@ const listAdminFeatureProductBindings = async (
 
   return {
     items: products.map((product) => ({
-      _id: product._id.toString(),
+      id: product._id.toString(),
       title: product.title,
       price: product.price,
       status: product.status,

@@ -164,7 +164,7 @@ describe("상품 카테고리 목록 페이지", () => {
     getPublicProductsPageServiceMock.mockResolvedValue({
       items: [
         {
-          _id: "product-1",
+          id: "product-1",
           title: "봄맞이 청첩장",
         },
       ],

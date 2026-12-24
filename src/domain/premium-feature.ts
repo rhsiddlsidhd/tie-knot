@@ -54,7 +54,7 @@ const PREMIUM_FEATURE_ACTIVE_LABELS = {
  * 않는다 — 이 화면이 쓰는 건 식별·표시용 네 값과 현재 연결 여부뿐이다.
  */
 interface FeatureProductBinding {
-  _id: string;
+  id: string;
   title: string;
   price: number;
   status: ProductStatus;

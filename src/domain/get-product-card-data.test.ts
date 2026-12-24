@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { getProductCardData } from "./get-product-card-data";
 
 const product = {
-  _id: "one",
+  id: "one",
   title: "봄",
   category: "mobile-invitation" as const,
   subCategory: "wedding" as const,

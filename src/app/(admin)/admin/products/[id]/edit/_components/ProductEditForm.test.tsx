@@ -56,7 +56,7 @@ const buildFeature = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
 });
 
 const buildProduct = (overrides?: Partial<Product>): Product => ({
-  _id: "product-1",
+  id: "product-1",
   authorId: "admin-1",
   title: "봄맞이 청첩장",
   description: "봄 느낌 가득한 모바일 청첩장입니다.",

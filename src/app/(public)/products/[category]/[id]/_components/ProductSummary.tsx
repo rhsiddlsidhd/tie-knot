@@ -109,7 +109,7 @@ const ProductSummary = ({
               <div className="grid grid-cols-2 gap-2">
                 <ProductLikeBadge
                   productLikes={product.likes}
-                  productId={product._id}
+                  productId={product.id}
                 />
                 <Badge variant="outline" className="aspect-square">
                   <Share2 />

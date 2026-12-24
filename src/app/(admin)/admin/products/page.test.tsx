@@ -64,7 +64,7 @@ const Page: (props: {
 }) => Promise<ReactNode> = ProductsPage;
 
 const product = {
-  _id: "product-1",
+  id: "product-1",
   title: "봄맞이 청첩장",
   description: "봄 느낌 가득한 청첩장",
   thumbnail: "https://res.cloudinary.com/demo/thumb.jpg",

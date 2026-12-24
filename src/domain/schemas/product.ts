@@ -113,7 +113,7 @@ const isoDateStringSchema = z.string().refine((v) => !isNaN(Date.parse(v)), {
 });
 
 const productResponseSchema = z.object({
-  _id: z.string(),
+  id: z.string(),
   authorId: z.string(),
   title: z.string(),
   description: z.string(),

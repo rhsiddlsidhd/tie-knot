@@ -82,7 +82,7 @@ const FeatureProductsPage = async ({
       <AdminDataTable<FeatureProductBinding, FeatureProductBindingSortKey>
         endpoint={endpoint}
         initialPage={featureProductBindingList}
-        rowKey="_id"
+        rowKey="id"
         columns={columns}
         emptyMessage="연결할 수 있는 프리미엄 상품이 없습니다"
         filters={filters}

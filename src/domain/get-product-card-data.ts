@@ -4,7 +4,7 @@ import { SUB_CATEGORY_LABELS } from "./product-category";
 
 type CardSource = Pick<
   Product,
-  | "_id"
+  | "id"
   | "title"
   | "thumbnail"
   | "category"
@@ -22,7 +22,7 @@ const getProductCardData = (product: CardSource) => {
   const finalPrice = hasDiscount ? calculatePrice(price, discount) : price;
 
   return {
-    _id: product._id,
+    id: product.id,
     title: product.title,
     thumbnail: product.thumbnail,
     category: product.category,
