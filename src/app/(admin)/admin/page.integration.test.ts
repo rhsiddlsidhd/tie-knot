@@ -1,6 +1,6 @@
 // @vitest-environment node
 //
-// page.tsx가 verifySession → getDashboardStatsService → 통계 카드·최근 주문으로
+// page.tsx가 verifySession → getDashboardStats → 통계 카드·최근 주문으로
 // 이어지는 배선을 실제로 올바르게 연결하는지 검증한다. 서비스 내부 집계 로직
 // 자체는 src/server/data/dashboard.integration.test.ts가, 화면에 보이는
 // 결과는 page.test.tsx가 이미 담당하므로 여기서 다시 검증하지 않는다.
@@ -10,7 +10,7 @@
 // 인증 경계는 auth.integration.test.ts가 verifySession() 자체의 redirect 계약을
 // (세션 없음/role 불일치/성공 3가지) 이미 촘촘히 덮고 있다. 여기서는 그 함수
 // 자체를 다시 검증하지 않고, "page.tsx가 verifySession('ADMIN')을 실제로 그
-// 인자로 호출하는지"와 "실패 시 뒤 단계(getDashboardStatsService)로 진행하지
+// 인자로 호출하는지"와 "실패 시 뒤 단계(getDashboardStats)로 진행하지
 // 않는지"(01_ui_flow.md §6 "순차 await, Promise.all 아님" 계약)만 회귀 확인한다
 // — route.integration.test.ts가 requireAuth를 partial mock으로 대체하는 것과
 // 같은 원리(세션/쿠키/JWT 발급 자체는 이 페이지의 검증 대상이 아니다).
@@ -21,6 +21,7 @@ import mongoose from "mongoose";
 import type * as AuthServiceModule from "@/server/data/auth";
 import type * as DashboardServiceModule from "@/server/data/dashboard";
 import { dbConnect } from "@/server/db/connect";
+import { insertOrder } from "@test/support/setup/insert-order";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { buildUserDocumentInput } from "@test/support/factories/user";
@@ -37,7 +38,7 @@ vi.mock("@/server/data/dashboard", async (importOriginal) => {
   const actual = await importOriginal<typeof DashboardServiceModule>();
   return {
     ...actual,
-    getDashboardStatsService: vi.fn(actual.getDashboardStatsService),
+    getDashboardStats: vi.fn(actual.getDashboardStats),
   };
 });
 
@@ -61,8 +62,7 @@ vi.mock("@/server/data/auth", async (importOriginal) => {
   };
 });
 
-import { createOrderService } from "@/server/data/order";
-import { getDashboardStatsService } from "@/server/data/dashboard";
+import { getDashboardStats } from "@/server/data/dashboard";
 import { verifySession } from "@/server/data/auth";
 import { UserModel } from "@/server/db/user";
 import page from "./page";
@@ -101,14 +101,14 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
     await clearCollections();
     authState.role = "ADMIN";
     vi.mocked(verifySession).mockClear();
-    vi.mocked(getDashboardStatsService).mockClear();
+    vi.mocked(getDashboardStats).mockClear();
   });
 
   afterAll(async () => {
     await mongoose.disconnect();
   });
 
-  it("골든패스: DB에 시딩한 실제 데이터가 getDashboardStatsService를 거쳐 통계 카드와 최근 주문에 전달된다", async () => {
+  it("골든패스: DB에 시딩한 실제 데이터가 getDashboardStats를 거쳐 통계 카드와 최근 주문에 전달된다", async () => {
     const productInput = buildProductInput({ title: "실데이터 검증용 상품" });
     await insertProduct(productInput);
     const product = await ProductModel.findOne({
@@ -118,7 +118,7 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
       .orFail();
 
     const orderInput = buildOrderInput();
-    const order = await createOrderService({
+    const order = await insertOrder({
       ...orderInput,
       product: { ...orderInput.product, productId: product._id.toString() },
     });
@@ -135,7 +135,7 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
     const { cardValues, recentOrders } = readDashboard(await page());
 
     expect(verifySession).toHaveBeenCalledWith("ADMIN");
-    expect(getDashboardStatsService).toHaveBeenCalledTimes(1);
+    expect(getDashboardStats).toHaveBeenCalledTimes(1);
 
     expect(cardValues).toEqual({
       "등록 상품": "1",
@@ -158,20 +158,20 @@ describe("(admin)/admin/page — 통합(DB~page.tsx 데이터 배선)", () => {
     expect(recentOrders).toEqual([]);
   });
 
-  it("회귀: ADMIN이 아닌 세션이면 verifySession이 거부하고 getDashboardStatsService는 호출되지 않는다", async () => {
+  it("회귀: ADMIN이 아닌 세션이면 verifySession이 거부하고 getDashboardStats는 호출되지 않는다", async () => {
     authState.role = "USER";
 
     await expect(page()).rejects.toThrow("REDIRECT:/");
 
     expect(verifySession).toHaveBeenCalledWith("ADMIN");
-    expect(getDashboardStatsService).not.toHaveBeenCalled();
+    expect(getDashboardStats).not.toHaveBeenCalled();
   });
 
-  it("회귀: 미인증 세션이면 로그인 페이지로 redirect되고 getDashboardStatsService는 호출되지 않는다", async () => {
+  it("회귀: 미인증 세션이면 로그인 페이지로 redirect되고 getDashboardStats는 호출되지 않는다", async () => {
     authState.role = null;
 
     await expect(page()).rejects.toThrow("REDIRECT:/login");
 
-    expect(getDashboardStatsService).not.toHaveBeenCalled();
+    expect(getDashboardStats).not.toHaveBeenCalled();
   });
 });

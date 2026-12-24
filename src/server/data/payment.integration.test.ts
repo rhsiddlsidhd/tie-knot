@@ -2,6 +2,7 @@ import "server-only";
 import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
+import { insertOrder } from "@test/support/setup/insert-order";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { insertProduct } from "@test/support/setup/seed-product";
@@ -10,7 +11,6 @@ import { ProductModel } from "@/server/db/product";
 import { OrderModel } from "@/server/db/order";
 import { PaymentModel } from "@/server/db/payment";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
-import { createOrderService } from "@/server/data/order";
 import type * as AuthModule from "@/server/data/auth";
 
 const { getPaymentMock, cancelPaymentMock } = vi.hoisted(() => ({
@@ -61,7 +61,7 @@ import {
   cancelExpiredAwaitingMobileInvitationOrdersForAllUsers,
   cancelExpiredPendingOrders,
   cancelExpiredPendingOrdersForAllUsers,
-  completePaymentService,
+  completePayment,
 } from "@/server/data/payment";
 
 describe("payment", () => {
@@ -84,7 +84,7 @@ describe("payment", () => {
       .lean()
       .orFail();
 
-    const order = await createOrderService(
+    const order = await insertOrder(
       buildOrderInput({
         product: {
           productId: savedProduct._id.toString(),
@@ -1623,7 +1623,7 @@ describe("payment", () => {
     });
   });
 
-  describe("completePaymentService", () => {
+  describe("completePayment", () => {
     it("본인 소유 주문이면 PG 상태를 동기화하고 결과를 리턴한다", async () => {
       const { savedProduct, order } = await setupProductAndOrder(1);
       authState.userId = order.userId.toString();
@@ -1635,7 +1635,7 @@ describe("payment", () => {
         ),
       );
 
-      const status = await completePaymentService(order.merchantUid);
+      const status = await completePayment(order.merchantUid);
 
       expect(status).toBe("PAID");
     });
@@ -1644,9 +1644,9 @@ describe("payment", () => {
       const { order } = await setupProductAndOrder(1);
       authState.userId = new mongoose.Types.ObjectId().toString();
 
-      await expect(
-        completePaymentService(order.merchantUid),
-      ).rejects.toMatchObject({ category: "FORBIDDEN" });
+      await expect(completePayment(order.merchantUid)).rejects.toMatchObject({
+        category: "FORBIDDEN",
+      });
       expect(getPaymentMock).not.toHaveBeenCalled();
     });
 
@@ -1654,7 +1654,7 @@ describe("payment", () => {
       authState.userId = new mongoose.Types.ObjectId().toString();
 
       await expect(
-        completePaymentService("no-such-merchant-uid"),
+        completePayment("no-such-merchant-uid"),
       ).rejects.toMatchObject({ category: "NOT_FOUND" });
       expect(getPaymentMock).not.toHaveBeenCalled();
     });

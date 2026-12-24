@@ -2,6 +2,7 @@ import "server-only";
 import { describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
+import { insertOrder } from "@test/support/setup/insert-order";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { buildUserDocumentInput } from "@test/support/factories/user";
@@ -12,10 +13,9 @@ import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { OrderModel } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 import { UserModel } from "@/server/db/user";
-import { createOrderService } from "@/server/data/order";
-import { getDashboardStatsService } from "@/server/data/dashboard";
+import { getDashboardStats } from "@/server/data/dashboard";
 
-describe("getDashboardStatsService", () => {
+describe("getDashboardStats", () => {
   let defaultProductId: string;
   // 이번 달/전월(KST) 경계 안쪽 임의 시각 — 실제 서비스도 같은 getKstMonthRange()를
   // 호출하므로 테스트 시각과 몇 ms 차이가 나도 같은 버킷으로 떨어진다.
@@ -84,7 +84,7 @@ describe("getDashboardStatsService", () => {
 
   describe("빈 상태(REQ-2)", () => {
     it("주문/추가 상품/회원이 없으면 유량 지표는 전부 0이고 recentOrders는 빈 배열이다", async () => {
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       // beforeEach가 만든 기본 상품 1개만 존재하는 상태
       expect(result.totalProducts).toBe(1);
@@ -107,7 +107,7 @@ describe("getDashboardStatsService", () => {
         { $set: { deletedAt: new Date(), status: "deleted" } },
       );
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       expect(result.totalProducts).toBe(1); // beforeEach의 기본 상품만
     });
@@ -121,7 +121,7 @@ describe("getDashboardStatsService", () => {
         { timestamps: false, overwriteImmutable: true },
       );
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       expect(result.totalProducts).toBe(2); // 기본 상품 + 지난달 상품
       expect(result.productsCreatedThisMonth).toBe(1); // 기본 상품(방금 생성=이번달)만
@@ -146,7 +146,7 @@ describe("getDashboardStatsService", () => {
         { timestamps: false, overwriteImmutable: true },
       );
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       expect(result.totalUsers).toBe(2); // active-this-month + old (탈퇴 제외)
       expect(result.usersCreatedThisMonth).toBe(1); // active-this-month만
@@ -155,28 +155,28 @@ describe("getDashboardStatsService", () => {
 
   describe("매출/결제 주문", () => {
     it("CONFIRMED/COMPLETED만 집계되고 PENDING/CANCELLED는 제외된다", async () => {
-      const confirmed = await createOrderService(buildOrderInputForTest());
+      const confirmed = await insertOrder(buildOrderInputForTest());
       await setOrderTiming(confirmed._id, {
         orderStatus: "CONFIRMED",
         confirmedAt: thisMonth,
       });
 
-      const completed = await createOrderService(buildOrderInputForTest());
+      const completed = await insertOrder(buildOrderInputForTest());
       await setOrderTiming(completed._id, {
         orderStatus: "COMPLETED",
         confirmedAt: thisMonth,
       });
 
       // PENDING — confirmedAt이 아예 없으므로 $match에서 자연히 제외된다.
-      await createOrderService(buildOrderInputForTest());
+      await insertOrder(buildOrderInputForTest());
 
-      const cancelled = await createOrderService(buildOrderInputForTest());
+      const cancelled = await insertOrder(buildOrderInputForTest());
       await setOrderTiming(cancelled._id, {
         orderStatus: "CANCELLED",
         confirmedAt: thisMonth,
       });
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       expect(result.paidOrderCountThisMonth).toBe(2);
       expect(result.revenueThisMonth).toBe(
@@ -185,19 +185,19 @@ describe("getDashboardStatsService", () => {
     });
 
     it("confirmedAt이 이번 달이면 thisMonth, 전월이면 previousMonth 버킷에 집계된다", async () => {
-      const current = await createOrderService(buildOrderInputForTest());
+      const current = await insertOrder(buildOrderInputForTest());
       await setOrderTiming(current._id, {
         orderStatus: "CONFIRMED",
         confirmedAt: thisMonth,
       });
 
-      const prev = await createOrderService(buildOrderInputForTest());
+      const prev = await insertOrder(buildOrderInputForTest());
       await setOrderTiming(prev._id, {
         orderStatus: "CONFIRMED",
         confirmedAt: previousMonth,
       });
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       expect(result.paidOrderCountThisMonth).toBe(1);
       expect(result.revenueThisMonth).toBe(current.finalPrice);
@@ -206,13 +206,13 @@ describe("getDashboardStatsService", () => {
     });
 
     it("전전월처럼 범위 밖 confirmedAt은 집계에서 완전히 빠진다", async () => {
-      const outside = await createOrderService(buildOrderInputForTest());
+      const outside = await insertOrder(buildOrderInputForTest());
       await setOrderTiming(outside._id, {
         orderStatus: "CONFIRMED",
         confirmedAt: outsideRange,
       });
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       expect(result.paidOrderCountThisMonth).toBe(0);
       expect(result.paidOrderCountPreviousMonth).toBe(0);
@@ -221,13 +221,13 @@ describe("getDashboardStatsService", () => {
     });
 
     it("전월 실적이 없으면 0을 반환한다(undefined 아님)", async () => {
-      const current = await createOrderService(buildOrderInputForTest());
+      const current = await insertOrder(buildOrderInputForTest());
       await setOrderTiming(current._id, {
         orderStatus: "CONFIRMED",
         confirmedAt: thisMonth,
       });
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       expect(result.revenuePreviousMonth).toBe(0);
       expect(result.paidOrderCountPreviousMonth).toBe(0);
@@ -238,14 +238,14 @@ describe("getDashboardStatsService", () => {
     it("createdAt desc로 최대 5건만 반환하고 상태 필터가 없다(PENDING 포함)", async () => {
       const created: { merchantUid: string; createdAt: Date }[] = [];
       for (let i = 0; i < 6; i += 1) {
-        const order = await createOrderService(buildOrderInputForTest());
+        const order = await insertOrder(buildOrderInputForTest());
         const createdAt = new Date(Date.now() - (6 - i) * 60 * 1000);
         await setOrderTiming(order._id, { createdAt });
         created.push({ merchantUid: order.merchantUid, createdAt });
       }
       // 마지막(가장 최근) 주문은 orderStatus를 안 건드려 기본값 PENDING 그대로다.
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       expect(result.recentOrders).toHaveLength(5);
       const expectedMerchantUids = created
@@ -262,7 +262,7 @@ describe("getDashboardStatsService", () => {
     });
 
     it("productTitle이 product.title 스냅샷으로 평탄화되고 createdAt이 Date 인스턴스로 온다", async () => {
-      const order = await createOrderService(
+      const order = await insertOrder(
         buildOrderInputForTest({
           product: {
             productId: defaultProductId,
@@ -276,7 +276,7 @@ describe("getDashboardStatsService", () => {
         }),
       );
 
-      const result = await getDashboardStatsService();
+      const result = await getDashboardStats();
 
       const row = result.recentOrders.find(
         (o) => o.merchantUid === order.merchantUid,
@@ -294,7 +294,7 @@ describe("getDashboardStatsService", () => {
         .spyOn(OrderModel, "aggregate")
         .mockRejectedValueOnce(new Error("DB 커넥션 끊김"));
 
-      await expect(getDashboardStatsService()).rejects.toMatchObject({
+      await expect(getDashboardStats()).rejects.toMatchObject({
         category: "INTERNAL",
         message: "DB 커넥션 끊김",
       });

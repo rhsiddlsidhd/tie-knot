@@ -1,6 +1,7 @@
 import "server-only";
 import { definedFields } from "@/lib/defined-fields";
 import mongoose from "mongoose";
+import type { CreateOrderResult } from "@/domain/checkout";
 import type { OrderDocument } from "@/server/db/order";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import { OrderModel } from "@/server/db/order";
@@ -81,12 +82,13 @@ const resolveSelectedFeatures = async (
   });
 };
 
-const createOrderService = async (
-  data: CreateOrderInput & { userId: string },
-): Promise<OrderDocument> => {
+const createOrder = async (
+  data: CreateOrderInput,
+): Promise<Omit<CreateOrderResult, "message">> => {
+  const { userId } = await requireAuth();
   await dbConnect();
 
-  assertObjectIdLike(data.userId, "사용자 ID");
+  assertObjectIdLike(userId, "사용자 ID");
   assertObjectIdLike(data.product.productId, "상품 ID");
   data.product.selectedFeatures.forEach((f) =>
     assertObjectIdLike(f.featureId, "옵션 ID"),
@@ -156,7 +158,7 @@ const createOrderService = async (
   // DB 저장을 위한 최종 데이터 가공(Trans)
   const orderData = {
     ...data,
-    userId: new mongoose.Types.ObjectId(data.userId),
+    userId: new mongoose.Types.ObjectId(userId),
     merchantUid,
     finalPrice,
     product: {
@@ -181,14 +183,17 @@ const createOrderService = async (
     );
   });
 
-  return order.toObject();
-};
-
-const createOrderForCurrentUserService = async (
-  data: CreateOrderInput,
-): Promise<OrderDocument> => {
-  const { userId } = await requireAuth();
-  return createOrderService({ ...data, userId });
+  return {
+    merchantUid: order.merchantUid,
+    finalPrice: order.finalPrice,
+    payMethod: order.payMethod,
+    buyerName: order.buyerName,
+    buyerEmail: order.buyerEmail,
+    buyerPhone: order.buyerPhone,
+    title: order.product.title,
+    userId,
+    productId: order.product.productId.toString(),
+  };
 };
 
 /**
@@ -198,7 +203,7 @@ const createOrderForCurrentUserService = async (
  * import하면 순환 의존이 생기므로, 오케스트레이션은 호출부에서 두 함수를
  * 조합한다).
  */
-const findExpiredAwaitingMobileInvitationOrders = async (
+const listExpiredAwaitingMobileInvitationOrders = async (
   userId: string | mongoose.Types.ObjectId,
 ): Promise<OrderDocument[]> => {
   await dbConnect();
@@ -222,7 +227,7 @@ const findExpiredAwaitingMobileInvitationOrders = async (
 };
 
 /**
- * findExpiredAwaitingMobileInvitationOrders의 전체 유저 스캔 버전 — 스케줄러 배치
+ * listExpiredAwaitingMobileInvitationOrders의 전체 유저 스캔 버전 — 스케줄러 배치
  * (/api/cron/expired-orders)가 쓴다. 판정 조건(CONFIRMED + MobileInvitation 미생성 +
  * confirmedAt 기한 초과)은 동일하고 userId 스코프만 없다.
  *
@@ -238,7 +243,7 @@ const findExpiredAwaitingMobileInvitationOrders = async (
  * 실제 CONFIRMED+기한초과 규모에 비례하므로(MobileInvitation 전체 컬렉션과 달리)
  * 상한 없이 조회해도 무제한 증가하지 않는다.
  */
-const findExpiredAwaitingMobileInvitationOrdersForAllUsers = async (): Promise<
+const listExpiredAwaitingMobileInvitationOrdersForAllUsers = async (): Promise<
   OrderDocument[]
 > => {
   await dbConnect();
@@ -270,7 +275,7 @@ const findExpiredAwaitingMobileInvitationOrdersForAllUsers = async (): Promise<
     .slice(0, EXPIRED_ORDER_BATCH_LIMIT);
 };
 
-const getOrderSeviceByMerchantUid = async (
+const findOrderByMerchantUid = async (
   merchantUid: string,
 ): Promise<OrderDocument | null> => {
   await dbConnect();
@@ -393,7 +398,7 @@ interface OrderListInput {
  * 다음 페이지가 있으면 마지막 행 기준 커서를 함께 리턴한다. 같은 createdAt을 가진
  * 주문이 있어도 _id를 tie-breaker로 써서 행이 중복되거나 건너뛰어지지 않는다.
  */
-const getOrdersPageForUser = async ({
+const listOrdersForUser = async ({
   userId,
   status,
   category,
@@ -609,9 +614,7 @@ const PENDING_ORDER_CANCEL_REASONS = {
  * 있음)은 이 경로로 취소하지 않는다 — 입금이 이미 진행 중일 수 있어 PortOne 취소를
  * 거쳐야 하고, 그 흐름은 개별 입금기한 만료가 담당한다.
  */
-const cancelPendingOrderForCurrentUser = async (
-  orderId: string,
-): Promise<void> => {
+const cancelPendingOrder = async (orderId: string): Promise<void> => {
   await dbConnect();
 
   const { userId } = await requireAuth();
@@ -652,11 +655,11 @@ const cancelPendingOrderForCurrentUser = async (
  * PENDING만 대상이다. 가상계좌 발급 주문(paymentId 있음)은 입금 대기 중인 정상
  * 주문이므로 제외한다, 여기 끌어들이면 입금받고 주문을 죽이는 결과가 된다.
  * 순수 조회만 담당하고 취소 전 PG 실제 상태 확인은 payment.service의
- * 오케스트레이션이 맡는다(findExpiredAwaitingMobileInvitationOrders와 대칭 — order.service가
+ * 오케스트레이션이 맡는다(listExpiredAwaitingMobileInvitationOrders와 대칭 — order.service가
  * payment.service를 import하면 순환 의존이 생긴다). 오케스트레이션 쪽이 같은
  * `deadline`으로 취소 대상을 다시 걸러야 하므로 함께 리턴한다.
  */
-const findExpiredPendingOrders = async (
+const listExpiredPendingOrders = async (
   userId: string | mongoose.Types.ObjectId,
 ): Promise<{ orders: OrderDocument[]; deadline: Date }> => {
   await dbConnect();
@@ -679,12 +682,12 @@ const findExpiredPendingOrders = async (
 };
 
 /**
- * findExpiredPendingOrders의 전체 유저 스캔 버전 — 스케줄러 배치
+ * listExpiredPendingOrders의 전체 유저 스캔 버전 — 스케줄러 배치
  * (/api/cron/expired-orders)가 쓴다. 판정 조건은 동일하고 userId 스코프만 없다.
  * 반환 shape을 per-user와 맞춰(orders + deadline) payment.ts의 공통 취소
  * 실행부가 두 진입점을 그대로 공유한다.
  */
-const findExpiredPendingOrdersForAllUsers = async (): Promise<{
+const listExpiredPendingOrdersForAllUsers = async (): Promise<{
   orders: OrderDocument[];
   deadline: Date;
 }> => {
@@ -708,16 +711,15 @@ const findExpiredPendingOrdersForAllUsers = async (): Promise<{
 };
 
 export {
-  createOrderService,
-  createOrderForCurrentUserService,
-  findExpiredAwaitingMobileInvitationOrders,
-  findExpiredAwaitingMobileInvitationOrdersForAllUsers,
-  getOrderSeviceByMerchantUid,
-  getOrdersPageForUser,
+  createOrder,
+  listExpiredAwaitingMobileInvitationOrders,
+  listExpiredAwaitingMobileInvitationOrdersForAllUsers,
+  findOrderByMerchantUid,
+  listOrdersForUser,
   listAdminOrders,
   getOwnedOrderDetail,
   PENDING_ORDER_CANCEL_REASONS,
-  cancelPendingOrderForCurrentUser,
-  findExpiredPendingOrders,
-  findExpiredPendingOrdersForAllUsers,
+  cancelPendingOrder,
+  listExpiredPendingOrders,
+  listExpiredPendingOrdersForAllUsers,
 };

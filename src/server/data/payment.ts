@@ -14,11 +14,11 @@ import { ProductModel } from "@/server/db/product";
 
 import { findProduct } from "./product";
 import {
-  getOrderSeviceByMerchantUid,
-  findExpiredAwaitingMobileInvitationOrders,
-  findExpiredAwaitingMobileInvitationOrdersForAllUsers,
-  findExpiredPendingOrders,
-  findExpiredPendingOrdersForAllUsers,
+  findOrderByMerchantUid,
+  listExpiredAwaitingMobileInvitationOrders,
+  listExpiredAwaitingMobileInvitationOrdersForAllUsers,
+  listExpiredPendingOrders,
+  listExpiredPendingOrdersForAllUsers,
   PENDING_ORDER_CANCEL_REASONS,
 } from "./order";
 import { AppError } from "@/domain/error";
@@ -227,7 +227,7 @@ const verifyPayment = async (payment: PaidPayment): Promise<boolean> => {
     // 2. DB에서 주문 및 상품 정보 병렬 조회
     const [product, order] = await Promise.all([
       findProduct(productId),
-      getOrderSeviceByMerchantUid(payment.id), // payment.id는 우리가 보낸 merchantUid
+      findOrderByMerchantUid(payment.id), // payment.id는 우리가 보낸 merchantUid
     ]);
 
     if (!product) {
@@ -504,7 +504,7 @@ const syncPayment = async (paymentId: string) => {
 
     // 가상계좌 발급 — 아직 입금 전이지만 계좌번호·입금기한을 사용자에게 안내해야 하고,
     // 주문이 결제를 참조해야 "결제창을 벗어난 방치 주문"과 구분돼 자동취소 대상에서
-    // 빠진다(findExpiredPendingOrders의 쿼리 필터, order.service). Payment 저장 + Order 참조
+    // 빠진다(listExpiredPendingOrders의 쿼리 필터, order.service). Payment 저장 + Order 참조
     // 연결은 하나의 논리적 단위라 트랜잭션으로 묶는다(PAID 분기와 같은 이유).
     if (actualPayment.status === "VIRTUAL_ACCOUNT_ISSUED") {
       const issuedPayment = actualPayment;
@@ -693,7 +693,7 @@ const cancelOrdersAwaitingMobileInvitation = async (
 const cancelExpiredAwaitingMobileInvitationOrders = async (
   userId: string,
 ): Promise<void> => {
-  const expiredOrders = await findExpiredAwaitingMobileInvitationOrders(userId);
+  const expiredOrders = await listExpiredAwaitingMobileInvitationOrders(userId);
   await cancelOrdersAwaitingMobileInvitation(expiredOrders);
 };
 
@@ -704,7 +704,7 @@ const cancelExpiredAwaitingMobileInvitationOrders = async (
 const cancelExpiredAwaitingMobileInvitationOrdersForAllUsers =
   async (): Promise<ExpiredAwaitingMobileInvitationBatchResult> => {
     const expiredOrders =
-      await findExpiredAwaitingMobileInvitationOrdersForAllUsers();
+      await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
     return cancelOrdersAwaitingMobileInvitation(expiredOrders);
   };
 
@@ -809,27 +809,25 @@ const cancelPendingOrderCandidates = async (
 const cancelExpiredPendingOrders = async (
   userId: string | mongoose.Types.ObjectId,
 ): Promise<void> => {
-  const { orders, deadline } = await findExpiredPendingOrders(userId);
+  const { orders, deadline } = await listExpiredPendingOrders(userId);
   await cancelPendingOrderCandidates(orders, deadline);
 };
 
 /** 방치 PENDING 주문 자동취소(전체 유저) — /api/cron/expired-orders 배치의 진입점. */
 const cancelExpiredPendingOrdersForAllUsers =
   async (): Promise<ExpiredPendingOrderBatchResult> => {
-    const { orders, deadline } = await findExpiredPendingOrdersForAllUsers();
+    const { orders, deadline } = await listExpiredPendingOrdersForAllUsers();
     return cancelPendingOrderCandidates(orders, deadline);
   };
 
-const completePaymentService = async (
-  paymentId: string,
-): Promise<PayStatus> => {
+const completePayment = async (paymentId: string): Promise<PayStatus> => {
   const { userId } = await requireAuth();
   if (!paymentId) {
     throw new AppError("VALIDATION", "올바르지 않은 요청입니다.");
   }
 
   // 웹훅·Cron도 세션 없이 syncPayment를 호출하므로 사용자 주문의 소유권은 여기서 확인한다.
-  const order = await getOrderSeviceByMerchantUid(paymentId);
+  const order = await findOrderByMerchantUid(paymentId);
   if (!order) {
     throw new AppError("NOT_FOUND", "주문을 찾을 수 없습니다.");
   }
@@ -852,5 +850,5 @@ export {
   cancelExpiredAwaitingMobileInvitationOrdersForAllUsers,
   cancelExpiredPendingOrders,
   cancelExpiredPendingOrdersForAllUsers,
-  completePaymentService,
+  completePayment,
 };

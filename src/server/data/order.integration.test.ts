@@ -22,21 +22,21 @@ import type { SelectedFeatureInput } from "@/domain/schemas/order";
 import type { FeatureDocument } from "@/server/db/feature";
 import { FeatureModel } from "@/server/db/feature";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
-import { OrderModel } from "@/server/db/order";
+import { OrderModel, type OrderDocument } from "@/server/db/order";
 import { PaymentModel } from "@/server/db/payment";
 import { ProductModel } from "@/server/db/product";
 import { ReviewModel } from "@/server/db/review";
 import type * as AuthModule from "@/server/data/auth";
 import {
-  createOrderService,
-  getOrderSeviceByMerchantUid,
+  createOrder,
+  findOrderByMerchantUid,
   getOwnedOrderDetail,
-  getOrdersPageForUser,
+  listOrdersForUser,
   listAdminOrders,
-  cancelPendingOrderForCurrentUser,
-  findExpiredAwaitingMobileInvitationOrders,
-  findExpiredAwaitingMobileInvitationOrdersForAllUsers,
-  findExpiredPendingOrdersForAllUsers,
+  cancelPendingOrder,
+  listExpiredAwaitingMobileInvitationOrders,
+  listExpiredAwaitingMobileInvitationOrdersForAllUsers,
+  listExpiredPendingOrdersForAllUsers,
 } from "@/server/data/order";
 import { getCookie } from "@/server/data/cookie";
 import { encrypt } from "@/server/data/jwt/encrypt";
@@ -61,6 +61,23 @@ vi.mock("@/server/data/auth", async (importOriginal) => {
     }),
   };
 });
+
+// input.userId로 로그인한 상태에서 실제 공개 함수로 주문을 만들고 저장된 문서를 돌려준다.
+const createOrderAs = async ({
+  userId,
+  ...input
+}: ReturnType<typeof buildOrderInput>) => {
+  const previousUserId = authState.userId;
+  authState.userId = userId;
+  try {
+    const { merchantUid } = await createOrder(input);
+    return await OrderModel.findOne({ merchantUid })
+      .lean<OrderDocument>()
+      .orFail();
+  } finally {
+    authState.userId = previousUserId;
+  }
+};
 
 describe("order", () => {
   // REQ-5가 주문 생성 시 Product를 실제로 재조회해 수량을 검증하므로, 이 파일의
@@ -155,14 +172,26 @@ describe("order", () => {
     });
   };
 
-  describe("createOrderService", () => {
+  describe("createOrder", () => {
     it("청첩장 참조 없이 주문을 생성한다", async () => {
-      const input = buildOrderInputForTest();
+      const { userId, ...input } = buildOrderInputForTest();
+      authState.userId = userId;
 
-      const result = await createOrderService(input);
+      const result = await createOrder(input);
 
-      const saved = await OrderModel.findById(result._id).lean();
-      expect(saved?._id.toString()).toBe(result._id.toString());
+      const saved = await OrderModel.findOne().lean().orFail();
+      // DB 문서 대신 결제를 이어 가는 데 필요한 값만 돌려준다.
+      expect(result).toStrictEqual({
+        merchantUid: saved.merchantUid,
+        finalPrice: 9900,
+        payMethod: "CARD",
+        buyerName: "김철수",
+        buyerEmail: "buyer@example.com",
+        buyerPhone: "010-1234-5678",
+        title: "봄맞이 청첩장",
+        userId,
+        productId: defaultProductId,
+      });
     });
 
     // ── REQ-5: 클라이언트가 보낸 quantity를 신뢰하지 않고 Product를 재조회해 범위를 검증한다 ──
@@ -191,7 +220,7 @@ describe("order", () => {
           },
         });
 
-        await expect(createOrderService(input)).rejects.toMatchObject({
+        await expect(createOrderAs(input)).rejects.toMatchObject({
           category: "VALIDATION",
           message: "이 상품은 최소 3개부터 주문할 수 있습니다.",
         });
@@ -222,7 +251,7 @@ describe("order", () => {
           },
         });
 
-        await expect(createOrderService(input)).rejects.toMatchObject({
+        await expect(createOrderAs(input)).rejects.toMatchObject({
           category: "VALIDATION",
           message: "이 상품은 최대 5개까지 주문할 수 있습니다.",
         });
@@ -252,7 +281,7 @@ describe("order", () => {
           },
         });
 
-        const result = await createOrderService(input);
+        const result = await createOrderAs(input);
 
         expect(result.product.quantity).toBe(999);
       });
@@ -281,7 +310,7 @@ describe("order", () => {
           },
         });
 
-        const result = await createOrderService(input);
+        const result = await createOrderAs(input);
 
         expect(result.product.quantity).toBe(5);
       });
@@ -300,7 +329,7 @@ describe("order", () => {
           },
         });
 
-        await expect(createOrderService(input)).rejects.toMatchObject({
+        await expect(createOrderAs(input)).rejects.toMatchObject({
           category: "NOT_FOUND",
         });
       });
@@ -337,7 +366,7 @@ describe("order", () => {
           },
         });
 
-        await expect(createOrderService(input)).rejects.toMatchObject({
+        await expect(createOrderAs(input)).rejects.toMatchObject({
           category: "VALIDATION",
           message: "배송 정보를 입력해주세요.",
         });
@@ -372,7 +401,7 @@ describe("order", () => {
             },
           });
 
-          await expect(createOrderService(input)).rejects.toMatchObject({
+          await expect(createOrderAs(input)).rejects.toMatchObject({
             category: "VALIDATION",
             message: "배송 정보를 입력해주세요.",
           });
@@ -400,7 +429,7 @@ describe("order", () => {
           },
         });
 
-        const result = await createOrderService(input);
+        const result = await createOrderAs(input);
 
         expect(result.product.category).toBe("favor");
         expect(result.shipping).toMatchObject({
@@ -414,7 +443,7 @@ describe("order", () => {
       it("모바일초대장 카테고리는 배송 정보 없이도 정상 생성된다(기존 동작 유지)", async () => {
         const input = buildOrderInputForTest();
 
-        const result = await createOrderService(input);
+        const result = await createOrderAs(input);
 
         expect(result.product.category).toBe(MOBILE_INVITATION_CATEGORY);
         expect(result.shipping).toBeUndefined();
@@ -432,7 +461,7 @@ describe("order", () => {
           features: [feature],
         });
 
-        const result = await createOrderService(input);
+        const result = await createOrderAs(input);
 
         expect(result.finalPrice).toBe(20500);
       });
@@ -440,7 +469,7 @@ describe("order", () => {
       it("discountRate를 소계에 적용한다", async () => {
         const input = await buildPricedOrderInput({ price: 10000 });
 
-        const result = await createOrderService({
+        const result = await createOrderAs({
           ...input,
           discountRate: 0.1,
         });
@@ -451,7 +480,7 @@ describe("order", () => {
       it("discountRate 적용 후 discountAmount를 추가 차감한다", async () => {
         const input = await buildPricedOrderInput({ price: 10000 });
 
-        const result = await createOrderService({
+        const result = await createOrderAs({
           ...input,
           discountRate: 0.1,
           discountAmount: 500,
@@ -463,7 +492,7 @@ describe("order", () => {
       it("계산 결과가 음수면 0으로 방지한다", async () => {
         const input = await buildPricedOrderInput({ price: 1000 });
 
-        const result = await createOrderService({
+        const result = await createOrderAs({
           ...input,
           discountAmount: 999999,
         });
@@ -474,7 +503,7 @@ describe("order", () => {
       it("소수점 결과는 내림한다", async () => {
         const input = await buildPricedOrderInput({ price: 990 });
 
-        const result = await createOrderService({
+        const result = await createOrderAs({
           ...input,
           discountRate: 0.15,
         });
@@ -486,7 +515,7 @@ describe("order", () => {
       it("할인율을 적용해도 소수 계산 오차로 1원이 줄지 않는다", async () => {
         const input = await buildPricedOrderInput({ price: 10000 });
 
-        const result = await createOrderService({
+        const result = await createOrderAs({
           ...input,
           discountRate: 0.8,
         });
@@ -502,7 +531,7 @@ describe("order", () => {
       ] as const)("$label 상품이면 주문을 거부한다", async ({ status }) => {
         const input = await buildPricedOrderInput({ price: 10000, status });
 
-        await expect(createOrderService(input)).rejects.toMatchObject({
+        await expect(createOrderAs(input)).rejects.toMatchObject({
           category: "VALIDATION",
           message: "현재 판매하지 않는 상품입니다.",
         });
@@ -516,7 +545,7 @@ describe("order", () => {
           discountedPrice: 7000,
         });
 
-        const result = await createOrderService(input);
+        const result = await createOrderAs(input);
 
         const saved = await OrderModel.findById(result._id).lean();
         expect(saved?.finalPrice).toBe(7000);
@@ -537,7 +566,7 @@ describe("order", () => {
             discountedPrice,
           });
 
-          await expect(createOrderService(input)).rejects.toMatchObject({
+          await expect(createOrderAs(input)).rejects.toMatchObject({
             category: "VALIDATION",
             message:
               "상품 가격이 변경되었습니다. 상품 페이지에서 다시 주문해주세요.",
@@ -550,7 +579,7 @@ describe("order", () => {
         const input = await buildPricedOrderInput({ price: 10000 });
         input.product.pricing.originalPrice = 99999;
 
-        const result = await createOrderService(input);
+        const result = await createOrderAs(input);
 
         expect(result.product.pricing.originalPrice).toBe(10000);
       });
@@ -565,7 +594,7 @@ describe("order", () => {
           requestedFeatureOverrides: { price: 2999 },
         });
 
-        await expect(createOrderService(input)).rejects.toMatchObject({
+        await expect(createOrderAs(input)).rejects.toMatchObject({
           category: "VALIDATION",
         });
         expect(await OrderModel.countDocuments({})).toBe(0);
@@ -584,7 +613,7 @@ describe("order", () => {
           { $set: { featureIds: [] } },
         );
 
-        await expect(createOrderService(input)).rejects.toMatchObject({
+        await expect(createOrderAs(input)).rejects.toMatchObject({
           category: "VALIDATION",
           message:
             "선택할 수 없는 옵션입니다. 상품 페이지에서 다시 주문해주세요.",
@@ -606,7 +635,7 @@ describe("order", () => {
           requestedFeatureOverrides: { code: "EXPENSIVE", label: "비싼 옵션" },
         });
 
-        const result = await createOrderService(input);
+        const result = await createOrderAs(input);
 
         expect(result.product.selectedFeatures[0]).toMatchObject({
           code: "BASIC",
@@ -623,7 +652,7 @@ describe("order", () => {
         });
         input.product.category = MOBILE_INVITATION_CATEGORY;
 
-        await expect(createOrderService(input)).rejects.toMatchObject({
+        await expect(createOrderAs(input)).rejects.toMatchObject({
           category: "VALIDATION",
           message: "배송 정보를 입력해주세요.",
         });
@@ -632,12 +661,10 @@ describe("order", () => {
     });
   });
 
-  describe("findExpiredAwaitingMobileInvitationOrders", () => {
+  describe("listExpiredAwaitingMobileInvitationOrders", () => {
     it("CONFIRMED + MobileInvitation 없음 + 7일 초과면 조회된다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const created = await createOrderAs(buildOrderInputForTest({ userId }));
       const eightDaysAgo = new Date();
       eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
       await OrderModel.updateOne(
@@ -645,7 +672,7 @@ describe("order", () => {
         { orderStatus: "CONFIRMED", confirmedAt: eightDaysAgo },
       );
 
-      const result = await findExpiredAwaitingMobileInvitationOrders(userId);
+      const result = await listExpiredAwaitingMobileInvitationOrders(userId);
 
       expect(result.map((o) => o._id.toString())).toEqual([
         created._id.toString(),
@@ -654,7 +681,7 @@ describe("order", () => {
 
     it("다른 유저의 만료 주문은 조회되지 않는다", async () => {
       const otherUserId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderService(
+      const created = await createOrderAs(
         buildOrderInputForTest({ userId: otherUserId }),
       );
       const eightDaysAgo = new Date();
@@ -664,7 +691,7 @@ describe("order", () => {
         { orderStatus: "CONFIRMED", confirmedAt: eightDaysAgo },
       );
 
-      const result = await findExpiredAwaitingMobileInvitationOrders(
+      const result = await listExpiredAwaitingMobileInvitationOrders(
         new mongoose.Types.ObjectId().toString(),
       );
 
@@ -673,9 +700,7 @@ describe("order", () => {
 
     it("7일이 안 지났으면 조회되지 않는다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const created = await createOrderAs(buildOrderInputForTest({ userId }));
       const oneDayAgo = new Date();
       oneDayAgo.setDate(oneDayAgo.getDate() - 1);
       await OrderModel.updateOne(
@@ -683,16 +708,14 @@ describe("order", () => {
         { orderStatus: "CONFIRMED", confirmedAt: oneDayAgo },
       );
 
-      const result = await findExpiredAwaitingMobileInvitationOrders(userId);
+      const result = await listExpiredAwaitingMobileInvitationOrders(userId);
 
       expect(result).toEqual([]);
     });
 
     it("MobileInvitation이 이미 있으면 조회되지 않는다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const created = await createOrderAs(buildOrderInputForTest({ userId }));
       const eightDaysAgo = new Date();
       eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
       await OrderModel.updateOne(
@@ -716,16 +739,14 @@ describe("order", () => {
         galleryImages: [],
       });
 
-      const result = await findExpiredAwaitingMobileInvitationOrders(userId);
+      const result = await listExpiredAwaitingMobileInvitationOrders(userId);
 
       expect(result).toEqual([]);
     });
 
     it("CONFIRMED가 아니면(PENDING/CANCELLED 등) 조회되지 않는다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const created = await createOrderAs(buildOrderInputForTest({ userId }));
       const eightDaysAgo = new Date();
       eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
       await OrderModel.updateOne(
@@ -733,7 +754,7 @@ describe("order", () => {
         { confirmedAt: eightDaysAgo },
       );
 
-      const result = await findExpiredAwaitingMobileInvitationOrders(userId);
+      const result = await listExpiredAwaitingMobileInvitationOrders(userId);
 
       expect(result).toEqual([]);
     });
@@ -742,7 +763,7 @@ describe("order", () => {
   // EXPIRED_ORDER_BATCH_LIMIT(상수 리터럴) 자체를 검증하는 케이스는 두 describe 다
   // 만들지 않는다 — 51건 생성 비용이 크고(integration은 파일 순차 실행), 아래 정렬
   // 케이스가 "상한이 걸렸을 때 어떤 게 남는지"라는 실질 계약을 이미 지킨다.
-  describe("findExpiredAwaitingMobileInvitationOrdersForAllUsers", () => {
+  describe("listExpiredAwaitingMobileInvitationOrdersForAllUsers", () => {
     const confirmExpired = async (orderId: mongoose.Types.ObjectId) => {
       const eightDaysAgo = new Date();
       eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
@@ -753,13 +774,13 @@ describe("order", () => {
     };
 
     it("서로 다른 두 유저의 만료 주문이 한 번의 조회로 함께 반환된다", async () => {
-      const orderA = await createOrderService(buildOrderInputForTest());
-      const orderB = await createOrderService(buildOrderInputForTest());
+      const orderA = await createOrderAs(buildOrderInputForTest());
+      const orderB = await createOrderAs(buildOrderInputForTest());
       await confirmExpired(orderA._id);
       await confirmExpired(orderB._id);
 
       const result =
-        await findExpiredAwaitingMobileInvitationOrdersForAllUsers();
+        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
 
       expect(result.map((o) => o._id.toString()).sort()).toEqual(
         [orderA._id.toString(), orderB._id.toString()].sort(),
@@ -767,7 +788,7 @@ describe("order", () => {
     });
 
     it("MobileInvitation이 있는 주문은 소유자와 무관하게 제외된다", async () => {
-      const order = await createOrderService(buildOrderInputForTest());
+      const order = await createOrderAs(buildOrderInputForTest());
       await confirmExpired(order._id);
       await MobileInvitationModel.create({
         publicKey: "existing-invitation-key",
@@ -787,16 +808,16 @@ describe("order", () => {
       });
 
       const result =
-        await findExpiredAwaitingMobileInvitationOrdersForAllUsers();
+        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
 
       expect(result).toEqual([]);
     });
 
     it("유저 A의 MobileInvitation이 유저 B의 만료 주문 조회를 방해하지 않는다", async () => {
-      const orderWithMobileInvitation = await createOrderService(
+      const orderWithMobileInvitation = await createOrderAs(
         buildOrderInputForTest(),
       );
-      const orderWithoutMobileInvitation = await createOrderService(
+      const orderWithoutMobileInvitation = await createOrderAs(
         buildOrderInputForTest(),
       );
       await confirmExpired(orderWithMobileInvitation._id);
@@ -819,7 +840,7 @@ describe("order", () => {
       });
 
       const result =
-        await findExpiredAwaitingMobileInvitationOrdersForAllUsers();
+        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
 
       expect(result.map((o) => o._id.toString())).toEqual([
         orderWithoutMobileInvitation._id.toString(),
@@ -827,7 +848,7 @@ describe("order", () => {
     });
 
     it("confirmedAt이 7일 이내면 제외된다", async () => {
-      const order = await createOrderService(buildOrderInputForTest());
+      const order = await createOrderAs(buildOrderInputForTest());
       const oneDayAgo = new Date();
       oneDayAgo.setDate(oneDayAgo.getDate() - 1);
       await OrderModel.updateOne(
@@ -836,13 +857,13 @@ describe("order", () => {
       );
 
       const result =
-        await findExpiredAwaitingMobileInvitationOrdersForAllUsers();
+        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
 
       expect(result).toEqual([]);
     });
 
     it("CONFIRMED가 아니면 제외된다", async () => {
-      const order = await createOrderService(buildOrderInputForTest());
+      const order = await createOrderAs(buildOrderInputForTest());
       const eightDaysAgo = new Date();
       eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
       await OrderModel.updateOne(
@@ -851,7 +872,7 @@ describe("order", () => {
       );
 
       const result =
-        await findExpiredAwaitingMobileInvitationOrdersForAllUsers();
+        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
 
       expect(result).toEqual([]);
     });
@@ -860,7 +881,7 @@ describe("order", () => {
       const findSpy = vi.spyOn(MobileInvitationModel, "find");
 
       const result =
-        await findExpiredAwaitingMobileInvitationOrdersForAllUsers();
+        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
 
       expect(result).toEqual([]);
       expect(findSpy).not.toHaveBeenCalled();
@@ -876,7 +897,7 @@ describe("order", () => {
       oldestFirst.setDate(oldestFirst.getDate() - 30);
 
       for (let i = 0; i < EXPIRED_ORDER_BATCH_LIMIT; i += 1) {
-        const order = await createOrderService(buildOrderInputForTest());
+        const order = await createOrderAs(buildOrderInputForTest());
         const confirmedAt = new Date(oldestFirst.getTime() + i * 1000);
         await OrderModel.updateOne(
           { _id: order._id },
@@ -902,7 +923,7 @@ describe("order", () => {
 
       // 위 EXPIRED_ORDER_BATCH_LIMIT건보다는 최근이지만 여전히 7일 기한은 넘겼고,
       // MobileInvitation이 없는 진짜 취소 후보.
-      const trueCandidate = await createOrderService(buildOrderInputForTest());
+      const trueCandidate = await createOrderAs(buildOrderInputForTest());
       const eightDaysAgo = new Date();
       eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
       await OrderModel.updateOne(
@@ -911,7 +932,7 @@ describe("order", () => {
       );
 
       const result =
-        await findExpiredAwaitingMobileInvitationOrdersForAllUsers();
+        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
 
       expect(result.map((o) => o._id.toString())).toEqual([
         trueCandidate._id.toString(),
@@ -919,7 +940,7 @@ describe("order", () => {
     });
   });
 
-  describe("findExpiredPendingOrdersForAllUsers", () => {
+  describe("listExpiredPendingOrdersForAllUsers", () => {
     const setCreatedAt = async (
       orderId: mongoose.Types.ObjectId,
       createdAt: Date,
@@ -932,8 +953,8 @@ describe("order", () => {
     };
 
     it("서로 다른 두 유저의 만료 PENDING 주문이 함께 반환된다", async () => {
-      const orderA = await createOrderService(buildOrderInputForTest());
-      const orderB = await createOrderService(buildOrderInputForTest());
+      const orderA = await createOrderAs(buildOrderInputForTest());
+      const orderB = await createOrderAs(buildOrderInputForTest());
       await setCreatedAt(
         orderA._id,
         new Date(Date.now() - 25 * 60 * 60 * 1000),
@@ -943,7 +964,7 @@ describe("order", () => {
         new Date(Date.now() - 30 * 60 * 60 * 1000),
       );
 
-      const { orders } = await findExpiredPendingOrdersForAllUsers();
+      const { orders } = await listExpiredPendingOrdersForAllUsers();
 
       expect(orders.map((o) => o._id.toString()).sort()).toEqual(
         [orderA._id.toString(), orderB._id.toString()].sort(),
@@ -951,43 +972,43 @@ describe("order", () => {
     });
 
     it("paymentId가 있는 주문은 유저와 무관하게 제외된다", async () => {
-      const order = await createOrderService(buildOrderInputForTest());
+      const order = await createOrderAs(buildOrderInputForTest());
       await OrderModel.updateOne(
         { _id: order._id },
         { $set: { paymentId: new mongoose.Types.ObjectId() } },
       );
       await setCreatedAt(order._id, new Date(Date.now() - 72 * 60 * 60 * 1000));
 
-      const { orders } = await findExpiredPendingOrdersForAllUsers();
+      const { orders } = await listExpiredPendingOrdersForAllUsers();
 
       expect(orders).toEqual([]);
     });
 
     it("payMethod가 VIRTUAL_ACCOUNT면 제외된다", async () => {
-      const order = await createOrderService(
+      const order = await createOrderAs(
         buildOrderInputForTest({ payMethod: "VIRTUAL_ACCOUNT" }),
       );
       await setCreatedAt(order._id, new Date(Date.now() - 72 * 60 * 60 * 1000));
 
-      const { orders } = await findExpiredPendingOrdersForAllUsers();
+      const { orders } = await listExpiredPendingOrdersForAllUsers();
 
       expect(orders).toEqual([]);
     });
 
     it("createdAt이 24시간 이내면 제외된다", async () => {
-      const order = await createOrderService(buildOrderInputForTest());
+      const order = await createOrderAs(buildOrderInputForTest());
       await setCreatedAt(order._id, new Date(Date.now() - 23 * 60 * 60 * 1000));
 
-      const { orders } = await findExpiredPendingOrdersForAllUsers();
+      const { orders } = await listExpiredPendingOrdersForAllUsers();
 
       expect(orders).toEqual([]);
     });
 
     it("반환된 deadline이 24시간 전 시각이고, 반환된 주문이 전부 그보다 오래됐다", async () => {
-      const order = await createOrderService(buildOrderInputForTest());
+      const order = await createOrderAs(buildOrderInputForTest());
       await setCreatedAt(order._id, new Date(Date.now() - 25 * 60 * 60 * 1000));
 
-      const { orders, deadline } = await findExpiredPendingOrdersForAllUsers();
+      const { orders, deadline } = await listExpiredPendingOrdersForAllUsers();
 
       expect(deadline.getTime()).toBeCloseTo(
         Date.now() - 24 * 60 * 60 * 1000,
@@ -1001,12 +1022,12 @@ describe("order", () => {
     });
 
     it("오래된 주문부터 반환된다", async () => {
-      const newer = await createOrderService(buildOrderInputForTest());
-      const older = await createOrderService(buildOrderInputForTest());
+      const newer = await createOrderAs(buildOrderInputForTest());
+      const older = await createOrderAs(buildOrderInputForTest());
       await setCreatedAt(newer._id, new Date(Date.now() - 25 * 60 * 60 * 1000));
       await setCreatedAt(older._id, new Date(Date.now() - 48 * 60 * 60 * 1000));
 
-      const { orders } = await findExpiredPendingOrdersForAllUsers();
+      const { orders } = await listExpiredPendingOrdersForAllUsers();
 
       expect(orders.map((o) => o._id.toString())).toEqual([
         older._id.toString(),
@@ -1045,19 +1066,17 @@ describe("order", () => {
       "청첩장 미입력 주문: 결제 7일 $label이면 $found건 조회된다",
       async ({ confirmedAt, found }) => {
         const userId = new mongoose.Types.ObjectId().toString();
-        const order = await createOrderService(
-          buildOrderInputForTest({ userId }),
-        );
+        const order = await createOrderAs(buildOrderInputForTest({ userId }));
         await OrderModel.updateOne(
           { _id: order._id },
           { orderStatus: "CONFIRMED", confirmedAt: new Date(confirmedAt) },
         );
 
         expect(
-          await findExpiredAwaitingMobileInvitationOrders(userId),
+          await listExpiredAwaitingMobileInvitationOrders(userId),
         ).toHaveLength(found);
         expect(
-          await findExpiredAwaitingMobileInvitationOrdersForAllUsers(),
+          await listExpiredAwaitingMobileInvitationOrdersForAllUsers(),
         ).toHaveLength(found);
       },
     );
@@ -1069,32 +1088,32 @@ describe("order", () => {
     ])(
       "미결제 주문: 생성 24시간 $label이면 $found건 조회된다",
       async ({ createdAt, found }) => {
-        const order = await createOrderService(buildOrderInputForTest());
+        const order = await createOrderAs(buildOrderInputForTest());
         await OrderModel.collection.updateOne(
           { _id: order._id },
           { $set: { createdAt: new Date(createdAt) } },
         );
 
-        const { orders } = await findExpiredPendingOrdersForAllUsers();
+        const { orders } = await listExpiredPendingOrdersForAllUsers();
 
         expect(orders).toHaveLength(found);
       },
     );
   });
 
-  describe("getOrderSeviceByMerchantUid", () => {
+  describe("findOrderByMerchantUid", () => {
     it("여러 주문 중 merchantUid가 일치하는 주문을 리턴한다", async () => {
-      await createOrderService(buildOrderInputForTest());
-      const target = await createOrderService(buildOrderInputForTest());
-      await createOrderService(buildOrderInputForTest());
+      await createOrderAs(buildOrderInputForTest());
+      const target = await createOrderAs(buildOrderInputForTest());
+      await createOrderAs(buildOrderInputForTest());
 
-      const result = await getOrderSeviceByMerchantUid(target.merchantUid);
+      const result = await findOrderByMerchantUid(target.merchantUid);
 
       expect(result?._id.toString()).toBe(target._id.toString());
     });
 
     it("존재하지 않는 merchantUid면 null을 리턴한다", async () => {
-      const result = await getOrderSeviceByMerchantUid("NOT-EXIST");
+      const result = await findOrderByMerchantUid("NOT-EXIST");
 
       expect(result).toBeNull();
     });
@@ -1113,17 +1132,15 @@ describe("order", () => {
     );
   };
 
-  describe("getOrdersPageForUser", () => {
+  describe("listOrdersForUser", () => {
     it("해당 유저의 주문만 리턴하고 _id를 문자열로 직렬화한다", async () => {
       const userId = "640000000000000000000001";
-      const created = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
-      await createOrderService(
+      const created = await createOrderAs(buildOrderInputForTest({ userId }));
+      await createOrderAs(
         buildOrderInputForTest({ userId: "640000000000000000000002" }),
       );
 
-      const result = await getOrdersPageForUser({ userId });
+      const result = await listOrdersForUser({ userId });
 
       expect(result.items).toMatchObject([{ id: created._id.toString() }]);
       // DB의 ObjectId가 남으면 Client Component로 직렬화하지 못한다.
@@ -1133,10 +1150,8 @@ describe("order", () => {
 
     it("리뷰가 작성된 주문은 review 요약을 채우고, 없으면 null이다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
-      const reviewed = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
-      const notReviewed = await createOrderService(
+      const reviewed = await createOrderAs(buildOrderInputForTest({ userId }));
+      const notReviewed = await createOrderAs(
         buildOrderInputForTest({ userId }),
       );
       const review = await ReviewModel.create({
@@ -1148,7 +1163,7 @@ describe("order", () => {
         images: [],
       });
 
-      const result = await getOrdersPageForUser({ userId });
+      const result = await listOrdersForUser({ userId });
 
       const byId = new Map(result.items.map((item) => [item.id, item.review]));
       expect(byId.get(reviewed._id.toString())).toEqual({
@@ -1162,18 +1177,14 @@ describe("order", () => {
 
     it("상태 필터를 적용한다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
-      const pending = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
-      const confirmed = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const pending = await createOrderAs(buildOrderInputForTest({ userId }));
+      const confirmed = await createOrderAs(buildOrderInputForTest({ userId }));
       await OrderModel.updateOne(
         { _id: confirmed._id },
         { $set: { orderStatus: "CONFIRMED" } },
       );
 
-      const result = await getOrdersPageForUser({ userId, status: "PENDING" });
+      const result = await listOrdersForUser({ userId, status: "PENDING" });
 
       expect(result.items.map((item) => item.id)).toEqual([
         pending._id.toString(),
@@ -1196,10 +1207,10 @@ describe("order", () => {
         .lean()
         .orFail();
 
-      const invitationOrder = await createOrderService(
+      const invitationOrder = await createOrderAs(
         buildOrderInputForTest({ userId }),
       );
-      await createOrderService(
+      await createOrderAs(
         buildOrderInputForTest({
           userId,
           product: {
@@ -1215,7 +1226,7 @@ describe("order", () => {
         }),
       );
 
-      const result = await getOrdersPageForUser({
+      const result = await listOrdersForUser({
         userId,
         category: MOBILE_INVITATION_CATEGORY,
       });
@@ -1234,18 +1245,16 @@ describe("order", () => {
       const sameCreatedAt = new Date("2026-08-01T00:00:00.000Z");
       const created = [];
       for (let i = 0; i < 3; i += 1) {
-        const order = await createOrderService(
-          buildOrderInputForTest({ userId }),
-        );
+        const order = await createOrderAs(buildOrderInputForTest({ userId }));
         await setCreatedAt(order._id, sameCreatedAt);
         created.push(order._id.toString());
       }
 
-      const firstPage = await getOrdersPageForUser({ userId, limit: 2 });
+      const firstPage = await listOrdersForUser({ userId, limit: 2 });
       expect(firstPage.items).toHaveLength(2);
       assert.exists(firstPage.nextCursor);
 
-      const secondPage = await getOrdersPageForUser({
+      const secondPage = await listOrdersForUser({
         userId,
         limit: 2,
         cursor: firstPage.nextCursor,
@@ -1265,7 +1274,7 @@ describe("order", () => {
       const userId = new mongoose.Types.ObjectId().toString();
 
       await expect(
-        getOrdersPageForUser({ userId, cursor: "!!broken!!" }),
+        listOrdersForUser({ userId, cursor: "!!broken!!" }),
       ).rejects.toMatchObject({ category: "VALIDATION" });
     });
 
@@ -1273,9 +1282,7 @@ describe("order", () => {
       userId: string,
       status: "PENDING" | "PAID" | "CANCELLED",
     ) => {
-      const order = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const order = await createOrderAs(buildOrderInputForTest({ userId }));
       const payment = await PaymentModel.create({
         merchantUid: order.merchantUid,
         orderId: order._id,
@@ -1314,11 +1321,9 @@ describe("order", () => {
 
     it("연결된 상품과 결제가 없으면 목록에서 카테고리와 결제 ID를 생략한다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
-      const order = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const order = await createOrderAs(buildOrderInputForTest({ userId }));
       await ProductModel.deleteOne({ _id: order.product.productId });
-      const { items } = await getOrdersPageForUser({ userId });
+      const { items } = await listOrdersForUser({ userId });
       expect(items).toHaveLength(1);
       expect.soft(items[0]).not.toHaveProperty("paymentId");
       expect(items[0]?.product).not.toHaveProperty("category");
@@ -1328,7 +1333,7 @@ describe("order", () => {
       const userId = new mongoose.Types.ObjectId().toString();
       await createOrderWithVirtualAccount(userId, "PENDING");
 
-      const result = await getOrdersPageForUser({ userId });
+      const result = await listOrdersForUser({ userId });
 
       expect(result.items).toMatchObject([
         {
@@ -1346,7 +1351,7 @@ describe("order", () => {
         const userId = new mongoose.Types.ObjectId().toString();
         await createOrderWithVirtualAccount(userId, status);
 
-        const result = await getOrdersPageForUser({ userId });
+        const result = await listOrdersForUser({ userId });
 
         expect(result.items).toHaveLength(1);
         expect(result.items[0]).not.toHaveProperty("virtualAccount");
@@ -1387,7 +1392,7 @@ describe("order", () => {
 
     describe("검색(q)", () => {
       const createOrderWithBuyer = async (overrides: Record<string, string>) =>
-        createOrderService(
+        createOrderAs(
           buildOrderInputForTest({
             buyerName: "김철수",
             buyerEmail: "chulsoo@example.com",
@@ -1514,8 +1519,8 @@ describe("order", () => {
     });
 
     it("createdAt 내림차순으로 정렬한다", async () => {
-      const older = await createOrderService(buildOrderInputForTest());
-      const newer = await createOrderService(buildOrderInputForTest());
+      const older = await createOrderAs(buildOrderInputForTest());
+      const newer = await createOrderAs(buildOrderInputForTest());
       await setCreatedAt(older._id, new Date("2026-01-01T00:00:00.000Z"));
       await setCreatedAt(newer._id, new Date("2026-02-01T00:00:00.000Z"));
 
@@ -1531,7 +1536,7 @@ describe("order", () => {
       const sameCreatedAt = new Date("2026-08-01T00:00:00.000Z");
       const created = [];
       for (let i = 0; i < 3; i += 1) {
-        const order = await createOrderService(buildOrderInputForTest());
+        const order = await createOrderAs(buildOrderInputForTest());
         await setCreatedAt(order._id, sameCreatedAt);
         created.push(order.merchantUid);
       }
@@ -1546,7 +1551,7 @@ describe("order", () => {
     it("offset 페이지가 total과 totalPages를 반환하고 행이 중복/누락되지 않는다", async () => {
       const created = [];
       for (let i = 0; i < 3; i += 1) {
-        const order = await createOrderService(buildOrderInputForTest());
+        const order = await createOrderAs(buildOrderInputForTest());
         await setCreatedAt(order._id, new Date(2026, 0, i + 1));
         created.push(order.merchantUid);
       }
@@ -1582,7 +1587,7 @@ describe("order", () => {
         "CANCELLED",
       ] as const;
       for (const status of statuses) {
-        const order = await createOrderService(buildOrderInputForTest());
+        const order = await createOrderAs(buildOrderInputForTest());
         await OrderModel.updateOne(
           { _id: order._id },
           { $set: { orderStatus: status } },
@@ -1597,8 +1602,8 @@ describe("order", () => {
     });
 
     it("status 필터를 DB 쿼리 단계에서 적용한다", async () => {
-      const pending = await createOrderService(buildOrderInputForTest());
-      const confirmed = await createOrderService(buildOrderInputForTest());
+      const pending = await createOrderAs(buildOrderInputForTest());
+      const confirmed = await createOrderAs(buildOrderInputForTest());
       await OrderModel.updateOne(
         { _id: confirmed._id },
         { $set: { orderStatus: "CONFIRMED" } },
@@ -1614,11 +1619,11 @@ describe("order", () => {
     it("status 필터와 offset 페이지를 동시에 적용한다", async () => {
       const orders = [];
       for (let i = 0; i < 3; i += 1) {
-        const order = await createOrderService(buildOrderInputForTest());
+        const order = await createOrderAs(buildOrderInputForTest());
         await setCreatedAt(order._id, new Date(2026, 0, i + 1));
         orders.push(order);
       }
-      const other = await createOrderService(buildOrderInputForTest());
+      const other = await createOrderAs(buildOrderInputForTest());
       await OrderModel.updateOne(
         { _id: other._id },
         { $set: { orderStatus: "CONFIRMED" } },
@@ -1657,7 +1662,7 @@ describe("order", () => {
     });
 
     it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
-      await createOrderService(buildOrderInputForTest());
+      await createOrderAs(buildOrderInputForTest());
       const result = await listAdminOrders({ page: 2 });
       expect(result.items).toEqual([]);
       expect(result).toMatchObject({ total: 1, page: 2, totalPages: 1 });
@@ -1672,8 +1677,8 @@ describe("order", () => {
     it.each(["createdAt", "finalPrice"] as const)(
       "%s를 양방향 정렬한다",
       async (sort) => {
-        const first = await createOrderService(buildOrderInputForTest());
-        const second = await createOrderService(buildOrderInputForTest());
+        const first = await createOrderAs(buildOrderInputForTest());
+        const second = await createOrderAs(buildOrderInputForTest());
         const low = sort === "createdAt" ? new Date("2026-01-01") : 1000;
         const high = sort === "createdAt" ? new Date("2026-02-01") : 2000;
         await OrderModel.updateOne(
@@ -1705,7 +1710,7 @@ describe("order", () => {
     );
 
     it("DTO는 구매자 정보를 제외하고 productTitle을 평탄화한다", async () => {
-      const created = await createOrderService(
+      const created = await createOrderAs(
         buildOrderInputForTest({
           product: {
             ...buildOrderInput().product,
@@ -1735,15 +1740,13 @@ describe("order", () => {
     });
   });
 
-  describe("cancelPendingOrderForCurrentUser", () => {
+  describe("cancelPendingOrder", () => {
     it("본인의 결제 전 주문을 CANCELLED로 전이한다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
       authState.userId = userId;
-      const order = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const order = await createOrderAs(buildOrderInputForTest({ userId }));
 
-      await cancelPendingOrderForCurrentUser(order._id.toString());
+      await cancelPendingOrder(order._id.toString());
 
       const updated = await OrderModel.findById(order._id).lean();
       expect(updated?.orderStatus).toBe("CANCELLED");
@@ -1754,12 +1757,12 @@ describe("order", () => {
     it("다른 유저의 주문이면 FORBIDDEN을 던지고 상태를 바꾸지 않는다", async () => {
       const ownerId = new mongoose.Types.ObjectId().toString();
       authState.userId = new mongoose.Types.ObjectId().toString();
-      const order = await createOrderService(
+      const order = await createOrderAs(
         buildOrderInputForTest({ userId: ownerId }),
       );
 
       await expect(
-        cancelPendingOrderForCurrentUser(order._id.toString()),
+        cancelPendingOrder(order._id.toString()),
       ).rejects.toMatchObject({ category: "FORBIDDEN" });
 
       const untouched = await OrderModel.findById(order._id).lean();
@@ -1769,16 +1772,14 @@ describe("order", () => {
     it("결제가 끝난 주문은 VALIDATION을 던지고 상태를 바꾸지 않는다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
       authState.userId = userId;
-      const order = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const order = await createOrderAs(buildOrderInputForTest({ userId }));
       await OrderModel.updateOne(
         { _id: order._id },
         { $set: { orderStatus: "CONFIRMED" } },
       );
 
       await expect(
-        cancelPendingOrderForCurrentUser(order._id.toString()),
+        cancelPendingOrder(order._id.toString()),
       ).rejects.toMatchObject({
         category: "VALIDATION",
         message: "결제 전 주문만 취소할 수 있습니다.",
@@ -1792,12 +1793,12 @@ describe("order", () => {
     it("가상계좌 결제수단 주문은 결제 동기화 전이어도 취소하지 않는다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
       authState.userId = userId;
-      const order = await createOrderService(
+      const order = await createOrderAs(
         buildOrderInputForTest({ userId, payMethod: "VIRTUAL_ACCOUNT" }),
       );
 
       await expect(
-        cancelPendingOrderForCurrentUser(order._id.toString()),
+        cancelPendingOrder(order._id.toString()),
       ).rejects.toMatchObject({ category: "VALIDATION" });
 
       const untouched = await OrderModel.findById(order._id).lean();
@@ -1807,16 +1808,14 @@ describe("order", () => {
     it("가상계좌가 발급된 PENDING 주문은 이 경로로 취소하지 않는다", async () => {
       const userId = new mongoose.Types.ObjectId().toString();
       authState.userId = userId;
-      const order = await createOrderService(
-        buildOrderInputForTest({ userId }),
-      );
+      const order = await createOrderAs(buildOrderInputForTest({ userId }));
       await OrderModel.updateOne(
         { _id: order._id },
         { $set: { paymentId: new mongoose.Types.ObjectId() } },
       );
 
       await expect(
-        cancelPendingOrderForCurrentUser(order._id.toString()),
+        cancelPendingOrder(order._id.toString()),
       ).rejects.toMatchObject({ category: "VALIDATION" });
 
       const untouched = await OrderModel.findById(order._id).lean();

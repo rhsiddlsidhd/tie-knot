@@ -6,6 +6,7 @@ import {
   buildPremiumFeatureDocumentInput,
   buildPremiumFeatureInput,
 } from "@test/support/factories/premium-feature";
+import { insertOrder } from "@test/support/setup/insert-order";
 import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import {
@@ -26,7 +27,6 @@ import {
   listPremiumFeaturesByIds,
   updatePremiumFeature,
 } from "@/server/data/premium-feature";
-import { createOrderService } from "@/server/data/order";
 
 // requireAdmin은 대체하지 않는다. 세션 입력(쿠키)만 제공한다.
 vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
@@ -538,7 +538,7 @@ describe("premiumFeature", () => {
         .lean()
         .orFail();
       const baseInput = buildOrderInput();
-      const order = await createOrderService({
+      const order = await insertOrder({
         ...baseInput,
         product: {
           ...baseInput.product,

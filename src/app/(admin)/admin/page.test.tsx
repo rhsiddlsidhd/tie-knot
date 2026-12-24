@@ -11,7 +11,7 @@ vi.mock("@/server/data/auth", () => ({
   verifySession: verifySessionMock,
 }));
 vi.mock("@/server/data/dashboard", () => ({
-  getDashboardStatsService: getDashboardStatsServiceMock,
+  getDashboardStats: getDashboardStatsServiceMock,
 }));
 
 import AdminDashboard from "./page";

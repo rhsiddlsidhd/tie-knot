@@ -5,7 +5,7 @@ import type { ApiResponse } from "@/domain/error";
 import { redirect } from "next/navigation";
 
 import { getAuth } from "@/server/data/auth";
-import { createOrderForCurrentUserService } from "@/server/data/order";
+import { createOrder } from "@/server/data/order";
 import { actionError } from "@/server/http/response";
 
 import { categoryRequiresShipping } from "@/domain/product-category";
@@ -75,20 +75,12 @@ const createOrderAction = async (
   }
 
   try {
-    const order = await createOrderForCurrentUserService(parsed.data);
+    const order = await createOrder(parsed.data);
 
     return {
       success: true,
       data: {
-        merchantUid: order.merchantUid,
-        finalPrice: order.finalPrice,
-        payMethod: order.payMethod,
-        buyerName: order.buyerName,
-        buyerEmail: order.buyerEmail,
-        buyerPhone: order.buyerPhone,
-        title: order.product.title,
-        userId: order.userId.toString(),
-        productId: order.product.productId.toString(),
+        ...order,
         message: "주문이 성공적으로 생성되었습니다. 결제를 진행해주세요.",
       },
     };

@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { DollarSign, Package, ShoppingCart, Users } from "lucide-react";
 import { verifySession } from "@/server/data/auth";
-import { getDashboardStatsService } from "@/server/data/dashboard";
+import { getDashboardStats } from "@/server/data/dashboard";
 import { DashboardStatCard } from "./_components/DashboardStatCard";
 import { RecentOrdersCard } from "./_components/RecentOrdersCard";
 import { ADMIN_PAGE_TITLE_BY_HREF } from "@/domain/navigation";
@@ -13,7 +13,7 @@ import { formatPriceWithComma } from "@/domain/price";
 
 export default async function AdminDashboard() {
   await verifySession("ADMIN");
-  const stats = await getDashboardStatsService();
+  const stats = await getDashboardStats();
 
   const revenueTrend = formatSignedPercent(
     stats.revenueThisMonth,
