@@ -336,7 +336,9 @@ describe("관리자 상품 목록 페이지", () => {
     const user = userEvent.setup();
     await renderPage();
 
-    await user.click(screen.getByRole("button", { name: "휴지통으로 이동" }));
+    await user.click(
+      screen.getByRole("button", { name: "봄맞이 청첩장 휴지통으로 이동" }),
+    );
 
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("상품을 휴지통으로 이동")).toBeVisible();

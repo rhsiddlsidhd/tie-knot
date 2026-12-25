@@ -267,7 +267,9 @@ describe("관리자 휴지통 상품 페이지", () => {
     const user = userEvent.setup();
     await renderPage();
 
-    await user.click(screen.getByRole("button", { name: "복구" }));
+    await user.click(
+      screen.getByRole("button", { name: "봄맞이 청첩장 복구" }),
+    );
 
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("상품 복구")).toBeVisible();
@@ -296,7 +298,9 @@ describe("관리자 휴지통 상품 페이지", () => {
     const user = userEvent.setup();
     await renderPage();
 
-    await user.click(screen.getByRole("button", { name: "영구 삭제" }));
+    await user.click(
+      screen.getByRole("button", { name: "봄맞이 청첩장 영구 삭제" }),
+    );
 
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("상품 영구 삭제")).toBeVisible();
