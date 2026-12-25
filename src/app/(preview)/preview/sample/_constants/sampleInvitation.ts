@@ -44,11 +44,18 @@ const sampleInvitation = {
   subwayStation: "시청",
   guestbookEnabled: true,
   thumbnailImages: [
-    "/assets/images/output.webp",
-    "/assets/images/output.webp",
-    "/assets/images/output.webp",
+    "/assets/images/sample-invitation/main-1.webp",
+    "/assets/images/sample-invitation/main-2.webp",
+    "/assets/images/sample-invitation/main-3.webp",
   ],
-  galleryImages: ["/assets/images/output.webp"],
+  galleryImages: [
+    "/assets/images/sample-invitation/gallery-1.webp",
+    "/assets/images/sample-invitation/gallery-2.webp",
+    "/assets/images/sample-invitation/gallery-3.webp",
+    "/assets/images/sample-invitation/gallery-4.webp",
+    "/assets/images/sample-invitation/gallery-5.webp",
+    "/assets/images/sample-invitation/gallery-6.webp",
+  ],
   theme: "blossom",
 } satisfies MobileInvitationContent;
 

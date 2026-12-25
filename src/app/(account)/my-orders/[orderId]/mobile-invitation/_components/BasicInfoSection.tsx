@@ -4,7 +4,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/ui/components/ui/card";
-import { format } from "date-fns";
+import { formatInTimeZone, toZonedTime } from "date-fns-tz";
 import { ComboboxField } from "./ComboboxField";
 import { DateField } from "./DateField";
 import { useDaumPopup } from "@/client/integrations/daum/useDaumPopup";
@@ -12,6 +12,7 @@ import { AddressField } from "@/ui/components/molecules/AddressField";
 import { SwitchField } from "@/ui/components/molecules/SwitchField";
 import { InputField } from "@/ui/components/molecules/InputField";
 
+import { KST_TIMEZONE } from "@/lib/date";
 import type { MobileInvitationContent } from "@/domain/mobile-invitation";
 import type { SubwayStationsResponse } from "@/domain/schemas/subway";
 
@@ -43,7 +44,9 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
             id="weddingDate"
             name="wedding_date"
             {...(data?.weddingDate
-              ? { defaultValue: new Date(data.weddingDate) }
+              ? {
+                  defaultValue: toZonedTime(data.weddingDate, KST_TIMEZONE),
+                }
               : {})}
             required
           >
@@ -58,7 +61,7 @@ const BasicInfoSection = ({ data, subwayStations }: BasicInfoSectionProps) => {
             placeholder="결혼식 시간"
             defaultValue={
               data?.weddingDate
-                ? format(new Date(data.weddingDate), "HH:mm")
+                ? formatInTimeZone(data.weddingDate, KST_TIMEZONE, "HH:mm")
                 : ""
             }
             required

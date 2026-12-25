@@ -1,7 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { formatInTimeZone } from "date-fns-tz";
-import { ko } from "date-fns/locale";
 import { InvitationHero } from "./InvitationHero";
 
 const baseProps = {
@@ -29,13 +27,22 @@ describe("InvitationHero", () => {
     expect(screen.getByText(baseProps.address)).toBeInTheDocument();
     expect(screen.getByText("3층")).toBeInTheDocument();
 
-    const expectedDate = formatInTimeZone(
-      baseProps.weddingDate,
-      "Asia/Seoul",
-      "yyyy. MM. dd EEEE a h시",
-      { locale: ko },
+    expect(
+      screen.getByText("2026. 11. 01 일요일 오후 2시"),
+    ).toBeInTheDocument();
+  });
+
+  it("예식 시각의 분이 0이 아니면 분까지 표시한다", () => {
+    render(
+      <InvitationHero
+        {...baseProps}
+        weddingDate={new Date("2026-11-01T09:30:00.000Z")}
+      />,
     );
-    expect(screen.getByText(expectedDate)).toBeInTheDocument();
+
+    expect(
+      screen.getByText("2026. 11. 01 일요일 오후 6시 30분"),
+    ).toBeInTheDocument();
   });
 
   it("주소 상세가 없으면 상세 주소를 렌더링하지 않는다", () => {
