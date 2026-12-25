@@ -113,4 +113,57 @@ describe("DateField", () => {
 
     expect(screen.getByText("2026년 9월 10일")).toBeInTheDocument();
   });
+
+  it("같은 시각의 새 Date로 리렌더하면 고른 날짜를 유지한다", async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(
+      <DateField
+        id="weddingDate"
+        name="weddingDate"
+        defaultValue={new Date(2026, 4, 1)}
+      >
+        예식일
+      </DateField>,
+    );
+    await user.click(screen.getByText("2026년 5월 1일"));
+    await user.click(
+      await screen.findByRole("button", { name: /May 15th, 2026/ }),
+    );
+
+    rerender(
+      <DateField
+        id="weddingDate"
+        name="weddingDate"
+        defaultValue={new Date(2026, 4, 1)}
+      >
+        예식일
+      </DateField>,
+    );
+
+    expect(container.querySelector('input[name="weddingDate"]')).toHaveValue(
+      "2026-05-15",
+    );
+  });
+
+  it("저장된 날짜가 늦게 도착하면 그 날짜로 채운다", () => {
+    const { container, rerender } = render(
+      <DateField id="weddingDate" name="weddingDate">
+        예식일
+      </DateField>,
+    );
+
+    rerender(
+      <DateField
+        id="weddingDate"
+        name="weddingDate"
+        defaultValue={new Date(2026, 4, 1)}
+      >
+        예식일
+      </DateField>,
+    );
+
+    expect(container.querySelector('input[name="weddingDate"]')).toHaveValue(
+      "2026-05-01",
+    );
+  });
 });
