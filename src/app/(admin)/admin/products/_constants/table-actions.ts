@@ -6,6 +6,7 @@ const PRODUCT_TABLE_ACTIONS = [
   {
     key: "delete",
     label: "휴지통으로 이동",
+    labelKeys: ["title"],
     confirm: {
       title: "상품을 휴지통으로 이동",
       description:

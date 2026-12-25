@@ -45,6 +45,7 @@ const renderActions = ({
               {
                 key: "delete",
                 label: "삭제",
+                labelKeys: ["title"],
                 action,
                 ...(confirm
                   ? {
@@ -77,15 +78,43 @@ describe("DataTableActionsCell", () => {
     renderActions({ action: vi.fn() });
 
     expect(
-      within(screen.getByRole("cell")).getByRole("button", { name: "삭제" }),
+      within(screen.getByRole("cell")).getByRole("button", {
+        name: "청첩장 삭제",
+      }),
     ).toBeVisible();
+  });
+
+  it("버튼 이름은 labelKeys의 행 필드 값을 순서대로 앞에 붙이고, 보이는 문구는 그대로 둔다", () => {
+    render(
+      <table>
+        <tbody>
+          <tr>
+            <DataTableActionsCell<Row>
+              item={row}
+              onChanged={vi.fn()}
+              actions={[
+                {
+                  key: "delete",
+                  label: "삭제",
+                  labelKeys: ["title", "content"],
+                  action: vi.fn(),
+                },
+              ]}
+            />
+          </tr>
+        </tbody>
+      </table>,
+    );
+
+    const button = screen.getByRole("button", { name: "청첩장 좋아요 삭제" });
+    expect(button).toHaveTextContent(/^삭제$/);
   });
 
   it("확인 없는 작업은 누르면 행 id로 바로 실행하고 성공 메시지와 갱신을 알린다", async () => {
     const action = vi.fn().mockResolvedValue(success);
     const { onChanged } = renderActions({ action });
 
-    await userEvent.click(screen.getByRole("button", { name: "삭제" }));
+    await userEvent.click(screen.getByRole("button", { name: "청첩장 삭제" }));
 
     await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
     expect(action).toHaveBeenCalledExactlyOnceWith("review-1");
@@ -100,7 +129,7 @@ describe("DataTableActionsCell", () => {
     const action = vi.fn().mockResolvedValue(success);
     const { onChanged } = renderActions({ action });
     onChanged.mockReturnValue(refreshing);
-    const button = screen.getByRole("button", { name: "삭제" });
+    const button = screen.getByRole("button", { name: "청첩장 삭제" });
 
     await userEvent.click(button);
     await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
@@ -114,7 +143,7 @@ describe("DataTableActionsCell", () => {
     const action = vi.fn().mockResolvedValue(success);
     renderActions({ action, confirm: true });
 
-    await userEvent.click(screen.getByRole("button", { name: "삭제" }));
+    await userEvent.click(screen.getByRole("button", { name: "청첩장 삭제" }));
 
     expect(await screen.findByText("리뷰 삭제")).toBeVisible();
     expect(screen.getByText("삭제한 리뷰는 복구할 수 없습니다.")).toBeVisible();
@@ -128,7 +157,7 @@ describe("DataTableActionsCell", () => {
     const action = vi.fn().mockResolvedValue(success);
     const { onChanged } = renderActions({ action, confirm: true });
 
-    await userEvent.click(screen.getByRole("button", { name: "삭제" }));
+    await userEvent.click(screen.getByRole("button", { name: "청첩장 삭제" }));
     const dialog = await screen.findByRole("alertdialog");
     await userEvent.click(
       await within(dialog).findByRole("button", { name: "삭제" }),
@@ -143,7 +172,7 @@ describe("DataTableActionsCell", () => {
     const action = vi.fn().mockResolvedValue(failure);
     const { onChanged } = renderActions({ action, confirm: true });
 
-    await userEvent.click(screen.getByRole("button", { name: "삭제" }));
+    await userEvent.click(screen.getByRole("button", { name: "청첩장 삭제" }));
     const dialog = await screen.findByRole("alertdialog");
     await userEvent.click(
       await within(dialog).findByRole("button", { name: "삭제" }),
@@ -160,7 +189,7 @@ describe("DataTableActionsCell", () => {
     const action = vi.fn().mockRejectedValue(new Error("network"));
     const { onChanged } = renderActions({ action, confirm: true });
 
-    await userEvent.click(screen.getByRole("button", { name: "삭제" }));
+    await userEvent.click(screen.getByRole("button", { name: "청첩장 삭제" }));
     const dialog = await screen.findByRole("alertdialog");
     await userEvent.click(
       await within(dialog).findByRole("button", { name: "삭제" }),
@@ -195,6 +224,7 @@ describe("DataTableActionsCell", () => {
                 {
                   key: "purge",
                   label: "영구 삭제",
+                  labelKeys: ["title"],
                   confirm: {
                     title: "영구 삭제",
                     description: "복구할 수 없습니다.",
@@ -209,7 +239,7 @@ describe("DataTableActionsCell", () => {
       </table>,
     );
 
-    await user.click(screen.getByRole("button", { name: "영구 삭제" }));
+    await user.click(screen.getByRole("button", { name: "청첩장 영구 삭제" }));
     const dialog = within(await screen.findByRole("alertdialog"));
     const confirmButton = dialog.getByRole("button", { name: "영구 삭제" });
     const input = dialog.getByRole("textbox", {

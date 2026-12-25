@@ -289,7 +289,9 @@ describe("관리자 프리미엄 기능 목록 페이지", () => {
     );
     expect(screen.queryByRole("button", { name: "수정" })).toBeNull();
     expect(screen.queryByRole("link", { name: "연결 상품" })).toBeNull();
-    expect(screen.getByRole("button", { name: "삭제" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "갤러리 확대 삭제" }),
+    ).toBeVisible();
   });
 
   it("삭제를 누르면 기능 이름을 보여주는 확인 창을 열고, 확인하면 행 식별자로 삭제한다", async () => {
@@ -300,7 +302,7 @@ describe("관리자 프리미엄 기능 목록 페이지", () => {
     const user = userEvent.setup();
     await renderPage();
 
-    await user.click(screen.getByRole("button", { name: "삭제" }));
+    await user.click(screen.getByRole("button", { name: "갤러리 확대 삭제" }));
 
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("프리미엄 기능 삭제")).toBeVisible();

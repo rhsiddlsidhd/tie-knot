@@ -176,7 +176,9 @@ describe("AdminDataTable", () => {
 
     await renderTable({
       filters,
-      actions: [{ key: "run", label: "실행", action: vi.fn() }],
+      actions: [
+        { key: "run", label: "실행", labelKeys: ["name"], action: vi.fn() },
+      ],
     });
 
     expect(screen.getByLabelText("목록 불러오는 중")).toBeVisible();
@@ -423,13 +425,13 @@ describe("AdminDataTable", () => {
       return { success: true as const, data: { message: "처리했습니다." } };
     });
     await renderTable({
-      actions: [{ key: "run", label: "실행", action }],
+      actions: [{ key: "run", label: "실행", labelKeys: ["name"], action }],
     });
 
     // 첫 렌더의 재검증이 Action 뒤로 밀려 재조회를 대신하지 않게 먼저 끝낸다.
     await waitFor(() => expect(fetcherMock).toHaveBeenCalledOnce());
 
-    await userEvent.click(screen.getByRole("button", { name: "실행" }));
+    await userEvent.click(screen.getByRole("button", { name: "청첩장 실행" }));
 
     expect(
       await screen.findByRole("cell", { name: "갱신된 청첩장" }),
