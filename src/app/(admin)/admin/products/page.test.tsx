@@ -155,7 +155,7 @@ describe("관리자 상품 목록 페이지", () => {
     expect(screen.getByText("프리미엄")).toBeVisible();
     expect(screen.queryByText("추천")).toBeNull();
     expect(
-      screen.getByRole("combobox", { name: "판매 상태" }),
+      screen.getByRole("combobox", { name: "봄맞이 청첩장 판매 상태" }),
     ).toHaveTextContent("판매중");
     expect(screen.getByRole("cell", { name: "120" })).toBeVisible();
     expect(screen.getByRole("cell", { name: "8" })).toBeVisible();
@@ -315,7 +315,9 @@ describe("관리자 상품 목록 페이지", () => {
     const user = userEvent.setup();
     await renderPage();
 
-    await user.click(screen.getByRole("combobox", { name: "판매 상태" }));
+    await user.click(
+      screen.getByRole("combobox", { name: "봄맞이 청첩장 판매 상태" }),
+    );
     await user.click(await screen.findByRole("option", { name: "품절" }));
 
     await waitFor(() =>

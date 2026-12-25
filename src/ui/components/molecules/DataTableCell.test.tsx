@@ -349,6 +349,25 @@ describe("DataTableCell", () => {
       expect(screen.getByRole("checkbox", { name: "연결 여부" })).toBeChecked();
     });
 
+    it("select에 labelKey가 있으면 행 값을 앞에 붙여 선택 상자 이름을 짓는다", () => {
+      render(
+        buildCell({
+          label: "판매 상태",
+          fieldKey: "status",
+          cell: {
+            type: "select",
+            options: [{ value: "active", label: "판매중" }],
+            labelKey: "title",
+            action: vi.fn(),
+          },
+        }),
+      );
+
+      expect(
+        screen.getByRole("combobox", { name: "봄빛 청첩장 판매 상태" }),
+      ).toBeVisible();
+    });
+
     it("toggle에 labelKey가 있으면 행 값을 앞에 붙여 체크박스 이름을 짓는다", () => {
       render(
         buildCell({
