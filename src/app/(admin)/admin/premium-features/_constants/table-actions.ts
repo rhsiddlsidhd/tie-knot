@@ -6,6 +6,7 @@ const PREMIUM_FEATURE_TABLE_ACTIONS = [
   {
     key: "delete",
     label: "삭제",
+    labelKeys: ["label"],
     confirm: {
       title: "프리미엄 기능 삭제",
       description:

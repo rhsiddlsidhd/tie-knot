@@ -207,7 +207,9 @@ describe("관리자 리뷰 목록 페이지", () => {
     const user = userEvent.setup();
     await renderPage();
 
-    await user.click(screen.getByRole("button", { name: "삭제" }));
+    await user.click(
+      screen.getByRole("button", { name: "봄빛 청첩장 세트 김*준 삭제" }),
+    );
     const dialog = within(screen.getByRole("alertdialog"));
     expect(dialog.getByText(review.content)).toBeInTheDocument();
     expect(deleteReviewAsAdminMock).not.toHaveBeenCalled();

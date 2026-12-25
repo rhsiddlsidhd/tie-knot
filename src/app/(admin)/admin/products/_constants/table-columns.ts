@@ -72,6 +72,7 @@ const PRODUCT_TABLE_COLUMNS = [
     cell: {
       type: "select",
       options: EDITABLE_PRODUCT_STATUS_OPTIONS,
+      labelKey: "title",
       action: updateProductStatusAction,
     },
   },

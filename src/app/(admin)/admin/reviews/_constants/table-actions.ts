@@ -6,6 +6,7 @@ const REVIEW_TABLE_ACTIONS = [
   {
     key: "delete",
     label: "삭제",
+    labelKeys: ["productTitle", "authorName"],
     confirm: {
       title: "리뷰 삭제",
       description: "삭제한 리뷰는 복구할 수 없습니다.",
