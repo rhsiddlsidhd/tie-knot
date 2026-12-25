@@ -1,12 +1,13 @@
 "use client";
 import React, { useMemo } from "react";
 
-import { formatInTimeZone } from "date-fns-tz";
+import { formatInTimeZone, toZonedTime } from "date-fns-tz";
 import { EyebrowSection } from "@/ui/components/organisms/EyebrowSection";
 import { DigitalWatch } from "@/ui/components/molecules/DigitalWatch";
 import { ko } from "date-fns/locale";
 import clsx from "clsx";
 import { useCountdown } from "@/client/hooks/useCountdown";
+import { KST_TIMEZONE } from "@/lib/date";
 
 interface WeddingMonthCalendarProps {
   date: Date;
@@ -33,10 +34,15 @@ const weekOfKr = ["일", "월", "화", "수", "목", "금", "토"] as const;
 const WeddingMonthCalendar = ({ date }: WeddingMonthCalendarProps) => {
   const { countdown, message } = useCountdown(date);
 
-  const monthCalender = useMemo(() => {
-    const newDate = new Date(date);
-    return getDayOfMonth(newDate.getFullYear(), newDate.getMonth() + 1);
-  }, [date]);
+  const kstDate = toZonedTime(date, KST_TIMEZONE);
+  const year = kstDate.getFullYear();
+  const month = kstDate.getMonth() + 1;
+  const weddingDay = kstDate.getDate();
+
+  const monthCalender = useMemo(
+    () => getDayOfMonth(year, month),
+    [year, month],
+  );
 
   const result = formatInTimeZone(date, "Asia/Seoul", "eeee aa h시 mm분", {
     locale: ko,
@@ -65,7 +71,7 @@ const WeddingMonthCalendar = ({ date }: WeddingMonthCalendarProps) => {
           );
         })}
         {monthCalender.map((day, idx) => {
-          const Dday = day === new Date(date).getDate();
+          const Dday = day === weddingDay;
           return (
             <li
               key={idx}
