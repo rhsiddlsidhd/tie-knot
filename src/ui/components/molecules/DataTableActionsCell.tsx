@@ -18,6 +18,8 @@ type StringField<T> = {
 interface DataTableAction<T> {
   key: string;
   label: string;
+  /** 버튼 이름 앞에 이 행 필드 값들을 순서대로 붙여 행마다 구별한다. */
+  labelKeys: readonly [Extract<keyof T, string>, ...Extract<keyof T, string>[]];
   confirm?: {
     title: string;
     description: string;
@@ -62,6 +64,10 @@ const DataTableActionsCell = <T extends { id: string }>({
             type="button"
             variant="outline"
             size="sm"
+            aria-label={[
+              ...action.labelKeys.map((key) => String(item[key] ?? "")),
+              action.label,
+            ].join(" ")}
             disabled={isPending}
             onClick={() => {
               if (!action.confirm) {

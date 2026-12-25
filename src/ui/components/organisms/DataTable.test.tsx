@@ -222,12 +222,12 @@ describe("DataTable", () => {
     const tableState = buildTableState();
     renderTable({
       tableState,
-      actions: [{ key: "run", label: "실행", action }],
+      actions: [{ key: "run", label: "실행", labelKeys: ["name"], action }],
     });
 
     expect(screen.getByRole("columnheader", { name: "관리" })).toBeVisible();
 
-    await userEvent.click(screen.getByRole("button", { name: "실행" }));
+    await userEvent.click(screen.getByRole("button", { name: "청첩장 실행" }));
 
     await waitFor(() => expect(tableState.mutate).toHaveBeenCalledOnce());
     expect(action).toHaveBeenCalledExactlyOnceWith("1");
@@ -245,7 +245,9 @@ describe("DataTable", () => {
   it("빈 목록 행은 관리 열까지 포함해 가로로 채운다", () => {
     renderTable({
       tableState: buildTableState({ items: [] }),
-      actions: [{ key: "run", label: "실행", action: vi.fn() }],
+      actions: [
+        { key: "run", label: "실행", labelKeys: ["name"], action: vi.fn() },
+      ],
     });
 
     expect(screen.getByText("항목이 없습니다").closest("td")).toHaveAttribute(
@@ -260,10 +262,10 @@ describe("DataTable", () => {
       data: { message: "처리했습니다." },
     });
     renderTable({
-      actions: [{ key: "run", label: "실행", action }],
+      actions: [{ key: "run", label: "실행", labelKeys: ["name"], action }],
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "실행" }));
+    await userEvent.click(screen.getByRole("button", { name: "청첩장 실행" }));
 
     await waitFor(() => expect(action).toHaveBeenCalledExactlyOnceWith("1"));
   });

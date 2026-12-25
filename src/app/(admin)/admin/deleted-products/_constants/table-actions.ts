@@ -7,6 +7,7 @@ const DELETED_PRODUCT_TABLE_ACTIONS = [
   {
     key: "restore",
     label: "복구",
+    labelKeys: ["title"],
     confirm: {
       title: "상품 복구",
       description: "복구한 상품은 판매중 상태로 상품 목록에 돌아갑니다.",
@@ -17,6 +18,7 @@ const DELETED_PRODUCT_TABLE_ACTIONS = [
   {
     key: "force-delete",
     label: "영구 삭제",
+    labelKeys: ["title"],
     confirm: {
       title: "상품 영구 삭제",
       description:
