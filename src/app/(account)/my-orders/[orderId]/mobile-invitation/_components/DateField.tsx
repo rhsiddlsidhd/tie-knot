@@ -34,11 +34,14 @@ const DateField = ({
   placeholder = "날짜를 선택하세요",
 }: DateFieldProps) => {
   const [date, setDate] = useState<Date | undefined>(defaultValue);
-  const [prevDefaultValue, setPrevDefaultValue] = useState(defaultValue);
+  const [prevDefaultTime, setPrevDefaultTime] = useState(
+    defaultValue?.getTime(),
+  );
 
-  // defaultValue 변경 시 state 업데이트 (data 로딩 후 반영)
-  if (defaultValue !== prevDefaultValue) {
-    setPrevDefaultValue(defaultValue);
+  // defaultValue의 시각이 바뀌면 state 업데이트 (data 로딩 후 반영)
+  // Object.is는 NaN끼리 같다고 보므로 Invalid Date에서도 반복되지 않는다.
+  if (!Object.is(defaultValue?.getTime(), prevDefaultTime)) {
+    setPrevDefaultTime(defaultValue?.getTime());
     setDate(defaultValue);
   }
 

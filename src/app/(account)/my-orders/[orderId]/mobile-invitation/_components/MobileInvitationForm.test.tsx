@@ -37,8 +37,12 @@ vi.mock("../_hooks/useSubwayStations", () => ({
   }),
 }));
 
-vi.mock("@/client/integrations/daum/useDaumPopup", () => ({
-  useDaumPopup: () => ({ address: "", handleDaumAddressPopup: vi.fn() }),
+// 외부 Daum SDK만 대체한다. 팝업을 열면 곧바로 주소를 고른 것으로 처리한다.
+vi.mock("react-daum-postcode", () => ({
+  useDaumPostcodePopup:
+    () =>
+    ({ onComplete }: { onComplete: (data: unknown) => void }) =>
+      onComplete({ address: "서울시 중구 세종대로 110", addressType: "J" }),
 }));
 vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
@@ -162,5 +166,36 @@ describe("MobileInvitationForm", () => {
 
     await waitFor(() => expect(saveMobileInvitationMock).toHaveBeenCalled());
     expect(routerPushMock).not.toHaveBeenCalled();
+  });
+
+  it("날짜를 고른 뒤 주소를 바꿔도 고른 날짜를 제출한다", async () => {
+    useFetchMobileInvitationMock.mockReturnValue({
+      data: {
+        ...validEditorData,
+        weddingDate: new Date("2026-05-01T05:00:00.000Z"),
+      },
+      isLoading: false,
+    });
+    saveMobileInvitationMock.mockResolvedValue({
+      success: false,
+      error: { status: 400, message: "저장에 실패했습니다." },
+    });
+    const user = userEvent.setup();
+    render(<MobileInvitationForm />);
+
+    await user.click(screen.getByText("2026년 5월 1일"));
+    await user.click(
+      await screen.findByRole("button", { name: /May 15th, 2026/ }),
+    );
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByLabelText("주소"));
+    expect(screen.getByLabelText("주소")).toHaveValue(
+      "서울시 중구 세종대로 110",
+    );
+    await user.click(screen.getByRole("button", { name: /저장하기/ }));
+
+    await waitFor(() => expect(saveMobileInvitationMock).toHaveBeenCalled());
+    const formData = saveMobileInvitationMock.mock.calls[0]?.[1] as FormData;
+    expect(formData.get("wedding_date")).toBe("2026-05-15");
   });
 });
