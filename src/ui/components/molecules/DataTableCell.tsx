@@ -49,6 +49,8 @@ type DataTableCellDefinition<T> =
   | {
       type: "select";
       options: readonly SelectOption[];
+      /** 지정하면 선택 상자 이름 앞에 이 행 필드 값을 붙여 행마다 구별한다. */
+      labelKey?: Extract<keyof T, string>;
       action: DataTableInlineAction<string>;
     }
   | {
@@ -154,6 +156,14 @@ const InlineToggleCell = ({
   );
 };
 
+// 행마다 반복되는 컨트롤을 구별하도록 행 필드 값을 이름 앞에 붙인다.
+const buildControlLabel = <T,>(
+  item: T,
+  label: string,
+  labelKey: keyof T | undefined,
+) =>
+  labelKey === undefined ? label : `${String(item[labelKey] ?? "")} ${label}`;
+
 const DataTableCellContent = <T extends { id: string }>({
   item,
   fieldKey,
@@ -220,7 +230,7 @@ const DataTableCellContent = <T extends { id: string }>({
       return (
         <InlineSelectCell
           rowId={item.id}
-          label={label}
+          label={buildControlLabel(item, label, cell.labelKey)}
           serverValue={String(value)}
           options={cell.options}
           action={cell.action}
@@ -232,11 +242,7 @@ const DataTableCellContent = <T extends { id: string }>({
       return (
         <InlineToggleCell
           rowId={item.id}
-          label={
-            cell.labelKey
-              ? `${String(item[cell.labelKey] ?? "")} ${cell.label}`
-              : cell.label
-          }
+          label={buildControlLabel(item, cell.label, cell.labelKey)}
           serverValue={value === true}
           action={cell.action}
           onChanged={onChanged}
