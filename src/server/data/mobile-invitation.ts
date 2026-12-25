@@ -204,12 +204,22 @@ const queryPublishedMobileInvitation = async (
   };
 };
 
-const findPublishedMobileInvitationByPublicKey = async (publicKey: string) =>
-  unstable_cache(
+const findPublishedMobileInvitationByPublicKey = async (publicKey: string) => {
+  const invitation = await unstable_cache(
     () => queryPublishedMobileInvitation(publicKey),
     ["published-invitation", publicKey],
     { tags: [mobileInvitationCacheTag(publicKey)], revalidate: 300 },
   )();
+  if (invitation?.status !== "published") return invitation;
+  // unstable_cache는 값을 JSON으로 저장해 캐시에서 읽은 Date가 문자열이 된다.
+  return {
+    ...invitation,
+    content: {
+      ...invitation.content,
+      weddingDate: new Date(invitation.content.weddingDate),
+    },
+  };
+};
 
 const updateMobileInvitationStatus = async (
   orderId: string,
