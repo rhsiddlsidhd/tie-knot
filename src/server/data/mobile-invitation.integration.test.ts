@@ -1,5 +1,13 @@
 import "server-only";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import mongoose from "mongoose";
 import { AppError } from "@/domain/error";
 import { dbConnect } from "@/server/db/connect";
@@ -45,6 +53,10 @@ describe("invitation", () => {
     await clearCollections();
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   afterAll(async () => {
     await mongoose.disconnect();
   });
@@ -75,6 +87,27 @@ describe("invitation", () => {
     ],
     galleryImages: ["https://example.com/gallery.jpg"],
   });
+
+  it.each([
+    ["13:00", "2026-12-25T04:00:00.000Z"],
+    ["08:00", "2026-12-24T23:00:00.000Z"],
+  ])(
+    "서버 시간대가 UTC여도 %s 예식을 한국 시간으로 저장한다",
+    async (weddingTime, expected) => {
+      vi.stubEnv("TZ", "UTC");
+      expect(new Date().getTimezoneOffset()).toBe(0);
+      const userId = new mongoose.Types.ObjectId().toString();
+      const order = await createEligibleOrder(userId);
+
+      await saveMobileInvitationAs(userId, order._id.toString(), {
+        ...buildContent(),
+        weddingTime,
+      });
+
+      const stored = await MobileInvitationModel.findOne().lean();
+      expect(stored?.weddingDate.toISOString()).toBe(expected);
+    },
+  );
 
   it("22자 base64url 공개 키를 발급한다", async () => {
     const userId = new mongoose.Types.ObjectId().toString();
