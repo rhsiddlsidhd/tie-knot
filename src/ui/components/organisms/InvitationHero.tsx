@@ -25,6 +25,9 @@ const InvitationHero = ({
   addressDetail,
   thumbnailImage,
 }: InvitationHeroProps) => {
+  const isOnTheHour =
+    formatInTimeZone(weddingDate, "Asia/Seoul", "mm") === "00";
+
   return (
     <section className="relative flex h-screen items-center justify-center overflow-hidden">
       {/* Background Image */}
@@ -60,7 +63,9 @@ const InvitationHero = ({
               {formatInTimeZone(
                 weddingDate,
                 "Asia/Seoul",
-                "yyyy. MM. dd EEEE a h시",
+                isOnTheHour
+                  ? "yyyy. MM. dd EEEE a h시"
+                  : "yyyy. MM. dd EEEE a h시 mm분",
                 { locale: ko },
               )}
             </span>

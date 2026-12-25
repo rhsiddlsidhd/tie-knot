@@ -3,12 +3,14 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import mongoose from "mongoose";
 import { unstable_cache } from "next/cache";
+import { fromZonedTime } from "date-fns-tz";
 import type {
   MobileInvitationContent,
   MobileInvitationEditor,
 } from "@/domain/mobile-invitation";
 import type { MobileInvitationTheme } from "@/domain/theme";
 import { AppError } from "@/domain/error";
+import { KST_TIMEZONE } from "@/lib/date";
 import type { MobileInvitationContentInput } from "@/domain/schemas/mobile-invitation-content";
 import type { MobileInvitationDocument } from "@/server/db/mobile-invitation";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
@@ -53,7 +55,10 @@ const toStoredContent = (
 ) => ({
   groom: data.groom,
   bride: data.bride,
-  weddingDate: new Date(`${data.weddingDate}T${data.weddingTime}`),
+  weddingDate: fromZonedTime(
+    `${data.weddingDate}T${data.weddingTime}`,
+    KST_TIMEZONE,
+  ),
   venue: data.venue,
   address: data.address,
   addressDetail: data.addressDetail,
@@ -204,12 +209,22 @@ const queryPublishedMobileInvitation = async (
   };
 };
 
-const findPublishedMobileInvitationByPublicKey = async (publicKey: string) =>
-  unstable_cache(
+const findPublishedMobileInvitationByPublicKey = async (publicKey: string) => {
+  const invitation = await unstable_cache(
     () => queryPublishedMobileInvitation(publicKey),
     ["published-invitation", publicKey],
     { tags: [mobileInvitationCacheTag(publicKey)], revalidate: 300 },
   )();
+  if (invitation?.status !== "published") return invitation;
+  // unstable_cache는 값을 JSON으로 저장해 캐시에서 읽은 Date가 문자열이 된다.
+  return {
+    ...invitation,
+    content: {
+      ...invitation.content,
+      weddingDate: new Date(invitation.content.weddingDate),
+    },
+  };
+};
 
 const updateMobileInvitationStatus = async (
   orderId: string,

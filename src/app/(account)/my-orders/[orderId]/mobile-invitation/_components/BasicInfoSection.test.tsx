@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -11,7 +11,7 @@ vi.mock("@/client/integrations/daum/useDaumPopup", () => ({
 import { BasicInfoSection } from "./BasicInfoSection";
 
 const data = {
-  weddingDate: new Date("2026-05-01T14:30:00"),
+  weddingDate: new Date("2026-05-01T14:30:00+09:00"),
   venue: "더 컨벤션 웨딩홀",
   address: "서울시 강남구 테헤란로 123",
   addressDetail: "3층 그랜드볼룸",
@@ -25,6 +25,27 @@ const subwayStations = [
 ];
 
 describe("BasicInfoSection", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("실행 환경이 UTC여도 저장된 예식 날짜와 시간을 한국 시간으로 채운다", () => {
+    vi.stubEnv("TZ", "UTC");
+    expect(new Date().getTimezoneOffset()).toBe(0);
+
+    const { container } = render(
+      <BasicInfoSection
+        data={{ ...data, weddingDate: new Date("2026-12-24T23:00:00.000Z") }}
+      />,
+    );
+
+    expect(screen.getByLabelText("결혼식 시간")).toHaveValue("08:00");
+    expect(screen.getByText("2026년 12월 25일")).toBeInTheDocument();
+    expect(container.querySelector('input[name="wedding_date"]')).toHaveValue(
+      "2026-12-25",
+    );
+  });
+
   it("data가 있으면 예식장명·결혼식 시간·주소 필드에 기본값을 채운다", () => {
     render(<BasicInfoSection data={data} subwayStations={subwayStations} />);
 
