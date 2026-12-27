@@ -268,6 +268,7 @@ describe("getDashboardStats", () => {
             productId: defaultProductId,
             title: "스냅샷 확인용 상품명",
             thumbnail: "https://example.com/thumbnail.jpg",
+            productType: "digital",
             category: MOBILE_INVITATION_CATEGORY,
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
             quantity: 1,

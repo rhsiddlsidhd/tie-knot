@@ -10,6 +10,7 @@ import { toast } from "sonner";
 
 const buildOrder = (overrides?: Partial<CheckoutItem>): CheckoutItem => ({
   productId: "product-1",
+  productType: "digital",
   category: MOBILE_INVITATION_CATEGORY,
   title: "봄맞이 청첩장",
   thumbnail: "https://example.com/thumb.jpg",
@@ -123,10 +124,13 @@ describe("useCheckoutForm", () => {
     expect(result.current.errors).toEqual({});
   });
 
-  it("실물 카테고리인데 배송 정보가 비어있으면 shippingErrors에 담고 action을 호출하지 않는다", () => {
+  it("실물 상품인데 배송 정보가 비어있으면 shippingErrors에 담고 action을 호출하지 않는다", () => {
     const routerReplace = vi.fn();
     const action = vi.fn<(formData: FormData) => void>();
-    const order = buildOrder({ category: "favor" });
+    const order = buildOrder({
+      productType: "physical",
+      category: "favor",
+    });
     const { result } = renderHook(() =>
       useCheckoutForm({
         order,
@@ -145,10 +149,13 @@ describe("useCheckoutForm", () => {
     expect(result.current.shippingErrors.receiver).toBeDefined();
   });
 
-  it("실물 카테고리 + 배송 정보를 채우면 formData에 담아 action을 호출한다", () => {
+  it("실물 상품 + 배송 정보를 채우면 formData에 담아 action을 호출한다", () => {
     const routerReplace = vi.fn();
     const action = vi.fn<(formData: FormData) => void>();
-    const order = buildOrder({ category: "favor" });
+    const order = buildOrder({
+      productType: "physical",
+      category: "favor",
+    });
     const { result } = renderHook(() =>
       useCheckoutForm({
         order,
@@ -172,6 +179,7 @@ describe("useCheckoutForm", () => {
     const [call] = action.mock.calls;
     assert.isDefined(call);
     const [formData] = call;
+    expect(formData.get("productType")).toBe("physical");
     expect(formData.get("productCategory")).toBe("favor");
     expect(result.current.shippingErrors).toEqual({});
   });

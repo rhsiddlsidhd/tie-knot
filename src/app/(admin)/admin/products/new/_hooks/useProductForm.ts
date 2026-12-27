@@ -3,7 +3,7 @@
 import type React from "react";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { CarouselApi } from "@/ui/components/ui/carousel";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { resolveProductType } from "@/domain/product-type";
 import type { ApiResponse } from "@/domain/error";
 import { useImageList } from "@/client/hooks/useImageList";
 import {
@@ -39,7 +39,7 @@ const useProductForm = ({
   const images = useImageList();
 
   // 모바일 청첩장만 미리보기 단계를 갖고 상세 이미지가 선택사항이다.
-  const isMobileInvitation = form.category === MOBILE_INVITATION_CATEGORY;
+  const isMobileInvitation = resolveProductType(form.category) === "digital";
   const visibleSteps = isMobileInvitation
     ? MOBILE_PRODUCT_FORM_STEPS
     : PHYSICAL_PRODUCT_FORM_STEPS;

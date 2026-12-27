@@ -13,6 +13,7 @@ const order: OrderDetail["order"] = {
   buyerPhone: "010-1234-5678",
   product: {
     productId: "product-1",
+    productType: "digital",
     title: "테스트 상품",
     thumbnail: "https://example.com/product.jpg",
     pricing: { originalPrice: 10_000, discountedPrice: 9_000 },

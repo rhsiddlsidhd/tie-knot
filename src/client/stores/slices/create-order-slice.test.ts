@@ -19,6 +19,7 @@ it("새 주문을 담으면 이전 결제 상태와 재결제 정보를 초기�
   });
   state.setOrder({
     productId: "new",
+    productType: "digital",
     category: "mobile-invitation",
     title: "초대장",
     thumbnail: "https://example.com/new.jpg",

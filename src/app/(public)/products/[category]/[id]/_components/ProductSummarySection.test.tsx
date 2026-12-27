@@ -41,6 +41,7 @@ import { ProductSummarySection } from "./ProductSummarySection";
 
 const CHECKOUT_ITEM: CheckoutItem = {
   productId: "product-1",
+  productType: "digital",
   category: MOBILE_INVITATION_CATEGORY,
   title: "봄맞이 청첩장",
   thumbnail: "https://example.com/thumb.jpg",

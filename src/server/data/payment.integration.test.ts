@@ -90,6 +90,7 @@ describe("payment", () => {
           productId: savedProduct._id.toString(),
           title: productInput.title,
           thumbnail: productInput.thumbnail,
+          productType: savedProduct.productType,
           category: savedProduct.category,
           pricing: { originalPrice: 9900, discountedPrice: 9900 },
           quantity,

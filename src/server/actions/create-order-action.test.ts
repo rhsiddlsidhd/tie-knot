@@ -24,6 +24,7 @@ const buildFormData = (overrides: Record<string, string> = {}): FormData => {
     buyerEmail: "hong@example.com",
     buyerPhone: "010-1234-5678",
     payMethod: "CARD",
+    productType: "digital",
     productCategory: "mobile-invitation",
     productId: "507f1f77bcf86cd799439011",
     productTitle: "모바일 청첩장",
@@ -92,10 +93,10 @@ describe("createOrderAction", () => {
     expect(createOrder).not.toHaveBeenCalled();
   });
 
-  it("실물 카테고리인데 배송 정보가 없으면 VALIDATION 오류를 반환하고 서비스를 호출하지 않는다", async () => {
+  it("실물 상품인데 배송 정보가 없으면 VALIDATION 오류를 반환하고 서비스를 호출하지 않는다", async () => {
     const result = await createOrderAction(
       null,
-      buildFormData({ productCategory: "favor" }),
+      buildFormData({ productType: "physical", productCategory: "favor" }),
     );
 
     expect(result).toMatchObject({
@@ -105,7 +106,7 @@ describe("createOrderAction", () => {
     expect(createOrder).not.toHaveBeenCalled();
   });
 
-  it("모바일초대장 카테고리는 배송 정보 없이도 통과해 정규화한 입력을 서비스에 전달한다", async () => {
+  it("디지털 상품은 배송 정보 없이도 통과해 정규화한 입력을 서비스에 전달한다", async () => {
     vi.mocked(createOrder).mockResolvedValue(buildOrder());
 
     await createOrderAction(null, buildFormData());
@@ -119,6 +120,7 @@ describe("createOrderAction", () => {
         shipping: undefined,
         product: expect.objectContaining({
           productId: "507f1f77bcf86cd799439011",
+          productType: "digital",
           category: "mobile-invitation",
           quantity: 1,
           selectedFeatures: [],
@@ -127,12 +129,13 @@ describe("createOrderAction", () => {
     );
   });
 
-  it("실물 카테고리에 배송 정보를 채우면 shipping을 그대로 서비스에 전달한다", async () => {
+  it("실물 상품에 배송 정보를 채우면 shipping을 그대로 서비스에 전달한다", async () => {
     vi.mocked(createOrder).mockResolvedValue(buildOrder());
 
     await createOrderAction(
       null,
       buildFormData({
+        productType: "physical",
         productCategory: "favor",
         shippingReceiver: "홍길동",
         shippingPhone: "010-1234-5678",

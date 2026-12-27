@@ -115,6 +115,24 @@ describe("product", () => {
         title: input.title,
       }).lean();
       expect(saved?.previewUrl).toBe("https://example.com/preview.jpg");
+      expect(saved?.productType).toBe("digital");
+    });
+
+    it("실물 카테고리 상품은 physical로 저장하고 초대장 전용 필드는 저장하지 않는다", async () => {
+      const input = buildProductInput({
+        category: "favor",
+        subCategory: "candle",
+        previewUrl: "https://example.com/preview.jpg",
+      });
+
+      await createProduct(input);
+
+      const saved = await ProductModel.findOne({ title: input.title })
+        .lean()
+        .orFail();
+      expect(saved.productType).toBe("physical");
+      expect(saved).not.toHaveProperty("previewUrl");
+      expect(saved).not.toHaveProperty("theme");
     });
 
     it("theme을 지정하지 않으면 기본값 default가 저장된다", async () => {
@@ -433,6 +451,7 @@ describe("product", () => {
       expect(result).toEqual({
         minQuantity: 2,
         maxQuantity: 5,
+        productType: "digital",
         status: "active",
         category: "mobile-invitation",
         originalPrice: 10000,
@@ -1631,6 +1650,50 @@ describe("product", () => {
         ),
       ).rejects.toMatchObject({ code: "INTERNAL" });
     });
+
+    it("실물 상품의 카테고리를 바꿔도 상품 종류는 그대로다", async () => {
+      const input = buildProductInput({
+        category: "favor",
+        subCategory: "candle",
+      });
+      await insertProduct(input);
+      const saved = await ProductModel.findOne({ title: input.title })
+        .lean()
+        .orFail();
+
+      const result = await updateProduct(
+        saved._id.toString(),
+        buildProductInput({ category: "ceremony", subCategory: "vow-book" }),
+      );
+
+      expect(result.category).toBe("ceremony");
+      expect(result.productType).toBe("physical");
+    });
+
+    it.each([
+      {
+        from: { category: "favor", subCategory: "candle" },
+        to: { category: "mobile-invitation", subCategory: "wedding" },
+      },
+      {
+        from: { category: "mobile-invitation", subCategory: "wedding" },
+        to: { category: "favor", subCategory: "candle" },
+      },
+    ] as const)(
+      "$from.category 상품을 $to.category로 바꾸면 거절하고 상품을 바꾸지 않는다",
+      async ({ from, to }) => {
+        await insertProduct(buildProductInput(from));
+        const saved = await ProductModel.findOne().lean().orFail();
+
+        await expect(
+          updateProduct(saved._id.toString(), buildProductInput(to)),
+        ).rejects.toMatchObject({ code: "VALIDATION" });
+
+        const stored = await ProductModel.findById(saved._id).lean().orFail();
+        expect(stored.category).toBe(from.category);
+        expect(stored.productType).toBe(saved.productType);
+      },
+    );
 
     it("모바일 초대장 상품의 previewUrl을 갱신한다 (discriminator 모델 경유)", async () => {
       const input = buildProductInput();

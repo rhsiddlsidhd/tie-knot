@@ -26,6 +26,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     thumbnail: "https://example.com/thumb.jpg",
     price: 10000,
+    productType: "digital",
     category: MOBILE_INVITATION_CATEGORY,
     subCategory: "wedding",
     isPremium: false,

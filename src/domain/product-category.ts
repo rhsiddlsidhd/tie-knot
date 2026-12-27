@@ -8,8 +8,8 @@ const PRODUCT_CATEGORIES = [
 ] as const;
 
 // 카테고리 값 자체는 항상 이 상수를 참조한다 — "invitation"이라는 이름만으론 실물
-// 청첩장과 구분이 안 돼서 "mobile-invitation"으로 지었다(디지털 상품, 배송 불필요
-// 판단의 기준이 되는 값이라 리터럴 재입력 대신 이 상수를 쓴다).
+// 청첩장과 구분이 안 돼서 "mobile-invitation"으로 지었다(등록할 때 상품 종류를
+// 정하는 기준이 되는 값이라 리터럴 재입력 대신 이 상수를 쓴다).
 const MOBILE_INVITATION_CATEGORY =
   "mobile-invitation" satisfies ProductCategory;
 
@@ -69,20 +69,6 @@ interface AvailableSubCategory {
   category: ProductCategory;
   subCategory: SubCategory;
 }
-
-const CUSTOMER_INPUT_ROUTES: Partial<
-  Record<ProductCategory, (orderId: string) => string>
-> = {
-  "mobile-invitation": (orderId: string) =>
-    `/my-orders/${orderId}/mobile-invitation`,
-};
-
-// 모바일초대장만 배송이 필요 없는 유일한 카테고리다 — 이 판단을 쓰는 모든
-// 레이어(클라이언트 폼/서비스 검증/DB conditional required)가 이 함수 하나로
-// 수렴해야 카테고리 추가·rename 시 한 곳만 고치면 된다.
-const categoryRequiresShipping = (
-  category: ProductCategory | undefined,
-): boolean => category !== MOBILE_INVITATION_CATEGORY;
 
 const isProductCategory = (value: string): value is ProductCategory => {
   return Object.keys(PRODUCT_CATEGORY_LABELS).includes(value);
@@ -173,11 +159,9 @@ export {
   SUB_CATEGORY_MAP,
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
-  CUSTOMER_INPUT_ROUTES,
   type ProductCategory,
   type SubCategory,
   type AvailableSubCategory,
-  categoryRequiresShipping,
   isProductCategory,
   isSubCategory,
   getCategoryOptions,

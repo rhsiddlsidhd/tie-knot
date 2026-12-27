@@ -1,5 +1,6 @@
 import type { PayMethod, PayStatus } from "./payment";
 import type { ProductCategory } from "./product-category";
+import type { ProductType } from "./product-type";
 import type { CursorPage } from "./cursor";
 import type { OffsetList } from "./offset";
 import { DEFAULT_PAGE_SIZE } from "./cursor";
@@ -73,6 +74,7 @@ interface OrderJson {
   buyerPhone: string;
   product: {
     productId: string;
+    productType: ProductType;
     category?: ProductCategory;
     title: string;
     thumbnail: string;

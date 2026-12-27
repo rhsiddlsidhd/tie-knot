@@ -6,6 +6,11 @@ import { updateProduct } from "./product";
 vi.mock("@/server/db/connect", () => ({ dbConnect: async () => {} }));
 vi.mock("./auth", () => ({ requireAdmin: async () => ({ userId: "admin" }) }));
 vi.mock("@/server/db/product", () => ({
+  ProductModel: {
+    findOne: () => ({
+      select: () => ({ lean: async () => ({ productType: "digital" }) }),
+    }),
+  },
   MobileInvitationProductModel: {
     findOneAndUpdate: async (
       filter: { _id: string },

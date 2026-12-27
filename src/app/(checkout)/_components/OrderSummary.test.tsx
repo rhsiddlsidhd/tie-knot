@@ -10,6 +10,7 @@ vi.mock("@/client/hooks/useCheckoutData", () => ({ useCheckoutData: vi.fn() }));
 
 const ORDER: CheckoutItem = {
   productId: "product-1",
+  productType: "digital",
   category: MOBILE_INVITATION_CATEGORY,
   title: "봄날의 청첩장",
   thumbnail: "https://res.cloudinary.com/demo/image/upload/invitation.jpg",

@@ -10,7 +10,7 @@ import { ProductModel } from "@/server/db/product";
 import { ReviewModel } from "@/server/db/review";
 import type { CreateOrderInput } from "@/domain/schemas/order";
 import type { AdminOrderListQuery } from "@/domain/schemas/admin-order-list";
-import { categoryRequiresShipping } from "@/domain/product-category";
+import { isShippingRequired } from "@/domain/product-type";
 import {
   encodeCursor,
   decodeCursor,
@@ -103,7 +103,7 @@ const createOrder = async (
   if (terms.status !== "active") {
     throw new AppError("VALIDATION", "현재 판매하지 않는 상품입니다.");
   }
-  const { minQuantity, maxQuantity, category } = terms;
+  const { minQuantity, maxQuantity, productType, category } = terms;
   const quantity = data.product.quantity;
   if (!Number.isInteger(quantity) || quantity < minQuantity) {
     throw new AppError(
@@ -118,11 +118,11 @@ const createOrder = async (
     );
   }
 
-  // 실물 카테고리(모바일초대장 제외)는 배송 정보가 필수다 — 사용자에게 보이는
+  // 실물 상품은 배송 정보가 필수다 — 사용자에게 보이는
   // 1차 방어선(REQ-5 수량 검증과 같은 패턴). Order 모델의 conditional required는
   // 이 체크를 우회하는 미래의 다른 코드 경로를 막는 최후 방어선일 뿐이다.
   if (
-    categoryRequiresShipping(category) &&
+    isShippingRequired(productType) &&
     (!data.shipping?.receiver ||
       !data.shipping.phone ||
       !data.shipping.address ||
@@ -163,6 +163,7 @@ const createOrder = async (
     finalPrice,
     product: {
       ...data.product,
+      productType,
       category,
       pricing: {
         originalPrice: terms.originalPrice,
@@ -371,6 +372,7 @@ const createOrderListItemMapper = async (orders: OrderDocument[]) => {
       userId: order.userId.toString(),
       product: {
         productId,
+        productType: product.productType,
         ...(category !== undefined ? { category } : {}),
         title: product.title,
         thumbnail: product.thumbnail,

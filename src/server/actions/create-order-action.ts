@@ -9,7 +9,7 @@ import { getAuth } from "@/server/data/auth";
 import { createOrder } from "@/server/data/order";
 import { actionError } from "@/server/http/response";
 
-import { categoryRequiresShipping } from "@/domain/product-category";
+import { isShippingRequired, type ProductType } from "@/domain/product-type";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { createOrderSchema } from "@/domain/schemas/order";
 import type { PayMethod } from "@/domain/payment";
@@ -29,10 +29,10 @@ const createOrderAction = async (
   // FormData에서 주문 정보 추출
   const selectedOptionsRaw = formData.get("selectedFeatures") as string;
 
-  const category = formData.get("productCategory") as ProductCategory;
+  const productType = formData.get("productType") as ProductType;
 
-  // 모바일초대장 주문은 ShippingInfoCard 자체가 폼에 없어 이 필드들이 애초에 안
-  // 실려있다 — source of truth인 category로 판단하고, 실물 카테고리인데 값이
+  // 디지털 상품 주문은 ShippingInfoCard 자체가 폼에 없어 이 필드들이 애초에 안
+  // 실려있다 — 상품 종류로 판단하고, 실물 상품인데 값이
   // 비었으면 아래 zod 검증(shipping.optional())을 통과 못 시켜 걸러지게 둔다.
   const data = {
     buyerName: formData.get("buyerName") as string,
@@ -43,7 +43,8 @@ const createOrderAction = async (
       productId: formData.get("productId") as string,
       title: formData.get("productTitle") as string,
       thumbnail: formData.get("productThumbnail") as string,
-      category,
+      productType,
+      category: formData.get("productCategory") as ProductCategory,
       pricing: {
         originalPrice: Number(formData.get("originalPrice")),
         discountedPrice: Number(formData.get("discountedPrice")),
@@ -51,7 +52,7 @@ const createOrderAction = async (
       quantity: Number(formData.get("productQuantity")),
       selectedFeatures: JSON.parse(selectedOptionsRaw) ?? [],
     },
-    shipping: categoryRequiresShipping(category)
+    shipping: isShippingRequired(productType)
       ? {
           receiver: formData.get("shippingReceiver") as string,
           phone: formData.get("shippingPhone") as string,

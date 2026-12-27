@@ -1,5 +1,6 @@
 import type { MobileInvitationTheme } from "./theme";
 import type { ProductCategory, SubCategory } from "./product-category";
+import type { ProductType } from "./product-type";
 import type { CursorPage } from "./cursor";
 import type { OffsetList } from "./offset";
 
@@ -55,6 +56,7 @@ interface ProductJson {
   description: string;
   thumbnail: string;
   price: number;
+  productType: ProductType;
   category: ProductCategory;
   subCategory: SubCategory;
   isPremium: boolean;

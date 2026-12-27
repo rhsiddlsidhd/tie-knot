@@ -157,6 +157,7 @@ describe("order", () => {
       product: {
         productId: product._id.toString(),
         title: productInput.title,
+        productType: product.productType,
         category: productInput.category,
         thumbnail: productInput.thumbnail,
         pricing: { originalPrice: price, discountedPrice },
@@ -212,6 +213,7 @@ describe("order", () => {
           product: {
             productId: product._id.toString(),
             title: productInput.title,
+            productType: product.productType,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -243,6 +245,7 @@ describe("order", () => {
           product: {
             productId: product._id.toString(),
             title: productInput.title,
+            productType: product.productType,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -273,6 +276,7 @@ describe("order", () => {
           product: {
             productId: product._id.toString(),
             title: productInput.title,
+            productType: product.productType,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -302,6 +306,7 @@ describe("order", () => {
           product: {
             productId: product._id.toString(),
             title: productInput.title,
+            productType: product.productType,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -321,6 +326,7 @@ describe("order", () => {
           product: {
             productId: missingProductId,
             title: "존재하지 않는 상품",
+            productType: "digital",
             category: MOBILE_INVITATION_CATEGORY,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -352,12 +358,13 @@ describe("order", () => {
         return product._id.toString();
       };
 
-      it("실물 카테고리인데 배송 정보가 없으면 VALIDATION을 던지고 주문이 생성되지 않는다", async () => {
+      it("실물 상품인데 배송 정보가 없으면 VALIDATION을 던지고 주문이 생성되지 않는다", async () => {
         const productId = await buildPhysicalProductId();
         const input = buildOrderInput({
           product: {
             productId,
             title: "답례품 캔들",
+            productType: "physical",
             category: "favor",
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -379,13 +386,14 @@ describe("order", () => {
         { label: "주소", field: "address" },
         { label: "상세 주소", field: "addressDetail" },
       ])(
-        "실물 카테고리 주문에서 $label 하나만 비어도 VALIDATION을 던진다",
+        "실물 상품 주문에서 $label 하나만 비어도 VALIDATION을 던진다",
         async ({ field }) => {
           const productId = await buildPhysicalProductId();
           const input = buildOrderInput({
             product: {
               productId,
               title: "답례품 캔들",
+              productType: "physical",
               category: "favor",
               thumbnail: "https://example.com/thumbnail.jpg",
               pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -409,12 +417,13 @@ describe("order", () => {
         },
       );
 
-      it("실물 카테고리 + 배송 정보를 채우면 order.shipping/product.category가 저장된다", async () => {
+      it("실물 상품 + 배송 정보를 채우면 order.shipping/product.productType이 저장된다", async () => {
         const productId = await buildPhysicalProductId();
         const input = buildOrderInput({
           product: {
             productId,
             title: "답례품 캔들",
+            productType: "physical",
             category: "favor",
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -431,6 +440,7 @@ describe("order", () => {
 
         const result = await createOrderAs(input);
 
+        expect(result.product.productType).toBe("physical");
         expect(result.product.category).toBe("favor");
         expect(result.shipping).toMatchObject({
           receiver: "홍길동",
@@ -440,11 +450,12 @@ describe("order", () => {
         });
       });
 
-      it("모바일초대장 카테고리는 배송 정보 없이도 정상 생성된다(기존 동작 유지)", async () => {
+      it("디지털 상품은 배송 정보 없이도 정상 생성된다(기존 동작 유지)", async () => {
         const input = buildOrderInputForTest();
 
         const result = await createOrderAs(input);
 
+        expect(result.product.productType).toBe("digital");
         expect(result.product.category).toBe(MOBILE_INVITATION_CATEGORY);
         expect(result.shipping).toBeUndefined();
       });
@@ -644,12 +655,13 @@ describe("order", () => {
         });
       });
 
-      it("실물 상품을 모바일초대장으로 요청해도 배송 정보를 요구한다", async () => {
+      it("실물 상품을 디지털 상품으로 요청해도 배송 정보를 요구한다", async () => {
         const input = await buildPricedOrderInput({
           price: 10000,
           category: "favor",
           subCategory: "candle",
         });
+        input.product.productType = "digital";
         input.product.category = MOBILE_INVITATION_CATEGORY;
 
         await expect(createOrderAs(input)).rejects.toMatchObject({

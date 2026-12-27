@@ -30,10 +30,10 @@ import { escapeRegExp } from "@/lib/escape-reg-exp";
 import {
   findProductCategoriesByTerm,
   findSubCategoriesByTerm,
-  MOBILE_INVITATION_CATEGORY,
   PRODUCT_CATEGORIES,
   SUB_CATEGORY_MAP,
 } from "@/domain/product-category";
+import { resolveProductType, type ProductType } from "@/domain/product-type";
 import { AppError } from "@/domain/error";
 import type {
   AvailableSubCategory,
@@ -68,12 +68,14 @@ type LeanProduct = ProductDb & {
   __v?: number;
 };
 
-// previewUrl은 mobile-invitation 카테고리 discriminator 전용 필드라 base ProductModel로
-// 쓰면 strict 모드에 의해 조용히 버려진다 — 생성/수정 시 카테고리별로 모델을 골라야 한다.
+// previewUrl은 digital 상품 discriminator 전용 필드라 base ProductModel로
+// 쓰면 strict 모드에 의해 조용히 버려진다 — 생성/수정 시 상품 종류별로 모델을 골라야 한다.
 // Model<ProductDocument>로 통일해서 리턴한다 — discriminator Model과 base Model의 union을
 // 그대로 리턴하면 오버로드 시그니처가 갈라져 findOneAndUpdate 호출이 막힌다.
-const getWritableProductModel = (category: string): Model<ProductDocument> =>
-  category === MOBILE_INVITATION_CATEGORY
+const getWritableProductModel = (
+  productType: ProductType,
+): Model<ProductDocument> =>
+  productType === "digital"
     ? (MobileInvitationProductModel as Model<ProductDocument>)
     : ProductModel;
 
@@ -114,6 +116,7 @@ interface ProductOrderTerms {
   minQuantity: number;
   maxQuantity: number;
   status: ProductStatus;
+  productType: ProductType;
   category: ProductCategory;
   originalPrice: number;
   discountedPrice: number;
@@ -135,7 +138,9 @@ const findProductOrderTerms = async (
     _id: productId,
     deletedAt: null,
   })
-    .select("minQuantity maxQuantity status category price discount featureIds")
+    .select(
+      "minQuantity maxQuantity status productType category price discount featureIds",
+    )
     .lean();
 
   if (!product) return null;
@@ -144,6 +149,7 @@ const findProductOrderTerms = async (
     minQuantity: product.minQuantity,
     maxQuantity: product.maxQuantity,
     status: product.status,
+    productType: product.productType,
     category: product.category,
     originalPrice: product.price,
     discountedPrice: calculatePrice(product.price, product.discount),
@@ -156,10 +162,12 @@ const createProduct = async (data: ProductUploadInput): Promise<void> => {
   const { userId } = await requireAdmin();
   await dbConnect();
 
-  const WritableProductModel = getWritableProductModel(data.category);
+  const productType = resolveProductType(data.category);
+  const WritableProductModel = getWritableProductModel(productType);
 
   await new WritableProductModel({
     ...data,
+    productType,
     authorId: userId,
     status: data.status || "active",
     featureIds:
@@ -812,9 +820,27 @@ const updateProductDocument = async (
       : {}),
   };
 
-  const WritableProductModel = data.category
-    ? getWritableProductModel(data.category)
-    : ProductModel;
+  let WritableProductModel: Model<ProductDocument> = ProductModel;
+  if (data.category) {
+    const stored = await ProductModel.findOne({
+      _id: productId,
+      deletedAt: null,
+    })
+      .select("productType")
+      .lean();
+    if (!stored) {
+      throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
+    }
+    // 저장된 종류는 바뀌지 않으므로, 종류가 다른 카테고리로 옮기면 배송과 정보
+    // 입력 방식이 진열된 카테고리와 어긋난다.
+    if (resolveProductType(data.category) !== stored.productType) {
+      throw new AppError(
+        "VALIDATION",
+        "모바일 초대장과 실물 상품 사이에는 카테고리를 바꿀 수 없습니다.",
+      );
+    }
+    WritableProductModel = getWritableProductModel(stored.productType);
+  }
 
   const updatedProduct = await WritableProductModel.findOneAndUpdate(
     { _id: productId, deletedAt: null },
