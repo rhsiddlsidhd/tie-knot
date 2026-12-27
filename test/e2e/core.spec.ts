@@ -300,6 +300,7 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
         state: {
           order: {
             productId,
+            productType: "digital",
             category: "mobile-invitation",
             title: "E2E 결제 상품",
             thumbnail:
@@ -313,7 +314,7 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
             selectedFeatures: [],
           },
         },
-        version: 1,
+        version: 2,
       }),
     );
   }, checkoutProductId);
