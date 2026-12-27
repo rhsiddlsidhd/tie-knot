@@ -87,6 +87,7 @@ describe("OrderList", () => {
               updatedAt: new Date("2026-08-01T00:00:00.000Z"),
               product: {
                 productId: "product-1",
+                productType: "digital",
                 category: MOBILE_INVITATION_CATEGORY,
                 title: "봄맞이 청첩장",
                 thumbnail: "https://example.com/thumb.jpg",

@@ -27,10 +27,10 @@ import { useImageList } from "@/client/hooks/useImageList";
 import {
   getCategoryOptions,
   getSubCategoryOptions,
-  MOBILE_INVITATION_CATEGORY,
 } from "@/domain/product-category";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
 import type { ProductCategory } from "@/domain/product-category";
+import { resolveProductType } from "@/domain/product-type";
 import { getMobileInvitationThemeOptions } from "@/domain/theme";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -160,7 +160,11 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
               })
             }
             placeholder="카테고리를 선택하세요"
-            data={getCategoryOptions()}
+            data={getCategoryOptions().filter(
+              ({ value }) =>
+                value !== "all" &&
+                resolveProductType(value) === product.productType,
+            )}
             error={getFieldError(state, "category")}
             required
           >
@@ -182,7 +186,7 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
             서브 카테고리
           </SelectField>
 
-          {form.category === MOBILE_INVITATION_CATEGORY && (
+          {product.productType === "digital" && (
             <SelectField
               id="edit-theme"
               name="theme"
@@ -329,7 +333,7 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
 
       <FormSectionCard
         title="상세 이미지"
-        required={form.category !== MOBILE_INVITATION_CATEGORY}
+        required={product.productType === "physical"}
       >
         <ImageField
           UploadWidget={CloudinaryWidget}

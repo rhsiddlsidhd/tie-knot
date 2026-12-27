@@ -21,9 +21,9 @@ const createAppStore = () =>
       {
         name: "order-storage",
         storage: createJSONStorage(() => sessionStorage),
-        version: 1,
-        // v1: CheckoutItem에 필수 category 필드가 추가됨 — 그 이전(version < 1)에
-        // persist된 order는 category가 없어 그대로 두면 배송 필요 여부 판단과
+        version: 2,
+        // v2: CheckoutItem에 필수 productType 필드가 추가됨 — 그 이전(version < 2)에
+        // persist된 order는 productType이 없어 그대로 두면 배송 필요 여부 판단과
         // FormData 직렬화가 깨진다. 버려서 사용자가 상품 페이지에서 다시 담게 한다.
         migrate: (
           persistedState,

@@ -53,6 +53,7 @@ async function seedDatabase() {
       thumbnail:
         "https://res.cloudinary.com/e2e/image/upload/existing-thumbnail.png",
       price: 15000,
+      productType: "physical",
       category: "favor",
       subCategory: "candle",
       isPremium: false,
@@ -68,6 +69,7 @@ async function seedDatabase() {
       description: "주문 생성과 mock 결제 완료 흐름을 검증하는 상품입니다.",
       thumbnail: "https://res.cloudinary.com/e2e/image/upload/checkout.png",
       price: 12000,
+      productType: "digital",
       category: "mobile-invitation",
       subCategory: "wedding",
       isPremium: false,

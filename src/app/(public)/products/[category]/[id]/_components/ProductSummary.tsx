@@ -17,7 +17,6 @@ import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import {
   isProductCategory,
-  MOBILE_INVITATION_CATEGORY,
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
 } from "@/domain/product-category";
@@ -55,7 +54,7 @@ const ProductSummary = ({
               zoomOnHover
             />
 
-            {product.category === MOBILE_INVITATION_CATEGORY && (
+            {product.productType === "digital" && (
               <Link
                 href={ROUTES.preview.sampleTheme(product.theme ?? "default")}
                 target="_blank"
@@ -67,7 +66,7 @@ const ProductSummary = ({
 
           <CardHeader className="absolute top-4 right-4 left-4 gap-0 px-0">
             <div>
-              {product.category === MOBILE_INVITATION_CATEGORY && (
+              {product.productType === "digital" && (
                 <Badge variant="secondary">
                   <Eye className="h-3 w-3" />
                   미리보기

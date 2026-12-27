@@ -85,7 +85,7 @@ const Page = async ({ params }: { params: Promise<{ orderId: string }> }) => {
         </TypographyH1>
         <div className="flex items-center gap-3">
           <Badge>
-            {resolveOrderStatusLabel(order.orderStatus, product.category)}
+            {resolveOrderStatusLabel(order.orderStatus, product.productType)}
           </Badge>
           <TypographyMuted>{order.merchantUid}</TypographyMuted>
         </div>

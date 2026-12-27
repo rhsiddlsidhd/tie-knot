@@ -3,7 +3,7 @@
 import { useState, startTransition } from "react";
 import type React from "react";
 import { toast } from "sonner";
-import { categoryRequiresShipping } from "@/domain/product-category";
+import { isShippingRequired } from "@/domain/product-type";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import type { BuyerInfo, ShippingInfo } from "@/domain/schemas/order";
 import { buyerInfoSchema, shippingInfoSchema } from "@/domain/schemas/order";
@@ -25,7 +25,7 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
     Partial<Record<keyof ShippingInfo, string[]>>
   >({});
 
-  const requiresShipping = categoryRequiresShipping(order?.category);
+  const requiresShipping = isShippingRequired(order?.productType);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,6 +71,7 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
 
     const {
       productId,
+      productType,
       category,
       originalPrice,
       discountedPrice,
@@ -80,6 +81,7 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
       title,
     } = order;
     formData.append("productId", productId);
+    formData.append("productType", productType);
     formData.append("productCategory", category);
     formData.append("productTitle", title);
     formData.append("productThumbnail", thumbnail);

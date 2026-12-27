@@ -7,7 +7,7 @@ it("이전 버전에서 저장된 주문을 폐기하고 복구 완료 상태로
   sessionStorage.setItem(
     "order-storage",
     JSON.stringify({
-      version: 0,
+      version: 1,
       state: { order: { productId: "legacy" } },
     }),
   );

@@ -1,9 +1,11 @@
 import type { PayMethod } from "./payment";
 import type { SelectedFeatureInput } from "@/domain/schemas/order";
 import type { ProductCategory } from "./product-category";
+import type { ProductType } from "./product-type";
 
 interface CheckoutItem {
   productId: string;
+  productType: ProductType;
   category: ProductCategory;
 
   title: string;
