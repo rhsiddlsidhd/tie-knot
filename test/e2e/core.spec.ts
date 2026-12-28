@@ -382,7 +382,9 @@ test("로그인하지 않고 구매하면 로그인한 뒤 고른 상품의 주�
     { timeout: 20_000 },
   );
   await expect(page.getByText("구매자 정보")).toBeVisible();
-  await expect(page.getByText("E2E 결제 상품")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "E2E 결제 상품" }),
+  ).toBeVisible();
 });
 
 test("고른 값이 없거나 다른 상품을 주문한 뒤 돌아오면 상품 상세로 보낸다", async ({
@@ -471,7 +473,9 @@ test("결제하지 않은 주문을 내 주문에서 다시 결제한다", async
   await page.getByRole("link", { name: "주문 내역 확인" }).click();
   await page.getByRole("button", { name: "결제하기" }).click();
   await expect(page).toHaveURL(/\/payment$/, { timeout: 20_000 });
-  await expect(page.getByText("E2E 결제 상품")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "E2E 결제 상품" }),
+  ).toBeVisible();
   await approvePaymentOnReturn(page);
   await page.getByRole("button", { name: "12,000원 재결제하기" }).click();
 
