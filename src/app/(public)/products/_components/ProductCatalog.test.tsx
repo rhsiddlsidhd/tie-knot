@@ -211,7 +211,10 @@ describe("ProductCatalog", () => {
     });
 
     render(
-      <ProductCatalog firstPage={buildPage()} availableCategories={["favor"]} />,
+      <ProductCatalog
+        firstPage={buildPage()}
+        availableCategories={["favor"]}
+      />,
     );
 
     const [call] = useSWRInfiniteMock.mock.calls;
