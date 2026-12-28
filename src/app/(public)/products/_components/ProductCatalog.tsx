@@ -13,21 +13,24 @@ const buildKey = ({
   subCategory,
   cursor,
 }: {
-  category: ProductCategory;
+  category?: ProductCategory | undefined;
   subCategory?: SubCategory;
   cursor?: string;
 }) => {
-  const params = new URLSearchParams({ category });
+  const params = new URLSearchParams();
+  if (category) params.set("category", category);
   if (subCategory) params.set("subCategory", subCategory);
   if (cursor) params.set("cursor", cursor);
-  return `/api/products?${params.toString()}`;
+  const query = params.toString();
+  return query ? `/api/products?${query}` : "/api/products";
 };
 
 interface ProductCatalogProps {
   firstPage: PublicProductListPage;
-  category: ProductCategory;
-  availableSubCategories: SubCategory[];
-  initialSubCategory: SubCategory | "all";
+  category?: ProductCategory;
+  availableCategories?: ProductCategory[];
+  availableSubCategories?: SubCategory[];
+  initialSubCategory?: SubCategory | "all";
 }
 
 /**
@@ -36,10 +39,11 @@ interface ProductCatalogProps {
  */
 const ProductCatalog = ({
   firstPage,
-  category,
-  availableSubCategories,
-  initialSubCategory,
+  availableSubCategories = [],
+  initialSubCategory = "all",
+  ...categoryProps
 }: ProductCatalogProps) => {
+  const { category } = categoryProps;
   const filters =
     initialSubCategory === "all"
       ? { category }
@@ -88,7 +92,7 @@ const ProductCatalog = ({
   return (
     <ProductCatalogView
       products={products}
-      category={category}
+      {...categoryProps}
       premiumFeatures={premiumFeatures}
       availableSubCategories={availableSubCategories}
       subCategory={initialSubCategory}

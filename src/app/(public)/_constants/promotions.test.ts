@@ -3,7 +3,7 @@ import { PROMOTIONS } from "./promotions";
 
 describe("PROMOTIONS", () => {
   it.each([
-    ["brand-intro", "/products/invitation"],
+    ["brand-intro", "/products"],
     [
       "launch-discount",
       "/products/invitation?subCategory=mobile-wedding-invitation",
