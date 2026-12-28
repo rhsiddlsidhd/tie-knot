@@ -404,7 +404,7 @@ describe("order", () => {
         },
       );
 
-      it("실물 상품 + 배송 정보를 채우면 order.shipping/product.productType이 저장된다", async () => {
+      it("실물 상품 + 배송 정보를 채우면 배송지와 상품의 종류·카테고리가 저장된다", async () => {
         const productId = await buildPhysicalProductId();
         const input = buildOrderInput({
           product: {
@@ -429,6 +429,7 @@ describe("order", () => {
 
         expect(result.product.productType).toBe("physical");
         expect(result.product.category).toBe("favor");
+        expect(result.product.subCategory).toBe("candle");
         expect(result.shipping).toMatchObject({
           receiver: "홍길동",
           phone: "010-1234-5678",
@@ -444,6 +445,7 @@ describe("order", () => {
 
         expect(result.product.productType).toBe("digital");
         expect(result.product.category).toBe(INVITATION_CATEGORY);
+        expect(result.product.subCategory).toBe("mobile-wedding-invitation");
         expect(result.shipping).toBeUndefined();
       });
     });
@@ -705,6 +707,21 @@ describe("order", () => {
       // DB의 ObjectId가 남으면 Client Component로 직렬화하지 못한다.
       expect(result.items[0]).not.toHaveProperty("_id");
       expect(result.nextCursor).toBe(null);
+    });
+
+    it("서브카테고리를 저장하기 전에 만든 디지털 주문은 모바일 청첩장으로 돌려준다", async () => {
+      const userId = new mongoose.Types.ObjectId().toString();
+      const { _id } = await createOrderAs(buildOrderInputForTest({ userId }));
+      await OrderModel.updateOne(
+        { _id },
+        { $unset: { "product.subCategory": 1 } },
+      );
+
+      const result = await listOrdersForUser({ userId });
+
+      expect(result.items).toMatchObject([
+        { product: { subCategory: "mobile-wedding-invitation" } },
+      ]);
     });
 
     it("리뷰가 작성된 주문은 review 요약을 채우고, 없으면 null이다", async () => {

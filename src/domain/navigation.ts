@@ -57,7 +57,7 @@ const buildCategoryNavigationItems = (
   });
 
 // 상수에 있는 모든 서브카테고리다. 공개 상품이 없는 것도 들어 있으며, 그 링크를
-// 누르면 `products/[category]/page.tsx`가 카테고리 전체 목록을 보여준다.
+// 누르면 `products/[category]/page.tsx`가 상품이 없다고 안내한다.
 const buildAllSubCategoryPairs = (): AvailableSubCategory[] =>
   PRODUCT_CATEGORIES.flatMap((category) =>
     (SUB_CATEGORY_MAP[category] as readonly SubCategory[]).map(

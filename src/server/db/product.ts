@@ -97,7 +97,7 @@ const productDocumentSchema = new Schema<ProductDocument>(
     description: { type: String, required: true },
     thumbnail: { type: String, required: true },
     price: { type: Number, required: true },
-    // 배송과 구매 후 정보 입력을 정하는 값이라 등록한 뒤에는 바꾸지 않는다.
+    // 배송이 필요한지 정하는 값이라 등록한 뒤에는 바꾸지 않는다.
     productType: {
       type: String,
       enum: PRODUCT_TYPES,

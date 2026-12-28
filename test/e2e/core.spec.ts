@@ -358,4 +358,15 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   await expect(page.getByText(orderId, { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "주문 내역 확인" }).click();
   await expect(page.getByText("E2E 결제 상품")).toBeVisible();
+  await expect(page.getByText("정보입력 대기", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "정보 입력하기" }).click();
+  await expect(page).toHaveURL(
+    /\/my-orders\/[0-9a-f]{24}\/mobile-invitation$/,
+    { timeout: 20_000 },
+  );
+  await expect(
+    page.getByText(
+      "청첩장을 저장하면 미리보기와 발행 기능을 사용할 수 있습니다.",
+    ),
+  ).toBeVisible();
 });

@@ -95,7 +95,7 @@ describe("상품 카테고리 목록 페이지", () => {
     expect(listAvailableSubCategoriesMock).toHaveBeenCalledWith("invitation");
   });
 
-  it("쿼리 subCategory가 사용 가능한 목록에 있으면 그 값으로 상품을 필터링해 조회한다", async () => {
+  it("쿼리 subCategory에 공개 상품이 있으면 그 값으로 상품을 필터링해 조회한다", async () => {
     listAvailableSubCategoriesMock.mockResolvedValue(
       buildAvailable("invitation", ["mobile-wedding-invitation"]),
     );
@@ -126,21 +126,46 @@ describe("상품 카테고리 목록 페이지", () => {
     });
   });
 
-  it("쿼리 subCategory가 사용 가능한 목록에 없으면 쿼리를 떼고 리다이렉트한다", async () => {
+  it("쿼리 subCategory에 공개 상품이 없어도 리다이렉트하지 않고 그 값을 유지한다", async () => {
     listAvailableSubCategoriesMock.mockResolvedValue(
-      buildAvailable("invitation", ["mobile-wedding-invitation"]),
+      buildAvailable("favor", ["soap"]),
     );
 
-    await expect(
-      ProductsPage({
-        params: buildParams("invitation"),
-        searchParams: buildSearchParams("not-available"),
+    render(
+      await ProductsPage({
+        params: buildParams("favor"),
+        searchParams: buildSearchParams("candle"),
       }),
-    ).rejects.toThrow("NEXT_REDIRECT");
+    );
 
-    expect(redirectMock).toHaveBeenCalledWith("/products/invitation");
-    expect(listPublicProductsMock).not.toHaveBeenCalled();
+    expect(redirectMock).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(
+        "category=favor:products=0:available=soap:initial=candle",
+      ),
+    ).toBeInTheDocument();
   });
+
+  it.each([
+    { subCategory: "unknown", description: "없는 값" },
+    {
+      subCategory: "mobile-wedding-invitation",
+      description: "다른 카테고리의 값",
+    },
+  ])(
+    "쿼리 subCategory가 $description이면 쿼리를 떼고 리다이렉트한다",
+    async ({ subCategory }) => {
+      await expect(
+        ProductsPage({
+          params: buildParams("favor"),
+          searchParams: buildSearchParams(subCategory),
+        }),
+      ).rejects.toThrow("NEXT_REDIRECT");
+
+      expect(redirectMock).toHaveBeenCalledWith("/products/favor");
+      expect(listPublicProductsMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("쿼리 subCategory가 없으면 리다이렉트하지 않는다", async () => {
     listAvailableSubCategoriesMock.mockResolvedValue(

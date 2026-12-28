@@ -10,6 +10,8 @@ import type {
 } from "@/domain/mobile-invitation";
 import type { MobileInvitationTheme } from "@/domain/theme";
 import { AppError } from "@/domain/error";
+import { resolveOrderSubCategory } from "@/domain/order";
+import { MOBILE_WEDDING_INVITATION_SUB_CATEGORY } from "@/domain/product-category";
 import { KST_TIMEZONE } from "@/lib/date";
 import type { MobileInvitationContentInput } from "@/domain/schemas/mobile-invitation-content";
 import type { MobileInvitationDocument } from "@/server/db/mobile-invitation";
@@ -86,6 +88,15 @@ const requireOwnedEligibleOrder = async (orderId: string, userId: string) => {
     throw new AppError(
       "VALIDATION",
       "결제가 완료된 주문만 사용할 수 있습니다.",
+    );
+  }
+  if (
+    resolveOrderSubCategory(order.product) !==
+    MOBILE_WEDDING_INVITATION_SUB_CATEGORY
+  ) {
+    throw new AppError(
+      "VALIDATION",
+      "모바일 청첩장 주문만 사용할 수 있습니다.",
     );
   }
   return order;

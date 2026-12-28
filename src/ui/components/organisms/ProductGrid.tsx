@@ -31,7 +31,7 @@ const ProductGrid = ({ data, onReset }: ProductGridProps) => {
     );
   }
 
-  // 카테고리 자체에 상품이 없는 것과, 필터 조건 때문에 결과가 0개인 것은 다른 상태다 —
+  // 상품 자체가 없는 것과, 필터 조건 때문에 결과가 0개인 것은 다른 상태다 —
   // 후자는 필터를 초기화하면 해결되므로 별도 안내+초기화 버튼을 보여준다.
   const isFilteredEmpty = Boolean(onReset);
 

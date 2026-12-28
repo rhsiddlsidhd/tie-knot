@@ -111,6 +111,20 @@ test("전체 상품 화면에서 카테고리 버튼을 누르면 카테고리 �
   await expect(page).toHaveURL(/\/products\/invitation$/);
 });
 
+test("상품이 없는 서브카테고리는 이동하지 않고 안내하며 링크로 카테고리 목록을 연다", async ({
+  page,
+}) => {
+  await page.goto("/products/favor?subCategory=soap");
+
+  await expect(page.getByText("비누 상품이 아직 없어요")).toBeVisible();
+  await expect(page).toHaveURL(/\/products\/favor\?subCategory=soap$/);
+
+  await page.getByRole("link", { name: "답례품 전체 보기" }).click();
+
+  await expect(page).toHaveURL(/\/products\/favor$/);
+  await expect(page.getByText("E2E 기존 이미지 상품")).toBeVisible();
+});
+
 test.describe("라우트 그룹 스모크", () => {
   for (const path of PUBLIC_ROUTES) {
     test(`공개 라우트 ${path}가 서버 오류 없이 응답한다`, async ({ page }) => {
