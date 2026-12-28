@@ -30,6 +30,20 @@ describe("ProductGrid", () => {
     expect(onReset).toHaveBeenCalledOnce();
   });
 
+  it("앞 5장의 이미지만 바로 받고 나머지는 지연 로딩한다", () => {
+    render(
+      <ProductGrid
+        data={Array.from({ length: 7 }, (_, index) =>
+          buildProductCardInput({ id: `product-${index + 1}` }),
+        )}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("img").map((image) => image.getAttribute("loading")),
+    ).toEqual(["eager", "eager", "eager", "eager", "eager", "lazy", "lazy"]);
+  });
+
   // feat/popular-products-section 회귀: ProductGrid는 ProductCard에 rank를
   // 넘기지 않는 기존 소비처 2곳(01_ui_flow.md §5.2) 중 하나다. rank가
   // optional이라도 카드 내부에서 실수로 index 기반 rank를 흘려보내면 검색

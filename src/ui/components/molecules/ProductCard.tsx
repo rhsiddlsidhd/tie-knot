@@ -16,10 +16,12 @@ const ProductCard = ({
   product,
   rank,
   sizes = PRODUCT_GRID_IMAGE_SIZES,
+  loading = "lazy",
 }: {
   product: ProductCardData;
   rank?: number;
   sizes?: string;
+  loading?: "eager" | "lazy";
 }) => {
   const { discountLabel, originalPriceLabel } = product;
 
@@ -30,7 +32,7 @@ const ProductCard = ({
           src={product.thumbnail}
           alt={`${product.title} 썸네일`}
           sizes={sizes}
-          loading="eager"
+          loading={loading}
           zoomOnHover
           className="bg-muted rounded-2xl"
         >

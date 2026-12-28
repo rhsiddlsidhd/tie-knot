@@ -112,4 +112,16 @@ describe("ProductCard", () => {
     expect(screen.getByText("1")).toBeInTheDocument();
     expect(screen.getByText("인기 1위")).toBeInTheDocument();
   });
+
+  it("loading 미전달 시 이미지를 지연 로딩한다", () => {
+    render(<ProductCard product={buildProductCardInput()} />);
+
+    expect(screen.getByRole("img")).toHaveAttribute("loading", "lazy");
+  });
+
+  it("loading=eager 전달 시 이미지를 바로 받는다", () => {
+    render(<ProductCard product={buildProductCardInput()} loading="eager" />);
+
+    expect(screen.getByRole("img")).toHaveAttribute("loading", "eager");
+  });
 });
