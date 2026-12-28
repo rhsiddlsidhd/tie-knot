@@ -75,7 +75,7 @@ const productSchema = z
   .refine(
     (data) => {
       // 카테고리가 5종으로 늘면서 SUB_CATEGORY_MAP 인덱싱 결과가 카테고리별로 다른
-      // 리터럴 튜플 타입의 union이 된다 — 명시적으로 readonly string[]로 넓혀야
+      // 리터럴 배열 타입의 union이 된다 — 명시적으로 readonly string[]로 넓혀야
       // .includes()가 "Argument of type X is not assignable to parameter of type
       // 'never'"로 막히지 않는다(TS가 union 전체에 공통되는 오버로드를 못 찾음).
       const allowed: readonly string[] | undefined =

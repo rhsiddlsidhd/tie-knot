@@ -1,7 +1,7 @@
 import { assert, describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import type { CheckoutItem } from "@/domain/checkout";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { useCheckoutForm } from "./useCheckoutForm";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
@@ -11,7 +11,7 @@ import { toast } from "sonner";
 const buildOrder = (overrides?: Partial<CheckoutItem>): CheckoutItem => ({
   productId: "product-1",
   productType: "digital",
-  category: MOBILE_INVITATION_CATEGORY,
+  category: INVITATION_CATEGORY,
   title: "봄맞이 청첩장",
   thumbnail: "https://example.com/thumb.jpg",
   originalPrice: 10000,
@@ -120,7 +120,7 @@ describe("useCheckoutForm", () => {
     assert.isDefined(call);
     const [formData] = call;
     expect(formData.get("productId")).toBe("product-1");
-    expect(formData.get("productCategory")).toBe(MOBILE_INVITATION_CATEGORY);
+    expect(formData.get("productCategory")).toBe(INVITATION_CATEGORY);
     expect(result.current.errors).toEqual({});
   });
 

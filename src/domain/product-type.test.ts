@@ -8,7 +8,7 @@ import {
 
 describe("resolveProductType", () => {
   it("모바일 초대장 카테고리는 디지털 상품이다", () => {
-    expect(resolveProductType("mobile-invitation")).toBe("digital");
+    expect(resolveProductType("invitation")).toBe("digital");
   });
 
   it.each(["favor", "accessory", "guestbook", "ceremony"] as const)(

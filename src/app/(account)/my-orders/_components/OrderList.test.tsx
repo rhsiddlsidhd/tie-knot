@@ -39,7 +39,7 @@ vi.mock("swr/infinite", () => ({
 }));
 
 import { OrderList } from "./OrderList";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const EMPTY_PAGE: OrderListPage = { items: [], nextCursor: null };
 
@@ -88,7 +88,7 @@ describe("OrderList", () => {
               product: {
                 productId: "product-1",
                 productType: "digital",
-                category: MOBILE_INVITATION_CATEGORY,
+                category: INVITATION_CATEGORY,
                 title: "봄맞이 청첩장",
                 thumbnail: "https://example.com/thumb.jpg",
                 pricing: { originalPrice: 10000, discountedPrice: 9000 },

@@ -1,5 +1,5 @@
 import type { CreateOrderInput } from "@/domain/schemas/order";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { nextObjectId } from "../setup/input-sequence";
 
 const buildOrderInput = (
@@ -19,7 +19,7 @@ const buildOrderInput = (
     // 기본값은 배송이 필요 없는 상품으로 둔다 — 배송 관련 테스트가 아닌
     // 대다수 기존 테스트가 shipping fixture 없이도 그대로 통과하게 하기 위함.
     productType: "digital",
-    category: MOBILE_INVITATION_CATEGORY,
+    category: INVITATION_CATEGORY,
     pricing: { originalPrice: 9900, discountedPrice: 9900 },
     quantity: 1,
     selectedFeatures: [],

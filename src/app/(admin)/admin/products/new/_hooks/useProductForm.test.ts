@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { useProductForm } from "./useProductForm";
 
 const renderProductForm = (
@@ -17,7 +17,7 @@ describe("useProductForm", () => {
   it("모바일 청첩장 카테고리는 미리보기 단계를 포함한 7단계를 노출한다", () => {
     const { result } = renderProductForm();
 
-    expect(result.current.form.category).toBe(MOBILE_INVITATION_CATEGORY);
+    expect(result.current.form.category).toBe(INVITATION_CATEGORY);
     expect(result.current.form.activeStep).toBe("basic");
     expect(result.current.visibleSteps).toEqual([
       "basic",
@@ -63,7 +63,7 @@ describe("useProductForm", () => {
     act(() => {
       result.current.dispatch({
         type: "CHANGE_SUB_CATEGORY",
-        payload: "wedding",
+        payload: "mobile-wedding-invitation",
       });
     });
     act(() => {
@@ -109,7 +109,7 @@ describe("useProductForm", () => {
     act(() => {
       result.current.dispatch({
         type: "CHANGE_SUB_CATEGORY",
-        payload: "wedding",
+        payload: "mobile-wedding-invitation",
       });
       result.current.thumbnail.add(["https://example.com/thumbnail.png"]);
     });

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import type { CheckoutItem } from "@/domain/checkout";
 import { useCheckoutData } from "@/client/hooks/useCheckoutData";
 import { OrderSummary } from "./OrderSummary";
@@ -11,7 +11,7 @@ vi.mock("@/client/hooks/useCheckoutData", () => ({ useCheckoutData: vi.fn() }));
 const ORDER: CheckoutItem = {
   productId: "product-1",
   productType: "digital",
-  category: MOBILE_INVITATION_CATEGORY,
+  category: INVITATION_CATEGORY,
   title: "봄날의 청첩장",
   thumbnail: "https://res.cloudinary.com/demo/image/upload/invitation.jpg",
   originalPrice: 12000,

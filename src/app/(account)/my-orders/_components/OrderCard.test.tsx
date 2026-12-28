@@ -21,7 +21,7 @@ vi.mock("@/server/actions/cancel-order-action", () => ({
 
 import { cancelOrderAction } from "@/server/actions/cancel-order-action";
 import { OrderCard } from "./OrderCard";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildOrder = (overrides?: Partial<OrderListItem>): OrderListItem =>
   ({
@@ -41,7 +41,7 @@ const buildOrder = (overrides?: Partial<OrderListItem>): OrderListItem =>
     product: {
       productId: "product-1",
       productType: "digital",
-      category: MOBILE_INVITATION_CATEGORY,
+      category: INVITATION_CATEGORY,
       title: "봄맞이 청첩장",
       thumbnail: "https://example.com/thumb.jpg",
       pricing: { originalPrice: 10000, discountedPrice: 9000 },

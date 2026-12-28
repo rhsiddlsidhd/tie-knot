@@ -8,7 +8,7 @@ import { useOrderStore } from "@/client/stores/useOrderStore";
 import type { OrderJson } from "@/domain/order";
 import type { CheckoutItem } from "@/domain/checkout";
 import { ROUTES } from "@/domain/route";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { completePaymentAction } from "@/server/actions/complete-payment-action";
 
 const PaymentButton = ({ order }: { order: OrderJson }) => {
@@ -45,7 +45,7 @@ const PaymentButton = ({ order }: { order: OrderJson }) => {
       productType: order.product.productType,
       // 재결제 흐름은 이 값을 실제로 쓰지 않는다(resumePayment 분기가 ShippingInfoCard
       // 렌더 전에 걸린다) — 카테고리 정보 없는 레거시 주문 대비 안전한 기본값만 채운다.
-      category: order.product.category ?? MOBILE_INVITATION_CATEGORY,
+      category: order.product.category ?? INVITATION_CATEGORY,
       title: order.product.title,
       thumbnail: order.product.thumbnail,
       originalPrice: order.product.pricing.originalPrice,

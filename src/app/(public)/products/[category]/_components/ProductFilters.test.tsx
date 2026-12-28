@@ -6,7 +6,7 @@ import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import type { SubCategory } from "@/domain/product-category";
 import { ProductFilters } from "./ProductFilters";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
 
@@ -21,8 +21,8 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     thumbnail: "https://example.com/thumb.jpg",
     price: 10000,
-    category: MOBILE_INVITATION_CATEGORY,
-    subCategory: "wedding",
+    category: INVITATION_CATEGORY,
+    subCategory: "mobile-wedding-invitation",
     isPremium: false,
     isFeatured: false,
     priority: 0,
@@ -42,7 +42,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 // widen되는 TS의 알려진 동작(as const로 태그된 값만 spread에서 좁은 타입을 유지) 때문에
 // 상수 참조 대신 리터럴에 직접 as const를 건다.
 const defaultProps = {
-  category: "mobile-invitation" as const,
+  category: "invitation" as const,
   subCategory: "all" as const,
   availableSubCategories: [] as SubCategory[],
   premiumFeatures: [] as PremiumFeature[],
@@ -94,14 +94,14 @@ describe("ProductFilters", () => {
       <ProductFilters
         data={[buildProduct()]}
         {...defaultProps}
-        availableSubCategories={["wedding"]}
+        availableSubCategories={["mobile-wedding-invitation"]}
       />,
     );
 
-    await user.click(screen.getByText("청첩장"));
+    await user.click(screen.getByText("모바일 청첩장"));
 
     expect(pushMock).toHaveBeenCalledWith(
-      `/products/${MOBILE_INVITATION_CATEGORY}?subCategory=wedding`,
+      `/products/${INVITATION_CATEGORY}?subCategory=mobile-wedding-invitation`,
     );
   });
 
@@ -112,16 +112,14 @@ describe("ProductFilters", () => {
       <ProductFilters
         data={[buildProduct()]}
         {...defaultProps}
-        subCategory="wedding"
-        availableSubCategories={["wedding"]}
+        subCategory="mobile-wedding-invitation"
+        availableSubCategories={["mobile-wedding-invitation"]}
       />,
     );
 
     await user.click(screen.getByText("전체"));
 
-    expect(pushMock).toHaveBeenCalledWith(
-      `/products/${MOBILE_INVITATION_CATEGORY}`,
-    );
+    expect(pushMock).toHaveBeenCalledWith(`/products/${INVITATION_CATEGORY}`);
   });
 
   it("현재 subCategory와 일치하는 버튼을 활성 상태로 표시한다", () => {
@@ -129,15 +127,14 @@ describe("ProductFilters", () => {
       <ProductFilters
         data={[buildProduct()]}
         {...defaultProps}
-        subCategory="wedding"
-        availableSubCategories={["wedding"]}
+        subCategory="mobile-wedding-invitation"
+        availableSubCategories={["mobile-wedding-invitation"]}
       />,
     );
 
-    expect(screen.getByRole("button", { name: "청첩장" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(
+      screen.getByRole("button", { name: "모바일 청첩장" }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "전체" })).toHaveAttribute(
       "aria-pressed",
       "false",

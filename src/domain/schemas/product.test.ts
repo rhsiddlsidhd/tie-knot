@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { productSchema, productResponseSchema } from "./product";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildValidInput = (overrides?: Record<string, unknown>) => ({
   title: "봄맞이 청첩장",
   description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
-  category: MOBILE_INVITATION_CATEGORY,
-  subCategory: "wedding",
+  category: INVITATION_CATEGORY,
+  subCategory: "mobile-wedding-invitation",
   price: 9900,
   isPremium: false,
   isFeatured: false,
@@ -291,8 +291,8 @@ describe("productSchema", () => {
     it("invitation은 images 없이 통과한다 (previewUrl이 대신함)", () => {
       const result = productSchema.safeParse(
         buildValidInput({
-          category: MOBILE_INVITATION_CATEGORY,
-          subCategory: "wedding",
+          category: INVITATION_CATEGORY,
+          subCategory: "mobile-wedding-invitation",
         }),
       );
 
@@ -402,8 +402,8 @@ const buildValidProduct = (overrides?: Record<string, unknown>) => ({
   thumbnail: "https://example.com/thumbnail.jpg",
   price: 9900,
   productType: "digital",
-  category: MOBILE_INVITATION_CATEGORY,
-  subCategory: "wedding",
+  category: INVITATION_CATEGORY,
+  subCategory: "mobile-wedding-invitation",
   isPremium: false,
   featureIds: [] as string[],
   isFeatured: false,

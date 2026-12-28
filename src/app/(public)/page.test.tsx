@@ -63,7 +63,7 @@ describe("홈 페이지", () => {
   it("인기 상품과 공개 서브카테고리를 조회해 각 구역에 전달한다", async () => {
     listPopularProductsMock.mockResolvedValue([{ id: "product-1" } as Product]);
     listAvailableSubCategoriesMock.mockResolvedValue([
-      { category: "mobile-invitation", subCategory: "wedding" },
+      { category: "invitation", subCategory: "mobile-wedding-invitation" },
     ] satisfies AvailableSubCategory[]);
 
     const page = await HomePage();
@@ -76,7 +76,9 @@ describe("홈 페이지", () => {
     ]);
     expect(
       sectionProps(page, SubCategoryNavigationSection).availableSubCategories,
-    ).toEqual([{ category: "mobile-invitation", subCategory: "wedding" }]);
+    ).toEqual([
+      { category: "invitation", subCategory: "mobile-wedding-invitation" },
+    ]);
   });
 
   it("인기 상품 조회가 실패해도 빈 목록으로 렌더링한다", async () => {
@@ -101,7 +103,7 @@ describe("홈 페이지", () => {
 });
 
 const AVAILABLE_SUB_CATEGORIES: AvailableSubCategory[] = [
-  { category: "mobile-invitation", subCategory: "wedding" },
+  { category: "invitation", subCategory: "mobile-wedding-invitation" },
 ];
 
 const buildProduct = (overrides?: Partial<Product>): Product =>

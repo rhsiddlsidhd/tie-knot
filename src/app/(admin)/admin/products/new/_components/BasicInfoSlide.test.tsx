@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { BasicInfoSlide } from "./BasicInfoSlide";
 
 const renderSlide = (
@@ -12,7 +12,7 @@ const renderSlide = (
   render(
     <BasicInfoSlide
       state={null}
-      category={MOBILE_INVITATION_CATEGORY}
+      category={INVITATION_CATEGORY}
       subCategory=""
       theme="default"
       isMobileInvitation

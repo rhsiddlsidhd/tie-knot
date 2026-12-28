@@ -76,8 +76,8 @@ const product = {
   likesCount: 8,
   salesCount: 5,
   priority: 3,
-  category: "mobile-invitation",
-  subCategory: "wedding",
+  category: "invitation",
+  subCategory: "mobile-wedding-invitation",
   isPremium: true,
   isFeatured: false,
   status: "deleted",
@@ -139,7 +139,7 @@ describe("관리자 휴지통 상품 페이지", () => {
     ]);
     expect(screen.getByRole("img", { name: "봄맞이 청첩장" })).toBeVisible();
     expect(screen.getByText("봄맞이 청첩장")).toBeVisible();
-    expect(screen.getByText("모바일초대장")).toBeVisible();
+    expect(screen.getByText("초대장")).toBeVisible();
     expect(screen.getByRole("cell", { name: "29,000원" })).toBeVisible();
     expect(screen.getByRole("cell", { name: "2026.9.1" })).toBeVisible();
     expect(screen.getByRole("cell", { name: "2026.10.5" })).toBeVisible();

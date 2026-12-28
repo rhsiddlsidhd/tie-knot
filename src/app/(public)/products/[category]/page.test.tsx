@@ -88,69 +88,67 @@ describe("상품 카테고리 목록 페이지", () => {
 
   it("유효한 카테고리면 그 카테고리의 사용 가능한 서브카테고리를 조회한다", async () => {
     await ProductsPage({
-      params: buildParams("mobile-invitation"),
+      params: buildParams("invitation"),
       searchParams: buildSearchParams(),
     });
 
-    expect(listAvailableSubCategoriesMock).toHaveBeenCalledWith(
-      "mobile-invitation",
-    );
+    expect(listAvailableSubCategoriesMock).toHaveBeenCalledWith("invitation");
   });
 
   it("쿼리 subCategory가 사용 가능한 목록에 있으면 그 값으로 상품을 필터링해 조회한다", async () => {
     listAvailableSubCategoriesMock.mockResolvedValue(
-      buildAvailable("mobile-invitation", ["wedding", "first-birthday"]),
+      buildAvailable("invitation", ["mobile-wedding-invitation"]),
     );
 
     await ProductsPage({
-      params: buildParams("mobile-invitation"),
-      searchParams: buildSearchParams("wedding"),
+      params: buildParams("invitation"),
+      searchParams: buildSearchParams("mobile-wedding-invitation"),
     });
 
     expect(listPublicProductsMock).toHaveBeenCalledWith({
-      category: "mobile-invitation",
-      subCategory: "wedding",
+      category: "invitation",
+      subCategory: "mobile-wedding-invitation",
     });
   });
 
   it("쿼리 subCategory가 없으면 subCategory 없이 전체 상품을 조회한다", async () => {
     listAvailableSubCategoriesMock.mockResolvedValue(
-      buildAvailable("mobile-invitation", ["wedding"]),
+      buildAvailable("invitation", ["mobile-wedding-invitation"]),
     );
 
     await ProductsPage({
-      params: buildParams("mobile-invitation"),
+      params: buildParams("invitation"),
       searchParams: buildSearchParams(),
     });
 
     expect(listPublicProductsMock.mock.calls[0]?.[0]).toStrictEqual({
-      category: "mobile-invitation",
+      category: "invitation",
     });
   });
 
   it("쿼리 subCategory가 사용 가능한 목록에 없으면 쿼리를 떼고 리다이렉트한다", async () => {
     listAvailableSubCategoriesMock.mockResolvedValue(
-      buildAvailable("mobile-invitation", ["wedding"]),
+      buildAvailable("invitation", ["mobile-wedding-invitation"]),
     );
 
     await expect(
       ProductsPage({
-        params: buildParams("mobile-invitation"),
+        params: buildParams("invitation"),
         searchParams: buildSearchParams("not-available"),
       }),
     ).rejects.toThrow("NEXT_REDIRECT");
 
-    expect(redirectMock).toHaveBeenCalledWith("/products/mobile-invitation");
+    expect(redirectMock).toHaveBeenCalledWith("/products/invitation");
     expect(listPublicProductsMock).not.toHaveBeenCalled();
   });
 
   it("쿼리 subCategory가 없으면 리다이렉트하지 않는다", async () => {
     listAvailableSubCategoriesMock.mockResolvedValue(
-      buildAvailable("mobile-invitation", ["wedding"]),
+      buildAvailable("invitation", ["mobile-wedding-invitation"]),
     );
 
     await ProductsPage({
-      params: buildParams("mobile-invitation"),
+      params: buildParams("invitation"),
       searchParams: buildSearchParams(),
     });
 
@@ -159,7 +157,7 @@ describe("상품 카테고리 목록 페이지", () => {
 
   it("조회한 상품/서브카테고리와 카테고리 라벨을 표시한다", async () => {
     listAvailableSubCategoriesMock.mockResolvedValue(
-      buildAvailable("mobile-invitation", ["wedding", "first-birthday"]),
+      buildAvailable("invitation", ["mobile-wedding-invitation"]),
     );
     listPublicProductsMock.mockResolvedValue({
       items: [
@@ -173,17 +171,15 @@ describe("상품 카테고리 목록 페이지", () => {
 
     render(
       await ProductsPage({
-        params: buildParams("mobile-invitation"),
-        searchParams: buildSearchParams("wedding"),
+        params: buildParams("invitation"),
+        searchParams: buildSearchParams("mobile-wedding-invitation"),
       }),
     );
 
-    expect(
-      screen.getByRole("heading", { name: "모바일초대장" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "초대장" })).toBeInTheDocument();
     expect(
       screen.getByText(
-        "category=mobile-invitation:products=1:available=wedding,first-birthday:initial=wedding",
+        "category=invitation:products=1:available=mobile-wedding-invitation:initial=mobile-wedding-invitation",
       ),
     ).toBeInTheDocument();
   });
