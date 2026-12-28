@@ -49,6 +49,7 @@ const buildOrder = (): Awaited<ReturnType<typeof createOrder>> => ({
   buyerEmail: "hong@example.com",
   buyerPhone: "010-1234-5678",
   title: "모바일 청첩장",
+  productType: "digital",
   userId: "507f1f77bcf86cd799439099",
   productId: "507f1f77bcf86cd799439011",
 });

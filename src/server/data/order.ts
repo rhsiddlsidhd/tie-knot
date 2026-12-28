@@ -189,6 +189,7 @@ const createOrder = async (
     buyerEmail: order.buyerEmail,
     buyerPhone: order.buyerPhone,
     title: order.product.title,
+    productType: order.product.productType,
     userId,
     productId: order.product.productId.toString(),
   };

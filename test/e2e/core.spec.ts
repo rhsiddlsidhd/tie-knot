@@ -314,7 +314,7 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
             selectedFeatures: [],
           },
         },
-        version: 2,
+        version: 3,
       }),
     );
   }, checkoutProductId);

@@ -73,6 +73,7 @@ const PaymentButton = ({ order }: { order: OrderJson }) => {
       buyerEmail: order.buyerEmail,
       buyerPhone: order.buyerPhone,
       title: order.product.title,
+      productType: order.product.productType,
       userId: order.userId,
       productId: order.product.productId.toString(),
       // CreateOrderResult가 요구하는 필드지만 triggerPayment는 읽지 않는다

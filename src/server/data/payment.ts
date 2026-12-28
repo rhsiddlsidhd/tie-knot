@@ -11,7 +11,6 @@ import { PaymentModel } from "@/server/db/payment";
 import { OrderModel, setOrderCancelReason } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 
-import { findProduct } from "./product";
 import { findOrderByMerchantUid } from "./order";
 import { AppError } from "@/domain/error";
 import { dbConnect } from "@/server/db/connect";
@@ -212,19 +211,17 @@ const verifyPayment = async (payment: PaidPayment): Promise<boolean> => {
       return false;
     }
 
-    // 2. DB에서 주문 및 상품 정보 병렬 조회
-    const [product, order] = await Promise.all([
-      findProduct(productId),
-      findOrderByMerchantUid(payment.id), // payment.id는 우리가 보낸 merchantUid
-    ]);
-
-    if (!product) {
-      console.error("[verifyPayment] Product not found:", productId);
-      return false;
-    }
+    // 2. DB에서 주문 조회. 결제 도중 상품이 삭제돼도 검증할 수 있게 상품은 다시
+    // 조회하지 않고 주문에 저장한 값과 비교한다.
+    const order = await findOrderByMerchantUid(payment.id); // payment.id는 우리가 보낸 merchantUid
 
     if (!order) {
       console.error("[verifyPayment] Order not found:", payment.id);
+      return false;
+    }
+
+    if (productId !== order.product.productId.toString()) {
+      console.error("[verifyPayment] productId mismatch:", productId);
       return false;
     }
 
@@ -239,7 +236,7 @@ const verifyPayment = async (payment: PaidPayment): Promise<boolean> => {
     }
 
     // 4. 상품명 비교 (선택사항이지만 보안 강화)
-    const expectedOrderName = `${product.title} 모바일 청첩장`;
+    const expectedOrderName = order.product.title;
     const isTitleMatch = payment.orderName === expectedOrderName;
 
     if (!isTitleMatch) {
