@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AutoCompleteList } from "@/ui/components/atoms/AutoCompleteList";
 import { Command, CommandInput } from "@/ui/components/ui/command";
@@ -37,17 +38,22 @@ import {
   PRODUCT_SORT_KEYS,
   PRODUCT_PRICE_KEYS,
 } from "@/domain/product";
-import { SUB_CATEGORY_LABELS } from "@/domain/product-category";
+import {
+  PRODUCT_CATEGORY_LABELS,
+  SUB_CATEGORY_LABELS,
+} from "@/domain/product-category";
 
 /**
  * subCategory 필터는 URL searchParams가 소유한다(OrderFilters.tsx와 동일 패턴) —
  * 탭 클릭 시 dispatch가 아니라 router.push로 URL을 갱신해 Server Component가 1페이지를
  * 다시 렌더하고, 목록의 더보기 누적분도 함께 리셋된다. availableSubCategories도 로드된
  * 일부 데이터가 아니라 서버가 카테고리 전체를 조회해 내려준 값을 그대로 쓴다.
+ * category가 없는 전체 상품 화면에서는 카테고리 목록으로 가는 링크를 대신 보여준다.
  */
 const ProductFilters = ({
   data,
   category,
+  availableCategories = [],
   subCategory,
   availableSubCategories,
   premiumFeatures,
@@ -55,7 +61,8 @@ const ProductFilters = ({
   dispatch,
 }: {
   data: Product[];
-  category: ProductCategory;
+  category?: ProductCategory;
+  availableCategories?: ProductCategory[];
   subCategory: SubCategory | "all";
   availableSubCategories: SubCategory[];
   premiumFeatures: PremiumFeature[];
@@ -114,23 +121,31 @@ const ProductFilters = ({
       </TypographyMuted>
 
       <div className="flex flex-wrap gap-2">
-        {subCategoryOptions.map((option) => (
-          <Button
-            key={option.value}
-            variant={subCategory === option.value ? "default" : "outline"}
-            aria-pressed={subCategory === option.value}
-            onClick={() =>
-              router.push(
-                option.value === "all"
-                  ? ROUTES.products.byCategory(category)
-                  : ROUTES.products.bySubCategory(category, option.value),
-              )
-            }
-            size="sm"
-          >
-            {option.label}
-          </Button>
-        ))}
+        {category
+          ? subCategoryOptions.map((option) => (
+              <Button
+                key={option.value}
+                variant={subCategory === option.value ? "default" : "outline"}
+                aria-pressed={subCategory === option.value}
+                onClick={() =>
+                  router.push(
+                    option.value === "all"
+                      ? ROUTES.products.byCategory(category)
+                      : ROUTES.products.bySubCategory(category, option.value),
+                  )
+                }
+                size="sm"
+              >
+                {option.label}
+              </Button>
+            ))
+          : availableCategories.map((value) => (
+              <Button key={value} variant="outline" size="sm" asChild>
+                <Link href={ROUTES.products.byCategory(value)}>
+                  {PRODUCT_CATEGORY_LABELS[value]}
+                </Link>
+              </Button>
+            ))}
       </div>
 
       <div className="flex gap-2">

@@ -42,17 +42,15 @@ describe("OrderSummary", () => {
     expect(screen.getByText("주문 정보를 불러오는 중...")).toBeInTheDocument();
   });
 
-  it("order가 없으면 상품 정보 없음을 안내한다", () => {
+  it("order가 없으면 아무것도 렌더링하지 않는다", () => {
     vi.mocked(useCheckoutData).mockReturnValue({
       data: null,
       loading: false,
       error: null,
     });
-    render(<OrderSummary />);
+    const { container } = render(<OrderSummary />);
 
-    expect(
-      screen.getByText("상품 정보를 찾을 수 없습니다."),
-    ).toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("주문 정보가 있으면 주문 내역과 총 결제금액을 렌더링한다", () => {

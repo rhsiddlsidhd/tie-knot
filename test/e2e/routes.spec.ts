@@ -7,6 +7,7 @@ const PUBLIC_ROUTES = [
   "/terms",
   "/support",
   "/search",
+  "/products",
   "/products/invitation",
   "/products/favor",
   `/products/invitation/${checkoutProductId}`,
@@ -91,6 +92,23 @@ test.describe("옛 카테고리 주소", () => {
 
     expect(response.status()).toBe(200);
   });
+});
+
+test("전체 상품 화면에서 카테고리 버튼을 누르면 카테고리 목록으로 이동한다", async ({
+  page,
+}) => {
+  await page.goto("/products");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "전체 상품" }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("main")
+    .last()
+    .getByRole("link", { name: "초대장", exact: true })
+    .click();
+
+  await expect(page).toHaveURL(/\/products\/invitation$/);
 });
 
 test.describe("라우트 그룹 스모크", () => {

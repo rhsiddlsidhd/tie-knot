@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import { ProductCatalog } from "./_components/ProductCatalog";
+import { ProductCatalog } from "../_components/ProductCatalog";
 import {
   listPublicProducts,
   listAvailableSubCategories,

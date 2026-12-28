@@ -32,13 +32,9 @@ const OrderSummary = () => {
     );
   }
 
-  if (!data) {
-    return (
-      <main className="bg-background flex min-h-screen items-center justify-center">
-        <TypographyP>상품 정보를 찾을 수 없습니다.</TypographyP>
-      </main>
-    );
-  }
+  // 결제 성공 직후에는 이동하기 전에 주문이 먼저 비워지고, 주문 없이 들어오면
+  // useCheckoutData가 홈으로 보내므로 안내를 띄우지 않는다.
+  if (!data) return null;
 
   const {
     productType,

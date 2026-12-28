@@ -16,7 +16,8 @@ import type { ProductCategory, SubCategory } from "@/domain/product-category";
 
 interface ProductCatalogViewProps {
   products: Product[];
-  category: ProductCategory;
+  category?: ProductCategory;
+  availableCategories?: ProductCategory[];
   premiumFeatures: PremiumFeature[];
   availableSubCategories: SubCategory[];
   subCategory: SubCategory | "all";
@@ -27,13 +28,13 @@ interface ProductCatalogViewProps {
 
 const ProductCatalogViewBody = ({
   products,
-  category,
   premiumFeatures,
   availableSubCategories,
   subCategory,
   hasMore,
   isLoadingMore,
   sentinelRef,
+  ...categoryProps
 }: ProductCatalogViewProps) => {
   const [state, dispatch] = useProductFilter();
   const { visibleProducts } = useVisibleProducts({ state, data: products });
@@ -43,7 +44,7 @@ const ProductCatalogViewBody = ({
       {/* Filters */}
       <ProductFilters
         data={products}
-        category={category}
+        {...categoryProps}
         subCategory={subCategory}
         availableSubCategories={availableSubCategories}
         premiumFeatures={premiumFeatures}
@@ -77,28 +78,10 @@ const ProductCatalogViewBody = ({
   );
 };
 
-const ProductCatalogView = ({
-  products,
-  category,
-  premiumFeatures,
-  availableSubCategories,
-  subCategory,
-  hasMore,
-  isLoadingMore,
-  sentinelRef,
-}: ProductCatalogViewProps) => {
+const ProductCatalogView = (props: ProductCatalogViewProps) => {
   return (
     <ProductFilterProvider initialValue={initialFilterState}>
-      <ProductCatalogViewBody
-        products={products}
-        category={category}
-        premiumFeatures={premiumFeatures}
-        availableSubCategories={availableSubCategories}
-        subCategory={subCategory}
-        hasMore={hasMore}
-        isLoadingMore={isLoadingMore}
-        sentinelRef={sentinelRef}
-      />
+      <ProductCatalogViewBody {...props} />
     </ProductFilterProvider>
   );
 };

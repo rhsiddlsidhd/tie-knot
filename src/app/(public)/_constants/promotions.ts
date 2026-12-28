@@ -32,7 +32,7 @@ const PROMOTIONS: Promotion[] = [
       image: "brand-intro.webp",
       cta: {
         label: "둘러보기",
-        href: ROUTES.products.byCategory(INVITATION_CATEGORY),
+        href: ROUTES.products.root,
       },
     },
   },
