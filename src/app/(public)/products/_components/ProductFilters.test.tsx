@@ -174,6 +174,35 @@ describe("ProductFilters", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("category가 없으면 서브카테고리 버튼 대신 카테고리 링크를 보여준다", () => {
+    render(
+      <ProductFilters
+        data={[]}
+        subCategory="all"
+        availableSubCategories={[]}
+        availableCategories={["favor", "ceremony"]}
+        premiumFeatures={[]}
+        state={initialFilterState}
+        dispatch={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "답례품" })).toHaveAttribute(
+      "href",
+      "/products/favor",
+    );
+    expect(screen.getByRole("link", { name: "예식 용품" })).toHaveAttribute(
+      "href",
+      "/products/ceremony",
+    );
+    expect(
+      screen.queryByRole("link", { name: "초대장" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "전체" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("검색창에 입력하면 OPEN_SUGGESTIONS도 함께 dispatch한다", async () => {
     const user = userEvent.setup();
     const dispatch = vi.fn();

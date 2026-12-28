@@ -201,4 +201,29 @@ describe("ProductCatalog", () => {
     );
     expect(getKey(1, buildPage({ nextCursor: null }))).toBeNull();
   });
+
+  it("category가 없으면 key에 category 파라미터를 넣지 않는다", () => {
+    useSWRInfiniteMock.mockReturnValue({
+      data: undefined,
+      size: 1,
+      setSize: vi.fn(),
+      isValidating: false,
+    });
+
+    render(
+      <ProductCatalog
+        firstPage={buildPage()}
+        availableCategories={["favor"]}
+      />,
+    );
+
+    const [call] = useSWRInfiniteMock.mock.calls;
+    assert.isDefined(call);
+    const [getKey] = call;
+
+    expect(getKey(0, null)).toBe("/api/products");
+    expect(getKey(1, buildPage({ nextCursor: "cursor-9" }))).toBe(
+      "/api/products?cursor=cursor-9",
+    );
+  });
 });

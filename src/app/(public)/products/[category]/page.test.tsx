@@ -32,7 +32,7 @@ vi.mock("next/navigation", () => ({
   redirect: redirectMock,
 }));
 
-vi.mock("./_components/ProductCatalog", () => ({
+vi.mock("../_components/ProductCatalog", () => ({
   ProductCatalog: ({
     firstPage,
     category,
