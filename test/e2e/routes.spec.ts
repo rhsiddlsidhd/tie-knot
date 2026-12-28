@@ -7,9 +7,9 @@ const PUBLIC_ROUTES = [
   "/terms",
   "/support",
   "/search",
-  "/products/mobile-invitation",
+  "/products/invitation",
   "/products/favor",
-  `/products/mobile-invitation/${checkoutProductId}`,
+  `/products/invitation/${checkoutProductId}`,
   "/login",
   "/signup",
   "/find-id",
@@ -41,6 +41,57 @@ const PROTECTED_ROUTES = [
   "/admin/settings",
   "/admin/users",
 ] as const;
+
+// 카테고리 값을 바꾸기 전의 주소와 옮겨 갈 주소다.
+const OLD_CATEGORY_REDIRECTS = [
+  [
+    "/products/mobile-invitation?subCategory=wedding",
+    "/products/invitation?subCategory=mobile-wedding-invitation",
+  ],
+  ["/products/mobile-invitation", "/products/invitation"],
+  [
+    "/products/mobile-invitation?utm_source=share",
+    "/products/invitation?utm_source=share",
+  ],
+  [
+    `/products/mobile-invitation/${checkoutProductId}`,
+    `/products/invitation/${checkoutProductId}`,
+  ],
+  [
+    "/products/guestbook?subCategory=book",
+    "/products/guestbook?subCategory=paper-guestbook",
+  ],
+  [
+    "/products/ceremony?subCategory=envelope-set",
+    "/products/ceremony?subCategory=reception-supplies",
+  ],
+  [
+    "/products/ceremony?subCategory=vow-book",
+    "/products/ceremony?subCategory=document-case",
+  ],
+] as const;
+
+test.describe("옛 카테고리 주소", () => {
+  for (const [from, to] of OLD_CATEGORY_REDIRECTS) {
+    test(`${from} 요청을 ${to}로 임시 이동시킨다`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toBe(to);
+    });
+  }
+
+  test("새 카테고리와 서브카테고리 주소는 이동 없이 열린다", async ({
+    request,
+  }) => {
+    const response = await request.get(
+      "/products/invitation?subCategory=mobile-wedding-invitation",
+      { maxRedirects: 0 },
+    );
+
+    expect(response.status()).toBe(200);
+  });
+});
 
 test.describe("라우트 그룹 스모크", () => {
   for (const path of PUBLIC_ROUTES) {

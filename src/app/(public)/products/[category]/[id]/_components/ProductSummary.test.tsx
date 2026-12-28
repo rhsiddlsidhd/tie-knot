@@ -17,7 +17,7 @@ vi.mock("@/client/hooks/useAuth", () => ({
 }));
 
 import { ProductSummary } from "./ProductSummary";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
@@ -27,8 +27,8 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     thumbnail: "https://example.com/thumb.jpg",
     price: 10000,
     productType: "digital",
-    category: MOBILE_INVITATION_CATEGORY,
-    subCategory: "wedding",
+    category: INVITATION_CATEGORY,
+    subCategory: "mobile-wedding-invitation",
     isPremium: false,
     isFeatured: false,
     priority: 0,

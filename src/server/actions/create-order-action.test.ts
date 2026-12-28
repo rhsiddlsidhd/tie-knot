@@ -25,7 +25,7 @@ const buildFormData = (overrides: Record<string, string> = {}): FormData => {
     buyerPhone: "010-1234-5678",
     payMethod: "CARD",
     productType: "digital",
-    productCategory: "mobile-invitation",
+    productCategory: "invitation",
     productId: "507f1f77bcf86cd799439011",
     productTitle: "모바일 청첩장",
     productThumbnail: "https://example.com/thumb.jpg",
@@ -122,7 +122,7 @@ describe("createOrderAction", () => {
         product: expect.objectContaining({
           productId: "507f1f77bcf86cd799439011",
           productType: "digital",
-          category: "mobile-invitation",
+          category: "invitation",
           quantity: 1,
           selectedFeatures: [],
         }),

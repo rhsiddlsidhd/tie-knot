@@ -12,15 +12,15 @@ import { ROUTES } from "@/domain/route";
 import { DISCOUNT_TYPE } from "@/domain/product";
 import { createProductAction } from "./create-product-action";
 
-// ProductSchema를 실제로 통과하는 최소 입력. mobile-invitation은 images 없이도
+// ProductSchema를 실제로 통과하는 최소 입력. 초대장(invitation)은 images 없이도
 // 판매가 성립해 상세 이미지를 비워둘 수 있다.
 const buildFormData = (overrides?: Record<string, string>): FormData => {
   const formData = new FormData();
   const entries: Record<string, string> = {
     title: "테스트 샘플 상품",
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
-    category: "mobile-invitation",
-    subCategory: "wedding",
+    category: "invitation",
+    subCategory: "mobile-wedding-invitation",
     price: "9900",
     isPremium: "false",
     isFeatured: "false",

@@ -18,7 +18,7 @@ import type { ErrorPayload } from "@/domain/error";
 import type { OrderListPage, OrderStatus } from "@/domain/order";
 import type { ProductCategory } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { OrderCard } from "./OrderCard";
 
 interface OrderListProps {
@@ -90,9 +90,7 @@ const OrderList = ({ firstPage, ...filters }: OrderListProps) => {
               필터 초기화
             </LinkButton>
           ) : (
-            <LinkButton
-              href={ROUTES.products.byCategory(MOBILE_INVITATION_CATEGORY)}
-            >
+            <LinkButton href={ROUTES.products.byCategory(INVITATION_CATEGORY)}>
               청첩장 보러가기
             </LinkButton>
           )}

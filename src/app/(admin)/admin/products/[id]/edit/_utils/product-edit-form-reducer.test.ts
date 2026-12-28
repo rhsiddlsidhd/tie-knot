@@ -7,8 +7,8 @@ import {
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
-    category: "mobile-invitation",
-    subCategory: "wedding",
+    category: "invitation",
+    subCategory: "mobile-wedding-invitation",
     theme: "default",
     isPremium: false,
     featureIds: [],
@@ -23,7 +23,8 @@ describe("createProductEditFormState", () => {
   it("기존 상품 값을 초기 상태로 옮긴다", () => {
     const state = createProductEditFormState(
       buildProduct({
-        subCategory: "first-birthday",
+        category: "favor",
+        subCategory: "soap",
         isPremium: true,
         featureIds: ["feature-1"],
         isFeatured: true,
@@ -34,8 +35,8 @@ describe("createProductEditFormState", () => {
     );
 
     expect(state).toEqual({
-      category: "mobile-invitation",
-      subCategory: "first-birthday",
+      category: "favor",
+      subCategory: "soap",
       theme: "default",
       isPremium: true,
       isFeature: true,

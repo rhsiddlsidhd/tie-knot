@@ -76,8 +76,8 @@ const product = {
   likesCount: 8,
   salesCount: 5,
   priority: 3,
-  category: "mobile-invitation",
-  subCategory: "wedding",
+  category: "invitation",
+  subCategory: "mobile-wedding-invitation",
   isPremium: true,
   isFeatured: false,
   status: "active",
@@ -149,8 +149,8 @@ describe("관리자 상품 목록 페이지", () => {
     expect(description.closest("td")).toHaveTextContent(
       "봄맞이 청첩장봄 느낌 가득한 청첩장",
     );
-    expect(screen.getByText("모바일초대장")).toBeVisible();
-    expect(screen.getByText("청첩장")).toBeVisible();
+    expect(screen.getByText("초대장")).toBeVisible();
+    expect(screen.getByText("모바일 청첩장")).toBeVisible();
     expect(screen.getByRole("cell", { name: "29,000원" })).toBeVisible();
     expect(screen.getByText("프리미엄")).toBeVisible();
     expect(screen.queryByText("추천")).toBeNull();

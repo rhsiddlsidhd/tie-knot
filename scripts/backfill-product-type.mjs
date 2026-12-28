@@ -19,6 +19,9 @@ const TARGETS = [
   },
 ];
 
+// 카테고리 값을 바꾸기 전과 후에 모두 맞게 판단하도록 옛 값과 새 값을 함께 본다.
+const DIGITAL_CATEGORIES = ["mobile-invitation", "invitation"];
+
 const shouldWrite = process.argv.includes("--write");
 const uri = process.env.MONGODB_URI;
 
@@ -38,10 +41,10 @@ try {
     const documents = db.collection(collection);
     const missingType = { [typeField]: { $exists: false } };
     const filters = {
-      digital: { ...missingType, [categoryField]: "mobile-invitation" },
+      digital: { ...missingType, [categoryField]: { $in: DIGITAL_CATEGORIES } },
       physical: {
         ...missingType,
-        [categoryField]: { $type: "string", $ne: "mobile-invitation" },
+        [categoryField]: { $type: "string", $nin: DIGITAL_CATEGORIES },
       },
     };
 

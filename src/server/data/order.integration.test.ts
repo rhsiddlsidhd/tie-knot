@@ -7,7 +7,7 @@ import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import type { SelectedFeatureInput } from "@/domain/schemas/order";
 import type { FeatureDocument } from "@/server/db/feature";
 import { FeatureModel } from "@/server/db/feature";
@@ -314,7 +314,7 @@ describe("order", () => {
             productId: missingProductId,
             title: "존재하지 않는 상품",
             productType: "digital",
-            category: MOBILE_INVITATION_CATEGORY,
+            category: INVITATION_CATEGORY,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
             quantity: 1,
@@ -443,7 +443,7 @@ describe("order", () => {
         const result = await createOrderAs(input);
 
         expect(result.product.productType).toBe("digital");
-        expect(result.product.category).toBe(MOBILE_INVITATION_CATEGORY);
+        expect(result.product.category).toBe(INVITATION_CATEGORY);
         expect(result.shipping).toBeUndefined();
       });
     });
@@ -649,7 +649,7 @@ describe("order", () => {
           subCategory: "candle",
         });
         input.product.productType = "digital";
-        input.product.category = MOBILE_INVITATION_CATEGORY;
+        input.product.category = INVITATION_CATEGORY;
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
           code: "VALIDATION",
@@ -787,13 +787,13 @@ describe("order", () => {
 
       const result = await listOrdersForUser({
         userId,
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
       });
 
       expect(result.items).toMatchObject([
         {
           id: invitationOrder._id.toString(),
-          product: { category: MOBILE_INVITATION_CATEGORY },
+          product: { category: INVITATION_CATEGORY },
         },
       ]);
     });

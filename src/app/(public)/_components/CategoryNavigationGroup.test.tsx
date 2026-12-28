@@ -11,18 +11,18 @@ import {
 
 const items: NavigationGroup[] = [
   {
-    id: "mobile-invitation",
-    label: "모바일초대장",
+    id: "invitation",
+    label: "초대장",
     submenu: [
       {
-        id: "mobile-invitation-all",
+        id: "invitation-all",
         label: "전체보기",
-        href: "/products/mobile-invitation",
+        href: "/products/invitation",
       },
       {
-        id: "wedding",
-        label: "청첩장",
-        href: "/products/mobile-invitation/wedding",
+        id: "mobile-wedding-invitation",
+        label: "모바일 청첩장",
+        href: "/products/invitation/mobile-wedding-invitation",
       },
     ],
   },
@@ -41,9 +41,7 @@ describe("CategoryNavigationGroup", () => {
   it("카테고리 트리거만 보이고 서브메뉴 링크는 숨겨져 있다", () => {
     renderCategoryNavigationGroup();
 
-    expect(
-      screen.getByRole("button", { name: "모바일초대장" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "초대장" })).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "전체보기" }),
     ).not.toBeInTheDocument();
@@ -53,15 +51,15 @@ describe("CategoryNavigationGroup", () => {
     const user = userEvent.setup();
     renderCategoryNavigationGroup();
 
-    await user.click(screen.getByRole("button", { name: "모바일초대장" }));
+    await user.click(screen.getByRole("button", { name: "초대장" }));
 
     expect(screen.getByRole("link", { name: "전체보기" })).toHaveAttribute(
       "href",
-      "/products/mobile-invitation",
+      "/products/invitation",
     );
-    expect(screen.getByRole("link", { name: "청첩장" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "모바일 청첩장" })).toHaveAttribute(
       "href",
-      "/products/mobile-invitation/wedding",
+      "/products/invitation/mobile-wedding-invitation",
     );
   });
 });

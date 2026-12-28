@@ -62,8 +62,8 @@ const buildProduct = (overrides?: Partial<Product>): Product => ({
   thumbnail: "https://res.cloudinary.com/demo/thumb.jpg",
   price: 29000,
   productType: "digital",
-  category: "mobile-invitation",
-  subCategory: "wedding",
+  category: "invitation",
+  subCategory: "mobile-wedding-invitation",
   isPremium: false,
   featureIds: [],
   isFeatured: false,
@@ -127,7 +127,7 @@ describe("ProductEditForm", () => {
     ).toHaveLength(1);
   });
 
-  it("실물 상품의 카테고리 선택지에는 모바일 초대장이 없다", async () => {
+  it("실물 상품의 카테고리 선택지에는 초대장이 없다", async () => {
     const user = userEvent.setup();
     renderForm(
       buildProduct({
@@ -143,7 +143,7 @@ describe("ProductEditForm", () => {
 
     expect(screen.getByRole("option", { name: "답례품" })).toBeInTheDocument();
     expect(
-      screen.queryByRole("option", { name: /모바일/ }),
+      screen.queryByRole("option", { name: "초대장" }),
     ).not.toBeInTheDocument();
   });
 

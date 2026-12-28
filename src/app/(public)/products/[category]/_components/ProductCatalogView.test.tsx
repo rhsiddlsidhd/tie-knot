@@ -6,7 +6,7 @@ import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import type { SubCategory } from "@/domain/product-category";
 import { ProductCatalogView } from "./ProductCatalogView";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 // ProductCatalogView는 내부적으로 ProductFilters를 렌더링하고, ProductFilters는
 // subCategory 탭 클릭 시 router.push를 쓴다(useRouter) — app router 없이 렌더링하는
@@ -22,8 +22,8 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     thumbnail: "https://example.com/thumb.jpg",
     price: 10000,
-    category: MOBILE_INVITATION_CATEGORY,
-    subCategory: "wedding",
+    category: INVITATION_CATEGORY,
+    subCategory: "mobile-wedding-invitation",
     isPremium: false,
     isFeatured: false,
     priority: 0,
@@ -43,7 +43,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 // widen되는 TS의 알려진 동작(as const로 태그된 값만 spread에서 좁은 타입을 유지) 때문에
 // 상수 참조 대신 리터럴에 직접 as const를 건다.
 const defaultProps = {
-  category: "mobile-invitation" as const,
+  category: "invitation" as const,
   premiumFeatures: [] as PremiumFeature[],
   availableSubCategories: [] as SubCategory[],
   subCategory: "all" as const,
@@ -85,16 +85,19 @@ describe("ProductCatalogView", () => {
     render(
       <ProductCatalogView
         products={[
-          buildProduct({ title: "봄맞이 청첩장", subCategory: "wedding" }),
+          buildProduct({
+            title: "봄맞이 청첩장",
+            subCategory: "mobile-wedding-invitation",
+          }),
           buildProduct({
             id: "product-2",
             title: "또 다른 청첩장",
-            subCategory: "wedding",
+            subCategory: "mobile-wedding-invitation",
           }),
         ]}
         {...defaultProps}
-        subCategory="wedding"
-        availableSubCategories={["wedding", "first-birthday"]}
+        subCategory="mobile-wedding-invitation"
+        availableSubCategories={["mobile-wedding-invitation"]}
       />,
     );
 

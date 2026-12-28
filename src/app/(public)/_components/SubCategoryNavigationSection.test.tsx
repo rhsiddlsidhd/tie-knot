@@ -15,7 +15,7 @@ const ALL_SUB_CATEGORY_COUNT = PRODUCT_CATEGORIES.reduce(
 describe("SubCategoryNavigationSection", () => {
   it("공개 상품이 있는 서브카테고리만 링크로 렌더한다", () => {
     const availableSubCategories: AvailableSubCategory[] = [
-      { category: "mobile-invitation", subCategory: "wedding" },
+      { category: "invitation", subCategory: "mobile-wedding-invitation" },
       { category: "favor", subCategory: "candle" },
     ];
 
@@ -26,24 +26,24 @@ describe("SubCategoryNavigationSection", () => {
     );
 
     expect(screen.getAllByRole("link")).toHaveLength(2);
-    expect(screen.getByRole("link", { name: "청첩장" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "모바일 청첩장" })).toHaveAttribute(
       "href",
-      "/products/mobile-invitation?subCategory=wedding",
+      "/products/invitation?subCategory=mobile-wedding-invitation",
     );
     expect(screen.getByRole("link", { name: "캔들" })).toHaveAttribute(
       "href",
       "/products/favor?subCategory=candle",
     );
-    expect(screen.queryByRole("link", { name: "돌잔치" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "디퓨저" })).toBeNull();
   });
 
   it("조회 실패(null)면 정적 taxonomy 전체로 폴백한다", () => {
     render(<SubCategoryNavigationSection availableSubCategories={null} />);
 
     expect(screen.getAllByRole("link")).toHaveLength(ALL_SUB_CATEGORY_COUNT);
-    expect(screen.getByRole("link", { name: "돌잔치" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "모바일 청첩장" })).toHaveAttribute(
       "href",
-      "/products/mobile-invitation?subCategory=first-birthday",
+      "/products/invitation?subCategory=mobile-wedding-invitation",
     );
   });
 
@@ -58,7 +58,7 @@ describe("SubCategoryNavigationSection", () => {
     render(
       <SubCategoryNavigationSection
         availableSubCategories={[
-          { category: "mobile-invitation", subCategory: "wedding" },
+          { category: "invitation", subCategory: "mobile-wedding-invitation" },
         ]}
       />,
     );

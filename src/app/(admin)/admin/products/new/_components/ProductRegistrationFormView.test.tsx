@@ -71,7 +71,9 @@ describe("ProductRegistrationFormView", () => {
     });
     if (subCategory.textContent?.includes("선택하세요")) {
       await user.click(subCategory);
-      await user.click(await screen.findByRole("option", { name: "청첩장" }));
+      await user.click(
+        await screen.findByRole("option", { name: "모바일 청첩장" }),
+      );
     }
 
     await user.click(screen.getByRole("button", { name: "다음: 가격 정보" }));
@@ -414,11 +416,9 @@ describe("ProductRegistrationFormView", () => {
     expect(categoryTrigger).toBeDefined();
 
     await user.click(categoryTrigger);
-    await user.click(
-      await screen.findByRole("option", { name: "모바일초대장" }),
-    );
+    await user.click(await screen.findByRole("option", { name: "초대장" }));
 
-    expect(categoryTrigger.textContent).toContain("모바일초대장");
+    expect(categoryTrigger.textContent).toContain("초대장");
   });
   describe("ProductRegistrationFormView — 연속 등록(계속 작성)", () => {
     it("마지막 단계에 도달하면 상품 등록/등록 후 계속 작성 버튼을 렌더링한다", async () => {
@@ -509,7 +509,9 @@ describe("ProductRegistrationFormView", () => {
         name: "서브 카테고리",
       });
       await user.click(subCategoryTrigger);
-      await user.click(await screen.findByRole("option", { name: "청첩장" }));
+      await user.click(
+        await screen.findByRole("option", { name: "모바일 청첩장" }),
+      );
 
       const themeTrigger = screen.getByRole("combobox", { name: "테마" });
       await user.click(themeTrigger);
@@ -539,7 +541,7 @@ describe("ProductRegistrationFormView", () => {
 
       const subCategoryTriggerAfter = screen
         .getAllByRole("combobox")
-        .find((el) => el.textContent?.includes("청첩장"));
+        .find((el) => el.textContent?.includes("모바일 청첩장"));
       expect(subCategoryTriggerAfter).toBeDefined();
 
       const themeTriggerAfter = screen

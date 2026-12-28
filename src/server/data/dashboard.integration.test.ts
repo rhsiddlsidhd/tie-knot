@@ -9,7 +9,7 @@ import { buildUserDocumentInput } from "@test/support/factories/user";
 import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { getKstMonthRange } from "@/lib/date";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { OrderModel } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 import { UserModel } from "@/server/db/user";
@@ -269,7 +269,7 @@ describe("getDashboardStats", () => {
             title: "스냅샷 확인용 상품명",
             thumbnail: "https://example.com/thumbnail.jpg",
             productType: "digital",
-            category: MOBILE_INVITATION_CATEGORY,
+            category: INVITATION_CATEGORY,
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
             quantity: 1,
             selectedFeatures: [],

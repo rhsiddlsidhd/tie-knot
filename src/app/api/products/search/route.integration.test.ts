@@ -45,23 +45,28 @@ describe("GET /api/products/search — 통합(DB~route)", () => {
     expect(body.data[0].title).toBe("웨딩청첩장 프리미엄");
   });
 
-  it("골든패스(핵심): '돌잔' 검색이 라벨 부분일치 역조회로 subCategory=first-birthday(라벨 '돌잔치') 상품을 찾는다 — 정확일치였다면 실패했을 케이스", async () => {
+  it("골든패스(핵심): '접수' 검색이 라벨 부분일치 역조회로 subCategory=reception-supplies(라벨 '접수대 용품') 상품을 찾는다 — 정확일치였다면 실패했을 케이스", async () => {
     await insertProduct(
       buildProductInput({
         title: "무관한 제목1",
-        subCategory: "first-birthday",
+        category: "ceremony",
+        subCategory: "reception-supplies",
+        images: ["https://example.com/1.jpg"],
       }),
     );
     await insertProduct(
-      buildProductInput({ title: "무관한 제목2", subCategory: "wedding" }),
+      buildProductInput({
+        title: "무관한 제목2",
+        subCategory: "mobile-wedding-invitation",
+      }),
     );
 
-    const res = await GET(buildRequest("?q=돌잔"));
+    const res = await GET(buildRequest("?q=접수"));
     const body = await res.json();
 
     expect(res.status).toBe(200);
     expect(body.data).toHaveLength(1);
-    expect(body.data[0].subCategory).toBe("first-birthday");
+    expect(body.data[0].subCategory).toBe("reception-supplies");
   });
 
   it("빈 쿼리(q 파라미터 자체가 없음)는 에러가 아니라 200 + 빈 배열이다 — DB에 매칭 가능한 상품이 있어도 비검색 상태에서는 반환하지 않는다", async () => {

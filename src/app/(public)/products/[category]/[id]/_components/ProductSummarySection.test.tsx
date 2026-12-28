@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
 import type { CheckoutItem } from "@/domain/checkout";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const { pushMock, setOrderMock } = vi.hoisted(() => ({
   pushMock: vi.fn(),
@@ -42,7 +42,7 @@ import { ProductSummarySection } from "./ProductSummarySection";
 const CHECKOUT_ITEM: CheckoutItem = {
   productId: "product-1",
   productType: "digital",
-  category: MOBILE_INVITATION_CATEGORY,
+  category: INVITATION_CATEGORY,
   title: "봄맞이 청첩장",
   thumbnail: "https://example.com/thumb.jpg",
   originalPrice: 10000,

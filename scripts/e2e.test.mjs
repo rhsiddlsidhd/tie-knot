@@ -37,9 +37,9 @@ test("결제 상품은 청첩장으로 저장되고 상품 모델의 기본값�
   const { products } = captureInserts(t);
   await seedDatabase();
   const checkout = products.find(
-    (product) => product.category === "mobile-invitation",
+    (product) => product.category === "invitation",
   );
-  assert.equal(checkout.subCategory, "wedding");
+  assert.equal(checkout.subCategory, "mobile-wedding-invitation");
   assert.equal(checkout.theme, "default");
   assert.equal(products.length, 2);
   for (const product of products) assert.equal(product.likesCount, 0);

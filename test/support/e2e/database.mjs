@@ -70,8 +70,8 @@ async function seedDatabase() {
       thumbnail: "https://res.cloudinary.com/e2e/image/upload/checkout.png",
       price: 12000,
       productType: "digital",
-      category: "mobile-invitation",
-      subCategory: "wedding",
+      category: "invitation",
+      subCategory: "mobile-wedding-invitation",
       isPremium: false,
     }),
   ];

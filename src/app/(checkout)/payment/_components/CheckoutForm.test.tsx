@@ -28,7 +28,7 @@ describe("CheckoutForm (organism)", () => {
     expect(headings.map((el) => el.textContent)).toEqual(["1", "2", "3"]);
   });
 
-  it("모바일초대장 주문이면 배송 카드가 없고 결제수단이 2번으로 당겨진다", () => {
+  it("초대장 주문이면 배송 카드가 없고 결제수단이 2번으로 당겨진다", () => {
     render(<CheckoutForm {...baseProps} requiresShipping={false} />);
 
     expect(screen.queryByText("배송 정보")).not.toBeInTheDocument();

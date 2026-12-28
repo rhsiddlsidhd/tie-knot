@@ -22,10 +22,7 @@ describe("ProductCard", () => {
     render(<ProductCard product={buildProductCardInput()} />);
 
     const link = screen.getByRole("link");
-    expect(link).toHaveAttribute(
-      "href",
-      "/products/mobile-invitation/product-1",
-    );
+    expect(link).toHaveAttribute("href", "/products/invitation/product-1");
   });
 
   it("할인이 없으면 원가만 표시하고 할인 배지/취소선을 렌더링하지 않는다", () => {
