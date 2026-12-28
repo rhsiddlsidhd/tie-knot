@@ -65,8 +65,8 @@ const PRODUCT_CATEGORIES = Object.keys(PRODUCT_CATEGORY_TREE) as [
   ...ProductCategory[],
 ];
 
-// 카테고리 값 자체는 항상 이 상수를 참조한다. 상품을 등록할 때 상품 종류를 정하는
-// 기준이 되는 값이라 리터럴을 다시 입력하지 않는다.
+// 카테고리 값 자체는 항상 이 상수를 참조한다. 상품 등록 폼의 초기 카테고리라
+// 리터럴을 다시 입력하지 않는다.
 const INVITATION_CATEGORY = "invitation" satisfies ProductCategory;
 
 // 초대장 입력과 발행, 상품 상세의 테마 미리보기는 이 서브카테고리에만 적용한다.

@@ -17,7 +17,10 @@ import {
   ProductModel,
   MobileInvitationProductModel,
 } from "@/server/db/product";
-import type { ProductInput } from "@/domain/schemas/product";
+import type {
+  CreateProductInput,
+  ProductInput,
+} from "@/domain/schemas/product";
 import { dbConnect } from "@/server/db/connect";
 import { calculatePrice } from "@/domain/price";
 import {
@@ -30,10 +33,15 @@ import { escapeRegExp } from "@/lib/escape-reg-exp";
 import {
   findProductCategoriesByTerm,
   findSubCategoriesByTerm,
+  MOBILE_WEDDING_INVITATION_SUB_CATEGORY,
   PRODUCT_CATEGORIES,
   SUB_CATEGORY_MAP,
 } from "@/domain/product-category";
-import { resolveProductType, type ProductType } from "@/domain/product-type";
+import {
+  isProductTypeAllowed,
+  PRODUCT_TYPE_COMBINATION_MESSAGE,
+  type ProductType,
+} from "@/domain/product-type";
 import { AppError } from "@/domain/error";
 import type {
   AvailableSubCategory,
@@ -165,16 +173,27 @@ const findProductOrderTerms = async (
 };
 
 // 상품 생성
-const createProduct = async (data: ProductUploadInput): Promise<void> => {
+const createProduct = async (
+  data: CreateProductInput & { previewUrl?: string },
+): Promise<void> => {
   const { userId } = await requireAdmin();
   await dbConnect();
 
-  const productType = resolveProductType(data.category);
-  const WritableProductModel = getWritableProductModel(productType);
+  if (!isProductTypeAllowed(data.subCategory, data.productType)) {
+    throw new AppError("VALIDATION", PRODUCT_TYPE_COMBINATION_MESSAGE);
+  }
+
+  const WritableProductModel = getWritableProductModel(data.productType);
+  // 입력한 테마와 미리보기 주소는 모바일 청첩장에만 반영한다. 다른 디지털 상품에도
+  // 스키마 기본 테마는 저장된다.
+  const { theme, previewUrl, ...fields } = data;
+  const isMobileInvitation =
+    data.subCategory === MOBILE_WEDDING_INVITATION_SUB_CATEGORY;
 
   await new WritableProductModel({
-    ...data,
-    productType,
+    ...fields,
+    ...(isMobileInvitation && theme !== undefined ? { theme } : {}),
+    ...(isMobileInvitation && previewUrl !== undefined ? { previewUrl } : {}),
     authorId: userId,
     status: data.status || "active",
     featureIds:
@@ -872,13 +891,12 @@ const updateProductDocument = async (
     if (!stored) {
       throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
     }
-    // 저장된 종류는 바뀌지 않으므로, 종류가 다른 카테고리로 옮기면 배송과 정보
-    // 입력 방식이 진열된 카테고리와 어긋난다.
-    if (resolveProductType(data.category) !== stored.productType) {
-      throw new AppError(
-        "VALIDATION",
-        "모바일 초대장과 실물 상품 사이에는 카테고리를 바꿀 수 없습니다.",
-      );
+    // 저장된 종류는 바뀌지 않으므로 새 서브카테고리가 그 종류를 허용해야 한다.
+    if (
+      data.subCategory &&
+      !isProductTypeAllowed(data.subCategory, stored.productType)
+    ) {
+      throw new AppError("VALIDATION", PRODUCT_TYPE_COMBINATION_MESSAGE);
     }
     WritableProductModel = getWritableProductModel(stored.productType);
   }
@@ -1065,12 +1083,17 @@ const updateProduct = async (
     featureIds,
     currentPreviewUrl,
     previewUrl = currentPreviewUrl,
+    theme,
     ...fields
   } = data;
+  // 모바일 청첩장이 아니면 테마와 미리보기 주소를 바꾸지 않는다.
+  const isMobileInvitation =
+    data.subCategory === MOBILE_WEDDING_INVITATION_SUB_CATEGORY;
   return updateProductDocument(productId, {
     ...fields,
     ...(featureIds !== undefined ? { featureIds } : {}),
-    ...(previewUrl !== undefined ? { previewUrl } : {}),
+    ...(isMobileInvitation && theme !== undefined ? { theme } : {}),
+    ...(isMobileInvitation && previewUrl !== undefined ? { previewUrl } : {}),
   });
 };
 

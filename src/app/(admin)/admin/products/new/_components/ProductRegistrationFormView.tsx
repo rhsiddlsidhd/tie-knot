@@ -101,6 +101,7 @@ const ProductRegistrationFormView = ({
               state={state}
               category={form.category}
               subCategory={form.subCategory}
+              productType={form.productType}
               theme={form.theme}
               isMobileInvitation={isMobileInvitation}
               stepError={form.stepErrors.basic}

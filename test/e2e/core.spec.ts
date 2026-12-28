@@ -51,7 +51,7 @@ async function loginAsUser(page: Page) {
 async function fillProductUntilThumbnail(
   page: Page,
   title: string,
-  options: { category?: string; subCategory: string },
+  options: { category?: string; subCategory: string; productType: string },
 ) {
   await page.getByLabel("상품명", { exact: true }).fill(title);
   await page
@@ -62,6 +62,7 @@ async function fillProductUntilThumbnail(
     await selectOption(page, "category", options.category);
   }
   await selectOption(page, "subCategory", options.subCategory);
+  await selectOption(page, "productType", options.productType);
   await page.getByRole("button", { name: "다음: 가격 정보" }).click();
   await page.getByLabel("기본 가격", { exact: true }).fill("10000");
   await page.getByRole("button", { name: "다음: 노출 설정" }).click();
@@ -135,6 +136,7 @@ test("ADMIN은 상세 이미지 없이 invitation 상품을 실제 DB에 등록�
   await page.goto("/admin/products/new");
   await fillProductUntilThumbnail(page, "E2E 초대장", {
     subCategory: "모바일 청첩장",
+    productType: "디지털 상품",
   });
   await page.getByRole("button", { name: "다음: 미리보기 이미지" }).click();
   await page.getByRole("button", { name: "다음: 상세 이미지" }).click();
@@ -152,6 +154,7 @@ test("물리 상품은 상세 이미지 없이 등록이 차단된다", async ({
   await fillProductUntilThumbnail(page, "E2E 캔들", {
     category: "답례품",
     subCategory: "캔들",
+    productType: "실물 상품",
   });
 
   await page.getByRole("button", { name: "다음: 상세 이미지" }).click();
@@ -170,6 +173,7 @@ test("ADMIN은 상세 이미지를 포함한 물리 상품을 실제 DB에 등�
   await fillProductUntilThumbnail(page, "E2E 캔들 이미지", {
     category: "답례품",
     subCategory: "캔들",
+    productType: "실물 상품",
   });
   await page.getByRole("button", { name: "다음: 상세 이미지" }).click();
 

@@ -1,5 +1,5 @@
 import { assert, describe, it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ProductRegistrationFormView } from "./ProductRegistrationFormView";
 import type { PremiumFeature } from "@/domain/premium-feature";
@@ -52,6 +52,15 @@ const renderForm = (premiumFeatures: PremiumFeature[] = []) =>
     />,
   );
 
+const chooseOption = async (
+  user: ReturnType<typeof userEvent.setup>,
+  field: string,
+  option: string,
+) => {
+  await user.click(screen.getByRole("combobox", { name: field }));
+  await user.click(await screen.findByRole("option", { name: option }));
+};
+
 describe("ProductRegistrationFormView", () => {
   type TestUser = ReturnType<typeof userEvent.setup>;
 
@@ -74,6 +83,11 @@ describe("ProductRegistrationFormView", () => {
       await user.click(
         await screen.findByRole("option", { name: "모바일 청첩장" }),
       );
+    }
+
+    const productType = screen.getByRole("combobox", { name: "상품 종류" });
+    if (productType.textContent?.includes("선택하세요")) {
+      await chooseOption(user, "상품 종류", "디지털 상품");
     }
 
     await user.click(screen.getByRole("button", { name: "다음: 가격 정보" }));
@@ -127,11 +141,11 @@ describe("ProductRegistrationFormView", () => {
     const user = userEvent.setup();
     renderForm();
 
-    expect(screen.getByText("1/7")).toBeInTheDocument();
+    expect(screen.getByText("1/6")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "다음: 가격 정보" }));
 
-    expect(screen.getByText("1/7")).toBeInTheDocument();
+    expect(screen.getByText("1/6")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "상품 등록" }),
     ).not.toBeInTheDocument();
@@ -150,6 +164,18 @@ describe("ProductRegistrationFormView", () => {
     expect(screen.getByLabelText("상품명")).toHaveValue("테스트 상품");
   });
 
+  it("폼이 초기화돼도 고른 상품 종류를 제출한다", async () => {
+    const user = userEvent.setup();
+    const { container } = renderForm();
+    const form = container.querySelector("form");
+    assert.exists(form);
+
+    await chooseOption(user, "상품 종류", "디지털 상품");
+    act(() => form.reset());
+
+    expect(new FormData(form).get("productType")).toBe("digital");
+  });
+
   it("기본 정보 입력 필드를 렌더링한다", () => {
     renderForm();
 
@@ -159,8 +185,10 @@ describe("ProductRegistrationFormView", () => {
     expect(screen.getByText("서브 카테고리")).toBeInTheDocument();
   });
 
-  it("테마 선택 필드가 기본값 '기본'으로 렌더링된다", () => {
+  it("테마 선택 필드가 기본값 '기본'으로 렌더링된다", async () => {
+    const user = userEvent.setup();
     renderForm();
+    await chooseOption(user, "서브 카테고리", "모바일 청첩장");
 
     expect(screen.getByText("테마")).toBeInTheDocument();
     const themeTrigger = screen
@@ -173,6 +201,7 @@ describe("ProductRegistrationFormView", () => {
     const user = userEvent.setup();
     renderForm();
 
+    await chooseOption(user, "서브 카테고리", "모바일 청첩장");
     const themeTrigger = screen.getByRole("combobox", { name: "테마" });
     expect(themeTrigger).toBeDefined();
 
@@ -549,6 +578,10 @@ describe("ProductRegistrationFormView", () => {
         .find((el) => el.textContent?.includes("벚꽃"));
       expect(themeTriggerAfter).toBeDefined();
 
+      // 상품 종류는 상품마다 다시 고른다.
+      expect(
+        screen.getByRole("combobox", { name: "상품 종류" }),
+      ).toHaveTextContent("상품 종류를 선택하세요");
       expect(screen.getByLabelText(/상품명/)).toHaveValue("");
       expect(
         (
@@ -595,8 +628,10 @@ describe("ProductRegistrationFormView", () => {
 });
 
 describe("ProductRegistrationFormView — REQ-6 invitation 전용 필드 조건부 렌더", () => {
-  it("카테고리가 invitation이면 테마/미리보기 카드가 보인다", () => {
+  it("모바일 청첩장을 고르면 테마/미리보기 카드가 보인다", async () => {
+    const user = userEvent.setup();
     renderForm();
+    await chooseOption(user, "서브 카테고리", "모바일 청첩장");
 
     expect(screen.getByText("테마")).toBeInTheDocument();
     expect(screen.getByText("미리보기 이미지")).toBeInTheDocument();
@@ -605,6 +640,7 @@ describe("ProductRegistrationFormView — REQ-6 invitation 전용 필드 조건�
   it("invitation이 아닌 카테고리로 바꾸면 테마/미리보기 카드가 사라진다", async () => {
     const user = userEvent.setup();
     renderForm();
+    await chooseOption(user, "서브 카테고리", "모바일 청첩장");
 
     const categoryTrigger = screen.getByRole("combobox", {
       name: "카테고리(대분류)",
@@ -616,9 +652,10 @@ describe("ProductRegistrationFormView — REQ-6 invitation 전용 필드 조건�
     expect(screen.queryByText("미리보기 이미지")).not.toBeInTheDocument();
   });
 
-  it("invitation이 아니면 상세 이미지 카드에 필수(*) 표시가 붙는다", async () => {
+  it("모바일 청첩장이 아니면 상세 이미지 카드에 필수(*) 표시가 붙는다", async () => {
     const user = userEvent.setup();
     renderForm();
+    await chooseOption(user, "서브 카테고리", "모바일 청첩장");
 
     expect(screen.getByText("상세 이미지").querySelector("svg")).toBeNull();
 

@@ -1,11 +1,13 @@
 import type { ProductInput } from "@/domain/schemas/product";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
+import type { ProductType } from "@/domain/product-type";
 import { nextObjectId } from "../setup/input-sequence";
 
 type CreateProductInput = Omit<ProductInput, "thumbnail" | "images"> & {
   thumbnail: string;
   images: string[];
   authorId: string;
+  productType: ProductType;
   previewUrl?: string;
 };
 
@@ -21,6 +23,11 @@ const buildProductInput = (
   description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
   category: INVITATION_CATEGORY,
   subCategory: "mobile-wedding-invitation",
+  // 카테고리만 바꿔 실물 상품을 만드는 테스트가 조합 검사에 걸리지 않게 한다.
+  productType:
+    (overrides?.category ?? INVITATION_CATEGORY) === INVITATION_CATEGORY
+      ? "digital"
+      : "physical",
   price: 9900,
   isPremium: false,
   isFeatured: false,
