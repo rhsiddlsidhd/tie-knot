@@ -387,9 +387,7 @@ test("로그인하지 않고 구매하면 로그인한 뒤 고른 상품의 주�
   ).toBeVisible();
 });
 
-test("고른 값이 없거나 다른 상품을 주문한 뒤 돌아오면 상품 상세로 보낸다", async ({
-  page,
-}) => {
+test("고른 값 없이 주문 폼을 열면 상품 상세로 보낸다", async ({ page }) => {
   await loginAsUser(page);
 
   // 새 탭처럼 저장된 선택 없이 주소를 바로 연다.
@@ -402,7 +400,15 @@ test("고른 값이 없거나 다른 상품을 주문한 뒤 돌아오면 상품
       .first(),
   ).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${checkoutProductPath}$`));
+});
 
+// 위 테스트와 합치지 않는다. 같은 주문 폼에서 상품 상세로 이미 이동한 적이 있으면, 뒤로
+// 갔을 때 브라우저가 그 응답을 캐시에서 꺼내고 Next.js 개발 서버의 디버그 데이터는 다시
+// 오지 않아 이동이 끝나지 않는다.
+test("다른 상품을 주문한 뒤 이전 주문 폼으로 돌아오면 상품 상세로 보낸다", async ({
+  page,
+}) => {
+  await loginAsUser(page);
   await purchaseProduct(page, checkoutProductPath);
   await expect(page.getByText("구매자 정보")).toBeVisible();
   await purchaseProduct(page, candleProductPath);
