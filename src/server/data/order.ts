@@ -29,12 +29,9 @@ import type {
 import type { ProductCategory } from "@/domain/product-category";
 import { AppError } from "@/domain/error";
 import {
-  EXPIRED_ORDER_BATCH_LIMIT,
-  MOBILE_INVITATION_INPUT_DEADLINE_DAYS,
   ORDER_PAGE_SIZE,
   ADMIN_ORDER_SORT_KEYS,
   ORDER_STATUSES,
-  PENDING_ORDER_EXPIRE_HOURS,
 } from "@/domain/order";
 import { listPremiumFeaturesByIds } from "./premium-feature";
 import { findProductOrderTerms } from "./product";
@@ -195,85 +192,6 @@ const createOrder = async (
     userId,
     productId: order.product.productId.toString(),
   };
-};
-
-/**
- * 결제완료(CONFIRMED)됐지만 MobileInvitation을 만들지 않은 채 기한을 넘긴
- * 주문을 조회한다(자동취소 대상). 순수 조회만 담당하고 실제 취소(PortOne 환불)는
- * payment.service의 cancelPayment가 맡는다(order.service가 payment.service를
- * import하면 순환 의존이 생기므로, 오케스트레이션은 호출부에서 두 함수를
- * 조합한다).
- */
-const listExpiredAwaitingMobileInvitationOrders = async (
-  userId: string | mongoose.Types.ObjectId,
-): Promise<OrderDocument[]> => {
-  await dbConnect();
-
-  const deadline = new Date();
-  deadline.setDate(deadline.getDate() - MOBILE_INVITATION_INPUT_DEADLINE_DAYS);
-
-  const invitations = await MobileInvitationModel.find({ userId })
-    .select("orderId")
-    .lean();
-  const invitationOrderIds = invitations.map(
-    (invitation) => invitation.orderId,
-  );
-
-  return OrderModel.find({
-    userId,
-    orderStatus: "CONFIRMED",
-    _id: { $nin: invitationOrderIds },
-    confirmedAt: { $lt: deadline },
-  }).lean<OrderDocument[]>();
-};
-
-/**
- * listExpiredAwaitingMobileInvitationOrders의 전체 유저 스캔 버전 — 스케줄러 배치
- * (/api/cron/expired-orders)가 쓴다. 판정 조건(CONFIRMED + MobileInvitation 미생성 +
- * confirmedAt 기한 초과)은 동일하고 userId 스코프만 없다.
- *
- * per-user 버전처럼 "유저의 MobileInvitation 전체 → $nin" 순서로 짜면 전역에선 MobileInvitation
- * 컬렉션 전체를 메모리로 올리게 된다. 대신 주문 후보를 먼저 조회하고 그 _id로만
- * MobileInvitation을 역조회한다(orderId는 unique 인덱스라 $in 조회가 색인된다).
- *
- * EXPIRED_ORDER_BATCH_LIMIT은 주문 후보 조회가 아니라 MobileInvitation 제외 필터를
- * 통과한 "실제 반환 대상"에만 적용한다 — 조회 단계에서 먼저 자르면, draft
- * 초대장이 있어(제외 대상) 정렬 순서상 상위를 차지하는 오래된 주문들이 매
- * 실행마다 같은 window를 채워 새로 들어온 진짜 미입력 주문을 영원히 못 보게
- * 만드는 기아(starvation) 상태가 될 수 있다. 후보 조회 자체는 이 컬렉션의
- * 실제 CONFIRMED+기한초과 규모에 비례하므로(MobileInvitation 전체 컬렉션과 달리)
- * 상한 없이 조회해도 무제한 증가하지 않는다.
- */
-const listExpiredAwaitingMobileInvitationOrdersForAllUsers = async (): Promise<
-  OrderDocument[]
-> => {
-  await dbConnect();
-
-  const deadline = new Date();
-  deadline.setDate(deadline.getDate() - MOBILE_INVITATION_INPUT_DEADLINE_DAYS);
-
-  const candidates = await OrderModel.find({
-    orderStatus: "CONFIRMED",
-    confirmedAt: { $lt: deadline },
-  })
-    .sort({ confirmedAt: 1 })
-    .lean<OrderDocument[]>();
-
-  if (candidates.length === 0) return [];
-
-  const invitations = await MobileInvitationModel.find({
-    orderId: { $in: candidates.map((order) => order._id) },
-  })
-    .select("orderId")
-    .lean();
-
-  const orderIdsWithMobileInvitation = new Set(
-    invitations.map((invitation) => invitation.orderId.toString()),
-  );
-
-  return candidates
-    .filter((order) => !orderIdsWithMobileInvitation.has(order._id.toString()))
-    .slice(0, EXPIRED_ORDER_BATCH_LIMIT);
 };
 
 const findOrderByMerchantUid = async (
@@ -605,10 +523,7 @@ const requireOwnedOrder = async (
   return order;
 };
 
-const PENDING_ORDER_CANCEL_REASONS = {
-  byBuyer: "주문자 취소",
-  expired: "결제 미완료로 인한 자동 취소",
-} as const;
+const BUYER_CANCEL_REASON = "주문자 취소";
 
 /**
  * 결제 전 주문(PENDING) 취소 — 결제창을 띄우기 전에 만들어진 주문이라 PortOne이
@@ -640,7 +555,7 @@ const cancelPendingOrder = async (orderId: string): Promise<void> => {
       $set: {
         orderStatus: "CANCELLED",
         cancelledAt: new Date(),
-        cancelReason: PENDING_ORDER_CANCEL_REASONS.byBuyer,
+        cancelReason: BUYER_CANCEL_REASON,
       },
     },
     { runValidators: true },
@@ -652,76 +567,11 @@ const cancelPendingOrder = async (orderId: string): Promise<void> => {
   });
 };
 
-/**
- * 결제창을 벗어난 채 방치된 주문(자동취소 후보)을 조회한다 — paymentId가 없는
- * PENDING만 대상이다. 가상계좌 발급 주문(paymentId 있음)은 입금 대기 중인 정상
- * 주문이므로 제외한다, 여기 끌어들이면 입금받고 주문을 죽이는 결과가 된다.
- * 순수 조회만 담당하고 취소 전 PG 실제 상태 확인은 payment.service의
- * 오케스트레이션이 맡는다(listExpiredAwaitingMobileInvitationOrders와 대칭 — order.service가
- * payment.service를 import하면 순환 의존이 생긴다). 오케스트레이션 쪽이 같은
- * `deadline`으로 취소 대상을 다시 걸러야 하므로 함께 리턴한다.
- */
-const listExpiredPendingOrders = async (
-  userId: string | mongoose.Types.ObjectId,
-): Promise<{ orders: OrderDocument[]; deadline: Date }> => {
-  await dbConnect();
-
-  const deadline = new Date(
-    Date.now() - PENDING_ORDER_EXPIRE_HOURS * 60 * 60 * 1000,
-  );
-
-  const orders = await OrderModel.find({
-    userId,
-    orderStatus: "PENDING",
-    paymentId: null,
-    // paymentId는 syncPayment가 가상계좌 발급을 확인한 뒤에 붙는다 — 발급 직후
-    // 사용자가 창을 닫아 아직 동기화되지 않은 주문까지 덮으려면 결제수단도 본다.
-    payMethod: { $ne: "VIRTUAL_ACCOUNT" },
-    createdAt: { $lt: deadline },
-  }).lean<OrderDocument[]>();
-
-  return { orders, deadline };
-};
-
-/**
- * listExpiredPendingOrders의 전체 유저 스캔 버전 — 스케줄러 배치
- * (/api/cron/expired-orders)가 쓴다. 판정 조건은 동일하고 userId 스코프만 없다.
- * 반환 shape을 per-user와 맞춰(orders + deadline) payment.ts의 공통 취소
- * 실행부가 두 진입점을 그대로 공유한다.
- */
-const listExpiredPendingOrdersForAllUsers = async (): Promise<{
-  orders: OrderDocument[];
-  deadline: Date;
-}> => {
-  await dbConnect();
-
-  const deadline = new Date(
-    Date.now() - PENDING_ORDER_EXPIRE_HOURS * 60 * 60 * 1000,
-  );
-
-  const orders = await OrderModel.find({
-    orderStatus: "PENDING",
-    paymentId: null,
-    payMethod: { $ne: "VIRTUAL_ACCOUNT" },
-    createdAt: { $lt: deadline },
-  })
-    .sort({ createdAt: 1 })
-    .limit(EXPIRED_ORDER_BATCH_LIMIT)
-    .lean<OrderDocument[]>();
-
-  return { orders, deadline };
-};
-
 export {
   createOrder,
-  listExpiredAwaitingMobileInvitationOrders,
-  listExpiredAwaitingMobileInvitationOrdersForAllUsers,
   findOrderByMerchantUid,
   listOrdersForUser,
   listAdminOrders,
   getOwnedOrderDetail,
-  PENDING_ORDER_CANCEL_REASONS,
   cancelPendingOrder,
-  listExpiredPendingOrders,
-  listExpiredPendingOrdersForAllUsers,
 };

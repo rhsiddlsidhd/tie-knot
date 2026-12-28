@@ -11,24 +11,10 @@ describe("PendingCoupleInfoBanner", () => {
     ).toBeInTheDocument();
   });
 
-  it("daysLeft가 남아 있으면 D-day와 자동취소 안내를 표시한다", () => {
-    render(<PendingCoupleInfoBanner orderId="order-1" daysLeft={3} />);
-
-    expect(screen.getByText("D-3, 이후 자동취소·환불")).toBeInTheDocument();
-  });
-
-  it("daysLeft가 음수면 기한이 지났다고 표시한다", () => {
-    render(<PendingCoupleInfoBanner orderId="order-1" daysLeft={-1} />);
-
-    expect(
-      screen.getByText("입력 기한이 지나 자동취소·환불 대상입니다"),
-    ).toBeInTheDocument();
-  });
-
-  it("daysLeft를 주지 않으면 기한 문구를 렌더링하지 않는다", () => {
+  it("자동 취소와 환불 안내를 표시하지 않는다", () => {
     render(<PendingCoupleInfoBanner orderId="order-1" />);
 
-    expect(screen.queryByText(/자동취소/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/자동취소|환불/)).not.toBeInTheDocument();
   });
 
   it("정보 입력하기 링크가 해당 주문의 청첩장 편집 화면을 가리킨다", () => {

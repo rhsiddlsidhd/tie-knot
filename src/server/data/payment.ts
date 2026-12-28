@@ -7,25 +7,13 @@ import type {
   PayMethod,
   PaymentMethodDetail,
 } from "@/server/db/payment";
-import type { OrderDocument } from "@/server/db/order";
 import { PaymentModel } from "@/server/db/payment";
 import { OrderModel, setOrderCancelReason } from "@/server/db/order";
 import { ProductModel } from "@/server/db/product";
 
 import { findProduct } from "./product";
-import {
-  findOrderByMerchantUid,
-  listExpiredAwaitingMobileInvitationOrders,
-  listExpiredAwaitingMobileInvitationOrdersForAllUsers,
-  listExpiredPendingOrders,
-  listExpiredPendingOrdersForAllUsers,
-  PENDING_ORDER_CANCEL_REASONS,
-} from "./order";
+import { findOrderByMerchantUid } from "./order";
 import { AppError } from "@/domain/error";
-import type {
-  ExpiredPendingOrderBatchResult,
-  ExpiredAwaitingMobileInvitationBatchResult,
-} from "@/domain/order";
 import { dbConnect } from "@/server/db/connect";
 import { requireAuth } from "./auth";
 
@@ -418,9 +406,7 @@ const syncPayment = async (paymentId: string) => {
           : new PaymentModel(paymentData);
         const savedPayment = await document.save({ session });
 
-        // Order 상태 업데이트 — 취소 사유는 지금 유일하게 존재하는 취소 경로(결제
-        // 실패에 의한 시스템 자동 취소)에서 이미 확보돼 있는 값을 그대로 옮긴다
-        // (관리자 수동 취소/사용자 요청 취소는 아직 그 자체가 없어 대상 아님).
+        // Order 상태 업데이트 — 결제 실패 취소 사유는 PortOne 응답에 있는 값을 그대로 옮긴다.
         order.orderStatus = "CANCELLED";
         order.cancelledAt = new Date(failedPayment.failedAt);
         setOrderCancelReason(order, failedPayment.failure?.reason);
@@ -503,8 +489,8 @@ const syncPayment = async (paymentId: string) => {
     }
 
     // 가상계좌 발급 — 아직 입금 전이지만 계좌번호·입금기한을 사용자에게 안내해야 하고,
-    // 주문이 결제를 참조해야 "결제창을 벗어난 방치 주문"과 구분돼 자동취소 대상에서
-    // 빠진다(listExpiredPendingOrders의 쿼리 필터, order.service). Payment 저장 + Order 참조
+    // 주문이 결제를 참조해야 입금 대기 주문으로 구분돼 구매자 직접 취소 대상에서
+    // 빠진다(cancelPendingOrder, order.service). Payment 저장 + Order 참조
     // 연결은 하나의 논리적 단위라 트랜잭션으로 묶는다(PAID 분기와 같은 이유).
     if (actualPayment.status === "VIRTUAL_ACCOUNT_ISSUED") {
       const issuedPayment = actualPayment;
@@ -577,253 +563,13 @@ const syncPayment = async (paymentId: string) => {
   }
 };
 
-/**
- * 결제 취소 — PortOne 환불 API 호출 후 Order/Payment 상태를 트랜잭션으로
- * 함께 전이한다(syncPayment의 FAILED 분기와 같은 이유). coupleInfo 미입력
- * 자동취소(/api/cron/expired-orders 스케줄러 배치, cancelOrdersAwaitingMobileInvitation)에서 사용.
- * @param merchantUid - 우리 서버에서 생성한 주문번호(PortOne paymentId)
- */
-const cancelPayment = async (
-  merchantUid: string,
-  reason: string,
-): Promise<void> => {
-  await dbConnect();
-
-  const order = await OrderModel.findOne({ merchantUid });
-
-  if (!order) {
-    throw new AppError("NOT_FOUND", "주문을 찾을 수 없습니다.");
-  }
-
-  try {
-    const result = await portone.payment.cancelPayment({
-      paymentId: merchantUid,
-      reason,
-      requester: "ADMIN",
-    });
-
-    if (result.cancellation.status === "FAILED") {
-      throw new AppError(
-        "EXTERNAL_SERVICE",
-        "포트원 결제 취소에 실패했습니다.",
-      );
-    }
-
-    const cancelledAt =
-      "cancelledAt" in result.cancellation && result.cancellation.cancelledAt
-        ? new Date(result.cancellation.cancelledAt)
-        : new Date();
-    const cancelAmount =
-      "totalAmount" in result.cancellation
-        ? result.cancellation.totalAmount
-        : undefined;
-
-    await mongoose.connection.transaction(async (session) => {
-      await PaymentModel.updateOne(
-        { merchantUid },
-        {
-          status: "CANCELLED",
-          cancelledAt,
-          cancelAmount,
-          cancelReason: reason,
-        },
-        { session, runValidators: true },
-      );
-
-      order.orderStatus = "CANCELLED";
-      order.cancelledAt = cancelledAt;
-      order.cancelReason = reason;
-      await order.save({ session });
-    });
-  } catch (e) {
-    if (e instanceof PortOne.PortOneError) {
-      throw new AppError(
-        "EXTERNAL_SERVICE",
-        `포트원 취소 오류: ${portOneErrorContext(e, merchantUid)}`,
-      );
-    }
-    if (e instanceof AppError) {
-      throw e;
-    }
-    throw new AppError(
-      "INTERNAL",
-      `결제 취소 실패: merchantUid=${merchantUid} message=${
-        e instanceof Error ? e.message || "(메시지 없음)" : String(e)
-      }`,
-    );
-  }
-};
-
-/**
- * coupleInfo 미입력 자동취소의 공통 실행부 — 개별 주문 취소 실패가 다른 주문 처리를
- * 막지 않도록 서로 격리한다(로깅 후 계속 진행 — silent swallow 아님). 실패분은 다음
- * 배치 실행(/api/cron/expired-orders)에서 다시 후보로 잡혀 재시도된다(주문이
- * CONFIRMED로 남아 있기 때문).
- */
-const cancelOrdersAwaitingMobileInvitation = async (
-  expiredOrders: OrderDocument[],
-): Promise<ExpiredAwaitingMobileInvitationBatchResult> => {
-  const outcomes = await Promise.allSettled(
-    expiredOrders.map((order) =>
-      cancelPayment(order.merchantUid, "정보 미입력으로 인한 자동 취소").catch(
-        (e) => {
-          console.error(
-            `[cancelOrdersAwaitingMobileInvitation] ${order.merchantUid} 취소 실패:`,
-            e,
-          );
-          throw e;
-        },
-      ),
-    ),
-  );
-
-  const cancelled = outcomes.filter((o) => o.status === "fulfilled").length;
-
-  return {
-    scanned: expiredOrders.length,
-    cancelled,
-    failed: outcomes.length - cancelled,
-  };
-};
-
-/**
- * coupleInfo 미입력 자동취소(단일 유저) — 스케줄러 이전(GH #82) 이후 제품 코드에서
- * 호출하는 곳은 없다. 관리자 단위 수동 취소 같은 후속 용도를 위해 진입점만 남긴다.
- */
-const cancelExpiredAwaitingMobileInvitationOrders = async (
-  userId: string,
-): Promise<void> => {
-  const expiredOrders = await listExpiredAwaitingMobileInvitationOrders(userId);
-  await cancelOrdersAwaitingMobileInvitation(expiredOrders);
-};
-
-/**
- * coupleInfo 미입력 자동취소(전체 유저) — /api/cron/expired-orders 배치의 진입점.
- * PortOne 실환불을 호출하므로 만료 PENDING 배치(DB-only)와 실행·실패를 분리한다.
- */
-const cancelExpiredAwaitingMobileInvitationOrdersForAllUsers =
-  async (): Promise<ExpiredAwaitingMobileInvitationBatchResult> => {
-    const expiredOrders =
-      await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
-    return cancelOrdersAwaitingMobileInvitation(expiredOrders);
-  };
-
-/**
- * 방치 PENDING 주문 취소의 공통 실행부 — 취소 전 PG 실제 상태를 먼저 확인한다(PAID인데
- * DB 동기화만 실패한 주문을 시간만 보고 잘못 취소하는 회귀 방지, GH #78).
- *
- * syncPayment가 실패해도 이유에 따라 취소 여부를 가른다 — PG 쪽 조회 자체가 안
- * 되는 경우(AppError EXTERNAL_SERVICE, "한 번도 PortOne에 제출 안 된 merchantUid"의
- * 실제 시그널)만 "확인 결과 미결제"로 취급해 취소 후보에 남긴다. PG는 PAID인데
- * verifyPayment 검증(VALIDATION)이나 트랜잭션(INTERNAL)만 실패한 경우까지 취소해
- * 버리면 이슈의 원래 버그(PAID 주문 오취소)를 그대로 재현하게 되므로, 이 경우는
- * 취소하지 않고 PENDING으로 남겨 수동 검토 대상으로 뺀다. 개별 주문 동기화 실패가
- * 다른 주문 처리를 막지 않도록 격리한다.
- */
-const cancelPendingOrderCandidates = async (
-  candidates: OrderDocument[],
-  deadline: Date,
-): Promise<ExpiredPendingOrderBatchResult> => {
-  const empty: ExpiredPendingOrderBatchResult = {
-    scanned: candidates.length,
-    cancelled: 0,
-    syncedToConfirmed: 0,
-    heldForReview: 0,
-  };
-  if (candidates.length === 0) return empty;
-
-  const outcomes = await Promise.all(
-    candidates.map((order) =>
-      syncPayment(order.merchantUid).then(
-        (payment) => ({ order, payment }),
-        (reason: unknown) => ({ order, reason }),
-      ),
-    ),
-  );
-
-  let heldForReview = 0;
-  let syncedToConfirmed = 0;
-
-  const cancelableIds = outcomes
-    .filter((outcome) => {
-      // PAID였다면 syncPayment가 이미 CONFIRMED로 전이시켰다 — 아래 updateMany의
-      // orderStatus:"PENDING" 조건에서 자연히 제외된다.
-      if ("payment" in outcome) {
-        if (outcome.payment.success) syncedToConfirmed += 1;
-        return true;
-      }
-
-      const { order, reason } = outcome;
-      if (reason instanceof AppError && reason.code === "EXTERNAL_SERVICE") {
-        return true;
-      }
-
-      console.error(
-        `[cancelPendingOrderCandidates] ${order.merchantUid} 동기화 실패(취소 보류, 수동 검토 필요):`,
-        reason,
-      );
-      heldForReview += 1;
-      return false;
-    })
-    .map(({ order }) => order._id);
-
-  if (cancelableIds.length === 0) {
-    return { ...empty, syncedToConfirmed, heldForReview };
-  }
-
-  const result = await OrderModel.updateMany(
-    {
-      _id: { $in: cancelableIds },
-      orderStatus: "PENDING",
-      paymentId: null,
-      payMethod: { $ne: "VIRTUAL_ACCOUNT" },
-      createdAt: { $lt: deadline },
-    },
-    {
-      $set: {
-        orderStatus: "CANCELLED",
-        cancelledAt: new Date(),
-        cancelReason: PENDING_ORDER_CANCEL_REASONS.expired,
-      },
-    },
-    { runValidators: true },
-  ).catch((err) => {
-    throw new AppError(
-      "INTERNAL",
-      err instanceof Error ? err.message : "만료 주문 취소에 실패했습니다.",
-    );
-  });
-
-  return {
-    scanned: candidates.length,
-    cancelled: result.modifiedCount,
-    syncedToConfirmed,
-    heldForReview,
-  };
-};
-
-/** 방치 PENDING 주문 자동취소(단일 유저) — 위 청첩장 미입력 함수와 같은 이유로 진입점만 남긴다. */
-const cancelExpiredPendingOrders = async (
-  userId: string | mongoose.Types.ObjectId,
-): Promise<void> => {
-  const { orders, deadline } = await listExpiredPendingOrders(userId);
-  await cancelPendingOrderCandidates(orders, deadline);
-};
-
-/** 방치 PENDING 주문 자동취소(전체 유저) — /api/cron/expired-orders 배치의 진입점. */
-const cancelExpiredPendingOrdersForAllUsers =
-  async (): Promise<ExpiredPendingOrderBatchResult> => {
-    const { orders, deadline } = await listExpiredPendingOrdersForAllUsers();
-    return cancelPendingOrderCandidates(orders, deadline);
-  };
-
 const completePayment = async (paymentId: string): Promise<PayStatus> => {
   const { userId } = await requireAuth();
   if (!paymentId) {
     throw new AppError("VALIDATION", "올바르지 않은 요청입니다.");
   }
 
-  // 웹훅·Cron도 세션 없이 syncPayment를 호출하므로 사용자 주문의 소유권은 여기서 확인한다.
+  // 웹훅도 세션 없이 syncPayment를 호출하므로 사용자 주문의 소유권은 여기서 확인한다.
   const order = await findOrderByMerchantUid(paymentId);
   if (!order) {
     throw new AppError("NOT_FOUND", "주문을 찾을 수 없습니다.");
@@ -839,13 +585,4 @@ const completePayment = async (paymentId: string): Promise<PayStatus> => {
   return payment.status;
 };
 
-export {
-  mapPortOnePaymentMethod,
-  syncPayment,
-  cancelPayment,
-  cancelExpiredAwaitingMobileInvitationOrders,
-  cancelExpiredAwaitingMobileInvitationOrdersForAllUsers,
-  cancelExpiredPendingOrders,
-  cancelExpiredPendingOrdersForAllUsers,
-  completePayment,
-};
+export { mapPortOnePaymentMethod, syncPayment, completePayment };

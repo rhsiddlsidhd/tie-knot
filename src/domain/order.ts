@@ -5,35 +5,6 @@ import type { CursorPage } from "./cursor";
 import type { OffsetList } from "./offset";
 import { DEFAULT_PAGE_SIZE } from "./cursor";
 
-// 결제완료 후 청첩장 콘텐츠를 이 기간(일) 안에 입력하지 않으면
-// 자동취소+환불 대상이 된다.
-const MOBILE_INVITATION_INPUT_DEADLINE_DAYS = 7;
-
-// 결제창을 띄우기 전에 만들어진 주문(paymentId 없는 PENDING)이 이 시간(시간 단위)을
-// 넘기면 버려진 주문으로 보고 자동취소한다. 가상계좌 발급 주문(paymentId 있음)은
-// 개별 입금기한을 따르므로 이 만료 대상이 아니다.
-const PENDING_ORDER_EXPIRE_HOURS = 24;
-
-// 만료 배치 한 번이 처리하는 주문 수 상한 — PortOne 동시 호출 수를 묶는다. 두 배치 다
-// "아직 처리 안 된 것만" 걸러내는 멱등 구조라 상한을 넘긴 잔여분은 다음 실행이 이어받는다.
-const EXPIRED_ORDER_BATCH_LIMIT = 50;
-
-interface ExpiredPendingOrderBatchResult {
-  scanned: number;
-  cancelled: number;
-  // PG상 PAID로 확인돼 취소 대신 CONFIRMED로 동기화된 건.
-  syncedToConfirmed: number;
-  // EXTERNAL_SERVICE 외 사유로 동기화가 실패해 취소를 보류한 건(수동 검토 대상).
-  heldForReview: number;
-}
-
-interface ExpiredAwaitingMobileInvitationBatchResult {
-  scanned: number;
-  cancelled: number;
-  // PortOne 환불 호출이 실패한 건 — 다음 실행에서 다시 후보로 잡혀 재시도된다.
-  failed: number;
-}
-
 const ORDER_STATUSES = [
   "PENDING",
   "CONFIRMED",
@@ -171,17 +142,12 @@ interface OrderDetail {
 }
 
 export {
-  MOBILE_INVITATION_INPUT_DEADLINE_DAYS,
-  PENDING_ORDER_EXPIRE_HOURS,
-  EXPIRED_ORDER_BATCH_LIMIT,
   ORDER_STATUSES,
   PAID_ORDER_STATUSES,
   ORDER_STATUS_LABELS,
   ORDER_STATUS_BADGE_VARIANTS,
   ORDER_PAGE_SIZE,
   ADMIN_ORDER_SORT_KEYS,
-  type ExpiredPendingOrderBatchResult,
-  type ExpiredAwaitingMobileInvitationBatchResult,
   type OrderStatus,
   type OrderJson,
   type OrderVirtualAccount,

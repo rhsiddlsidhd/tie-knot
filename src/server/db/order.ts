@@ -121,7 +121,7 @@ interface OrderDocument {
   payMethod: PayMethod;
   orderStatus: OrderStatusType;
   paymentId?: Types.ObjectId | string;
-  // 결제 완료(CONFIRMED 전이) 시각 — coupleInfo 미입력 주문 자동취소 기한 계산용.
+  // 결제 완료(CONFIRMED 전이) 시각
   confirmedAt?: Date;
   cancelledAt?: Date;
   cancelReason?: string;
@@ -203,12 +203,8 @@ const orderDocumentSchema = new Schema<OrderDocument>(
 // 상태 필터가 걸린 조회가 정렬까지 인덱스로 처리되도록 복합 인덱스를 둔다.
 orderDocumentSchema.index({ userId: 1, orderStatus: 1, createdAt: -1 });
 
-// 스케줄러 배치(/api/cron/expired-orders) 전용 — 배치 쿼리는 userId 필터가 없어
-// 위 인덱스의 선두 필드를 못 쓴다(안 붙이면 COLLSCAN). sparse는 붙이지 않는다 —
-// paymentId: null 쿼리가 필드 누락 문서와도 매칭돼야 하는데 sparse면 그 문서들이
-// 인덱스에서 빠진다.
-orderDocumentSchema.index({ orderStatus: 1, paymentId: 1, createdAt: 1 }); // listExpiredPendingOrdersForAllUsers
-orderDocumentSchema.index({ orderStatus: 1, confirmedAt: 1 }); // listExpiredAwaitingMobileInvitationOrdersForAllUsers
+// 관리자 대시보드의 월별 매출 집계($match: orderStatus + confirmedAt)를 지원한다.
+orderDocumentSchema.index({ orderStatus: 1, confirmedAt: 1 });
 
 // 관리자 대시보드 "최근 주문" + 관리자 전역 주문 목록(상태 필터 없음) 전용 — 둘 다
 // 위 복합 인덱스(선두 필드가 userId/orderStatus)를 못 쓴다. _id를 tie-break로
