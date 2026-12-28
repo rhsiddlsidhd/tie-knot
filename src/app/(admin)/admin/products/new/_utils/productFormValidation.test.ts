@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import type { StepValidationInput } from "../_types/productForm";
 import { getStepErrorMessage } from "./productFormValidation";
 
 const validInput: StepValidationInput = {
-  category: MOBILE_INVITATION_CATEGORY,
-  subCategory: "wedding",
+  category: INVITATION_CATEGORY,
+  subCategory: "mobile-wedding-invitation",
   isPremium: false,
   featureIds: [],
   priceError: null,
@@ -86,7 +86,7 @@ describe("getStepErrorMessage", () => {
     expect(
       getStepErrorMessage(
         "images",
-        inputWith({ category: MOBILE_INVITATION_CATEGORY, imageCount: 0 }),
+        inputWith({ category: INVITATION_CATEGORY, imageCount: 0 }),
       ),
     ).toBeUndefined();
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import type { ProductFormState } from "../_types/productForm";
 import {
   initialProductFormState,
@@ -13,7 +13,7 @@ const stateWith = (overrides: Partial<ProductFormState>): ProductFormState => ({
 
 describe("productFormReducer", () => {
   it("초기 상태는 모바일 청첩장 카테고리의 첫 스텝에서 시작한다", () => {
-    expect(initialProductFormState.category).toBe(MOBILE_INVITATION_CATEGORY);
+    expect(initialProductFormState.category).toBe(INVITATION_CATEGORY);
     expect(initialProductFormState.activeStep).toBe("basic");
     expect(initialProductFormState.stepErrors).toEqual({});
     expect(initialProductFormState.minQuantity).toBe(1);
@@ -22,17 +22,17 @@ describe("productFormReducer", () => {
 
   it("카테고리를 바꾸면 서브 카테고리 선택과 기본 정보 오류를 비운다", () => {
     const state = stateWith({
-      subCategory: "wedding",
+      subCategory: "mobile-wedding-invitation",
       category: "favor",
       stepErrors: { basic: "서브 카테고리를 선택해주세요." },
     });
 
     const next = productFormReducer(state, {
       type: "CHANGE_CATEGORY",
-      payload: MOBILE_INVITATION_CATEGORY,
+      payload: INVITATION_CATEGORY,
     });
 
-    expect(next.category).toBe(MOBILE_INVITATION_CATEGORY);
+    expect(next.category).toBe(INVITATION_CATEGORY);
     expect(next.subCategory).toBe("");
     expect(next.stepErrors.basic).toBeUndefined();
   });
@@ -44,10 +44,10 @@ describe("productFormReducer", () => {
 
     const next = productFormReducer(state, {
       type: "CHANGE_SUB_CATEGORY",
-      payload: "wedding",
+      payload: "mobile-wedding-invitation",
     });
 
-    expect(next.subCategory).toBe("wedding");
+    expect(next.subCategory).toBe("mobile-wedding-invitation");
     expect(next.stepErrors.basic).toBeUndefined();
   });
 

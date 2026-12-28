@@ -13,13 +13,15 @@ it("새 주문을 담으면 이전 결제 상태와 재결제 정보를 초기�
     buyerEmail: "buyer@example.com",
     buyerPhone: "010-1234-5678",
     title: "카드",
+    productType: "physical",
     userId: "user-1",
     productId: "old",
     message: "",
   });
   state.setOrder({
     productId: "new",
-    category: "mobile-invitation",
+    productType: "digital",
+    category: "invitation",
     title: "초대장",
     thumbnail: "https://example.com/new.jpg",
     originalPrice: 3000,

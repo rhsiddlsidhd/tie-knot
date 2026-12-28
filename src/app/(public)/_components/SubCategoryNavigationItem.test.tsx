@@ -1,36 +1,36 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { SubCategoryNavigationItem } from "./SubCategoryNavigationItem";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 describe("SubCategoryNavigationItem", () => {
-  it("청첩장(wedding) 링크를 올바른 href로 렌더한다", () => {
+  it("모바일 청첩장(mobile-wedding-invitation) 링크를 올바른 href로 렌더한다", () => {
     render(
       <SubCategoryNavigationItem
-        category={MOBILE_INVITATION_CATEGORY}
-        subCategory="wedding"
+        category={INVITATION_CATEGORY}
+        subCategory="mobile-wedding-invitation"
       />,
     );
 
-    const link = screen.getByRole("link", { name: "청첩장" });
+    const link = screen.getByRole("link", { name: "모바일 청첩장" });
     expect(link).toHaveAttribute(
       "href",
-      "/products/mobile-invitation?subCategory=wedding",
+      "/products/invitation?subCategory=mobile-wedding-invitation",
     );
   });
 
-  it("돌잔치(first-birthday) 링크를 올바른 href로 렌더한다 — 하이픈 유지", () => {
+  it("링필로우(ring-pillow) 링크를 올바른 href로 렌더한다 — 하이픈 유지", () => {
     render(
       <SubCategoryNavigationItem
-        category={MOBILE_INVITATION_CATEGORY}
-        subCategory="first-birthday"
+        category="accessory"
+        subCategory="ring-pillow"
       />,
     );
 
-    const link = screen.getByRole("link", { name: "돌잔치" });
+    const link = screen.getByRole("link", { name: "링필로우" });
     expect(link).toHaveAttribute(
       "href",
-      "/products/mobile-invitation?subCategory=first-birthday",
+      "/products/accessory?subCategory=ring-pillow",
     );
   });
 

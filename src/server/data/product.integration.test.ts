@@ -15,7 +15,7 @@ import {
 } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { AppError } from "@/domain/error";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import {
   ProductModel,
   MobileInvitationProductModel,
@@ -115,6 +115,24 @@ describe("product", () => {
         title: input.title,
       }).lean();
       expect(saved?.previewUrl).toBe("https://example.com/preview.jpg");
+      expect(saved?.productType).toBe("digital");
+    });
+
+    it("실물 카테고리 상품은 physical로 저장하고 초대장 전용 필드는 저장하지 않는다", async () => {
+      const input = buildProductInput({
+        category: "favor",
+        subCategory: "candle",
+        previewUrl: "https://example.com/preview.jpg",
+      });
+
+      await createProduct(input);
+
+      const saved = await ProductModel.findOne({ title: input.title })
+        .lean()
+        .orFail();
+      expect(saved.productType).toBe("physical");
+      expect(saved).not.toHaveProperty("previewUrl");
+      expect(saved).not.toHaveProperty("theme");
     });
 
     it("theme을 지정하지 않으면 기본값 default가 저장된다", async () => {
@@ -433,8 +451,9 @@ describe("product", () => {
       expect(result).toEqual({
         minQuantity: 2,
         maxQuantity: 5,
+        productType: "digital",
         status: "active",
-        category: "mobile-invitation",
+        category: "invitation",
         originalPrice: 10000,
         discountedPrice: 7000,
         featureIds: [featureId],
@@ -546,13 +565,17 @@ describe("product", () => {
     });
 
     describe("검색(q)", () => {
-      // 기본 subCategory("wedding")는 SUB_CATEGORY_LABELS.wedding === "청첩장"이자
-      // key 자체이기도 해서, 검색어가 우연히 그 라벨/key와 겹치면 title이 무관해도
+      // 기본 subCategory("mobile-wedding-invitation")는 라벨이 "모바일 청첩장"이고 key에도
+      // "wedding"이 있어, 검색어가 우연히 그 라벨/key와 겹치면 title이 무관해도
       // 라벨 역조회로 함께 걸린다. 순수 title 매칭만 검증할 때는 그 충돌을 피하려고
-      // 라벨/key와 안 겹치는 subCategory("first-birthday")로 고정해 만든다.
+      // 라벨/key와 안 겹치는 favor/candle로 고정해 만든다.
       const createTitled = async (title: string) => {
         await insertProduct(
-          buildProductInput({ title, subCategory: "first-birthday" }),
+          buildProductInput({
+            title,
+            category: "favor",
+            subCategory: "candle",
+          }),
         );
         return ProductModel.findOne({ title }).lean().orFail();
       };
@@ -561,7 +584,7 @@ describe("product", () => {
         await createTitled("Spring Wedding Card");
         await createTitled("가을 청첩장");
 
-        const result = await listAdminProducts({ q: "wedding" });
+        const result = await listAdminProducts({ q: "Wedding" });
 
         expect(result.items.map((p) => p.title)).toEqual([
           "Spring Wedding Card",
@@ -601,18 +624,22 @@ describe("product", () => {
         expect(result.items.map((p) => p.title)).toEqual(["무관한 제목1"]);
       });
 
-      it("서브카테고리 라벨로 검색한다 ('돌잔' -> first-birthday)", async () => {
+      it("서브카테고리 라벨로 검색한다 ('접수' -> reception-supplies)", async () => {
         await insertProduct(
           buildProductInput({
             title: "무관한 제목1",
-            subCategory: "first-birthday",
+            category: "ceremony",
+            subCategory: "reception-supplies",
           }),
         );
         await insertProduct(
-          buildProductInput({ title: "무관한 제목2", subCategory: "wedding" }),
+          buildProductInput({
+            title: "무관한 제목2",
+            subCategory: "mobile-wedding-invitation",
+          }),
         );
 
-        const result = await listAdminProducts({ q: "돌잔" });
+        const result = await listAdminProducts({ q: "접수" });
 
         expect(result.items.map((p) => p.title)).toEqual(["무관한 제목1"]);
       });
@@ -748,14 +775,12 @@ describe("product", () => {
       await insertProduct(
         buildProductInput({
           title: "봄맞이 카드",
-          subCategory: "first-birthday",
           status: "inactive",
         }),
       );
       await insertProduct(
         buildProductInput({
           title: "봄맞이 청첩장",
-          subCategory: "first-birthday",
           status: "active",
         }),
       );
@@ -883,9 +908,7 @@ describe("product", () => {
 
   describe("listAdminDeletedProducts", () => {
     const createDeleted = async (title: string, deletedAt: Date) => {
-      await insertProduct(
-        buildProductInput({ title, subCategory: "first-birthday" }),
-      );
+      await insertProduct(buildProductInput({ title }));
       const product = await ProductModel.findOne({ title }).lean().orFail();
       await ProductModel.updateOne(
         { _id: product._id },
@@ -951,7 +974,6 @@ describe("product", () => {
       await insertProduct(
         buildProductInput({
           title: "삭제 안 한 봄맞이",
-          subCategory: "first-birthday",
         }),
       );
       await insertProduct(
@@ -1113,21 +1135,26 @@ describe("product", () => {
 
     it("subCategory를 지정하면 같은 카테고리 안에서도 해당 subCategory 상품만 반환한다", async () => {
       await insertProduct(
-        buildProductInput({ title: "청첩장", subCategory: "wedding" }),
+        buildProductInput({
+          title: "캔들",
+          category: "favor",
+          subCategory: "candle",
+        }),
       );
       await insertProduct(
         buildProductInput({
-          title: "돌잔치 초대장",
-          subCategory: "first-birthday",
+          title: "비누",
+          category: "favor",
+          subCategory: "soap",
         }),
       );
 
       const result = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
-        subCategory: "wedding",
+        category: "favor",
+        subCategory: "candle",
       });
 
-      expect(result.items.map((product) => product.title)).toEqual(["청첩장"]);
+      expect(result.items.map((product) => product.title)).toEqual(["캔들"]);
     });
 
     it("limit보다 상품이 많으면 nextCursor를 반환하고, 그 cursor로 다음 페이지를 중복·누락 없이 이어서 조회한다", async () => {
@@ -1139,14 +1166,14 @@ describe("product", () => {
       }
 
       const firstPage = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
         limit: 2,
       });
       expect(firstPage.items).toHaveLength(2);
       assert.exists(firstPage.nextCursor);
 
       const secondPage = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
         limit: 2,
         cursor: firstPage.nextCursor,
       });
@@ -1154,7 +1181,7 @@ describe("product", () => {
       assert.exists(secondPage.nextCursor);
 
       const thirdPage = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
         limit: 2,
         cursor: secondPage.nextCursor,
       });
@@ -1183,12 +1210,12 @@ describe("product", () => {
       }
 
       const firstPage = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
         limit: 2,
       });
       assert.exists(firstPage.nextCursor);
       const secondPage = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
         limit: 2,
         cursor: firstPage.nextCursor,
       });
@@ -1220,12 +1247,12 @@ describe("product", () => {
       await setCreatedAt(notFeatured._id, new Date("2026-01-03T00:00:00.000Z"));
 
       const firstPage = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
         limit: 2,
       });
       assert.exists(firstPage.nextCursor);
       const secondPage = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
         limit: 2,
         cursor: firstPage.nextCursor,
       });
@@ -1259,7 +1286,7 @@ describe("product", () => {
       );
 
       const page = await listPublicProducts({
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
       });
 
       expect(page.items.map((p) => p.title)).toEqual([
@@ -1286,7 +1313,11 @@ describe("product", () => {
         }),
       );
       await insertProduct(
-        buildProductInput({ title: "돌잔치", subCategory: "first-birthday" }),
+        buildProductInput({
+          title: "쿠키",
+          category: "favor",
+          subCategory: "cookie",
+        }),
       );
       await insertProduct(
         buildProductInput({
@@ -1329,7 +1360,7 @@ describe("product", () => {
       await ProductModel.collection.insertMany([
         {
           category: "favor",
-          subCategory: "wedding",
+          subCategory: "mobile-wedding-invitation",
           status: "active",
           deletedAt: null,
         },
@@ -1344,9 +1375,12 @@ describe("product", () => {
       const result = await listAvailableSubCategories();
 
       expect(result).toEqual([
-        { category: MOBILE_INVITATION_CATEGORY, subCategory: "wedding" },
-        { category: MOBILE_INVITATION_CATEGORY, subCategory: "first-birthday" },
+        {
+          category: INVITATION_CATEGORY,
+          subCategory: "mobile-wedding-invitation",
+        },
         { category: "favor", subCategory: "soap" },
+        { category: "favor", subCategory: "cookie" },
         { category: "ceremony", subCategory: "program-book" },
       ]);
     });
@@ -1425,8 +1459,8 @@ describe("product", () => {
         description: "레거시 문서",
         thumbnail: "https://example.com/legacy.jpg",
         price: 1000,
-        category: MOBILE_INVITATION_CATEGORY,
-        subCategory: "wedding",
+        category: INVITATION_CATEGORY,
+        subCategory: "mobile-wedding-invitation",
         isPremium: false,
         isFeatured: false,
         priority: 0,
@@ -1603,7 +1637,10 @@ describe("product", () => {
     });
 
     it("카테고리에 맞는 subCategory로 바꾼다", async () => {
-      const input = buildProductInput();
+      const input = buildProductInput({
+        category: "favor",
+        subCategory: "candle",
+      });
       await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
         .lean()
@@ -1611,10 +1648,10 @@ describe("product", () => {
 
       const result = await updateProduct(
         saved._id.toString(),
-        buildProductInput({ subCategory: "first-birthday" }),
+        buildProductInput({ category: "favor", subCategory: "soap" }),
       );
 
-      expect(result.subCategory).toBe("first-birthday");
+      expect(result.subCategory).toBe("soap");
     });
 
     it("카테고리에 맞지 않는 subCategory면 INTERNAL로 거절한다 (runValidators)", async () => {
@@ -1631,6 +1668,59 @@ describe("product", () => {
         ),
       ).rejects.toMatchObject({ code: "INTERNAL" });
     });
+
+    it("실물 상품의 카테고리를 바꿔도 상품 종류는 그대로다", async () => {
+      const input = buildProductInput({
+        category: "favor",
+        subCategory: "candle",
+      });
+      await insertProduct(input);
+      const saved = await ProductModel.findOne({ title: input.title })
+        .lean()
+        .orFail();
+
+      const result = await updateProduct(
+        saved._id.toString(),
+        buildProductInput({
+          category: "ceremony",
+          subCategory: "document-case",
+        }),
+      );
+
+      expect(result.category).toBe("ceremony");
+      expect(result.productType).toBe("physical");
+    });
+
+    it.each([
+      {
+        from: { category: "favor", subCategory: "candle" },
+        to: {
+          category: "invitation",
+          subCategory: "mobile-wedding-invitation",
+        },
+      },
+      {
+        from: {
+          category: "invitation",
+          subCategory: "mobile-wedding-invitation",
+        },
+        to: { category: "favor", subCategory: "candle" },
+      },
+    ] as const)(
+      "$from.category 상품을 $to.category로 바꾸면 거절하고 상품을 바꾸지 않는다",
+      async ({ from, to }) => {
+        await insertProduct(buildProductInput(from));
+        const saved = await ProductModel.findOne().lean().orFail();
+
+        await expect(
+          updateProduct(saved._id.toString(), buildProductInput(to)),
+        ).rejects.toMatchObject({ code: "VALIDATION" });
+
+        const stored = await ProductModel.findById(saved._id).lean().orFail();
+        expect(stored.category).toBe(from.category);
+        expect(stored.productType).toBe(saved.productType);
+      },
+    );
 
     it("모바일 초대장 상품의 previewUrl을 갱신한다 (discriminator 모델 경유)", async () => {
       const input = buildProductInput();
@@ -1916,13 +2006,15 @@ describe("product", () => {
       await insertProduct(
         buildProductInput({
           title: "Spring Wedding Card",
-          subCategory: "first-birthday",
+          category: "favor",
+          subCategory: "candle",
         }),
       );
       await insertProduct(
         buildProductInput({
           title: "가을 청첩장",
-          subCategory: "first-birthday",
+          category: "favor",
+          subCategory: "candle",
         }),
       );
 
@@ -1940,11 +2032,11 @@ describe("product", () => {
       expect(result).toMatchObject([{ title: "a.b(c)" }]);
     });
 
-    it("카테고리 라벨 부분일치로 역조회해 매칭한다 ('초대' -> '모바일초대장' -> mobile-invitation)", async () => {
+    it("카테고리 라벨 부분일치로 역조회해 매칭한다 ('초대' -> '초대장' -> invitation)", async () => {
       await insertProduct(
         buildProductInput({
           title: "무관한 제목",
-          category: MOBILE_INVITATION_CATEGORY,
+          category: INVITATION_CATEGORY,
         }),
       );
 
@@ -1953,31 +2045,38 @@ describe("product", () => {
       expect(result).toHaveLength(1);
     });
 
-    it("서브카테고리 라벨 부분일치로 역조회해 매칭한다 ('돌잔' -> '돌잔치' -> first-birthday)", async () => {
+    it("서브카테고리 라벨 부분일치로 역조회해 매칭한다 ('접수' -> '접수대 용품' -> reception-supplies)", async () => {
       await insertProduct(
         buildProductInput({
           title: "무관한 제목1",
-          subCategory: "first-birthday",
+          category: "ceremony",
+          subCategory: "reception-supplies",
         }),
       );
       await insertProduct(
-        buildProductInput({ title: "무관한 제목2", subCategory: "wedding" }),
+        buildProductInput({
+          title: "무관한 제목2",
+          subCategory: "mobile-wedding-invitation",
+        }),
       );
 
-      const result = await searchProducts("돌잔");
+      const result = await searchProducts("접수");
 
-      expect(result).toMatchObject([{ subCategory: "first-birthday" }]);
+      expect(result).toMatchObject([{ subCategory: "reception-supplies" }]);
     });
 
     it("검색어 1글자는 title regex만 적용하고 라벨 역조회는 건너뛴다", async () => {
       await insertProduct(
         // title에 "장"이 없어야 한다 — 기존 "가을맞이 청첩장"은 title에도 "장"이 있어 교체 필수
-        buildProductInput({ title: "가을맞이 카드", subCategory: "wedding" }),
+        buildProductInput({
+          title: "가을맞이 카드",
+          subCategory: "mobile-wedding-invitation",
+        }),
       );
 
       const result = await searchProducts("장");
 
-      // "장"은 SUB_CATEGORY_LABELS.wedding === "청첩장"과 PRODUCT_CATEGORY_LABELS["mobile-invitation"] === "모바일초대장"에
+      // "장"은 SUB_CATEGORY_LABELS["mobile-wedding-invitation"] === "모바일 청첩장"과 PRODUCT_CATEGORY_LABELS.invitation === "초대장"에
       // 모두 포함되지만, 2글자 미만이라 라벨 역조회가 스킵된다.
       // title("가을맞이 카드")에도 "장"이 없으므로 빈 배열이어야 한다.
       expect(result).toEqual([]);

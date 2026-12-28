@@ -2,6 +2,7 @@ import "server-only";
 import type { Model } from "mongoose";
 import mongoose, { model, Schema } from "mongoose";
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
+import { PRODUCT_TYPES, type ProductType } from "@/domain/product-type";
 import type { MobileInvitationTheme } from "@/domain/theme";
 import type { Discount, ProductStatus } from "@/domain/product";
 import {
@@ -54,6 +55,7 @@ interface ProductDb {
   description: string;
   thumbnail: string;
   price: number;
+  productType: ProductType;
   category: ProductCategory;
   subCategory: SubCategory;
   isPremium: boolean;
@@ -82,7 +84,7 @@ interface ProductDocument extends ProductDb {
   updatedAt: Date;
 }
 
-// mobile-invitation 카테고리 전용 필드 — mongoose discriminator로 base(ProductDocument)에 병합된다.
+// digital 상품(모바일 초대장) 전용 필드 — mongoose discriminator로 base(ProductDocument)에 병합된다.
 interface MobileInvitationProductDocument extends ProductDocument {
   previewUrl?: string;
   theme?: MobileInvitationTheme;
@@ -95,6 +97,13 @@ const productDocumentSchema = new Schema<ProductDocument>(
     description: { type: String, required: true },
     thumbnail: { type: String, required: true },
     price: { type: Number, required: true },
+    // 배송과 구매 후 정보 입력을 정하는 값이라 등록한 뒤에는 바꾸지 않는다.
+    productType: {
+      type: String,
+      enum: PRODUCT_TYPES,
+      required: true,
+      immutable: true,
+    },
     category: {
       type: String,
       enum: PRODUCT_CATEGORIES,
@@ -126,7 +135,7 @@ const productDocumentSchema = new Schema<ProductDocument>(
             category = existing.category;
           }
           // 카테고리가 5종으로 늘면서 SUB_CATEGORY_MAP 인덱싱 결과가 카테고리별로 다른
-          // 리터럴 튜플 타입의 union이 된다 — 명시적으로 readonly string[]로 넓혀야
+          // 리터럴 배열 타입의 union이 된다 — 명시적으로 readonly string[]로 넓혀야
           // .includes()가 "not assignable to parameter of type 'never'"로 막히지 않는다.
           const allowed: readonly string[] | undefined =
             SUB_CATEGORY_MAP[category as ProductCategory];
@@ -168,8 +177,8 @@ const productDocumentSchema = new Schema<ProductDocument>(
   },
   {
     timestamps: true,
-    // 기존 문서의 카테고리 값으로 하위 모델을 식별한다.
-    discriminatorKey: "category",
+    // 상품 종류로 하위 모델을 식별한다.
+    discriminatorKey: "productType",
   },
 );
 
@@ -263,13 +272,12 @@ const mobileInvitationProductDocumentSchema =
     theme: { type: String, enum: MOBILE_INVITATION_THEMES, default: "default" },
   });
 
-// HMR 때 같은 category 값으로 discriminator를 중복 등록하지 않도록 기존 모델을 재사용한다.
+// HMR 때 같은 productType 값으로 discriminator를 중복 등록하지 않도록 기존 모델을 재사용한다.
 const MobileInvitationProductModel =
-  (ProductModel.discriminators?.[
-    "mobile-invitation"
-  ] as Model<MobileInvitationProductDocument>) ||
+  (ProductModel.discriminators
+    ?.digital as Model<MobileInvitationProductDocument>) ||
   ProductModel.discriminator<MobileInvitationProductDocument>(
-    "mobile-invitation",
+    "digital",
     mobileInvitationProductDocumentSchema,
   );
 

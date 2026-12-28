@@ -8,11 +8,11 @@ import {
 describe("buildCategoryNavigationItems", () => {
   it("전달된 서브카테고리만 하위 링크로 만든다", () => {
     const available: AvailableSubCategory[] = [
-      { category: "guestbook", subCategory: "book" },
+      { category: "guestbook", subCategory: "paper-guestbook" },
     ];
 
     expect(buildCategoryNavigationItems(available)).toMatchObject([
-      { submenu: [{ label: "전체보기" }, { label: "방명록" }] },
+      { submenu: [{ label: "전체보기" }, { label: "종이 방명록" }] },
     ]);
   });
 
@@ -33,7 +33,7 @@ describe("buildCategoryNavigationItems", () => {
 
   it("사용 가능한 서브카테고리가 없는 카테고리는 그룹째 제외한다", () => {
     const available: AvailableSubCategory[] = [
-      { category: "guestbook", subCategory: "book" },
+      { category: "guestbook", subCategory: "paper-guestbook" },
     ];
 
     const labels = buildCategoryNavigationItems(available).map(
@@ -49,7 +49,7 @@ describe("buildCategoryNavigationItems", () => {
 
   it("카테고리 순서는 PRODUCT_CATEGORIES 순서를 따른다", () => {
     const available: AvailableSubCategory[] = [
-      { category: "guestbook", subCategory: "book" },
+      { category: "guestbook", subCategory: "paper-guestbook" },
       { category: "favor", subCategory: "candle" },
     ];
 

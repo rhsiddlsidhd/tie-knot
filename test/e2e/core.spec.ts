@@ -134,7 +134,7 @@ test("ADMIN은 상세 이미지 없이 invitation 상품을 실제 DB에 등록�
   await loginAsAdmin(page);
   await page.goto("/admin/products/new");
   await fillProductUntilThumbnail(page, "E2E 초대장", {
-    subCategory: "청첩장",
+    subCategory: "모바일 청첩장",
   });
   await page.getByRole("button", { name: "다음: 미리보기 이미지" }).click();
   await page.getByRole("button", { name: "다음: 상세 이미지" }).click();
@@ -300,7 +300,8 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
         state: {
           order: {
             productId,
-            category: "mobile-invitation",
+            productType: "digital",
+            category: "invitation",
             title: "E2E 결제 상품",
             thumbnail:
               "https://res.cloudinary.com/e2e/image/upload/checkout.png",
@@ -313,7 +314,7 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
             selectedFeatures: [],
           },
         },
-        version: 1,
+        version: 4,
       }),
     );
   }, checkoutProductId);

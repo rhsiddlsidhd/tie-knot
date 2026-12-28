@@ -4,8 +4,8 @@ import { getProductCardData } from "./get-product-card-data";
 const product = {
   id: "one",
   title: "봄",
-  category: "mobile-invitation" as const,
-  subCategory: "wedding" as const,
+  category: "invitation" as const,
+  subCategory: "mobile-wedding-invitation" as const,
   isPremium: false,
   isFeatured: false,
   thumbnail: "/image.jpg",
@@ -37,5 +37,5 @@ it("하위 분류와 좋아요를 카드 표시 값으로 바꾼다", () => {
       ...product,
       discount: { discountType: "rate", value: 0 },
     }),
-  ).toMatchObject({ subCategoryLabel: "청첩장", likeCount: 2 });
+  ).toMatchObject({ subCategoryLabel: "모바일 청첩장", likeCount: 2 });
 });

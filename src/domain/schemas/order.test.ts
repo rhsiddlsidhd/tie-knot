@@ -12,7 +12,8 @@ it("주문 수량과 추가 기능, 할인 정보를 생략하면 기본값을 �
       productId: "p1",
       title: "청첩장",
       thumbnail: "https://example.org/image",
-      category: "mobile-invitation",
+      productType: "digital",
+      category: "invitation",
       pricing: { originalPrice: 1000, discountedPrice: 1000 },
     },
   });

@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  categoryRequiresShipping,
   isProductCategory,
   isSubCategory,
   getCategoryOptions,
@@ -8,33 +7,12 @@ import {
   findProductCategoriesByTerm,
   findSubCategoriesByTerm,
   getAvailableSubCategories,
-  PRODUCT_CATEGORIES,
-  MOBILE_INVITATION_CATEGORY,
+  INVITATION_CATEGORY,
 } from "./product-category";
-
-describe("categoryRequiresShipping", () => {
-  it("모바일초대장은 디지털 상품이라 배송이 필요 없다", () => {
-    expect(categoryRequiresShipping(MOBILE_INVITATION_CATEGORY)).toBe(false);
-  });
-
-  it("모바일초대장을 제외한 모든 카테고리는 배송이 필요하다", () => {
-    const shippingCategories = PRODUCT_CATEGORIES.filter(
-      (category) => category !== MOBILE_INVITATION_CATEGORY,
-    );
-
-    for (const category of shippingCategories) {
-      expect(categoryRequiresShipping(category)).toBe(true);
-    }
-  });
-
-  it("카테고리가 정해지지 않았으면 배송이 필요하다고 본다(안전한 기본값)", () => {
-    expect(categoryRequiresShipping(undefined)).toBe(true);
-  });
-});
 
 describe("isProductCategory", () => {
   it("invitation은 유효한 카테고리다", () => {
-    expect(isProductCategory(MOBILE_INVITATION_CATEGORY)).toBe(true);
+    expect(isProductCategory(INVITATION_CATEGORY)).toBe(true);
   });
 
   it("신규 4개 카테고리(favor/accessory/guestbook/ceremony)도 유효하다 (REQ-1)", () => {
@@ -51,12 +29,15 @@ describe("isProductCategory", () => {
   it("알 수 없는 값은 유효하지 않다", () => {
     expect(isProductCategory("unknown")).toBe(false);
   });
+
+  it("바꾸기 전의 카테고리 값은 유효하지 않다", () => {
+    expect(isProductCategory("mobile-invitation")).toBe(false);
+  });
 });
 
 describe("isSubCategory", () => {
   it("invitation의 서브 카테고리는 유효하다", () => {
-    expect(isSubCategory("wedding")).toBe(true);
-    expect(isSubCategory("first-birthday")).toBe(true);
+    expect(isSubCategory("mobile-wedding-invitation")).toBe(true);
   });
 
   it("신규 14개 서브카테고리가 전부 유효하다 (REQ-1, 라벨맵 누락 시 여기서 false로 조용히 깨짐)", () => {
@@ -69,7 +50,7 @@ describe("isSubCategory", () => {
       "ring-pillow",
       "welcome-board",
       "polaroid-frame",
-      "book",
+      "paper-guestbook",
       "stamp",
       "candle-holder",
       "escort-card",
@@ -86,6 +67,13 @@ describe("isSubCategory", () => {
     expect(isSubCategory("store")).toBe(false);
     expect(isSubCategory("creator")).toBe(false);
   });
+
+  it.each(["wedding", "first-birthday", "book", "envelope-set", "vow-book"])(
+    "바꾸기 전이거나 제거한 서브카테고리 %s는 유효하지 않다",
+    (value) => {
+      expect(isSubCategory(value)).toBe(false);
+    },
+  );
 });
 
 describe("getCategoryOptions", () => {
@@ -93,7 +81,7 @@ describe("getCategoryOptions", () => {
     const options = getCategoryOptions();
 
     expect(options).toEqual([
-      { value: MOBILE_INVITATION_CATEGORY, label: "모바일초대장" },
+      { value: INVITATION_CATEGORY, label: "초대장" },
       { value: "favor", label: "답례품" },
       { value: "accessory", label: "웨딩소품" },
       { value: "guestbook", label: "방명록 굿즈" },
@@ -110,12 +98,11 @@ describe("getCategoryOptions", () => {
 });
 
 describe("getSubCategoryOptions", () => {
-  it("invitation의 서브 카테고리 2개를 label과 함께 리턴한다", () => {
-    const options = getSubCategoryOptions(MOBILE_INVITATION_CATEGORY);
+  it("invitation의 서브 카테고리를 label과 함께 리턴한다", () => {
+    const options = getSubCategoryOptions(INVITATION_CATEGORY);
 
     expect(options).toEqual([
-      { value: "wedding", label: "청첩장" },
-      { value: "first-birthday", label: "돌잔치" },
+      { value: "mobile-wedding-invitation", label: "모바일 청첩장" },
     ]);
   });
 
@@ -128,7 +115,7 @@ describe("getSubCategoryOptions", () => {
       { value: "soap", label: "비누" },
       { value: "magnet", label: "마그넷" },
       { value: "handkerchief", label: "손수건" },
-      { value: "cookie", label: "수제 쿠키 세트" },
+      { value: "cookie", label: "쿠키" },
     ]);
   });
 
@@ -141,8 +128,8 @@ describe("getSubCategoryOptions", () => {
       { value: "program-book", label: "예식 순서지" },
       { value: "aisle-runner", label: "아일 러너" },
       { value: "flower-basket", label: "화동 바구니" },
-      { value: "envelope-set", label: "축의금 봉투 세트" },
-      { value: "vow-book", label: "예식 문서 케이스 세트" },
+      { value: "reception-supplies", label: "접수대 용품" },
+      { value: "document-case", label: "예식 문서 케이스" },
     ]);
   });
 });
@@ -153,7 +140,10 @@ describe("getAvailableSubCategories", () => {
       { category: "favor", subCategory: "soap" },
       { category: "favor", subCategory: "candle" },
       { category: "favor", subCategory: "soap" },
-      { category: MOBILE_INVITATION_CATEGORY, subCategory: "wedding" },
+      {
+        category: INVITATION_CATEGORY,
+        subCategory: "mobile-wedding-invitation",
+      },
       { category: "favor", subCategory: "legacy" },
     ];
 
@@ -170,21 +160,15 @@ describe("getAvailableSubCategories", () => {
 
 describe("findProductCategoriesByTerm", () => {
   it("라벨에 부분일치하면 해당 카테고리 key를 리턴한다", () => {
-    expect(findProductCategoriesByTerm("초대")).toEqual([
-      MOBILE_INVITATION_CATEGORY,
-    ]);
+    expect(findProductCategoriesByTerm("초대")).toEqual([INVITATION_CATEGORY]);
   });
 
   it("enum key에 부분일치해도 매칭한다 (영문 입력 대응)", () => {
-    expect(findProductCategoriesByTerm("invit")).toEqual([
-      MOBILE_INVITATION_CATEGORY,
-    ]);
+    expect(findProductCategoriesByTerm("invit")).toEqual([INVITATION_CATEGORY]);
   });
 
   it("대소문자를 무시한다", () => {
-    expect(findProductCategoriesByTerm("INVIT")).toEqual([
-      MOBILE_INVITATION_CATEGORY,
-    ]);
+    expect(findProductCategoriesByTerm("INVIT")).toEqual([INVITATION_CATEGORY]);
   });
 
   it("2글자 미만이면 빈 배열을 리턴한다 (오탐 방지)", () => {
@@ -207,20 +191,26 @@ describe("findProductCategoriesByTerm", () => {
 });
 
 describe("findSubCategoriesByTerm", () => {
-  it("라벨에 부분일치하면 해당 서브카테고리 key를 리턴한다 (부분일치 — '돌잔' -> '돌잔치')", () => {
-    expect(findSubCategoriesByTerm("돌잔")).toEqual(["first-birthday"]);
+  it("라벨에 부분일치하면 해당 서브카테고리 key를 리턴한다 (부분일치 — '접수' -> '접수대 용품')", () => {
+    expect(findSubCategoriesByTerm("접수")).toEqual(["reception-supplies"]);
   });
 
   it("완전히 일치하는 라벨도 매칭한다", () => {
-    expect(findSubCategoriesByTerm("청첩장")).toEqual(["wedding"]);
+    expect(findSubCategoriesByTerm("모바일 청첩장")).toEqual([
+      "mobile-wedding-invitation",
+    ]);
   });
 
   it("대소문자를 무시한다 (enum key 대문자)", () => {
-    expect(findSubCategoriesByTerm("WEDD")).toEqual(["wedding"]);
+    expect(findSubCategoriesByTerm("WEDD")).toEqual([
+      "mobile-wedding-invitation",
+    ]);
   });
 
   it("enum key에 부분일치해도 매칭한다", () => {
-    expect(findSubCategoriesByTerm("wedd")).toEqual(["wedding"]);
+    expect(findSubCategoriesByTerm("wedd")).toEqual([
+      "mobile-wedding-invitation",
+    ]);
   });
 
   it("2글자 미만이면 빈 배열을 리턴한다 (가드 없으면 '청첩장'에 매칭됐을 '장')", () => {
@@ -229,6 +219,17 @@ describe("findSubCategoriesByTerm", () => {
 
   it("어떤 라벨/key와도 안 겹치면 빈 배열을 리턴한다", () => {
     expect(findSubCategoriesByTerm("웨딩드레스")).toEqual([]);
+  });
+
+  it("'book'은 key에 book이 든 방명록과 예식 순서지만 리턴한다", () => {
+    expect(findSubCategoriesByTerm("book")).toEqual([
+      "paper-guestbook",
+      "program-book",
+    ]);
+  });
+
+  it("'방명록'은 종이 방명록을 리턴한다", () => {
+    expect(findSubCategoriesByTerm("방명록")).toEqual(["paper-guestbook"]);
   });
 
   it("신규 서브카테고리 라벨도 역조회된다 (REQ-1)", () => {

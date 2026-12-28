@@ -17,7 +17,7 @@ vi.mock("@/client/hooks/useAuth", () => ({
 }));
 
 import { ProductSummary } from "./ProductSummary";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
@@ -26,8 +26,9 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     thumbnail: "https://example.com/thumb.jpg",
     price: 10000,
-    category: MOBILE_INVITATION_CATEGORY,
-    subCategory: "wedding",
+    productType: "digital",
+    category: INVITATION_CATEGORY,
+    subCategory: "mobile-wedding-invitation",
     isPremium: false,
     isFeatured: false,
     priority: 0,
@@ -61,5 +62,50 @@ describe("ProductSummary (상품 상세)", () => {
     expect(
       screen.getByText("봄 시즌 한정 모바일 청첩장 템플릿입니다."),
     ).toBeInTheDocument();
+  });
+
+  it("디지털 상품이면 발행·열람 기한·환불 불가를 안내한다", () => {
+    render(
+      <ProductSummary
+        product={buildProduct()}
+        options={[]}
+        onPurchase={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText(
+        "결제 후 내 주문에서 초대장 정보를 입력하고 발행할 수 있습니다.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("발행한 초대장은 예식일 10일 뒤까지 볼 수 있습니다."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("디지털 상품 특성상 구매 후 환불이 불가합니다."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/평생|무제한으로|배송지/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("실물 상품이면 배송 안내만 하고 디지털 안내는 보여주지 않는다", () => {
+    render(
+      <ProductSummary
+        product={buildProduct({
+          productType: "physical",
+          title: "답례품 캔들",
+          description: "손님께 드리는 감사 선물입니다.",
+          category: "favor",
+        })}
+        options={[]}
+        onPurchase={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("입력한 배송지로 배송됩니다.")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/디지털|환불|초대장|호스팅|무제한으로/),
+    ).not.toBeInTheDocument();
   });
 });

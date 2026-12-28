@@ -12,6 +12,7 @@ const order: CreateOrderResult = {
   buyerEmail: "a@b.com",
   buyerPhone: "010-1234-5678",
   title: "모바일 청첩장",
+  productType: "digital",
   userId: "user-1",
   productId: "product-1",
   message: "",

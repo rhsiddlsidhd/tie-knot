@@ -73,8 +73,8 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     thumbnail: "https://example.com/thumb.jpg",
     price: 10000,
-    category: "mobile-invitation",
-    subCategory: "wedding",
+    category: "invitation",
+    subCategory: "mobile-wedding-invitation",
     isPremium: false,
     isFeatured: false,
     priority: 0,
@@ -93,7 +93,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 const emptyReviews: ReviewListPage = { items: [], nextCursor: null };
 
 const buildParams = () =>
-  Promise.resolve({ category: "mobile-invitation", id: "product-1" });
+  Promise.resolve({ category: "invitation", id: "product-1" });
 const buildSearchParams = (
   value: Record<string, string | string[] | undefined> = {},
 ) => Promise.resolve(value);

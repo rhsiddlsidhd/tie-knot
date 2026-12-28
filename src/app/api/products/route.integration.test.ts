@@ -12,7 +12,7 @@ import { buildProductInput } from "@test/support/factories/build-product-input";
 import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
 import { GET } from "./route";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildRequest = (query: string) =>
   new NextRequest(`http://localhost/api/products${query}`);
@@ -40,44 +40,43 @@ describe("GET /api/products", () => {
     expect(body.data.nextCursor).toBeNull();
   });
 
-  it("category=mobile-invitation으로 필터링하면 해당 카테고리 상품만 반환한다", async () => {
+  it("category=invitation으로 필터링하면 해당 카테고리 상품만 반환한다", async () => {
     await insertProduct(
       buildProductInput({
         title: "상품1",
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
       }),
     );
 
-    const res = await GET(
-      buildRequest(`?category=${MOBILE_INVITATION_CATEGORY}`),
-    );
+    const res = await GET(buildRequest(`?category=${INVITATION_CATEGORY}`));
     const body = await res.json();
 
     expect(res.status).toBe(200);
     expect(body.data.items).toHaveLength(1);
-    expect(body.data.items[0].category).toBe(MOBILE_INVITATION_CATEGORY);
+    expect(body.data.items[0].category).toBe(INVITATION_CATEGORY);
   });
 
   it("subCategory로 필터링하면 해당 subCategory 상품만 반환한다", async () => {
     await insertProduct(
-      buildProductInput({ title: "청첩장", subCategory: "wedding" }),
+      buildProductInput({
+        title: "비누",
+        category: "favor",
+        subCategory: "soap",
+      }),
     );
     await insertProduct(
       buildProductInput({
-        title: "돌잔치 초대장",
-        subCategory: "first-birthday",
+        title: "답례 캔들",
+        category: "favor",
+        subCategory: "candle",
       }),
     );
 
-    const res = await GET(
-      buildRequest(
-        `?category=${MOBILE_INVITATION_CATEGORY}&subCategory=wedding`,
-      ),
-    );
+    const res = await GET(buildRequest("?category=favor&subCategory=candle"));
     const body = await res.json();
 
     expect(body.data.items.map((p: { title: string }) => p.title)).toEqual([
-      "청첩장",
+      "답례 캔들",
     ]);
   });
 

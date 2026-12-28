@@ -9,7 +9,7 @@ import {
   EmptyContent,
 } from "@/ui/components/ui/empty";
 import { ROUTES } from "@/domain/route";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const SearchEmptyState = ({ query }: { query: string }) => {
   return (
@@ -33,7 +33,7 @@ const SearchEmptyState = ({ query }: { query: string }) => {
       */}
       <EmptyContent>
         <Link
-          href={ROUTES.products.byCategory(MOBILE_INVITATION_CATEGORY)}
+          href={ROUTES.products.byCategory(INVITATION_CATEGORY)}
           className="text-primary text-sm font-medium underline-offset-4 hover:underline"
         >
           전체 상품 보기

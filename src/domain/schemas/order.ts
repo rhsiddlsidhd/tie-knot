@@ -1,5 +1,6 @@
 import { PAY_METHOD } from "@/domain/payment";
 import { PRODUCT_CATEGORIES } from "@/domain/product-category";
+import { PRODUCT_TYPES } from "@/domain/product-type";
 import * as z from "zod";
 
 const phoneSchema = z.string().regex(/^\d{3}-\d{3,4}-\d{4}$/, {
@@ -33,6 +34,7 @@ const productSnapshotSchema = z.object({
   productId: z.string().min(1, "상품 ID가 필요합니다."),
   title: z.string().min(1, "상품명은 필수입니다."),
   thumbnail: z.string().url("유효한 이미지 경로가 필요합니다."),
+  productType: z.enum(PRODUCT_TYPES),
   category: z.enum(PRODUCT_CATEGORIES),
   pricing: z.object({
     originalPrice: z.number().min(0),
@@ -57,8 +59,8 @@ const createOrderSchema = buyerInfoSchema.extend({
   discountRate: z.number().min(0).max(1).default(0),
   discountAmount: z.number().min(0).default(0),
 
-  // 실물 카테고리만 필수 — 모바일초대장은 배송이 필요 없어 폼에 입력 자체가 없다.
-  // "카테고리별 필수 여부"라는 교차 필드 규칙은 여기서 강제하지 않고 서비스
+  // 실물 상품만 필수 — 디지털 상품은 배송이 필요 없어 폼에 입력 자체가 없다.
+  // "상품 종류별 필수 여부"라는 교차 필드 규칙은 여기서 강제하지 않고 서비스
   // 레이어(createOrder)가 맡는다(REQ-5 수량 검증과 같은 패턴).
   shipping: shippingInfoSchema.optional(),
 });

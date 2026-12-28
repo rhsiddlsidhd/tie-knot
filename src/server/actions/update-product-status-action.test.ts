@@ -15,7 +15,7 @@ describe("updateProductStatusAction", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(updateProductStatus).mockResolvedValue({
-      category: "mobile-invitation",
+      category: "invitation",
     } as Awaited<ReturnType<typeof updateProductStatus>>);
   });
 

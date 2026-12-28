@@ -50,6 +50,7 @@ const usePortOnePayment = ({
         buyerEmail,
         buyerPhone,
         title,
+        productType,
         userId,
         productId,
       } = orderData;
@@ -62,11 +63,11 @@ const usePortOnePayment = ({
           channelKey,
           paymentId: merchantUid,
           redirectUrl: `${location.origin}${ROUTES.payment.result}`,
-          orderName: `${title} 모바일 청첩장`,
+          orderName: title,
           totalAmount: finalPrice,
           currency: "CURRENCY_KRW",
           payMethod,
-          productType: "DIGITAL",
+          productType: productType === "digital" ? "DIGITAL" : "REAL",
           virtualAccount:
             payMethod === "VIRTUAL_ACCOUNT"
               ? { accountExpiry: { validHours: 24 } }

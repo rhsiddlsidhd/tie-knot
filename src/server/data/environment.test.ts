@@ -1,10 +1,6 @@
 import "server-only";
 import { afterEach, expect, it, vi } from "vitest";
-import {
-  getAppUrl,
-  getCronSecret,
-  getPortOneWebhookSecret,
-} from "./environment";
+import { getAppUrl, getPortOneWebhookSecret } from "./environment";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -31,9 +27,7 @@ it.each(["invalid", "ftp://example.com"])(
   },
 );
 
-it("요청 시점에 크론과 웹훅의 시크릿을 구분해 읽는다", () => {
-  vi.stubEnv("CRON_SECRET", "cron");
+it("요청 시점에 웹훅의 시크릿을 읽는다", () => {
   vi.stubEnv("PORTONE_WEBHOOK_SECRET", "webhook");
-  expect(getCronSecret()).toBe("cron");
   expect(getPortOneWebhookSecret()).toBe("webhook");
 });

@@ -1,4 +1,4 @@
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { resolveProductType } from "@/domain/product-type";
 import type {
   ProductFormStep,
   StepValidationInput,
@@ -29,7 +29,7 @@ const getStepErrorMessage = (
 
   if (
     step === "images" &&
-    input.category !== MOBILE_INVITATION_CATEGORY &&
+    resolveProductType(input.category) === "physical" &&
     input.imageCount === 0
   ) {
     return "상세 이미지를 1장 이상 등록해주세요.";

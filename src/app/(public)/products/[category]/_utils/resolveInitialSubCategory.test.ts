@@ -14,7 +14,7 @@ describe("resolveInitialSubCategory", () => {
     { query: undefined, description: "누락" },
     { query: "", description: "빈 문자열" },
     { query: "diffuser", description: "상품이 없는 유효 값" },
-    { query: "wedding", description: "다른 카테고리 값" },
+    { query: "mobile-wedding-invitation", description: "다른 카테고리 값" },
     { query: "legacy", description: "알 수 없는 값" },
     { query: ["candle", "soap"], description: "반복 query" },
   ])("$description이면 all로 폴백한다", ({ query }) => {
