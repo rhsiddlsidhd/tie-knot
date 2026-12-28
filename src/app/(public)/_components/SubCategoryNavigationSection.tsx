@@ -1,7 +1,8 @@
 "use client";
 
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
-import { CarouselList } from "./CarouselList";
+import { CarouselItem } from "@/ui/components/ui/carousel";
+import { CarouselList } from "./carousel-list";
 import type { AvailableSubCategory } from "@/domain/product-category";
 import { buildAllSubCategoryPairs } from "@/domain/navigation";
 import { SubCategoryNavigationItem } from "./SubCategoryNavigationItem";
@@ -21,22 +22,20 @@ const SubCategoryNavigationSection = ({
 
   return (
     <section className="container mx-auto py-4">
-      <TypographyH2
-        id="sub-category-nav-heading"
-        className="mb-4 border-none text-xl font-bold"
-      >
+      <TypographyH2 className="mb-4 border-none text-xl font-bold">
         카테고리 둘러보기
       </TypographyH2>
-      <CarouselList
-        id="sub-category-nav-heading"
-        opts={{ align: "start", loop: false, dragFree: true }}
-      >
+      <CarouselList label="카테고리 둘러보기">
         {pairs.map(({ category, subCategory }) => (
-          <SubCategoryNavigationItem
+          <CarouselItem
             key={`${category}-${subCategory}`}
-            category={category}
-            subCategory={subCategory}
-          />
+            className="basis-auto"
+          >
+            <SubCategoryNavigationItem
+              category={category}
+              subCategory={subCategory}
+            />
+          </CarouselItem>
         ))}
       </CarouselList>
     </section>
