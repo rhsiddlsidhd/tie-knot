@@ -31,7 +31,8 @@ const ROUTES = {
     byCategory: (category: ProductCategory) => `/products/${category}`,
     bySubCategory: (category: ProductCategory, subCategory: SubCategory) =>
       `/products/${category}?subCategory=${subCategory}`,
-    detail: (category: string, id: string) => `/products/${category}/${id}`,
+    detail: (category: ProductCategory, id: string) =>
+      `/products/${category}/${id}`,
   },
   preview: {
     detail: (publicKey: string) => `/preview/${publicKey}`,

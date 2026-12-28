@@ -218,6 +218,7 @@ productDocumentSchema.index({ deletedAt: 1, createdAt: -1, _id: -1 });
 // index와 동일하게 equality 필드(deletedAt + 필터 1개)를 앞에, 기본 정렬(createdAt/_id)을
 // 뒤에 둔다. 세 인덱스는 필터 1개짜리 조회만 커버한다 — status+type을 동시에 거는
 // 조합은 이번 스코프 밖(#389에 그런 UI 없음)이라 만들지 않는다.
+// status 인덱스는 Home 신상품 섹션(listNewProducts)도 쓴다.
 productDocumentSchema.index({
   deletedAt: 1,
   status: 1,

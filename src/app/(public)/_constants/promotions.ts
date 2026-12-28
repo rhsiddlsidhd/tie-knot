@@ -22,7 +22,7 @@ interface Promotion {
 const PROMOTIONS: Promotion[] = [
   {
     id: "brand-intro",
-    endsAt: new Date("2027-12-25"),
+    endsAt: null,
     content: {
       label: "Tie Knot",
       title: "결혼 준비의 시작,\n웨딩 이커머스 Tie Knot",
@@ -38,7 +38,8 @@ const PROMOTIONS: Promotion[] = [
   },
   {
     id: "launch-discount",
-    endsAt: new Date("2027-12-25"),
+    // 한국 시간 2027년 12월 25일이 끝나는 시각
+    endsAt: new Date("2027-12-26T00:00:00+09:00"),
     content: {
       label: "오픈 기념 할인",
       title: "오픈 기념\n모바일 청첩장 전 상품 90% 할인",
@@ -48,23 +49,26 @@ const PROMOTIONS: Promotion[] = [
       image: "launch-discount.webp",
       cta: {
         label: "지금 할인받기",
-        href: `${ROUTES["preview"]["sample"]}`,
+        href: ROUTES.products.bySubCategory(
+          INVITATION_CATEGORY,
+          "mobile-wedding-invitation",
+        ),
       },
     },
   },
   {
     id: "trust-review",
-    endsAt: new Date("2027-12-25"),
+    endsAt: null,
     content: {
       label: "실사용 후기",
       title: "청첩장부터 웨딩소품까지\n먼저 써본 예비부부의 후기",
       description:
-        "결혼 준비에 필요한 모든 상품,\n실제 사용 후기로 미리 확인해보세요.",
+        "“조카가 화동을 했는데 가벼워서 잘 들고 걸었어요. 리본도 예쁘게 달려 있습니다.”\n한*율 님, 아이보리 화동 바구니",
       badge: "Real Review",
       image: "trust-review.webp",
       cta: {
         label: "후기 보러가기",
-        href: ROUTES.products.detail("ceremony", "6a8e867d49e0aeec08cf005e"),
+        href: ROUTES.products.detail("ceremony", "6b2e0d5dfa47abc43a589d5c"),
       },
     },
   },

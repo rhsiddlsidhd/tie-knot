@@ -63,9 +63,8 @@ const createProductAction = async (
 
     revalidatePath(ROUTES.admin.products.root);
     revalidatePath(ROUTES.products.root);
-    // 가용 서브카테고리 집합이 바뀌면 홈의 카테고리 둘러보기와 헤더 nav가
-    // 같이 틀어진다 — 홈은 ISR(600초)이라 재검증하지 않으면 그동안 죽은
-    // 링크가 남는다.
+    // 홈의 인기 상품과 신상품은 ISR(600초)로 만든다. 재검증하지 않으면 그동안
+    // 바뀌기 전 상품이 보인다.
     revalidatePath(ROUTES.home);
 
     return {

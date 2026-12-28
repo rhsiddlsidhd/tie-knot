@@ -1,22 +1,21 @@
 "use client";
 import Autoplay from "embla-carousel-autoplay";
 import { AppImage } from "@/ui/components/atoms/AppImage";
-import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
+import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { CarouselItem, type CarouselApi } from "@/ui/components/ui/carousel";
-import {
-  PROMOTIONS,
-  type Promotion,
-  type PromotionContent,
-} from "../_constants/promotions";
-import { CarouselList } from "./carousel-list";
+import type { Promotion, PromotionContent } from "../_constants/promotions";
+import { CarouselList } from "./CarouselList";
 import { Button } from "@/ui/components/ui/button";
 import Link from "next/link";
 import { useCarouselSelectedIndex } from "../_hooks/useCarouselSelectedIndex";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 
+interface BannersProps {
+  promotions: Promotion[];
+}
+
 interface BannerProps extends PromotionContent {
-  id: Promotion["id"];
   index: number;
 }
 
@@ -31,7 +30,6 @@ const AUTOPLAY_INTERVAL_MS = 5000;
 const Bullet = (props: BulletProps) => {
   return (
     <button
-      key={props.id}
       type="button"
       aria-label={`${props.label} 보기`}
       aria-current={props.selectedIndex === props.index}
@@ -52,7 +50,7 @@ const Bullet = (props: BulletProps) => {
 
 const Banner = (props: BannerProps) => {
   return (
-    <CarouselItem key={props.id}>
+    <CarouselItem>
       <div className="mx-auto grid h-full max-w-7xl md:grid-cols-5">
         <div className="relative aspect-3/2 sm:aspect-2/1 md:order-last md:col-span-3 md:aspect-auto md:min-h-80 lg:min-h-104 xl:min-h-128">
           <AppImage
@@ -68,9 +66,9 @@ const Banner = (props: BannerProps) => {
             {props.badge}
           </span>
 
-          <TypographyH1 className="text-left [font-family:var(--font-NotoSerif)] text-2xl leading-snug font-bold break-keep whitespace-pre-line lg:text-3xl">
+          <TypographyH2 className="border-none pb-0 [font-family:var(--font-NotoSerif)] text-2xl leading-snug font-bold text-balance break-keep whitespace-pre-line lg:text-3xl">
             {props.title}
-          </TypographyH1>
+          </TypographyH2>
 
           <p className="text-secondary-foreground/80 text-sm leading-relaxed break-keep whitespace-pre-line lg:text-base">
             {props.description}
@@ -85,16 +83,12 @@ const Banner = (props: BannerProps) => {
   );
 };
 
-const isActivePromotion = (promotion: Promotion, now: Date): boolean =>
-  promotion.endsAt === null || now < promotion.endsAt;
-
-const Banners = () => {
+const Banners = ({ promotions }: BannersProps) => {
   const [api, setApi] = useState<CarouselApi>();
   const selectedIndex = useCarouselSelectedIndex(api);
-  const now = new Date();
-  const activedPromotions: Promotion[] = PROMOTIONS.filter((item) =>
-    isActivePromotion(item, now),
-  );
+
+  if (promotions.length === 0) return null;
+
   return (
     <section className="bg-secondary text-secondary-foreground relative overflow-hidden">
       <CarouselList
@@ -109,24 +103,16 @@ const Banners = () => {
           }),
         ]}
       >
-        {activedPromotions.map((promotion, index) => {
-          return (
-            <Banner
-              key={promotion.id}
-              id={promotion.id}
-              index={index}
-              {...promotion.content}
-            />
-          );
-        })}
+        {promotions.map((promotion, index) => (
+          <Banner key={promotion.id} index={index} {...promotion.content} />
+        ))}
       </CarouselList>
-      {activedPromotions.length > 1 && (
+      {promotions.length > 1 && (
         <div className="pointer-events-none absolute inset-x-0 bottom-4">
           <div className="mx-auto flex max-w-7xl -translate-x-1 px-6 md:px-10">
-            {activedPromotions.map((promotion, index) => (
+            {promotions.map((promotion, index) => (
               <Bullet
                 key={promotion.id}
-                id={promotion.id}
                 index={index}
                 selectedIndex={selectedIndex}
                 onSelect={() => {
