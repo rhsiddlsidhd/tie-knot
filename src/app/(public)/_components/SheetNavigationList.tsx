@@ -1,6 +1,9 @@
 "use client";
 import type { NavigationSection } from "@/domain/navigation";
-import { resolveActiveNavigationHref } from "@/domain/navigation";
+import {
+  isActiveNavigationGroup,
+  resolveActiveNavigationHref,
+} from "@/domain/navigation";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -26,9 +29,7 @@ const SheetNavigationList = ({ groups, links }: NavigationSection) => {
         {groups.map((item, index) => {
           // 그룹 자체는 링크가 아니라 열림/닫힘 트리거라, 현재 경로가 그 그룹의
           // 하위 항목 중 하나일 때를 활성으로 본다(데스크톱 nav와 같은 기준).
-          const isGroupActive = item.submenu.some(
-            (subItem) => subItem.href === pathname,
-          );
+          const isGroupActive = isActiveNavigationGroup(item, pathname);
 
           return (
             <AccordionItem key={item.id} value={item.id} className="border-b-0">

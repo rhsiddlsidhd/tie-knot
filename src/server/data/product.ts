@@ -46,8 +46,13 @@ import type { MobileInvitationTheme } from "@/domain/theme";
 import {
   ADMIN_PRODUCT_SORT_KEYS,
   ADMIN_DELETED_PRODUCT_SORT_KEYS,
+  NEW_PRODUCTS_LIMIT,
   POPULAR_PRODUCTS_LIMIT,
 } from "@/domain/product";
+import {
+  getProductCardData,
+  type ProductCardData,
+} from "@/domain/get-product-card-data";
 import type { Model, Types } from "mongoose";
 import mongoose from "mongoose";
 import { requireAdmin, requireAuth } from "./auth";
@@ -752,42 +757,76 @@ const searchProducts = async (
   return products.map((p) => transformProduct(p, userId));
 };
 
-// Home 인기 상품 섹션 — likesCount 내림차순 Top N 조회. likesCount는 좋아요 토글이
-// likes 배열과 원자적으로 동기화하는 비정규화 카운터라(src/server/db/product.ts,
-// toggleProductLike) find().sort()로 바로 정렬할 수 있다 — 배열 길이(likes.length)
-// 자체를 정렬 기준으로 쓰던 이전 버전만 aggregation이 필요했다.
-const listPopularProducts = async (
-  limit: number = POPULAR_PRODUCTS_LIMIT,
-  userId?: string,
-): Promise<ProductJson[]> => {
+type LeanProductCard = Pick<
+  ProductDb,
+  | "title"
+  | "thumbnail"
+  | "category"
+  | "subCategory"
+  | "isPremium"
+  | "isFeatured"
+  | "price"
+  | "discount"
+  | "likesCount"
+> & { _id: Types.ObjectId };
+
+// Home 상품 섹션 공용 조회. 홈은 모든 방문자가 같은 HTML을 받으므로(ISR) 사용자별 값을
+// 받지 않고, 카드에 필요한 값만 내보낸다.
+const listHomeProductCards = async (
+  filter: Record<string, unknown>,
+  sort: Record<string, -1>,
+  limit: number,
+): Promise<ProductCardData[]> => {
   await dbConnect();
 
-  // 0 이하를 받으면 빈 배열이 아니라 의미 없는 조회가 되므로 서비스가 방어한다.
+  // MongoDB는 limit(0)을 "제한 없음"으로 다루므로 1 이상으로 맞춘다.
   const take = Math.min(Math.max(Math.trunc(limit), 1), 50);
 
   const products = await ProductModel.find({
+    ...filter,
     deletedAt: null,
     status: "active",
-    likesCount: { $gt: 0 },
   })
-    .sort({
+    .select(
+      "title thumbnail category subCategory isPremium isFeatured price discount likesCount",
+    )
+    .sort(sort)
+    .limit(take)
+    .lean<LeanProductCard[]>()
+    .catch((err) => {
+      throw new AppError(
+        "INTERNAL",
+        err instanceof Error ? err.message : "홈 상품 조회에 실패했습니다.",
+      );
+    });
+
+  return products.map(({ _id, ...product }) =>
+    getProductCardData({ ...product, id: _id.toString() }),
+  );
+};
+
+// 좋아요가 1개 이상인 상품을 좋아요 많은 순으로 조회한다. likesCount는 좋아요 토글이
+// likes 배열과 함께 갱신하는 카운터라(toggleProductLike) 바로 정렬할 수 있다.
+const listPopularProducts = (
+  limit: number = POPULAR_PRODUCTS_LIMIT,
+): Promise<ProductCardData[]> =>
+  listHomeProductCards(
+    { likesCount: { $gt: 0 } },
+    {
       likesCount: -1,
       isFeatured: -1,
       priority: -1,
       createdAt: -1,
       _id: -1,
-    })
-    .limit(take)
-    .lean()
-    .catch((err) => {
-      throw new AppError(
-        "INTERNAL",
-        err instanceof Error ? err.message : "인기 상품 조회에 실패했습니다.",
-      );
-    });
+    },
+    limit,
+  );
 
-  return products.map((p) => transformProduct(p, userId));
-};
+// 최근에 등록한 상품부터 조회한다.
+const listNewProducts = (
+  limit: number = NEW_PRODUCTS_LIMIT,
+): Promise<ProductCardData[]> =>
+  listHomeProductCards({}, { createdAt: -1, _id: -1 }, limit);
 
 const updateProductDocument = async (
   productId: string,
@@ -1055,6 +1094,7 @@ export {
   findAdminProduct,
   listPublicProducts,
   listPopularProducts,
+  listNewProducts,
   searchProducts,
   listAvailableSubCategories,
   listAdminProducts,

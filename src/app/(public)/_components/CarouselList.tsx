@@ -1,36 +1,35 @@
 "use client";
 
-import { Children, type ReactNode } from "react";
-import { cn } from "@/lib/cn";
+import type { ReactNode } from "react";
+import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
+
 import {
   Carousel,
   CarouselContent,
-  CarouselItem,
   type CarouselProps,
 } from "@/ui/components/ui/carousel";
 
 interface CarouselListProps extends CarouselProps {
-  id: string;
-  className?: string;
-  contentClassName?: string;
+  label: string;
   children: ReactNode;
 }
 
 const CarouselList = ({
-  id,
-  className,
-  contentClassName,
+  label,
   children,
+  plugins = [],
+  opts,
   ...carouselProps
 }: CarouselListProps) => {
   return (
-    <Carousel aria-labelledby={id} data-id={id} {...carouselProps}>
-      <CarouselContent className={contentClassName}>
-        {Children.map(children, (child) => (
-          <CarouselItem className={cn("basis-auto", className)}>
-            {child}
-          </CarouselItem>
-        ))}
+    <Carousel
+      aria-label={label}
+      opts={{ align: "start", dragFree: true, ...opts }}
+      plugins={[WheelGesturesPlugin(), ...plugins]}
+      {...carouselProps}
+    >
+      <CarouselContent className="touch-pan-y touch-pinch-zoom">
+        {children}
       </CarouselContent>
     </Carousel>
   );

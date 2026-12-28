@@ -21,8 +21,7 @@ describe("deleteProductAction", () => {
     const result = await deleteProductAction("product-1");
 
     expect(deleteProduct).toHaveBeenCalledWith("product-1");
-    // 마지막 공개 상품이 사라지면 그 서브카테고리 링크가 죽는다 — 홈의 카테고리
-    // 둘러보기와 헤더 nav가 같은 조회를 쓰므로 홈까지 재검증한다.
+    // 홈의 인기 상품과 신상품에서 삭제한 상품이 바로 빠져야 한다.
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.admin.products.root);

@@ -96,9 +96,9 @@ describe("SheetNavigationList", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("link", { name: "전체보기" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    expect(
+      screen.getByRole("link", { name: "종이 방명록" }),
+    ).not.toHaveAttribute("aria-current");
   });
 
   it("현재 경로가 속한 그룹 트리거를 active로 표시한다", () => {
@@ -131,7 +131,7 @@ describe("SheetNavigationList", () => {
     expect(currentLinks[0]).toHaveAttribute("aria-current", "page");
   });
 
-  it("쿼리가 없으면 전체보기 링크를 active로 표시한다", async () => {
+  it("쿼리가 없으면 서브카테고리 링크를 active로 표시하지 않는다", async () => {
     pathnameMock.mockReturnValue("/products/guestbook");
     searchParamsMock.mockReturnValue(new URLSearchParams());
     const user = userEvent.setup();
@@ -140,9 +140,8 @@ describe("SheetNavigationList", () => {
 
     await user.click(screen.getByRole("button", { name: /방명록 굿즈/ }));
 
-    expect(screen.getByRole("link", { name: "전체보기" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "스탬프" })).not.toHaveAttribute(
       "aria-current",
-      "page",
     );
   });
 });

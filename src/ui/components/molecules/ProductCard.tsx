@@ -8,12 +8,20 @@ import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { PortraitImageCard } from "@/ui/components/molecules/PortraitImageCard";
 
+// 기본값은 ProductGrid의 열 수(2·3·4·5열)에 맞춘다. 카드 폭이 다른 곳은 sizes를 넘긴다.
+const PRODUCT_GRID_IMAGE_SIZES =
+  "(min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
+
 const ProductCard = ({
   product,
   rank,
+  sizes = PRODUCT_GRID_IMAGE_SIZES,
+  loading = "lazy",
 }: {
   product: ProductCardData;
   rank?: number;
+  sizes?: string;
+  loading?: "eager" | "lazy";
 }) => {
   const { discountLabel, originalPriceLabel } = product;
 
@@ -23,13 +31,13 @@ const ProductCard = ({
         <PortraitImageCard
           src={product.thumbnail}
           alt={`${product.title} 썸네일`}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-          loading="eager"
+          sizes={sizes}
+          loading={loading}
           zoomOnHover
           className="bg-muted rounded-2xl"
         >
-          {/* Persistent bottom gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          {/* 글자가 놓이는 아래 40%는 밝은 사진에서도 읽히도록 진하게 유지한다 */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/60 via-40% to-transparent to-75%" />
 
           {/* Top badges */}
           <CardHeader className="absolute top-2 right-2 left-2 gap-0 px-0 sm:top-3 sm:right-3 sm:left-3">
@@ -71,16 +79,16 @@ const ProductCard = ({
 
           {/* Bottom info — always visible. 카드가 작아지는 브레이크포인트에 맞춰 텍스트/여백도 같이 줄어든다 */}
           <CardFooter className="absolute inset-x-0 bottom-0 flex-col items-stretch px-2.5 py-2.5 transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] sm:px-4 sm:py-4">
-            <p className="mb-0.5 text-[8px] font-semibold tracking-[0.2em] text-white/50 uppercase sm:mb-1 sm:text-[9px] sm:tracking-[0.25em]">
+            <p className="mb-0.5 text-[11px] font-semibold text-white/90 sm:mb-1">
               {product.subCategoryLabel}
             </p>
-            <TypographyH3 className="line-clamp-2 text-xs leading-snug font-semibold text-white sm:text-sm">
+            <TypographyH3 className="line-clamp-2 text-[13px] leading-snug font-semibold [overflow-wrap:anywhere] break-keep text-white sm:text-sm">
               {product.title}
             </TypographyH3>
-            <div className="mt-1 flex w-full items-center justify-between sm:mt-2">
-              <div className="flex items-baseline gap-1 sm:gap-1.5">
+            <div className="mt-1 flex w-full items-end justify-between sm:mt-2">
+              <div className="flex flex-col">
                 {originalPriceLabel && (
-                  <span className="text-[10px] text-white/35 line-through sm:text-[11px]">
+                  <span className="text-[11px] text-white/80 line-through">
                     {originalPriceLabel}
                   </span>
                 )}
@@ -88,7 +96,7 @@ const ProductCard = ({
                   {product.priceLabel}
                 </span>
               </div>
-              <span className="text-[10px] text-white/40 sm:text-[11px]">
+              <span className="text-[11px] text-white/80">
                 좋아요 {product.likeCount}
               </span>
             </div>

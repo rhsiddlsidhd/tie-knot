@@ -4,7 +4,7 @@ import { useKakaoLoader } from "@/client/integrations/kakao/useKakaoLoader";
 import { useKakaomapGeocode } from "@/client/hooks/useKakaomapGeocode";
 import { Map, MapMarker } from "react-kakao-maps-sdk";
 import { MapPin } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 const KakaoMap = ({ address }: { address: string }) => {
   useKakaoLoader();

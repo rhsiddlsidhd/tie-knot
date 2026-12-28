@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import type { NavigationGroup } from "@/domain/navigation";
+import {
+  isActiveNavigationGroup,
+  type NavigationGroup,
+} from "@/domain/navigation";
 import {
   NavigationMenuContent,
   NavigationMenuItem,
@@ -18,7 +21,7 @@ const CategoryNavigationGroup = ({
   pathname,
 }: CategoryNavigationGroupProps) => {
   return items.map((item) => {
-    const isActive = item.submenu.some((sub) => sub.href === pathname);
+    const isActive = isActiveNavigationGroup(item, pathname);
 
     return (
       <NavigationMenuItem key={item.id}>

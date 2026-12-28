@@ -4,9 +4,9 @@ import type { ProductType } from "./product-type";
 import type { CursorPage } from "./cursor";
 import type { OffsetList } from "./offset";
 
-// 0. Home 인기 상품 섹션(좋아요순 Top N) 관련 상수 — service 기본값과 UI 노출 게이트가 같은 값을 본다.
-const POPULAR_PRODUCTS_LIMIT = 8;
-const POPULAR_PRODUCTS_MIN_ITEMS = 3;
+// 0. 홈의 인기 상품(좋아요순)과 신상품(등록 최신순) 섹션에 보여줄 상품 수
+const POPULAR_PRODUCTS_LIMIT = 7;
+const NEW_PRODUCTS_LIMIT = 7;
 
 const PRODUCT_STATUSES = ["active", "inactive", "soldOut", "deleted"] as const;
 
@@ -175,8 +175,8 @@ type ProductSortType = (typeof PRODUCT_SORT_KEYS)[number];
 type ProductPriceType = (typeof PRODUCT_PRICE_KEYS)[number];
 
 export {
+  NEW_PRODUCTS_LIMIT,
   POPULAR_PRODUCTS_LIMIT,
-  POPULAR_PRODUCTS_MIN_ITEMS,
   PRODUCT_STATUSES,
   EDITABLE_PRODUCT_STATUSES,
   PRODUCT_STATUS_LABELS,
