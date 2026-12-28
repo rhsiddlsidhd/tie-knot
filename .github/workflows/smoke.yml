@@ -34,10 +34,17 @@ jobs:
     permissions:
       issues: write
     steps:
-      - name: 검사 실패 이슈 생성
+      - name: 검사 실패 이슈 등록
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: 운영 배포 스모크 검사 실패
         run: |
-          gh issue create --repo "$GITHUB_REPOSITORY" \
-            --title "운영 배포 스모크 검사 실패" \
-            --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          # 같은 실패 이슈가 열려 있으면 새로 만들지 않고 댓글을 남긴다.
+          ISSUE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 \
+            --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -n "$ISSUE" ]; then
+            gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "$RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$RUN_URL"
+          fi
