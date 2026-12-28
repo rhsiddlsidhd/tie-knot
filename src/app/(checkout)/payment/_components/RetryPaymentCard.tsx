@@ -18,7 +18,7 @@ interface RetryPaymentCardProps {
 
 // 기존 merchantUid로 재결제를 시도하는 뷰 — buyer info 입력은 최초 주문 생성 시
 // 이미 받았으므로 폼을 다시 안 보여준다. 주문 요약(제목/금액/결제수단)은
-// (checkout)/layout.tsx가 이미 렌더하는 OrderSummary와 중복돼 확인 문구만 둔다.
+// /payment 페이지가 이미 렌더하는 OrderSummary와 중복돼 확인 문구만 둔다.
 // PortOne 팝업(triggerPayment)은 반드시 이 버튼의 onClick에서 직접 호출돼야
 // 한다 — 마운트 시 자동 트리거하면 사용자 제스처 없이 팝업이 열려 차단될 수 있다.
 const RetryPaymentCard = ({
