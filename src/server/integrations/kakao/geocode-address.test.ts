@@ -60,6 +60,26 @@ describe("geocodeAddress", () => {
     });
   });
 
+  it("network 요청이 실패하면 원본 오류를 cause로 남긴다", async () => {
+    const connectTimeout = new TypeError("fetch failed", {
+      cause: { code: "UND_ERR_CONNECT_TIMEOUT" },
+    });
+    vi.mocked(fetch).mockRejectedValueOnce(connectTimeout);
+
+    const error = await geocodeAddress("서울 강남구").catch((e: unknown) => e);
+
+    expect(error).toHaveProperty("cause", connectTimeout);
+  });
+
+  it("응답 형태가 다르면 어느 필드가 틀렸는지 cause로 남긴다", async () => {
+    const body = JSON.stringify({ documents: [{ x: "127.0473", y: "북위" }] });
+    vi.mocked(fetch).mockResolvedValueOnce(mockResponse(200, true, body));
+
+    await expect(geocodeAddress("서울 강남구")).rejects.toMatchObject({
+      cause: { issues: [{ path: ["documents", 0, "y"] }] },
+    });
+  });
+
   it("JSON이 아닌 응답을 EXTERNAL_SERVICE로 분류한다", async () => {
     vi.mocked(fetch).mockResolvedValue(
       mockResponse(200, true, "<html>maintenance</html>"),
