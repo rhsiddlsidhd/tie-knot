@@ -41,7 +41,7 @@ const Bullet = (props: BulletProps) => {
           "h-1.5 rounded-full transition-all",
           props.selectedIndex === props.index
             ? "bg-primary w-4"
-            : "bg-secondary-foreground/30 w-1.5",
+            : "bg-secondary-foreground/60 w-1.5",
         )}
       />
     </button>
