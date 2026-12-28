@@ -1,14 +1,5 @@
 import "server-only";
-import {
-  assert,
-  describe,
-  it,
-  expect,
-  beforeEach,
-  afterEach,
-  afterAll,
-  vi,
-} from "vitest";
+import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
 import { buildPremiumFeatureDocumentInput } from "@test/support/factories/premium-feature";
@@ -16,12 +7,10 @@ import { buildOrderInput } from "@test/support/factories/build-order-input";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import { insertProduct } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
-import { EXPIRED_ORDER_BATCH_LIMIT } from "@/domain/order";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import type { SelectedFeatureInput } from "@/domain/schemas/order";
 import type { FeatureDocument } from "@/server/db/feature";
 import { FeatureModel } from "@/server/db/feature";
-import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import { OrderModel, type OrderDocument } from "@/server/db/order";
 import { PaymentModel } from "@/server/db/payment";
 import { ProductModel } from "@/server/db/product";
@@ -34,9 +23,6 @@ import {
   listOrdersForUser,
   listAdminOrders,
   cancelPendingOrder,
-  listExpiredAwaitingMobileInvitationOrders,
-  listExpiredAwaitingMobileInvitationOrdersForAllUsers,
-  listExpiredPendingOrdersForAllUsers,
 } from "@/server/data/order";
 import { getCookie } from "@/server/data/cookie";
 import { encrypt } from "@/server/data/jwt/encrypt";
@@ -157,6 +143,7 @@ describe("order", () => {
       product: {
         productId: product._id.toString(),
         title: productInput.title,
+        productType: product.productType,
         category: productInput.category,
         thumbnail: productInput.thumbnail,
         pricing: { originalPrice: price, discountedPrice },
@@ -189,6 +176,7 @@ describe("order", () => {
         buyerEmail: "buyer@example.com",
         buyerPhone: "010-1234-5678",
         title: "봄맞이 청첩장",
+        productType: "digital",
         userId,
         productId: defaultProductId,
       });
@@ -212,6 +200,7 @@ describe("order", () => {
           product: {
             productId: product._id.toString(),
             title: productInput.title,
+            productType: product.productType,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -243,6 +232,7 @@ describe("order", () => {
           product: {
             productId: product._id.toString(),
             title: productInput.title,
+            productType: product.productType,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -273,6 +263,7 @@ describe("order", () => {
           product: {
             productId: product._id.toString(),
             title: productInput.title,
+            productType: product.productType,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -302,6 +293,7 @@ describe("order", () => {
           product: {
             productId: product._id.toString(),
             title: productInput.title,
+            productType: product.productType,
             category: productInput.category,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -321,7 +313,8 @@ describe("order", () => {
           product: {
             productId: missingProductId,
             title: "존재하지 않는 상품",
-            category: MOBILE_INVITATION_CATEGORY,
+            productType: "digital",
+            category: INVITATION_CATEGORY,
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
             quantity: 1,
@@ -352,12 +345,13 @@ describe("order", () => {
         return product._id.toString();
       };
 
-      it("실물 카테고리인데 배송 정보가 없으면 VALIDATION을 던지고 주문이 생성되지 않는다", async () => {
+      it("실물 상품인데 배송 정보가 없으면 VALIDATION을 던지고 주문이 생성되지 않는다", async () => {
         const productId = await buildPhysicalProductId();
         const input = buildOrderInput({
           product: {
             productId,
             title: "답례품 캔들",
+            productType: "physical",
             category: "favor",
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -379,13 +373,14 @@ describe("order", () => {
         { label: "주소", field: "address" },
         { label: "상세 주소", field: "addressDetail" },
       ])(
-        "실물 카테고리 주문에서 $label 하나만 비어도 VALIDATION을 던진다",
+        "실물 상품 주문에서 $label 하나만 비어도 VALIDATION을 던진다",
         async ({ field }) => {
           const productId = await buildPhysicalProductId();
           const input = buildOrderInput({
             product: {
               productId,
               title: "답례품 캔들",
+              productType: "physical",
               category: "favor",
               thumbnail: "https://example.com/thumbnail.jpg",
               pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -409,12 +404,13 @@ describe("order", () => {
         },
       );
 
-      it("실물 카테고리 + 배송 정보를 채우면 order.shipping/product.category가 저장된다", async () => {
+      it("실물 상품 + 배송 정보를 채우면 order.shipping/product.productType이 저장된다", async () => {
         const productId = await buildPhysicalProductId();
         const input = buildOrderInput({
           product: {
             productId,
             title: "답례품 캔들",
+            productType: "physical",
             category: "favor",
             thumbnail: "https://example.com/thumbnail.jpg",
             pricing: { originalPrice: 9900, discountedPrice: 9900 },
@@ -431,6 +427,7 @@ describe("order", () => {
 
         const result = await createOrderAs(input);
 
+        expect(result.product.productType).toBe("physical");
         expect(result.product.category).toBe("favor");
         expect(result.shipping).toMatchObject({
           receiver: "홍길동",
@@ -440,12 +437,13 @@ describe("order", () => {
         });
       });
 
-      it("모바일초대장 카테고리는 배송 정보 없이도 정상 생성된다(기존 동작 유지)", async () => {
+      it("디지털 상품은 배송 정보 없이도 정상 생성된다(기존 동작 유지)", async () => {
         const input = buildOrderInputForTest();
 
         const result = await createOrderAs(input);
 
-        expect(result.product.category).toBe(MOBILE_INVITATION_CATEGORY);
+        expect(result.product.productType).toBe("digital");
+        expect(result.product.category).toBe(INVITATION_CATEGORY);
         expect(result.shipping).toBeUndefined();
       });
     });
@@ -644,13 +642,14 @@ describe("order", () => {
         });
       });
 
-      it("실물 상품을 모바일초대장으로 요청해도 배송 정보를 요구한다", async () => {
+      it("실물 상품을 디지털 상품으로 요청해도 배송 정보를 요구한다", async () => {
         const input = await buildPricedOrderInput({
           price: 10000,
           category: "favor",
           subCategory: "candle",
         });
-        input.product.category = MOBILE_INVITATION_CATEGORY;
+        input.product.productType = "digital";
+        input.product.category = INVITATION_CATEGORY;
 
         await expect(createOrderAs(input)).rejects.toMatchObject({
           code: "VALIDATION",
@@ -659,446 +658,6 @@ describe("order", () => {
         expect(await OrderModel.countDocuments({})).toBe(0);
       });
     });
-  });
-
-  describe("listExpiredAwaitingMobileInvitationOrders", () => {
-    it("CONFIRMED + MobileInvitation 없음 + 7일 초과면 조회된다", async () => {
-      const userId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderAs(buildOrderInputForTest({ userId }));
-      const eightDaysAgo = new Date();
-      eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
-      await OrderModel.updateOne(
-        { _id: created._id },
-        { orderStatus: "CONFIRMED", confirmedAt: eightDaysAgo },
-      );
-
-      const result = await listExpiredAwaitingMobileInvitationOrders(userId);
-
-      expect(result.map((o) => o._id.toString())).toEqual([
-        created._id.toString(),
-      ]);
-    });
-
-    it("다른 유저의 만료 주문은 조회되지 않는다", async () => {
-      const otherUserId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderAs(
-        buildOrderInputForTest({ userId: otherUserId }),
-      );
-      const eightDaysAgo = new Date();
-      eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
-      await OrderModel.updateOne(
-        { _id: created._id },
-        { orderStatus: "CONFIRMED", confirmedAt: eightDaysAgo },
-      );
-
-      const result = await listExpiredAwaitingMobileInvitationOrders(
-        new mongoose.Types.ObjectId().toString(),
-      );
-
-      expect(result).toEqual([]);
-    });
-
-    it("7일이 안 지났으면 조회되지 않는다", async () => {
-      const userId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderAs(buildOrderInputForTest({ userId }));
-      const oneDayAgo = new Date();
-      oneDayAgo.setDate(oneDayAgo.getDate() - 1);
-      await OrderModel.updateOne(
-        { _id: created._id },
-        { orderStatus: "CONFIRMED", confirmedAt: oneDayAgo },
-      );
-
-      const result = await listExpiredAwaitingMobileInvitationOrders(userId);
-
-      expect(result).toEqual([]);
-    });
-
-    it("MobileInvitation이 이미 있으면 조회되지 않는다", async () => {
-      const userId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderAs(buildOrderInputForTest({ userId }));
-      const eightDaysAgo = new Date();
-      eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
-      await OrderModel.updateOne(
-        { _id: created._id },
-        { orderStatus: "CONFIRMED", confirmedAt: eightDaysAgo },
-      );
-      await MobileInvitationModel.create({
-        publicKey: "existing-invitation-key",
-        userId: new mongoose.Types.ObjectId(userId),
-        orderId: created._id,
-        productId: created.product.productId,
-        status: "draft",
-        groom: { name: "신랑", phone: "010-1111-2222" },
-        bride: { name: "신부", phone: "010-3333-4444" },
-        weddingDate: new Date("2026-12-25T13:00:00"),
-        venue: "예식장",
-        address: "서울시 강남구",
-        addressDetail: "3층",
-        guestbookEnabled: true,
-        thumbnailImages: [],
-        galleryImages: [],
-      });
-
-      const result = await listExpiredAwaitingMobileInvitationOrders(userId);
-
-      expect(result).toEqual([]);
-    });
-
-    it("CONFIRMED가 아니면(PENDING/CANCELLED 등) 조회되지 않는다", async () => {
-      const userId = new mongoose.Types.ObjectId().toString();
-      const created = await createOrderAs(buildOrderInputForTest({ userId }));
-      const eightDaysAgo = new Date();
-      eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
-      await OrderModel.updateOne(
-        { _id: created._id },
-        { confirmedAt: eightDaysAgo },
-      );
-
-      const result = await listExpiredAwaitingMobileInvitationOrders(userId);
-
-      expect(result).toEqual([]);
-    });
-  });
-
-  // EXPIRED_ORDER_BATCH_LIMIT(상수 리터럴) 자체를 검증하는 케이스는 두 describe 다
-  // 만들지 않는다 — 51건 생성 비용이 크고(integration은 파일 순차 실행), 아래 정렬
-  // 케이스가 "상한이 걸렸을 때 어떤 게 남는지"라는 실질 계약을 이미 지킨다.
-  describe("listExpiredAwaitingMobileInvitationOrdersForAllUsers", () => {
-    const confirmExpired = async (orderId: mongoose.Types.ObjectId) => {
-      const eightDaysAgo = new Date();
-      eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
-      await OrderModel.updateOne(
-        { _id: orderId },
-        { orderStatus: "CONFIRMED", confirmedAt: eightDaysAgo },
-      );
-    };
-
-    it("서로 다른 두 유저의 만료 주문이 한 번의 조회로 함께 반환된다", async () => {
-      const orderA = await createOrderAs(buildOrderInputForTest());
-      const orderB = await createOrderAs(buildOrderInputForTest());
-      await confirmExpired(orderA._id);
-      await confirmExpired(orderB._id);
-
-      const result =
-        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
-
-      expect(result.map((o) => o._id.toString()).sort()).toEqual(
-        [orderA._id.toString(), orderB._id.toString()].sort(),
-      );
-    });
-
-    it("MobileInvitation이 있는 주문은 소유자와 무관하게 제외된다", async () => {
-      const order = await createOrderAs(buildOrderInputForTest());
-      await confirmExpired(order._id);
-      await MobileInvitationModel.create({
-        publicKey: "existing-invitation-key",
-        userId: new mongoose.Types.ObjectId(order.userId),
-        orderId: order._id,
-        productId: order.product.productId,
-        status: "draft",
-        groom: { name: "신랑", phone: "010-1111-2222" },
-        bride: { name: "신부", phone: "010-3333-4444" },
-        weddingDate: new Date("2026-12-25T13:00:00"),
-        venue: "예식장",
-        address: "서울시 강남구",
-        addressDetail: "3층",
-        guestbookEnabled: true,
-        thumbnailImages: [],
-        galleryImages: [],
-      });
-
-      const result =
-        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
-
-      expect(result).toEqual([]);
-    });
-
-    it("유저 A의 MobileInvitation이 유저 B의 만료 주문 조회를 방해하지 않는다", async () => {
-      const orderWithMobileInvitation = await createOrderAs(
-        buildOrderInputForTest(),
-      );
-      const orderWithoutMobileInvitation = await createOrderAs(
-        buildOrderInputForTest(),
-      );
-      await confirmExpired(orderWithMobileInvitation._id);
-      await confirmExpired(orderWithoutMobileInvitation._id);
-      await MobileInvitationModel.create({
-        publicKey: "other-user-invitation-key",
-        userId: new mongoose.Types.ObjectId(orderWithMobileInvitation.userId),
-        orderId: orderWithMobileInvitation._id,
-        productId: orderWithMobileInvitation.product.productId,
-        status: "draft",
-        groom: { name: "신랑", phone: "010-1111-2222" },
-        bride: { name: "신부", phone: "010-3333-4444" },
-        weddingDate: new Date("2026-12-25T13:00:00"),
-        venue: "예식장",
-        address: "서울시 강남구",
-        addressDetail: "3층",
-        guestbookEnabled: true,
-        thumbnailImages: [],
-        galleryImages: [],
-      });
-
-      const result =
-        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
-
-      expect(result.map((o) => o._id.toString())).toEqual([
-        orderWithoutMobileInvitation._id.toString(),
-      ]);
-    });
-
-    it("confirmedAt이 7일 이내면 제외된다", async () => {
-      const order = await createOrderAs(buildOrderInputForTest());
-      const oneDayAgo = new Date();
-      oneDayAgo.setDate(oneDayAgo.getDate() - 1);
-      await OrderModel.updateOne(
-        { _id: order._id },
-        { orderStatus: "CONFIRMED", confirmedAt: oneDayAgo },
-      );
-
-      const result =
-        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
-
-      expect(result).toEqual([]);
-    });
-
-    it("CONFIRMED가 아니면 제외된다", async () => {
-      const order = await createOrderAs(buildOrderInputForTest());
-      const eightDaysAgo = new Date();
-      eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
-      await OrderModel.updateOne(
-        { _id: order._id },
-        { confirmedAt: eightDaysAgo },
-      );
-
-      const result =
-        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
-
-      expect(result).toEqual([]);
-    });
-
-    it("후보가 없으면 MobileInvitation 조회 없이 빈 배열을 반환한다", async () => {
-      const findSpy = vi.spyOn(MobileInvitationModel, "find");
-
-      const result =
-        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
-
-      expect(result).toEqual([]);
-      expect(findSpy).not.toHaveBeenCalled();
-
-      findSpy.mockRestore();
-    });
-
-    // 회귀 테스트 — LIMIT을 MobileInvitation 제외 필터보다 먼저 적용하면, draft 초대장이
-    // 있어(제외 대상) 정렬 순서상 상위를 차지하는 오래된 주문들이 매번 같은 window를
-    // 채워 새로 들어온 진짜 미입력 주문을 영원히 못 보는 기아 상태가 된다.
-    it("오래된 주문들이 상한을 넘겨 MobileInvitation을 갖고 있어도, 더 최근의 미입력 주문을 놓치지 않는다", async () => {
-      const oldestFirst = new Date();
-      oldestFirst.setDate(oldestFirst.getDate() - 30);
-
-      for (let i = 0; i < EXPIRED_ORDER_BATCH_LIMIT; i += 1) {
-        const order = await createOrderAs(buildOrderInputForTest());
-        const confirmedAt = new Date(oldestFirst.getTime() + i * 1000);
-        await OrderModel.updateOne(
-          { _id: order._id },
-          { orderStatus: "CONFIRMED", confirmedAt },
-        );
-        await MobileInvitationModel.create({
-          publicKey: `starvation-guard-${i}`,
-          userId: new mongoose.Types.ObjectId(order.userId),
-          orderId: order._id,
-          productId: order.product.productId,
-          status: "draft",
-          groom: { name: "신랑", phone: "010-1111-2222" },
-          bride: { name: "신부", phone: "010-3333-4444" },
-          weddingDate: new Date("2026-12-25T13:00:00"),
-          venue: "예식장",
-          address: "서울시 강남구",
-          addressDetail: "3층",
-          guestbookEnabled: true,
-          thumbnailImages: [],
-          galleryImages: [],
-        });
-      }
-
-      // 위 EXPIRED_ORDER_BATCH_LIMIT건보다는 최근이지만 여전히 7일 기한은 넘겼고,
-      // MobileInvitation이 없는 진짜 취소 후보.
-      const trueCandidate = await createOrderAs(buildOrderInputForTest());
-      const eightDaysAgo = new Date();
-      eightDaysAgo.setDate(eightDaysAgo.getDate() - 8);
-      await OrderModel.updateOne(
-        { _id: trueCandidate._id },
-        { orderStatus: "CONFIRMED", confirmedAt: eightDaysAgo },
-      );
-
-      const result =
-        await listExpiredAwaitingMobileInvitationOrdersForAllUsers();
-
-      expect(result.map((o) => o._id.toString())).toEqual([
-        trueCandidate._id.toString(),
-      ]);
-    });
-  });
-
-  describe("listExpiredPendingOrdersForAllUsers", () => {
-    const setCreatedAt = async (
-      orderId: mongoose.Types.ObjectId,
-      createdAt: Date,
-    ) => {
-      await OrderModel.updateOne(
-        { _id: orderId },
-        { $set: { createdAt } },
-        { timestamps: false, overwriteImmutable: true },
-      );
-    };
-
-    it("서로 다른 두 유저의 만료 PENDING 주문이 함께 반환된다", async () => {
-      const orderA = await createOrderAs(buildOrderInputForTest());
-      const orderB = await createOrderAs(buildOrderInputForTest());
-      await setCreatedAt(
-        orderA._id,
-        new Date(Date.now() - 25 * 60 * 60 * 1000),
-      );
-      await setCreatedAt(
-        orderB._id,
-        new Date(Date.now() - 30 * 60 * 60 * 1000),
-      );
-
-      const { orders } = await listExpiredPendingOrdersForAllUsers();
-
-      expect(orders.map((o) => o._id.toString()).sort()).toEqual(
-        [orderA._id.toString(), orderB._id.toString()].sort(),
-      );
-    });
-
-    it("paymentId가 있는 주문은 유저와 무관하게 제외된다", async () => {
-      const order = await createOrderAs(buildOrderInputForTest());
-      await OrderModel.updateOne(
-        { _id: order._id },
-        { $set: { paymentId: new mongoose.Types.ObjectId() } },
-      );
-      await setCreatedAt(order._id, new Date(Date.now() - 72 * 60 * 60 * 1000));
-
-      const { orders } = await listExpiredPendingOrdersForAllUsers();
-
-      expect(orders).toEqual([]);
-    });
-
-    it("payMethod가 VIRTUAL_ACCOUNT면 제외된다", async () => {
-      const order = await createOrderAs(
-        buildOrderInputForTest({ payMethod: "VIRTUAL_ACCOUNT" }),
-      );
-      await setCreatedAt(order._id, new Date(Date.now() - 72 * 60 * 60 * 1000));
-
-      const { orders } = await listExpiredPendingOrdersForAllUsers();
-
-      expect(orders).toEqual([]);
-    });
-
-    it("createdAt이 24시간 이내면 제외된다", async () => {
-      const order = await createOrderAs(buildOrderInputForTest());
-      await setCreatedAt(order._id, new Date(Date.now() - 23 * 60 * 60 * 1000));
-
-      const { orders } = await listExpiredPendingOrdersForAllUsers();
-
-      expect(orders).toEqual([]);
-    });
-
-    it("반환된 deadline이 24시간 전 시각이고, 반환된 주문이 전부 그보다 오래됐다", async () => {
-      const order = await createOrderAs(buildOrderInputForTest());
-      await setCreatedAt(order._id, new Date(Date.now() - 25 * 60 * 60 * 1000));
-
-      const { orders, deadline } = await listExpiredPendingOrdersForAllUsers();
-
-      expect(deadline.getTime()).toBeCloseTo(
-        Date.now() - 24 * 60 * 60 * 1000,
-        -3,
-      );
-      orders.forEach((o) => {
-        expect(new Date(o.createdAt).getTime()).toBeLessThan(
-          deadline.getTime(),
-        );
-      });
-    });
-
-    it("오래된 주문부터 반환된다", async () => {
-      const newer = await createOrderAs(buildOrderInputForTest());
-      const older = await createOrderAs(buildOrderInputForTest());
-      await setCreatedAt(newer._id, new Date(Date.now() - 25 * 60 * 60 * 1000));
-      await setCreatedAt(older._id, new Date(Date.now() - 48 * 60 * 60 * 1000));
-
-      const { orders } = await listExpiredPendingOrdersForAllUsers();
-
-      expect(orders.map((o) => o._id.toString())).toEqual([
-        older._id.toString(),
-        newer._id.toString(),
-      ]);
-    });
-  });
-
-  // 기한을 "넘긴" 주문만 만료다. 정각은 아직 만료가 아니다.
-  describe("주문 만료 기한 경계", () => {
-    // Date만 고정한다 — MongoDB driver가 쓰는 실제 timer는 그대로 둔다.
-    beforeEach(() => {
-      vi.useFakeTimers({
-        toFake: ["Date"],
-        now: new Date("2026-08-10T12:00:00+09:00"),
-      });
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it.each([
-      {
-        label: "1ms 전",
-        confirmedAt: "2026-08-03T12:00:00.001+09:00",
-        found: 0,
-      },
-      { label: "정각", confirmedAt: "2026-08-03T12:00:00.000+09:00", found: 0 },
-      {
-        label: "1ms 후",
-        confirmedAt: "2026-08-03T11:59:59.999+09:00",
-        found: 1,
-      },
-    ])(
-      "청첩장 미입력 주문: 결제 7일 $label이면 $found건 조회된다",
-      async ({ confirmedAt, found }) => {
-        const userId = new mongoose.Types.ObjectId().toString();
-        const order = await createOrderAs(buildOrderInputForTest({ userId }));
-        await OrderModel.updateOne(
-          { _id: order._id },
-          { orderStatus: "CONFIRMED", confirmedAt: new Date(confirmedAt) },
-        );
-
-        expect(
-          await listExpiredAwaitingMobileInvitationOrders(userId),
-        ).toHaveLength(found);
-        expect(
-          await listExpiredAwaitingMobileInvitationOrdersForAllUsers(),
-        ).toHaveLength(found);
-      },
-    );
-
-    it.each([
-      { label: "1ms 전", createdAt: "2026-08-09T12:00:00.001+09:00", found: 0 },
-      { label: "정각", createdAt: "2026-08-09T12:00:00.000+09:00", found: 0 },
-      { label: "1ms 후", createdAt: "2026-08-09T11:59:59.999+09:00", found: 1 },
-    ])(
-      "미결제 주문: 생성 24시간 $label이면 $found건 조회된다",
-      async ({ createdAt, found }) => {
-        const order = await createOrderAs(buildOrderInputForTest());
-        await OrderModel.collection.updateOne(
-          { _id: order._id },
-          { $set: { createdAt: new Date(createdAt) } },
-        );
-
-        const { orders } = await listExpiredPendingOrdersForAllUsers();
-
-        expect(orders).toHaveLength(found);
-      },
-    );
   });
 
   describe("findOrderByMerchantUid", () => {
@@ -1228,13 +787,13 @@ describe("order", () => {
 
       const result = await listOrdersForUser({
         userId,
-        category: MOBILE_INVITATION_CATEGORY,
+        category: INVITATION_CATEGORY,
       });
 
       expect(result.items).toMatchObject([
         {
           id: invitationOrder._id.toString(),
-          product: { category: MOBILE_INVITATION_CATEGORY },
+          product: { category: INVITATION_CATEGORY },
         },
       ]);
     });
@@ -1822,8 +1381,4 @@ describe("order", () => {
       expect(untouched?.orderStatus).toBe("PENDING");
     });
   });
-
-  // cancelExpiredPendingOrders는 취소 전 PG 실제 상태를 확인하도록 payment.ts로
-  // 이관됐다(GH #78) — 관련 테스트는 src/server/data/payment.integration.test.ts의
-  // describe("cancelExpiredPendingOrders", ...)로 옮겼다.
 });

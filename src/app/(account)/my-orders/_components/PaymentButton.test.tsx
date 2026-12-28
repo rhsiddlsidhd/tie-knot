@@ -47,6 +47,7 @@ const buildOrder = (): OrderJson =>
     product: {
       productId: "product-1",
       title: "봄맞이 청첩장",
+      productType: "physical",
       thumbnail: "https://example.com/thumb.jpg",
       pricing: { originalPrice: 10000, discountedPrice: 9000 },
       quantity: 1,
@@ -88,7 +89,11 @@ describe("PaymentButton (컨테이너)", () => {
       expect.objectContaining({ productId: "product-1" }),
     );
     expect(setResumePaymentMock).toHaveBeenCalledWith(
-      expect.objectContaining({ merchantUid: "order-merchant-1" }),
+      expect.objectContaining({
+        merchantUid: "order-merchant-1",
+        title: "봄맞이 청첩장",
+        productType: "physical",
+      }),
     );
     expect(pushMock).toHaveBeenCalledWith("/payment");
   });

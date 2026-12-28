@@ -44,6 +44,7 @@ const orderData: CreateOrderResult = {
   buyerEmail: "a@b.com",
   buyerPhone: "010-0000-0000",
   title: "청첩장",
+  productType: "digital",
   userId: "user-1",
   productId: "product-1",
   message: "",
@@ -119,6 +120,41 @@ describe("usePortOnePayment", () => {
       }),
     );
   });
+
+  it.each([
+    {
+      name: "디지털",
+      productType: "digital" as const,
+      title: "봄날의 청첩장",
+      sent: "DIGITAL",
+    },
+    {
+      name: "실물",
+      productType: "physical" as const,
+      title: "답례품 캔들",
+      sent: "REAL",
+    },
+  ])(
+    "$name 상품이면 상품 종류 $sent와 상품명 그대로의 주문명을 보낸다",
+    async ({ productType, title, sent }) => {
+      requestPaymentMock.mockResolvedValue({ paymentId: undefined });
+      const { result } = renderHook(() =>
+        usePortOnePayment({ onSuccess: vi.fn() }),
+      );
+
+      await act(async () => {
+        await result.current.triggerPayment({
+          ...orderData,
+          productType,
+          title,
+        });
+      });
+
+      expect(requestPaymentMock).toHaveBeenCalledWith(
+        expect.objectContaining({ productType: sent, orderName: title }),
+      );
+    },
+  );
 
   it("서버 검증 실패 시 실패 상태로 전환하고 onError를 호출한다", async () => {
     requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });

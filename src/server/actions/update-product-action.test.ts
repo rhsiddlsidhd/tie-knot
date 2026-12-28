@@ -17,8 +17,8 @@ const buildFormData = (overrides?: Record<string, string>): FormData => {
   const entries: Record<string, string> = {
     title: "테스트 샘플 상품",
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
-    category: "mobile-invitation",
-    subCategory: "wedding",
+    category: "invitation",
+    subCategory: "mobile-wedding-invitation",
     status: "inactive",
     price: "9900",
     isPremium: "false",
@@ -59,7 +59,7 @@ describe("updateProductAction", () => {
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
     expect(revalidatePath).toHaveBeenCalledWith(
-      ROUTES.products.detail("mobile-invitation", "product-1"),
+      ROUTES.products.detail("invitation", "product-1"),
     );
     expect(result.success).toBe(true);
   });

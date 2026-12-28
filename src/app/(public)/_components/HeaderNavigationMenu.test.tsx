@@ -15,9 +15,9 @@ const groupItem = {
   submenu: [
     { id: "all", label: "전체보기", href: "/products/guestbook" },
     {
-      id: "book",
-      label: "방명록",
-      href: "/products/guestbook?subCategory=book",
+      id: "paper-guestbook",
+      label: "종이 방명록",
+      href: "/products/guestbook?subCategory=paper-guestbook",
     },
   ],
 };

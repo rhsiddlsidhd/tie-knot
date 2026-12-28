@@ -1,6 +1,5 @@
 import "server-only";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
 import { OrderModel, setOrderCancelReason } from "@/server/db/order";
 
 beforeEach(() => {
@@ -31,7 +30,7 @@ it("상품을 함께 수정하지 않아도 유효한 배송지로 변경할 수
 it("배송이 필요한 상품의 배송지를 제거하면 거부한다", async () => {
   await expect(
     OrderModel.findOneAndUpdate(
-      { "product.category": "favor" },
+      { "product.productType": "physical" },
       { $unset: { shipping: 1 } },
       { runValidators: true },
     ),
@@ -42,10 +41,10 @@ it("배송이 필요한 상품의 배송지를 제거하면 거부한다", async
   });
 });
 
-it("모바일초대장으로 한정한 주문은 배송지를 제거할 수 있다", async () => {
+it("디지털 상품으로 한정한 주문은 배송지를 제거할 수 있다", async () => {
   await expect(
     OrderModel.findOneAndUpdate(
-      { "product.category": MOBILE_INVITATION_CATEGORY },
+      { "product.productType": "digital" },
       { $unset: { shipping: 1 } },
       { runValidators: true },
     ),

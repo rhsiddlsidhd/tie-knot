@@ -1,10 +1,10 @@
 import * as z from "zod";
 import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
 import {
-  MOBILE_INVITATION_CATEGORY,
   SUB_CATEGORY_MAP,
   PRODUCT_CATEGORIES,
 } from "@/domain/product-category";
+import { PRODUCT_TYPES, resolveProductType } from "@/domain/product-type";
 import {
   DISCOUNT_TYPE,
   EDITABLE_PRODUCT_STATUSES,
@@ -75,7 +75,7 @@ const productSchema = z
   .refine(
     (data) => {
       // 카테고리가 5종으로 늘면서 SUB_CATEGORY_MAP 인덱싱 결과가 카테고리별로 다른
-      // 리터럴 튜플 타입의 union이 된다 — 명시적으로 readonly string[]로 넓혀야
+      // 리터럴 배열 타입의 union이 된다 — 명시적으로 readonly string[]로 넓혀야
       // .includes()가 "Argument of type X is not assignable to parameter of type
       // 'never'"로 막히지 않는다(TS가 union 전체에 공통되는 오버로드를 못 찾음).
       const allowed: readonly string[] | undefined =
@@ -87,11 +87,12 @@ const productSchema = z
       path: ["subCategory"],
     },
   )
-  // mobile-invitation은 previewUrl이 상세 확인을 대신하므로 images 없이도 판매 성립.
-  // 물리 상품 4종(favor/accessory/guestbook/ceremony)은 최소 1장 필요.
+  // digital 상품은 previewUrl이 상세 확인을 대신하므로 images 없이도 판매 성립.
+  // physical 상품은 최소 1장 필요. 수정할 때 종류가 다른 카테고리로는 옮길 수 없어
+  // 카테고리로 정한 종류가 저장된 종류와 항상 같다.
   .refine(
     (data) =>
-      data.category === MOBILE_INVITATION_CATEGORY || data.images.length > 0,
+      resolveProductType(data.category) === "digital" || data.images.length > 0,
     {
       message: "상세 이미지를 1장 이상 등록해주세요.",
       path: ["images"],
@@ -120,6 +121,7 @@ const productResponseSchema = z.object({
   previewUrl: z.string().optional(),
   theme: z.enum(MOBILE_INVITATION_THEMES).optional(),
   price: z.number(),
+  productType: z.enum(PRODUCT_TYPES),
   category: z.enum(PRODUCT_CATEGORIES),
   subCategory: z.string(),
   isPremium: z.boolean(),

@@ -126,6 +126,7 @@ const ProductOptions = ({
 
     const checkoutData: CheckoutItem = {
       productId: product.id,
+      productType: product.productType,
       category: product.category,
       title: product.title,
       thumbnail: product.thumbnail,

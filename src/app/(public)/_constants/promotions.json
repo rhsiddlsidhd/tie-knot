@@ -8,7 +8,7 @@
     "image": "/assets/images/promotions/brand-intro.webp",
     "cta": {
       "label": "둘러보기",
-      "href": "/products/mobile-invitation"
+      "href": "/products/invitation"
     },
     "isActive": true
   },
@@ -21,7 +21,7 @@
     "image": "/assets/images/promotions/launch-discount.webp",
     "cta": {
       "label": "지금 할인받기",
-      "href": "/products/mobile-invitation"
+      "href": "/products/invitation"
     },
     "isActive": true
   },

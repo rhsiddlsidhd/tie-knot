@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import type { ProductFormFields } from "./product-form";
 import { productFormFieldsReducer } from "./product-form";
 
 const fieldsWith = (
   overrides?: Partial<ProductFormFields>,
 ): ProductFormFields => ({
-  category: MOBILE_INVITATION_CATEGORY,
+  category: INVITATION_CATEGORY,
   subCategory: "",
   theme: "default",
   isPremium: false,
@@ -23,10 +23,10 @@ describe("productFormFieldsReducer", () => {
 
     const next = productFormFieldsReducer(fields, {
       type: "CHANGE_CATEGORY",
-      payload: MOBILE_INVITATION_CATEGORY,
+      payload: INVITATION_CATEGORY,
     });
 
-    expect(next.category).toBe(MOBILE_INVITATION_CATEGORY);
+    expect(next.category).toBe(INVITATION_CATEGORY);
     expect(next.subCategory).toBe("");
   });
 
@@ -87,9 +87,9 @@ describe("productFormFieldsReducer", () => {
     expect(
       productFormFieldsReducer(fields, {
         type: "CHANGE_SUB_CATEGORY",
-        payload: "wedding",
+        payload: "mobile-wedding-invitation",
       }).subCategory,
-    ).toBe("wedding");
+    ).toBe("mobile-wedding-invitation");
     expect(
       productFormFieldsReducer(fields, {
         type: "CHANGE_THEME",

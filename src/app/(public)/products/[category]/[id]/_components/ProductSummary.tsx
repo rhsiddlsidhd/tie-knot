@@ -17,10 +17,10 @@ import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import {
   isProductCategory,
-  MOBILE_INVITATION_CATEGORY,
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
 } from "@/domain/product-category";
+import { PRODUCT_TYPE_NOTICES } from "@/domain/product-type";
 import { calculatePrice, formatDiscountLabel } from "@/domain/price";
 import { ROUTES } from "@/domain/route";
 
@@ -55,7 +55,7 @@ const ProductSummary = ({
               zoomOnHover
             />
 
-            {product.category === MOBILE_INVITATION_CATEGORY && (
+            {product.productType === "digital" && (
               <Link
                 href={ROUTES.preview.sampleTheme(product.theme ?? "default")}
                 target="_blank"
@@ -67,7 +67,7 @@ const ProductSummary = ({
 
           <CardHeader className="absolute top-4 right-4 left-4 gap-0 px-0">
             <div>
-              {product.category === MOBILE_INVITATION_CATEGORY && (
+              {product.productType === "digital" && (
                 <Badge variant="secondary">
                   <Eye className="h-3 w-3" />
                   미리보기
@@ -176,24 +176,14 @@ const ProductSummary = ({
 
           {/* Additional Info */}
           <div className="bg-muted space-y-3 rounded-xl p-6">
-            <div className="flex items-start gap-3">
-              <div className="bg-primary mt-2 h-2 w-2 shrink-0 rounded-full" />
-              <TypographyMuted className="leading-relaxed">
-                구매 후 즉시 사용 가능하며, 무제한으로 수정할 수 있습니다.
-              </TypographyMuted>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="bg-primary mt-2 h-2 w-2 shrink-0 rounded-full" />
-              <TypographyMuted className="leading-relaxed">
-                평생 호스팅이 포함되어 있어 별도의 유지비가 없습니다.
-              </TypographyMuted>
-            </div>
-            <div className="flex items-start gap-3">
-              <div className="bg-primary mt-2 h-2 w-2 shrink-0 rounded-full" />
-              <TypographyMuted className="leading-relaxed">
-                모바일과 데스크톱 모두에서 완벽하게 작동합니다.
-              </TypographyMuted>
-            </div>
+            {PRODUCT_TYPE_NOTICES[product.productType].map((notice) => (
+              <div key={notice} className="flex items-start gap-3">
+                <div className="bg-primary mt-2 h-2 w-2 shrink-0 rounded-full" />
+                <TypographyMuted className="leading-relaxed">
+                  {notice}
+                </TypographyMuted>
+              </div>
+            ))}
           </div>
         </div>
       </div>

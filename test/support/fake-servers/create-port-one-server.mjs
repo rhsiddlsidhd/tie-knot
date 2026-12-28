@@ -44,7 +44,7 @@ function createPortOneServer(findOrder) {
         requestedAt: timestamp,
         updatedAt: timestamp,
         statusChangedAt: timestamp,
-        orderName: `${order.product.title} 모바일 청첩장`,
+        orderName: order.product.title,
         amount: {
           total: order.finalPrice,
           paid: isPaid ? order.finalPrice : 0,

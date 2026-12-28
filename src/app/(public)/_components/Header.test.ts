@@ -21,7 +21,7 @@ vi.mock("@/server/data/product", () => ({
 import { Header } from "./Header";
 
 const guestbookOnlyBook: AvailableSubCategory[] = [
-  { category: "guestbook", subCategory: "book" },
+  { category: "guestbook", subCategory: "paper-guestbook" },
 ];
 
 const renderHeader = async () => render(await Header());
@@ -83,7 +83,7 @@ describe("Header", () => {
     );
 
     expect(
-      within(dialog).getByRole("link", { name: "방명록" }),
+      within(dialog).getByRole("link", { name: "종이 방명록" }),
     ).toBeInTheDocument();
     expect(
       within(dialog).queryByRole("link", { name: "스탬프" }),

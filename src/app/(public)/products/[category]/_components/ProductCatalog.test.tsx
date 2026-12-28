@@ -54,7 +54,7 @@ vi.mock("./ProductCatalogView", () => ({
 }));
 
 import { ProductCatalog } from "./ProductCatalog";
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({ title: "봄맞이 청첩장", ...overrides }) as Product;
@@ -89,18 +89,20 @@ describe("ProductCatalog", () => {
     render(
       <ProductCatalog
         firstPage={firstPage}
-        category={MOBILE_INVITATION_CATEGORY}
-        availableSubCategories={["wedding"]}
-        initialSubCategory="wedding"
+        category={INVITATION_CATEGORY}
+        availableSubCategories={["mobile-wedding-invitation"]}
+        initialSubCategory="mobile-wedding-invitation"
       />,
     );
 
     expect(screen.getByTestId("category")).toHaveTextContent(
-      MOBILE_INVITATION_CATEGORY,
+      INVITATION_CATEGORY,
     );
-    expect(screen.getByTestId("sub-category")).toHaveTextContent("wedding");
+    expect(screen.getByTestId("sub-category")).toHaveTextContent(
+      "mobile-wedding-invitation",
+    );
     expect(screen.getByTestId("available-sub-categories")).toHaveTextContent(
-      "wedding",
+      "mobile-wedding-invitation",
     );
     expect(screen.getByTestId("has-more")).toHaveTextContent("true");
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
@@ -136,7 +138,7 @@ describe("ProductCatalog", () => {
     render(
       <ProductCatalog
         firstPage={buildPage()}
-        category={MOBILE_INVITATION_CATEGORY}
+        category={INVITATION_CATEGORY}
         availableSubCategories={[]}
         initialSubCategory="all"
       />,
@@ -184,7 +186,7 @@ describe("ProductCatalog", () => {
     render(
       <ProductCatalog
         firstPage={buildPage()}
-        category={MOBILE_INVITATION_CATEGORY}
+        category={INVITATION_CATEGORY}
         availableSubCategories={[]}
         initialSubCategory="all"
       />,
@@ -195,7 +197,7 @@ describe("ProductCatalog", () => {
     const [getKey] = call;
 
     expect(getKey(1, buildPage({ nextCursor: "cursor-9" }))).toBe(
-      `/api/products?category=${MOBILE_INVITATION_CATEGORY}&cursor=cursor-9`,
+      `/api/products?category=${INVITATION_CATEGORY}&cursor=cursor-9`,
     );
     expect(getKey(1, buildPage({ nextCursor: null }))).toBeNull();
   });

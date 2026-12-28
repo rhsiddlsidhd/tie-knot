@@ -17,6 +17,38 @@ module.exports = () => {
           destination: "/admin",
           permanent: false,
         },
+        // 카테고리와 서브카테고리 값을 바꾸기 전의 주소다. 공유한 링크와 북마크를 위해 남긴다.
+        // 값이 정확히 일치할 때만 옮기고, 서브카테고리 규칙을 카테고리 규칙보다 먼저 둔다.
+        {
+          source: "/products/mobile-invitation",
+          has: [{ type: "query", key: "subCategory", value: "wedding" }],
+          destination:
+            "/products/invitation?subCategory=mobile-wedding-invitation",
+          permanent: false,
+        },
+        {
+          source: "/products/mobile-invitation/:path*",
+          destination: "/products/invitation/:path*",
+          permanent: false,
+        },
+        {
+          source: "/products/guestbook",
+          has: [{ type: "query", key: "subCategory", value: "book" }],
+          destination: "/products/guestbook?subCategory=paper-guestbook",
+          permanent: false,
+        },
+        {
+          source: "/products/ceremony",
+          has: [{ type: "query", key: "subCategory", value: "envelope-set" }],
+          destination: "/products/ceremony?subCategory=reception-supplies",
+          permanent: false,
+        },
+        {
+          source: "/products/ceremony",
+          has: [{ type: "query", key: "subCategory", value: "vow-book" }],
+          destination: "/products/ceremony?subCategory=document-case",
+          permanent: false,
+        },
       ];
     },
   };

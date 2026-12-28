@@ -1,4 +1,4 @@
-import { MOBILE_INVITATION_CATEGORY } from "@/domain/product-category";
+import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { productFormFieldsReducer } from "@/domain/product-form";
 import type {
   ProductFormAction,
@@ -6,7 +6,7 @@ import type {
 } from "../_types/productForm";
 
 const initialProductFormState: ProductFormState = {
-  category: MOBILE_INVITATION_CATEGORY,
+  category: INVITATION_CATEGORY,
   subCategory: "",
   theme: "default",
   isPremium: false,

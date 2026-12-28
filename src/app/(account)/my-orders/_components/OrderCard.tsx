@@ -23,12 +23,11 @@ import { LinkButton } from "@/ui/components/atoms/LinkButton";
 import { useCopy } from "@/client/hooks/useCopy";
 import { CreditCard, Edit, EllipsisVertical, Link2 } from "lucide-react";
 import type { OrderListItem, OrderStatus } from "@/domain/order";
-import { CUSTOMER_INPUT_ROUTES } from "@/domain/product-category";
+import { CUSTOMER_INPUT_ROUTES } from "@/domain/product-type";
 import { ROUTES } from "@/domain/route";
 import { cancelOrderAction } from "@/server/actions/cancel-order-action";
 import { PAY_METHOD_LABEL } from "../_constants/labels";
 import { resolveOrderStatusLabel } from "../_utils/orderStatusLabel";
-import { getMobileInvitationInputDaysLeft } from "../_utils/orderDeadline";
 import { PaymentButton } from "./PaymentButton";
 import { PendingCoupleInfoBanner } from "./PendingCoupleInfoBanner";
 import { ReviewFormDialog } from "./ReviewFormDialog";
@@ -60,9 +59,9 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
 
   const { mobileInvitationPublicKey, product } = order;
   const hasDiscount = order.discountRate > 0 || order.discountAmount > 0;
-  const customerInputRoute = product.category
-    ? CUSTOMER_INPUT_ROUTES[product.category]?.(order.id)
-    : undefined;
+  const customerInputRoute = CUSTOMER_INPUT_ROUTES[product.productType]?.(
+    order.id,
+  );
   // 결제는 완료됐지만 청첩장 콘텐츠를 아직 입력하지 않은 주문.
   const needsCustomerInput =
     order.orderStatus === "CONFIRMED" &&
@@ -80,7 +79,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
 
   const statusLabel = isAwaitingDeposit
     ? "입금대기"
-    : resolveOrderStatusLabel(order.orderStatus, product.category);
+    : resolveOrderStatusLabel(order.orderStatus, product.productType);
 
   const handleCancel = () => {
     startCancelling(async () => {
@@ -253,16 +252,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
           </Alert>
         )}
 
-        {needsCustomerInput && (
-          <PendingCoupleInfoBanner
-            orderId={order.id}
-            {...(order.confirmedAt
-              ? {
-                  daysLeft: getMobileInvitationInputDaysLeft(order.confirmedAt),
-                }
-              : {})}
-          />
-        )}
+        {needsCustomerInput && <PendingCoupleInfoBanner orderId={order.id} />}
 
         {order.orderStatus === "CANCELLED" && (
           <TypographyMuted>

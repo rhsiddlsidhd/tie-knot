@@ -61,8 +61,9 @@ const buildProduct = (overrides?: Partial<Product>): Product => ({
   description: "봄 느낌 가득한 모바일 청첩장입니다.",
   thumbnail: "https://res.cloudinary.com/demo/thumb.jpg",
   price: 29000,
-  category: "mobile-invitation",
-  subCategory: "wedding",
+  productType: "digital",
+  category: "invitation",
+  subCategory: "mobile-wedding-invitation",
   isPremium: false,
   featureIds: [],
   isFeatured: false,
@@ -124,6 +125,37 @@ describe("ProductEditForm", () => {
     expect(
       container.querySelectorAll('[name="discount.discountType"]'),
     ).toHaveLength(1);
+  });
+
+  it("실물 상품의 카테고리 선택지에는 초대장이 없다", async () => {
+    const user = userEvent.setup();
+    renderForm(
+      buildProduct({
+        productType: "physical",
+        category: "favor",
+        subCategory: "candle",
+      }),
+    );
+
+    await user.click(
+      screen.getByRole("combobox", { name: /카테고리\(대분류\)/ }),
+    );
+
+    expect(screen.getByRole("option", { name: "답례품" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: "초대장" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("모바일 초대장 상품의 카테고리 선택지는 모바일 초대장뿐이다", async () => {
+    const user = userEvent.setup();
+    renderForm(buildProduct());
+
+    await user.click(
+      screen.getByRole("combobox", { name: /카테고리\(대분류\)/ }),
+    );
+
+    expect(screen.getAllByRole("option")).toHaveLength(1);
   });
 
   it("취소 링크는 상품 목록으로 이동한다", () => {
