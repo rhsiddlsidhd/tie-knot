@@ -432,7 +432,7 @@ describe("product", () => {
   });
 
   describe("findProductOrderTerms", () => {
-    it("저장된 수량 범위·카테고리·옵션과 할인을 적용한 가격을 리턴한다", async () => {
+    it("저장된 수량 범위·카테고리·서브카테고리·옵션과 할인을 적용한 가격을 리턴한다", async () => {
       const featureId = new mongoose.Types.ObjectId().toString();
       const input = buildProductInput({
         minQuantity: 2,
@@ -455,6 +455,7 @@ describe("product", () => {
         productType: "digital",
         status: "active",
         category: "invitation",
+        subCategory: "mobile-wedding-invitation",
         originalPrice: 10000,
         discountedPrice: 7000,
         featureIds: [featureId],

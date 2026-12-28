@@ -2,9 +2,12 @@ import "server-only";
 import type { Types, Model } from "mongoose";
 import mongoose, { Schema } from "mongoose";
 import type { PayMethod } from "@/domain/payment";
-import type { ProductCategory } from "@/domain/product-category";
+import type { ProductCategory, SubCategory } from "@/domain/product-category";
 import { PAY_METHOD } from "@/domain/payment";
-import { PRODUCT_CATEGORIES } from "@/domain/product-category";
+import {
+  PRODUCT_CATEGORIES,
+  SUB_CATEGORY_LABELS,
+} from "@/domain/product-category";
 import {
   isShippingRequired,
   PRODUCT_TYPES,
@@ -28,6 +31,8 @@ interface ProductSnapShot {
   thumbnail: string;
   productType: ProductType;
   category: ProductCategory;
+  // 이 필드를 추가하기 전에 만든 주문에는 없다.
+  subCategory?: SubCategory;
   pricing: ProductPricing;
   quantity: number;
   selectedFeatures: SelectedFeatureSnapShot[];
@@ -69,6 +74,7 @@ const productSnapshotSchema = new Schema<ProductSnapShot>(
     thumbnail: { type: String, required: true },
     productType: { type: String, enum: PRODUCT_TYPES, required: true },
     category: { type: String, enum: PRODUCT_CATEGORIES, required: true },
+    subCategory: { type: String, enum: Object.keys(SUB_CATEGORY_LABELS) },
     pricing: {
       originalPrice: { type: Number, required: true },
       discountedPrice: {

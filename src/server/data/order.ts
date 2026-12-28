@@ -32,6 +32,7 @@ import {
   ORDER_PAGE_SIZE,
   ADMIN_ORDER_SORT_KEYS,
   ORDER_STATUSES,
+  resolveOrderSubCategory,
 } from "@/domain/order";
 import { listPremiumFeaturesByIds } from "./premium-feature";
 import { findProductOrderTerms } from "./product";
@@ -100,7 +101,8 @@ const createOrder = async (
   if (terms.status !== "active") {
     throw new AppError("VALIDATION", "현재 판매하지 않는 상품입니다.");
   }
-  const { minQuantity, maxQuantity, productType, category } = terms;
+  const { minQuantity, maxQuantity, productType, category, subCategory } =
+    terms;
   const quantity = data.product.quantity;
   if (!Number.isInteger(quantity) || quantity < minQuantity) {
     throw new AppError(
@@ -162,6 +164,7 @@ const createOrder = async (
       ...data.product,
       productType,
       category,
+      subCategory,
       pricing: {
         originalPrice: terms.originalPrice,
         discountedPrice: terms.discountedPrice,
@@ -293,6 +296,7 @@ const createOrderListItemMapper = async (orders: OrderDocument[]) => {
         productId,
         productType: product.productType,
         ...(category !== undefined ? { category } : {}),
+        ...definedFields({ subCategory: resolveOrderSubCategory(product) }),
         title: product.title,
         thumbnail: product.thumbnail,
         pricing: product.pricing,

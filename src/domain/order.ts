@@ -1,9 +1,10 @@
 import type { PayMethod, PayStatus } from "./payment";
-import type { ProductCategory } from "./product-category";
+import type { ProductCategory, SubCategory } from "./product-category";
 import type { ProductType } from "./product-type";
 import type { CursorPage } from "./cursor";
 import type { OffsetList } from "./offset";
 import { DEFAULT_PAGE_SIZE } from "./cursor";
+import { MOBILE_WEDDING_INVITATION_SUB_CATEGORY } from "./product-category";
 
 const ORDER_STATUSES = [
   "PENDING",
@@ -47,6 +48,7 @@ interface OrderJson {
     productId: string;
     productType: ProductType;
     category?: ProductCategory;
+    subCategory?: SubCategory;
     title: string;
     thumbnail: string;
     pricing: { originalPrice: number; discountedPrice: number };
@@ -70,6 +72,20 @@ interface OrderJson {
   createdAt: Date;
   updatedAt: Date;
 }
+
+// 서브카테고리를 저장하기 전에 만든 주문에는 값이 없다. 그때 팔던 디지털 상품은 모바일
+// 청첩장뿐이므로 그 값으로 읽고, 실물 상품은 정할 수 없어 비워 둔다.
+const resolveOrderSubCategory = ({
+  productType,
+  subCategory,
+}: {
+  productType: ProductType;
+  subCategory?: SubCategory | undefined;
+}): SubCategory | undefined =>
+  subCategory ??
+  (productType === "digital"
+    ? MOBILE_WEDDING_INVITATION_SUB_CATEGORY
+    : undefined);
 
 // 가상계좌 발급 주문의 입금 안내 — Payment.methodDetail.virtualAccount에서 목록 표시에
 // 필요한 필드만 추린 것이다.
@@ -148,6 +164,7 @@ export {
   ORDER_STATUS_BADGE_VARIANTS,
   ORDER_PAGE_SIZE,
   ADMIN_ORDER_SORT_KEYS,
+  resolveOrderSubCategory,
   type OrderStatus,
   type OrderJson,
   type OrderVirtualAccount,

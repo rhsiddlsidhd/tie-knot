@@ -10,6 +10,8 @@ import {
 } from "vitest";
 import mongoose from "mongoose";
 import { AppError } from "@/domain/error";
+import type { ProductType } from "@/domain/product-type";
+import type { SubCategory } from "@/domain/product-category";
 import { dbConnect } from "@/server/db/connect";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import { OrderModel } from "@/server/db/order";
@@ -61,10 +63,24 @@ describe("invitation", () => {
     await mongoose.disconnect();
   });
 
-  const createEligibleOrder = async (userId: string) => {
-    const input = buildOrderInput({ userId });
+  const createEligibleOrder = async (
+    userId: string,
+    product: { productType?: ProductType; subCategory?: SubCategory } = {
+      subCategory: "mobile-wedding-invitation",
+    },
+  ) => {
+    const input = buildOrderInput({
+      userId,
+      shipping: {
+        receiver: "홍길동",
+        phone: "010-1234-5678",
+        address: "서울시 강남구",
+        addressDetail: "101동 202호",
+      },
+    });
     return OrderModel.create({
       ...input,
+      product: { ...input.product, ...product },
       merchantUid: `ORDER-${new mongoose.Types.ObjectId().toString()}`,
       orderStatus: "CONFIRMED",
       finalPrice: input.product.pricing.discountedPrice,
@@ -195,6 +211,62 @@ describe("invitation", () => {
     await expect(
       saveMobileInvitationAs(userId, order._id.toString(), buildContent()),
     ).rejects.toMatchObject({ code: "VALIDATION" });
+  });
+
+  it.each<{
+    label: string;
+    product: { productType: ProductType; subCategory?: SubCategory };
+  }>([
+    {
+      label: "다른 디지털 상품",
+      product: { productType: "digital", subCategory: "program-book" },
+    },
+    {
+      label: "실물 상품",
+      product: { productType: "physical", subCategory: "candle" },
+    },
+    {
+      label: "서브카테고리가 없는 실물 상품",
+      product: { productType: "physical" },
+    },
+  ])(
+    "$label 주문이면 초대장 저장·조회·미리보기·발행을 모두 거부한다",
+    async ({ product }) => {
+      const userId = new mongoose.Types.ObjectId().toString();
+      authState.userId = userId;
+      const order = await createEligibleOrder(userId, product);
+      const orderId = order._id.toString();
+      const rejection = {
+        code: "VALIDATION",
+        message: "모바일 청첩장 주문만 사용할 수 있습니다.",
+      };
+
+      await expect(
+        saveMobileInvitation(orderId, buildContent()),
+      ).rejects.toMatchObject(rejection);
+      await expect(
+        findOwnedMobileInvitationByOrder(orderId, userId),
+      ).rejects.toMatchObject(rejection);
+      await expect(
+        findOwnedMobileInvitationPreviewByOrder(orderId, userId),
+      ).rejects.toMatchObject(rejection);
+      await expect(
+        updateMobileInvitationStatus(orderId, "published"),
+      ).rejects.toMatchObject(rejection);
+      expect(await MobileInvitationModel.countDocuments()).toBe(0);
+    },
+  );
+
+  it("서브카테고리를 저장하기 전에 만든 디지털 주문도 초대장을 저장하고 조회할 수 있다", async () => {
+    const userId = new mongoose.Types.ObjectId().toString();
+    const order = await createEligibleOrder(userId, {});
+    const orderId = order._id.toString();
+
+    await saveMobileInvitationAs(userId, orderId, buildContent());
+
+    expect(
+      await findOwnedMobileInvitationByOrder(orderId, userId),
+    ).toMatchObject({ venue: "그랜드 웨딩홀", status: "draft" });
   });
 
   it("소유자의 조회는 화면에 필요한 값만 돌려주고 DB 식별자를 내보내지 않는다", async () => {

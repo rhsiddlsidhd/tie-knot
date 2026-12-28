@@ -34,10 +34,15 @@ describe("isShippingRequired", () => {
 });
 
 describe("CUSTOMER_INPUT_ROUTES", () => {
-  it("디지털 상품만 구매 후 정보 입력 경로가 있다", () => {
-    expect(CUSTOMER_INPUT_ROUTES.digital?.("order-1")).toBe(
-      "/my-orders/order-1/mobile-invitation",
-    );
-    expect(CUSTOMER_INPUT_ROUTES.physical).toBeUndefined();
+  it("모바일 청첩장은 초대장 입력 화면으로 연결한다", () => {
+    expect(
+      CUSTOMER_INPUT_ROUTES["mobile-wedding-invitation"]?.("order-1"),
+    ).toBe("/my-orders/order-1/mobile-invitation");
+  });
+
+  it("다른 서브카테고리에는 구매 후 정보 입력 경로가 없다", () => {
+    expect(Object.keys(CUSTOMER_INPUT_ROUTES)).toEqual([
+      "mobile-wedding-invitation",
+    ]);
   });
 });
