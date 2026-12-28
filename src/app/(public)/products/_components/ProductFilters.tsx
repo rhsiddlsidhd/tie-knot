@@ -40,16 +40,14 @@ import {
 } from "@/domain/product";
 import {
   PRODUCT_CATEGORY_LABELS,
-  SUB_CATEGORY_LABELS,
-  SUB_CATEGORY_MAP,
+  getSubCategoryOptions,
 } from "@/domain/product-category";
 
 /**
  * subCategory 필터는 URL searchParams가 소유한다(OrderFilters.tsx와 동일 패턴) —
  * 탭 클릭 시 dispatch가 아니라 router.push로 URL을 갱신해 Server Component가 1페이지를
- * 다시 렌더하고, 목록의 더보기 누적분도 함께 리셋된다. availableSubCategories도 로드된
- * 일부 데이터가 아니라 서버가 카테고리 전체를 조회해 내려준 값을 쓴다. 상품이 없는
- * 서브카테고리는 현재 위치를 알 수 있도록 선택했을 때만 보여준다.
+ * 다시 렌더하고, 목록의 더보기 누적분도 함께 리셋된다. 선택에 따라 버튼이 생기거나
+ * 사라지지 않도록 상품이 없는 서브카테고리도 항상 보여준다.
  * category가 없는 전체 상품 화면에서는 카테고리 목록으로 가는 링크를 대신 보여준다.
  */
 const ProductFilters = ({
@@ -57,7 +55,6 @@ const ProductFilters = ({
   category,
   availableCategories = [],
   subCategory,
-  availableSubCategories,
   premiumFeatures,
   state,
   dispatch,
@@ -66,7 +63,6 @@ const ProductFilters = ({
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
   subCategory: SubCategory | "all";
-  availableSubCategories: SubCategory[];
   premiumFeatures: PremiumFeature[];
   state: ProductFilterState;
   dispatch: Dispatch<ProductFilterAction>;
@@ -80,21 +76,6 @@ const ProductFilters = ({
 
   const prices = PRODUCT_PRICE_KEYS;
   const sortBy = PRODUCT_SORT_KEYS;
-  const subCategories: readonly SubCategory[] = category
-    ? SUB_CATEGORY_MAP[category]
-    : [];
-  const subCategoryOptions: Array<{
-    value: SubCategory | "all";
-    label: string;
-  }> = [
-    { value: "all", label: "전체" },
-    ...subCategories
-      .filter(
-        (value) =>
-          value === subCategory || availableSubCategories.includes(value),
-      )
-      .map((value) => ({ value, label: SUB_CATEGORY_LABELS[value] })),
-  ];
 
   return (
     <div className="mb-8 space-y-4">
@@ -129,7 +110,7 @@ const ProductFilters = ({
 
       <div className="flex flex-wrap gap-2">
         {category
-          ? subCategoryOptions.map((option) => (
+          ? getSubCategoryOptions(category, true).map((option) => (
               <Button
                 key={option.value}
                 variant={subCategory === option.value ? "default" : "outline"}

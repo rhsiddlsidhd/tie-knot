@@ -118,11 +118,17 @@ test("상품이 없는 서브카테고리는 이동하지 않고 안내하며 �
 
   await expect(page.getByText("비누 상품이 아직 없어요")).toBeVisible();
   await expect(page).toHaveURL(/\/products\/favor\?subCategory=soap$/);
+  await expect(
+    page.getByRole("button", { name: "비누", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("link", { name: "답례품 전체 보기" }).click();
 
   await expect(page).toHaveURL(/\/products\/favor$/);
   await expect(page.getByText("E2E 기존 이미지 상품")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "비누", exact: true }),
+  ).toHaveAttribute("aria-pressed", "false");
 });
 
 test.describe("라우트 그룹 스모크", () => {

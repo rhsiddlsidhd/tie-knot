@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event";
 import { initialFilterState } from "@/client/context/product-filter/reducer";
 import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
-import type { SubCategory } from "@/domain/product-category";
 import { ProductFilters } from "./ProductFilters";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
 
@@ -44,7 +43,6 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 const defaultProps = {
   category: "invitation" as const,
   subCategory: "all" as const,
-  availableSubCategories: [] as SubCategory[],
   premiumFeatures: [] as PremiumFeature[],
   state: initialFilterState,
   dispatch: vi.fn(),
@@ -90,13 +88,7 @@ describe("ProductFilters", () => {
   it("서브카테고리 버튼 클릭 시 router.push로 해당 subCategory URL을 요청한다", async () => {
     const user = userEvent.setup();
 
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        availableSubCategories={["mobile-wedding-invitation"]}
-      />,
-    );
+    render(<ProductFilters data={[buildProduct()]} {...defaultProps} />);
 
     await user.click(screen.getByText("모바일 청첩장"));
 
@@ -113,7 +105,6 @@ describe("ProductFilters", () => {
         data={[buildProduct()]}
         {...defaultProps}
         subCategory="mobile-wedding-invitation"
-        availableSubCategories={["mobile-wedding-invitation"]}
       />,
     );
 
@@ -128,7 +119,6 @@ describe("ProductFilters", () => {
         data={[buildProduct()]}
         {...defaultProps}
         subCategory="mobile-wedding-invitation"
-        availableSubCategories={["mobile-wedding-invitation"]}
       />,
     );
 
@@ -141,72 +131,39 @@ describe("ProductFilters", () => {
     );
   });
 
-  it("상품이 있는 서브카테고리를 전체 버튼과 함께 렌더링한다", () => {
-    render(
-      <ProductFilters
-        data={[]}
-        {...defaultProps}
-        category="favor"
-        availableSubCategories={["candle", "soap"]}
-      />,
-    );
+  it.each(["all", "candle", "cookie"] as const)(
+    "%s를 선택해도 카테고리의 모든 서브카테고리 버튼을 같은 순서로 보여준다",
+    (subCategory) => {
+      render(
+        <ProductFilters
+          data={[]}
+          {...defaultProps}
+          category="favor"
+          subCategory={subCategory}
+        />,
+      );
 
-    const filterLabels = screen
-      .getAllByRole("button")
-      .map((button) => button.textContent);
+      const filterLabels = screen
+        .getAllByRole("button")
+        .map((button) => button.textContent);
 
-    expect(filterLabels.slice(0, 3)).toEqual(["전체", "캔들", "비누"]);
-  });
-
-  it("상품이 없는 서브카테고리를 선택하면 그 버튼도 선택된 상태로 보여준다", () => {
-    render(
-      <ProductFilters
-        data={[]}
-        {...defaultProps}
-        category="favor"
-        subCategory="diffuser"
-        availableSubCategories={["candle", "soap"]}
-      />,
-    );
-
-    const filterLabels = screen
-      .getAllByRole("button")
-      .map((button) => button.textContent);
-
-    expect(filterLabels.slice(0, 4)).toEqual([
-      "전체",
-      "캔들",
-      "디퓨저",
-      "비누",
-    ]);
-    expect(screen.getByRole("button", { name: "디퓨저" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-  });
-
-  it("availableSubCategories가 비어 있으면 전체 버튼만 서브카테고리 필터로 렌더링한다", () => {
-    render(
-      <ProductFilters
-        data={[]}
-        {...defaultProps}
-        category="favor"
-        availableSubCategories={[]}
-      />,
-    );
-
-    expect(screen.getByRole("button", { name: "전체" })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "캔들" }),
-    ).not.toBeInTheDocument();
-  });
+      expect(filterLabels.slice(0, 7)).toEqual([
+        "전체",
+        "캔들",
+        "디퓨저",
+        "비누",
+        "마그넷",
+        "손수건",
+        "쿠키",
+      ]);
+    },
+  );
 
   it("category가 없으면 서브카테고리 버튼 대신 카테고리 링크를 보여준다", () => {
     render(
       <ProductFilters
         data={[]}
         subCategory="all"
-        availableSubCategories={[]}
         availableCategories={["favor", "ceremony"]}
         premiumFeatures={[]}
         state={initialFilterState}
