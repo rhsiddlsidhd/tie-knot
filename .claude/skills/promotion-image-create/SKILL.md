@@ -14,7 +14,7 @@ Tie Knot 홈의 실제 프로모션 데이터와 히어로 소비 규격을 바�
 - 결과: 선택한 활성 프로모션별 최종 히어로 배경 이미지 1장
 - 수정: 승인된 콘셉트를 유지한 부분 수정 또는 새 콘셉트 승인 후 재생성
 - 저장: `public/assets/images/promotions/{promotion-id}.webp`
-- 제외: 비활성 프로모션, 프로모션 카피 작성, `promotions.json` 수정, 컴포넌트 연결,
+- 제외: 비활성 프로모션, 프로모션 카피 작성, `promotions.ts` 수정, 컴포넌트 연결,
   상품 이미지, LiveDemo 이미지, 모바일 청첩장 내부 이미지, 미적·브랜드 품질 검증,
   점수 산정과 합격·불합격 판정
 
@@ -30,12 +30,13 @@ Tie Knot 홈의 실제 프로모션 데이터와 히어로 소비 규격을 바�
 2. 해당 컴포넌트에서 이미지 비율, `object-fit`, 오버레이 위치, 카피 영역과 반응형
    클래스를 확인한다. 슬라이드 배치는 홈 전용
    `src/app/(public)/_components/CarouselList.tsx`에서 확인한다.
-3. `src/app/(public)/_constants/promotions.json`에서 활성 프로모션을 읽는다.
+3. `src/app/(public)/_constants/promotions.ts`의 `PROMOTIONS`에서 활성 프로모션을 읽는다.
+   `endsAt`이 `null`이거나 아직 지나지 않은 항목이 활성이다.
 4. 사용자에게 생성할 활성 프로모션 ID를 선택받는다. 전체 활성 항목을 자동 생성하지
    않는다.
 5. 선택한 프로모션마다 타깃 고객을 필수로 입력받는다.
 
-프로모션의 제목, 설명, 배지와 CTA는 `promotions.json`을 기준 정보로 사용한다. 사용자
+프로모션의 제목, 설명, 배지와 CTA는 `promotions.ts`의 `content`를 기준 정보로 사용한다. 사용자
 입력과 데이터가 충돌하면 생성 전에 어떤 정보를 우선할지 확인한다. 원하는 분위기,
 금지 요소와 참고 이미지는 선택 입력으로 받는다.
 
@@ -131,7 +132,7 @@ public/assets/images/promotions/{promotion-id}.webp
 ```
 
 같은 경로에 파일이 이미 있으면 덮어쓰기 전에 교체 승인을 받는다. 최종 파일 외의
-시안이나 폐기본을 해당 디렉터리에 남기지 않는다. `promotions.json`, 컴포넌트 또는
+시안이나 폐기본을 해당 디렉터리에 남기지 않는다. `promotions.ts`, 컴포넌트 또는
 다른 애플리케이션 파일은 수정하지 않는다.
 
 ## 확인과 검증 경계

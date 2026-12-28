@@ -310,7 +310,7 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
         <SwitchField
           id="edit-feature"
           label="추천 상품"
-          description="메인 페이지에 추천 상품으로 노출됩니다."
+          description="상품 목록에서 먼저 보이고 추천 배지가 붙습니다."
           checked={form.isFeature}
           onCheckedChange={(checked) =>
             dispatch({ type: "TOGGLE_FEATURED", payload: checked })

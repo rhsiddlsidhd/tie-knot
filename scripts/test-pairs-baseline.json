@@ -3,8 +3,6 @@
   "src/app/(checkout)/_components/PageTitle.tsx",
   "src/app/(preview)/_components/GuestbookModal.tsx",
   "src/app/(preview)/preview/sample/_constants/sampleInvitation.ts",
-  "src/app/(public)/_components/IndicatorCarousel.tsx",
-  "src/app/(public)/_hooks/useAutoplayCarousel.ts",
   "src/app/api/auth/me/route.ts",
   "src/app/api/premium-features/route.ts",
   "src/app/api/subway/route.ts"

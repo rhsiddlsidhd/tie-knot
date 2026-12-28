@@ -48,6 +48,7 @@ import {
   listPublicProducts,
   listAvailableSubCategories,
   listPopularProducts,
+  listNewProducts,
   searchProducts,
   findProductOrderTerms,
   createProduct,
@@ -1541,32 +1542,128 @@ describe("product", () => {
       await expect(listPopularProducts(-5)).resolves.toHaveLength(1);
     });
 
-    it("userId를 넘기면 isLiked를 반영하고, 넘기지 않으면 항상 false다", async () => {
-      await insertProduct(buildProductInput({ title: "좋아요반영" }));
-      const p = await ProductModel.findOne({ title: "좋아요반영" })
-        .lean()
-        .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
-      await addProductLike(p._id.toString(), userId);
+    it("개수를 넘기지 않으면 좋아요가 많은 7개만 리턴한다", async () => {
+      for (let i = 1; i <= 8; i++) {
+        await insertProduct(buildProductInput({ title: `인기 ${i}` }));
+        const product = await ProductModel.findOne({ title: `인기 ${i}` })
+          .lean()
+          .orFail();
+        await likeNTimes(product._id.toString(), i);
+      }
 
-      const withUser = await listPopularProducts(8, userId);
-      const withoutUser = await listPopularProducts(8);
+      const result = await listPopularProducts();
 
-      expect(withUser).toMatchObject([{ isLiked: true }]);
-      expect(withoutUser).toMatchObject([{ isLiked: false }]);
+      expect(result.map((p) => p.title)).toEqual([
+        "인기 8",
+        "인기 7",
+        "인기 6",
+        "인기 5",
+        "인기 4",
+        "인기 3",
+        "인기 2",
+      ]);
     });
 
-    it("좋아요는 개수만 내보내고 사용자 목록은 내보내지 않는다", async () => {
-      await insertProduct(buildProductInput({ title: "unset확인" }));
-      const p = await ProductModel.findOne({ title: "unset확인" })
+    it("상품 카드에 필요한 값만 내보낸다", async () => {
+      await insertProduct(
+        buildProductInput({
+          title: "카드값확인",
+          price: 10000,
+          discount: { discountType: "rate", value: 0.1 },
+          isFeatured: true,
+        }),
+      );
+      const p = await ProductModel.findOne({ title: "카드값확인" })
         .lean()
         .orFail();
       await likeNTimes(p._id.toString(), 1);
 
       const result = await listPopularProducts();
 
-      expect(result[0]).toHaveProperty("likesCount", 1);
-      expect(result[0]).not.toHaveProperty("likes");
+      expect(result).toEqual([
+        {
+          id: p._id.toString(),
+          title: "카드값확인",
+          thumbnail: "https://example.com/thumbnail.jpg",
+          category: "invitation",
+          subCategoryLabel: "모바일 청첩장",
+          isPremium: false,
+          isFeatured: true,
+          likeCount: 1,
+          originalPriceLabel: "10,000원",
+          priceLabel: "9,000원",
+          discountLabel: "10% OFF",
+        },
+      ]);
+    });
+  });
+
+  describe("listNewProducts", () => {
+    // createdAt은 모델에서 바꿀 수 없어 컬렉션에서 직접 고정한다.
+    const insertProductCreatedAt = async (
+      createdAt: string,
+      overrides: Parameters<typeof buildProductInput>[0],
+    ) => {
+      const input = buildProductInput(overrides);
+      await insertProduct(input);
+      await ProductModel.collection.updateOne(
+        { title: input.title },
+        { $set: { createdAt: new Date(createdAt) } },
+      );
+    };
+
+    it("좋아요나 추천과 관계없이 최근에 등록한 상품부터 리턴한다", async () => {
+      await insertProductCreatedAt("2026-01-02T00:00:00.000Z", {
+        title: "둘째",
+      });
+      await insertProductCreatedAt("2026-01-01T00:00:00.000Z", {
+        title: "첫째-추천",
+        isFeatured: true,
+        priority: 100,
+      });
+      await insertProductCreatedAt("2026-01-03T00:00:00.000Z", {
+        title: "셋째",
+      });
+
+      const result = await listNewProducts();
+
+      expect(result.map((p) => p.title)).toEqual(["셋째", "둘째", "첫째-추천"]);
+    });
+
+    it("개수를 넘기지 않으면 최근 7개만 리턴한다", async () => {
+      for (let i = 1; i <= 8; i++) {
+        await insertProductCreatedAt(`2026-01-0${i}T00:00:00.000Z`, {
+          title: `신상품 ${i}`,
+        });
+      }
+
+      const result = await listNewProducts();
+
+      expect(result.map((p) => p.title)).toEqual([
+        "신상품 8",
+        "신상품 7",
+        "신상품 6",
+        "신상품 5",
+        "신상품 4",
+        "신상품 3",
+        "신상품 2",
+      ]);
+    });
+
+    it("inactive, soldOut, 삭제한 상품은 제외한다", async () => {
+      await insertProduct(
+        buildProductInput({ title: "비활성", status: "inactive" }),
+      );
+      await insertProduct(
+        buildProductInput({ title: "품절", status: "soldOut" }),
+      );
+      await insertProduct(buildProductInput({ title: "삭제됨" }));
+      const deleted = await ProductModel.findOne({ title: "삭제됨" })
+        .lean()
+        .orFail();
+      await softDeleteProduct(deleted._id.toString());
+
+      expect(await listNewProducts()).toEqual([]);
     });
   });
 

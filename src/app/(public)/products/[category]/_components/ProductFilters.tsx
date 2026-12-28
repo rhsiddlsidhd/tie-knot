@@ -121,10 +121,9 @@ const ProductFilters = ({
             aria-pressed={subCategory === option.value}
             onClick={() =>
               router.push(
-                ROUTES.products.byCategory(
-                  category,
-                  option.value === "all" ? undefined : option.value,
-                ),
+                option.value === "all"
+                  ? ROUTES.products.byCategory(category)
+                  : ROUTES.products.bySubCategory(category, option.value),
               )
             }
             size="sm"

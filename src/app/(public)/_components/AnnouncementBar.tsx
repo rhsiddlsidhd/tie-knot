@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import type { Announcement } from "@/domain/announcement";
 import { useIntervalIndex } from "../_hooks/useIntervalIndex";
 

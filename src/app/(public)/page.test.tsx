@@ -1,153 +1,120 @@
-import {
-  Children,
-  isValidElement,
-  type ComponentType,
-  type ReactElement,
-  type ReactNode,
-} from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
-import type { Product } from "@/domain/product";
-import type { AvailableSubCategory } from "@/domain/product-category";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import { buildProductCardInput } from "@test/support/factories/build-product-card-input";
 
-const { listPopularProductsMock, listAvailableSubCategoriesMock } = vi.hoisted(
-  () => ({
-    listPopularProductsMock: vi.fn(),
-    listAvailableSubCategoriesMock: vi.fn(),
-  }),
-);
+const { listPopularProductsStub, listNewProductsStub } = vi.hoisted(() => ({
+  listPopularProductsStub: vi.fn(),
+  listNewProductsStub: vi.fn(),
+}));
 
 vi.mock("@/server/data/product", () => ({
-  listPopularProducts: listPopularProductsMock,
-  listAvailableSubCategories: listAvailableSubCategoriesMock,
-}));
-
-vi.mock("./_components/PromotionHero", () => ({
-  PromotionHero: () => <div>hero</div>,
-}));
-vi.mock("./_components/LiveDemoSection", () => ({
-  LiveDemoSection: () => <div>live-demo</div>,
-}));
-vi.mock("@/ui/components/molecules/ProductCard", () => ({
-  ProductCard: ({ product }: { product: Product }) => (
-    <div>card-{product.id}</div>
-  ),
+  listPopularProducts: listPopularProductsStub,
+  listNewProducts: listNewProductsStub,
 }));
 
 import HomePage, { revalidate } from "./page";
-import { PopularProductsSection } from "./_components/PopularProductsSection";
-import { SubCategoryNavigationSection } from "./_components/SubCategoryNavigationSection";
-
-function sectionProps<Props>(
-  page: ReactElement<{ children: ReactNode }>,
-  section: ComponentType<Props>,
-): Props {
-  for (const child of Children.toArray(page.props.children)) {
-    if (isValidElement<Props>(child) && child.type === section)
-      return child.props;
-  }
-  throw new Error("홈 구역이 없습니다");
-}
 
 describe("홈 페이지", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
-    listPopularProductsMock.mockResolvedValue([]);
-    listAvailableSubCategoriesMock.mockResolvedValue([]);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-01T00:00:00+09:00"));
+    listPopularProductsStub.mockResolvedValue([
+      buildProductCardInput({ id: "popular", title: "좋아요 많은 상품" }),
+    ]);
+    listNewProductsStub.mockResolvedValue([
+      buildProductCardInput({ id: "new", title: "방금 등록한 상품" }),
+    ]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("10분 ISR 주기를 사용한다", () => {
     expect(revalidate).toBe(600);
   });
 
-  it("인기 상품과 공개 서브카테고리를 조회해 각 구역에 전달한다", async () => {
-    listPopularProductsMock.mockResolvedValue([{ id: "product-1" } as Product]);
-    listAvailableSubCategoriesMock.mockResolvedValue([
-      { category: "invitation", subCategory: "mobile-wedding-invitation" },
-    ] satisfies AvailableSubCategory[]);
-
-    const page = await HomePage();
-    render(page);
-
-    expect(listPopularProductsMock).toHaveBeenCalledOnce();
-    expect(listAvailableSubCategoriesMock).toHaveBeenCalledOnce();
-    expect(sectionProps(page, PopularProductsSection).products).toEqual([
-      { id: "product-1" },
-    ]);
-    expect(
-      sectionProps(page, SubCategoryNavigationSection).availableSubCategories,
-    ).toEqual([
-      { category: "invitation", subCategory: "mobile-wedding-invitation" },
-    ]);
-  });
-
-  it("인기 상품 조회가 실패해도 빈 목록으로 렌더링한다", async () => {
-    listPopularProductsMock.mockRejectedValue(new Error("boom"));
-
-    const page = await HomePage();
-    render(page);
-
-    expect(sectionProps(page, PopularProductsSection).products).toEqual([]);
-  });
-
-  it("서브카테고리 조회가 실패하면 null을 넘겨 정적 폴백에 맡긴다", async () => {
-    listAvailableSubCategoriesMock.mockRejectedValue(new Error("boom"));
-
-    const page = await HomePage();
-    render(page);
+  it("조회한 상품을 인기 상품과 신상품 영역에 각각 보여준다", async () => {
+    render(await HomePage());
 
     expect(
-      sectionProps(page, SubCategoryNavigationSection).availableSubCategories,
-    ).toBeNull();
-  });
-});
-
-const AVAILABLE_SUB_CATEGORIES: AvailableSubCategory[] = [
-  { category: "invitation", subCategory: "mobile-wedding-invitation" },
-];
-
-const buildProduct = (overrides?: Partial<Product>): Product =>
-  ({
-    id: "product-1",
-    price: 10000,
-    title: "봄맞이 청첩장",
-    ...overrides,
-  }) as Product;
-
-const buildProducts = (count: number): Product[] =>
-  Array.from({ length: count }, (_, i) =>
-    buildProduct({ id: `product-${i + 1}` }),
-  );
-
-describe("홈 화면 구성", () => {
-  it("hero와 라이브 데모 섹션은 항상 렌더링한다", async () => {
-    listPopularProductsMock.mockResolvedValue([]);
-    listAvailableSubCategoriesMock.mockResolvedValue(AVAILABLE_SUB_CATEGORIES);
-    render(await HomePage());
-
-    expect(screen.getByText("hero")).toBeInTheDocument();
-    expect(screen.getByText("live-demo")).toBeInTheDocument();
+      within(screen.getByRole("region", { name: "인기 상품" })).getByRole(
+        "heading",
+        { name: "좋아요 많은 상품" },
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "신상품" })).getByRole(
+        "heading",
+        { name: "방금 등록한 상품" },
+      ),
+    ).toBeInTheDocument();
   });
 
-  it("SubCategoryNavigationSection → 인기 상품 순서로 배치된다", async () => {
-    listPopularProductsMock.mockResolvedValue(buildProducts(3));
-    listAvailableSubCategoriesMock.mockResolvedValue(AVAILABLE_SUB_CATEGORIES);
+  it("인기 상품에만 순위를 붙인다", async () => {
     render(await HomePage());
 
-    const html = document.body.innerHTML;
-    const subCategoryNavIndex = html.indexOf("카테고리 둘러보기");
-    const popularSectionIndex = html.indexOf("인기 상품");
-
-    expect(subCategoryNavIndex).toBeGreaterThan(-1);
-    expect(popularSectionIndex).toBeGreaterThan(subCategoryNavIndex);
+    expect(
+      within(screen.getByRole("region", { name: "인기 상품" })).getByText(
+        "인기 1위",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "신상품" })).queryByText(
+        /인기 \d+위/,
+      ),
+    ).not.toBeInTheDocument();
   });
 
-  it("공개 상품이 없으면 카테고리 둘러보기 섹션이 빠진 채 렌더된다", async () => {
-    listPopularProductsMock.mockResolvedValue([]);
-    listAvailableSubCategoriesMock.mockResolvedValue([]);
+  it("프로모션, 카테고리, 인기 상품, 신상품 순서로 보여준다", async () => {
     render(await HomePage());
 
-    expect(screen.queryByText("카테고리 둘러보기")).toBeNull();
-    expect(screen.getByText("hero")).toBeInTheDocument();
+    expect(
+      screen
+        .getAllByRole("region")
+        .map((region) => region.getAttribute("aria-label")),
+    ).toEqual(["프로모션", "카테고리 둘러보기", "인기 상품", "신상품"]);
+  });
+
+  it("상품이 없는 영역만 숨기고 나머지는 보여준다", async () => {
+    listPopularProductsStub.mockResolvedValue([]);
+
+    render(await HomePage());
+
+    expect(
+      screen.queryByRole("region", { name: "인기 상품" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "신상품" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "샘플 미리보기" }),
+    ).toBeInTheDocument();
+  });
+
+  it("마감이 지난 할인 배너는 보여주지 않는다", async () => {
+    vi.setSystemTime(new Date("2027-12-26T00:00:00+09:00"));
+
+    render(await HomePage());
+
+    expect(
+      screen.queryByRole("link", { name: "지금 할인받기" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "후기 보러가기" }),
+    ).toBeInTheDocument();
+  });
+
+  it("최상위 제목은 하나만 둔다", async () => {
+    render(await HomePage());
+
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it.each([
+    ["인기 상품", listPopularProductsStub],
+    ["신상품", listNewProductsStub],
+  ])("%s 조회가 실패하면 오류를 숨기지 않고 던진다", async (_name, stub) => {
+    stub.mockRejectedValue(new Error("조회 실패"));
+
+    await expect(HomePage()).rejects.toThrow("조회 실패");
   });
 });
