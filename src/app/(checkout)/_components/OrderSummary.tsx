@@ -14,6 +14,12 @@ import { TypographyP } from "@/ui/components/atoms/TypographyP";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { DELIVERY_FEE, formatPriceWithComma } from "@/domain/price";
 import { useCheckoutData } from "@/client/hooks/useCheckoutData";
+import { PRODUCT_TYPE_NOTICES, type ProductType } from "@/domain/product-type";
+
+const PRODUCT_TYPE_DESCRIPTIONS: Record<ProductType, string> = {
+  digital: "모바일 초대장",
+  physical: "배송 상품",
+};
 
 const OrderSummary = () => {
   const { data, loading } = useCheckoutData();
@@ -35,6 +41,7 @@ const OrderSummary = () => {
   }
 
   const {
+    productType,
     title,
     thumbnail,
     originalPrice,
@@ -62,7 +69,9 @@ const OrderSummary = () => {
               <TypographyH3 className="mb-1 truncate font-medium">
                 {title}
               </TypographyH3>
-              <TypographyMuted>청첩장 템플릿</TypographyMuted>
+              <TypographyMuted>
+                {PRODUCT_TYPE_DESCRIPTIONS[productType]}
+              </TypographyMuted>
               <TypographyMuted className="text-foreground mt-2 font-semibold">
                 {formatPriceWithComma(discountedPrice)}원
               </TypographyMuted>
@@ -146,24 +155,14 @@ const OrderSummary = () => {
         </CardContent>
 
         <CardFooter className="bg-muted/50 flex-col items-start gap-3">
-          <div className="flex items-start gap-2">
-            <div className="bg-muted-foreground mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
-            <TypographyMuted className="leading-relaxed">
-              구매 후 즉시 다운로드 링크가 이메일로 발송됩니다.
-            </TypographyMuted>
-          </div>
-          <div className="flex items-start gap-2">
-            <div className="bg-muted-foreground mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
-            <TypographyMuted className="leading-relaxed">
-              디지털 상품 특성상 구매 후 환불이 불가합니다.
-            </TypographyMuted>
-          </div>
-          <div className="flex items-start gap-2">
-            <div className="bg-muted-foreground mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
-            <TypographyMuted className="leading-relaxed">
-              평생 무료 호스팅이 제공됩니다.
-            </TypographyMuted>
-          </div>
+          {PRODUCT_TYPE_NOTICES[productType].map((notice) => (
+            <div key={notice} className="flex items-start gap-2">
+              <div className="bg-muted-foreground mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
+              <TypographyMuted className="leading-relaxed">
+                {notice}
+              </TypographyMuted>
+            </div>
+          ))}
         </CardFooter>
       </Card>
     </div>

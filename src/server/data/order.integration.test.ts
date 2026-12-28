@@ -176,6 +176,7 @@ describe("order", () => {
         buyerEmail: "buyer@example.com",
         buyerPhone: "010-1234-5678",
         title: "봄맞이 청첩장",
+        productType: "digital",
         userId,
         productId: defaultProductId,
       });

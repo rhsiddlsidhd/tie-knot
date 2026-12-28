@@ -228,6 +228,90 @@ describe("payment", () => {
       },
     );
 
+    it.each([
+      {
+        name: "휴지통으로 옮겨져도",
+        remove: (id: mongoose.Types.ObjectId) =>
+          ProductModel.updateOne({ _id: id }, { deletedAt: new Date() }),
+      },
+      {
+        name: "영구 삭제되어도",
+        remove: (id: mongoose.Types.ObjectId) =>
+          ProductModel.deleteOne({ _id: id }),
+      },
+    ])("결제 도중 상품이 $name 금액이 맞으면 통과한다", async ({ remove }) => {
+      const { savedProduct, order } = await setupProductAndOrder(1);
+      await remove(savedProduct._id);
+      getPaymentMock.mockResolvedValue(
+        paidPayload(
+          order.merchantUid,
+          savedProduct._id.toString(),
+          order.finalPrice,
+        ),
+      );
+
+      await expect(syncPayment(order.merchantUid)).resolves.toMatchObject({
+        success: true,
+      });
+
+      const updatedOrder = await OrderModel.findById(order._id).lean();
+      expect(updatedOrder?.orderStatus).toBe("CONFIRMED");
+    });
+
+    it("휴지통으로 옮긴 상품도 결제가 끝나면 판매량이 늘어난다", async () => {
+      const { savedProduct, order } = await setupProductAndOrder(1);
+      await ProductModel.updateOne(
+        { _id: savedProduct._id },
+        { deletedAt: new Date("2026-01-01T00:00:00Z"), salesCount: 4 },
+      );
+      getPaymentMock.mockResolvedValue(
+        paidPayload(
+          order.merchantUid,
+          savedProduct._id.toString(),
+          order.finalPrice,
+        ),
+      );
+
+      await syncPayment(order.merchantUid);
+
+      const product = await ProductModel.findById(savedProduct._id).lean();
+      expect(product?.salesCount).toBe(5);
+    });
+
+    it("결제 도중 상품이 삭제되어도 금액이 다르면 검증 실패로 처리한다", async () => {
+      const { savedProduct, order } = await setupProductAndOrder(1);
+      await ProductModel.deleteOne({ _id: savedProduct._id });
+      getPaymentMock.mockResolvedValue(
+        paidPayload(
+          order.merchantUid,
+          savedProduct._id.toString(),
+          order.finalPrice - 1,
+        ),
+      );
+
+      await expect(syncPayment(order.merchantUid)).rejects.toMatchObject({
+        code: "VALIDATION",
+      });
+    });
+
+    it("주문명이 주문에 저장한 상품명과 같으면 경고하지 않는다", async () => {
+      const warnSpy = vi.spyOn(console, "warn");
+      const { savedProduct, order } = await setupProductAndOrder(1);
+      getPaymentMock.mockResolvedValue({
+        ...paidPayload(
+          order.merchantUid,
+          savedProduct._id.toString(),
+          order.finalPrice,
+        ),
+        orderName: order.product.title,
+      });
+
+      await syncPayment(order.merchantUid);
+
+      expect(warnSpy).not.toHaveBeenCalled();
+      warnSpy.mockRestore();
+    });
+
     it("customData에 productId가 없으면 검증 실패로 처리한다", async () => {
       const { order } = await setupProductAndOrder(1);
       getPaymentMock.mockResolvedValue({
@@ -240,7 +324,7 @@ describe("payment", () => {
       });
     });
 
-    it("customData의 productId에 해당하는 상품이 없으면 검증 실패로 처리한다", async () => {
+    it("customData의 productId가 주문의 상품과 다르면 검증 실패로 처리한다", async () => {
       const { order } = await setupProductAndOrder(1);
       const missingProductId = new mongoose.Types.ObjectId().toString();
       getPaymentMock.mockResolvedValue(

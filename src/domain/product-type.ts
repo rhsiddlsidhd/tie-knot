@@ -1,3 +1,4 @@
+import { MOBILE_INVITATION_EXPIRY_DAYS } from "./mobile-invitation";
 import {
   MOBILE_INVITATION_CATEGORY,
   type ProductCategory,
@@ -25,8 +26,19 @@ const CUSTOMER_INPUT_ROUTES: Partial<
   digital: ROUTES.myOrders.mobileInvitation,
 };
 
+// 상품 상세와 주문 요약이 함께 보여 주는 안내 문구다.
+const PRODUCT_TYPE_NOTICES: Record<ProductType, readonly string[]> = {
+  digital: [
+    "결제 후 내 주문에서 초대장 정보를 입력하고 발행할 수 있습니다.",
+    `발행한 초대장은 예식일 ${MOBILE_INVITATION_EXPIRY_DAYS}일 뒤까지 볼 수 있습니다.`,
+    "디지털 상품 특성상 구매 후 환불이 불가합니다.",
+  ],
+  physical: ["입력한 배송지로 배송됩니다."],
+};
+
 export {
   PRODUCT_TYPES,
+  PRODUCT_TYPE_NOTICES,
   resolveProductType,
   isShippingRequired,
   CUSTOMER_INPUT_ROUTES,

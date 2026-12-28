@@ -29,6 +29,7 @@ interface CreateOrderResult {
   buyerEmail: string;
   buyerPhone: string;
   title: string;
+  productType: ProductType;
   userId: string;
   productId: string;
   message: string;
