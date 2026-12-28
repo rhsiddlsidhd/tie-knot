@@ -11,8 +11,7 @@ import { QuantityStepper } from "./QuantityStepper";
 import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 
-import type { CheckoutItem } from "@/domain/checkout";
-import type { SelectedFeatureInput } from "@/domain/schemas/order";
+import type { CheckoutSelection } from "@/domain/checkout";
 import { calculatePrice, formatPriceWithComma } from "@/domain/price";
 import { cn } from "@/lib/cn";
 
@@ -40,7 +39,7 @@ const ProductOptions = ({
 }: {
   product: Product;
   options: PremiumFeature[];
-  onPurchase: (checkoutData: CheckoutItem) => void;
+  onPurchase: (selection: CheckoutSelection) => void;
 }) => {
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
 
@@ -88,59 +87,24 @@ const ProductOptions = ({
     setSelectedOptionIds((prev) => prev.filter((id) => id !== value));
   }, []);
 
-  const { selectedOptionsDetails, totalPrice } = useMemo(() => {
-    let currentSelectedOptionPrice = 0;
-    const currentSelectedOptionsDetails: SelectedFeatureInput[] = [];
-
-    selectedOptionIds.forEach((id) => {
-      const selectedOpt = optionsMap.get(id);
-      if (selectedOpt) {
-        currentSelectedOptionsDetails.push({
-          featureId: selectedOpt.id,
-          code: selectedOpt.code,
-          label: selectedOpt.label,
-          price: selectedOpt.additionalPrice,
-        });
-        currentSelectedOptionPrice += selectedOpt.additionalPrice;
-      }
-    });
+  const totalPrice = useMemo(() => {
+    const selectedOptionPrice = selectedOptionIds.reduce(
+      (total, id) => total + (optionsMap.get(id)?.additionalPrice ?? 0),
+      0,
+    );
 
     // 수량을 곱하지 않던 기존 버그 수정 — 화면 "총 상품 금액"이 /payment의
     // finalPrice(discountedPrice * quantity + optionsTotalPrice)와 어긋나면 안 된다.
-    const currentTotalPrice =
-      discountedPrice * quantity + currentSelectedOptionPrice;
-
-    return {
-      selectedOptionsDetails: currentSelectedOptionsDetails,
-      selectedOptionPrice: currentSelectedOptionPrice,
-      totalPrice: currentTotalPrice,
-    };
+    return discountedPrice * quantity + selectedOptionPrice;
   }, [selectedOptionIds, optionsMap, discountedPrice, quantity]);
 
   const handlePurchase = useCallback(() => {
-    const optionsTotalPrice = selectedOptionsDetails.reduce(
-      (sum, f) => sum + f.price,
-      0,
-    );
-    const discountAmount = product.price - discountedPrice;
-
-    const checkoutData: CheckoutItem = {
+    onPurchase({
       productId: product.id,
-      productType: product.productType,
-      category: product.category,
-      title: product.title,
-      thumbnail: product.thumbnail,
-      originalPrice: product.price,
-      discountedPrice,
-      discountAmount,
-      optionsTotalPrice,
-      finalPrice: discountedPrice * quantity + optionsTotalPrice,
       quantity,
-      selectedFeatures: selectedOptionsDetails,
-    };
-
-    onPurchase(checkoutData);
-  }, [product, discountedPrice, selectedOptionsDetails, onPurchase, quantity]);
+      featureIds: selectedOptionIds,
+    });
+  }, [product.id, selectedOptionIds, onPurchase, quantity]);
 
   return (
     <div>

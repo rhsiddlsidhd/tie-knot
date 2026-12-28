@@ -18,7 +18,7 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn() },
 }));
 
-// paymentStatus가 주문 스토어로 이전됨(OrderSummary와 공유 목적) — 실제 zustand
+// paymentStatus는 주문 스토어에 있다 — 실제 zustand
 // create로 대체 구현해 hook의 selector 구독이 실제로 재렌더를 트리거하게 한다.
 vi.mock("@/client/stores/useOrderStore", async () => {
   const { create } = await import("zustand");

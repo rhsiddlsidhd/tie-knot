@@ -13,3 +13,10 @@ it("삭제된 상품 목록은 휴지통 상위 경로 없이 관리자 경로 �
   expect(ROUTES.admin.deletedProducts).toBe("/admin/deleted-products");
   expect(ROUTES.admin).not.toHaveProperty("trash");
 });
+
+it("결제와 로그인 주소에 상품 ID를 인코딩해 담는다", () => {
+  expect(ROUTES.payment.checkout("product-1")).toBe(
+    "/payment?productId=product-1",
+  );
+  expect(ROUTES.loginForCheckout("a&b=c")).toBe("/login?productId=a%26b%3Dc");
+});

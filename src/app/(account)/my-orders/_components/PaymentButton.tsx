@@ -6,14 +6,11 @@ import { Button } from "@/ui/components/ui/button";
 import { CreditCard } from "lucide-react";
 import { useOrderStore } from "@/client/stores/useOrderStore";
 import type { OrderJson } from "@/domain/order";
-import type { CheckoutItem } from "@/domain/checkout";
 import { ROUTES } from "@/domain/route";
-import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { completePaymentAction } from "@/server/actions/complete-payment-action";
 
 const PaymentButton = ({ order }: { order: OrderJson }) => {
   const router = useRouter();
-  const setOrder = useOrderStore((state) => state.setOrder);
   const setResumePayment = useOrderStore((state) => state.setResumePayment);
   const [isChecking, setIsChecking] = useState(false);
 
@@ -40,31 +37,6 @@ const PaymentButton = ({ order }: { order: OrderJson }) => {
       0,
     );
 
-    const checkoutItem: CheckoutItem = {
-      productId: order.product.productId.toString(),
-      productType: order.product.productType,
-      // 재결제 흐름은 이 값을 실제로 쓰지 않는다(resumePayment 분기가 ShippingInfoCard
-      // 렌더 전에 걸린다) — 카테고리 정보 없는 레거시 주문 대비 안전한 기본값만 채운다.
-      category: order.product.category ?? INVITATION_CATEGORY,
-      title: order.product.title,
-      thumbnail: order.product.thumbnail,
-      originalPrice: order.product.pricing.originalPrice,
-      discountedPrice: order.product.pricing.discountedPrice,
-      discountAmount:
-        order.product.pricing.originalPrice -
-        order.product.pricing.discountedPrice,
-      optionsTotalPrice,
-      finalPrice: order.finalPrice,
-      quantity: order.product.quantity,
-      selectedFeatures: order.product.selectedFeatures.map((f) => ({
-        featureId: f.featureId.toString(),
-        code: f.code,
-        label: f.label,
-        price: f.price,
-      })),
-    };
-
-    setOrder(checkoutItem);
     setResumePayment({
       merchantUid: order.merchantUid,
       finalPrice: order.finalPrice,
@@ -79,6 +51,22 @@ const PaymentButton = ({ order }: { order: OrderJson }) => {
       // CreateOrderResult가 요구하는 필드지만 triggerPayment는 읽지 않는다
       // (src/app/(checkout)/payment/_hooks/usePortOnePayment.ts) — 타입만 맞추는 고정 문자열.
       message: "재결제를 진행합니다.",
+      // 아래는 결제 화면의 주문 요약이 보여 주는 주문 당시의 값이다.
+      subCategory: order.product.subCategory,
+      thumbnail: order.product.thumbnail,
+      originalPrice: order.product.pricing.originalPrice,
+      discountedPrice: order.product.pricing.discountedPrice,
+      discountAmount:
+        order.product.pricing.originalPrice -
+        order.product.pricing.discountedPrice,
+      optionsTotalPrice,
+      quantity: order.product.quantity,
+      selectedFeatures: order.product.selectedFeatures.map((f) => ({
+        featureId: f.featureId.toString(),
+        code: f.code,
+        label: f.label,
+        price: f.price,
+      })),
     });
     router.push(ROUTES.payment.root);
   };

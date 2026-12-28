@@ -4,6 +4,8 @@ import type { MobileInvitationTheme } from "./theme";
 const ROUTES = {
   home: "/",
   login: "/login",
+  loginForCheckout: (productId: string) =>
+    `/login?productId=${encodeURIComponent(productId)}`,
   signup: "/signup",
   findId: "/find-id",
   findPw: "/find-password",
@@ -15,6 +17,8 @@ const ROUTES = {
   search: "/search",
   payment: {
     root: "/payment",
+    checkout: (productId: string) =>
+      `/payment?productId=${encodeURIComponent(productId)}`,
     result: "/payment-result",
     success: "/payment/success",
   },

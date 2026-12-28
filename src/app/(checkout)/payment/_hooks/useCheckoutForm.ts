@@ -2,22 +2,18 @@
 
 import { useState, startTransition } from "react";
 import type React from "react";
-import { toast } from "sonner";
 import { isShippingRequired } from "@/domain/product-type";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import type { BuyerInfo, ShippingInfo } from "@/domain/schemas/order";
 import { buyerInfoSchema, shippingInfoSchema } from "@/domain/schemas/order";
 import type { CheckoutItem } from "@/domain/checkout";
-import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { ROUTES } from "@/domain/route";
 
 interface UseCheckoutFormOptions {
-  order: CheckoutItem | null;
+  order: CheckoutItem;
   action: (formData: FormData) => void;
-  router: AppRouterInstance;
 }
 
-const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
+const useCheckoutForm = ({ order, action }: UseCheckoutFormOptions) => {
   const [errors, setErrors] = useState<
     Partial<Record<keyof BuyerInfo, string[]>>
   >({});
@@ -25,18 +21,12 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
     Partial<Record<keyof ShippingInfo, string[]>>
   >({});
 
-  const requiresShipping = isShippingRequired(order?.productType);
+  const requiresShipping = isShippingRequired(order.productType);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
     setShippingErrors({});
-
-    if (!order) {
-      toast.error("주문 정보를 찾을 수 없습니다. 다시 시도해주세요.");
-      router.replace(ROUTES.home);
-      return;
-    }
 
     const formData = new FormData(e.currentTarget as HTMLFormElement);
 
@@ -71,7 +61,6 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
 
     const {
       productId,
-      productType,
       category,
       originalPrice,
       discountedPrice,
@@ -81,14 +70,13 @@ const useCheckoutForm = ({ order, action, router }: UseCheckoutFormOptions) => {
       title,
     } = order;
     formData.append("productId", productId);
-    formData.append("productType", productType);
     formData.append("productCategory", category);
     formData.append("productTitle", title);
     formData.append("productThumbnail", thumbnail);
     formData.append("productQuantity", String(quantity));
     formData.append("originalPrice", String(originalPrice));
     formData.append("discountedPrice", String(discountedPrice));
-    formData.append("selectedFeatures", JSON.stringify(selectedFeatures ?? []));
+    formData.append("selectedFeatures", JSON.stringify(selectedFeatures));
     startTransition(() => action(formData));
   };
 

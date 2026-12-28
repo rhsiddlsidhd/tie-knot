@@ -8,7 +8,6 @@ vi.mock("@/client/integrations/daum/useDaumPopup", () => ({
 import { CheckoutForm } from "./CheckoutForm";
 
 const baseProps = {
-  loading: false,
   paymentStatus: "IDLE" as const,
   agreed: false,
   onAgreedChange: vi.fn(),

@@ -287,50 +287,25 @@ test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 
   await expect(page).toHaveURL(/\/admin$/);
 });
 
-test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한다", async ({
-  page,
-}) => {
-  const navigatedPaths: string[] = [];
-  page.on("framenavigated", (frame) => {
-    if (frame === page.mainFrame())
-      navigatedPaths.push(new URL(frame.url()).pathname);
-  });
+const checkoutProductPath = `/products/invitation/${checkoutProductId}`;
+const candleProductId = "64b000000000000000000002";
+const candleProductPath = `/products/favor/${candleProductId}`;
 
-  await loginAsUser(page);
-  await page.evaluate((productId) => {
-    sessionStorage.setItem(
-      "order-storage",
-      JSON.stringify({
-        state: {
-          order: {
-            productId,
-            productType: "digital",
-            category: "invitation",
-            title: "E2E 결제 상품",
-            thumbnail:
-              "https://res.cloudinary.com/e2e/image/upload/checkout.png",
-            originalPrice: 12000,
-            discountedPrice: 12000,
-            discountAmount: 0,
-            optionsTotalPrice: 0,
-            finalPrice: 12000,
-            quantity: 1,
-            selectedFeatures: [],
-          },
-        },
-        version: 4,
-      }),
-    );
-  }, checkoutProductId);
-  await page.goto("/payment");
+async function purchaseProduct(page: Page, productPath: string) {
+  await page.goto(productPath);
+  await page.getByRole("button", { name: "구매하기" }).click();
+}
 
+async function fillBuyerInfo(page: Page) {
   await page.getByLabel("이름").fill("테스트 구매자");
   await page.locator('input[name="buyerPhone"]').fill("010-1234-5678");
   await page.getByLabel("이메일").fill("buyer-e2e@example.com");
   await page.getByLabel(/구매조건 확인 및 결제 진행에 동의/).click();
   await page.keyboard.press("End");
-  const paymentButton = page.getByRole("button", { name: "결제하기" });
-  await expect(paymentButton).toBeVisible();
+  await expect(page.getByRole("button", { name: "결제하기" })).toBeVisible();
+}
+
+async function approvePaymentOnReturn(page: Page) {
   // 브라우저 SDK 대역이 복귀 URL을 열 때 실제 주문 번호로 결제를 승인한다.
   await page.route("**/payment-result?*", async (route) => {
     const paymentId = new URL(route.request().url()).searchParams.get(
@@ -343,7 +318,22 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
     expect(approval.status()).toBe(204);
     await route.continue();
   });
-  await paymentButton.click();
+}
+
+test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한다", async ({
+  page,
+}) => {
+  const navigatedPaths: string[] = [];
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame())
+      navigatedPaths.push(new URL(frame.url()).pathname);
+  });
+
+  await loginAsUser(page);
+  await purchaseProduct(page, checkoutProductPath);
+  await fillBuyerInfo(page);
+  await approvePaymentOnReturn(page);
+  await page.getByRole("button", { name: "결제하기" }).click();
 
   await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {
     timeout: 30_000,
@@ -373,4 +363,119 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
       "청첩장을 저장하면 미리보기와 발행 기능을 사용할 수 있습니다.",
     ),
   ).toBeVisible();
+});
+
+test("로그인하지 않고 구매하면 로그인한 뒤 고른 상품의 주문 폼으로 돌아온다", async ({
+  page,
+}) => {
+  await purchaseProduct(page, checkoutProductPath);
+  await expect(page).toHaveURL(
+    new RegExp(`/login\\?productId=${checkoutProductId}$`),
+  );
+
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill(buyer.password);
+  await page.getByRole("button", { name: "로그인" }).click();
+
+  await expect(page).toHaveURL(
+    new RegExp(`/payment\\?productId=${checkoutProductId}$`),
+    { timeout: 20_000 },
+  );
+  await expect(page.getByText("구매자 정보")).toBeVisible();
+  await expect(page.getByText("E2E 결제 상품")).toBeVisible();
+});
+
+test("고른 값이 없거나 다른 상품을 주문한 뒤 돌아오면 상품 상세로 보낸다", async ({
+  page,
+}) => {
+  await loginAsUser(page);
+
+  // 새 탭처럼 저장된 선택 없이 주소를 바로 연다.
+  await page.goto(`/payment?productId=${checkoutProductId}`);
+  // 개발 서버는 effect를 두 번 실행해 같은 안내가 두 번 나올 수 있다.
+  await expect(
+    page
+      .getByRole("region", { name: /^Notifications/ })
+      .getByText("수량과 옵션을 다시 선택해주세요.")
+      .first(),
+  ).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${checkoutProductPath}$`));
+
+  await purchaseProduct(page, checkoutProductPath);
+  await expect(page.getByText("구매자 정보")).toBeVisible();
+  await purchaseProduct(page, candleProductPath);
+  await expect(page.getByLabel("받는 분")).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${candleProductPath}$`));
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${checkoutProductPath}$`));
+});
+
+test("저장된 값을 바꿔도 배송지 폼과 가격은 DB의 상품을 따른다", async ({
+  page,
+}) => {
+  await loginAsUser(page);
+  await page.evaluate((productId) => {
+    sessionStorage.setItem(
+      "order-storage",
+      JSON.stringify({
+        state: {
+          order: {
+            productId,
+            quantity: 1,
+            featureIds: [],
+            productType: "digital",
+            discountedPrice: 1,
+            finalPrice: 1,
+          },
+          resumePayment: null,
+        },
+        version: 5,
+      }),
+    );
+  }, candleProductId);
+  await page.goto(`/payment?productId=${candleProductId}`);
+
+  await expect(page.getByLabel("받는 분")).toBeVisible();
+  await expect(page.getByText("총 결제금액").locator("..")).toContainText(
+    "15,000원",
+  );
+});
+
+test("없는 상품이거나 상품 ID가 잘못된 주소면 주문 폼 대신 안내를 보여준다", async ({
+  page,
+}) => {
+  await loginAsUser(page);
+
+  for (const query of [
+    "productId=000000000000000000000000",
+    "productId=not-an-id",
+    `productId=${checkoutProductId}&productId=${candleProductId}`,
+  ]) {
+    await page.goto(`/payment?${query}`);
+    await expect(page.getByText("주문할 수 없는 상품입니다")).toBeVisible();
+    await expect(page.getByText("구매자 정보")).toHaveCount(0);
+  }
+});
+
+test("결제하지 않은 주문을 내 주문에서 다시 결제한다", async ({ page }) => {
+  await loginAsUser(page);
+  await purchaseProduct(page, checkoutProductPath);
+  await fillBuyerInfo(page);
+  await page.getByRole("button", { name: "결제하기" }).click();
+  await expect(
+    page.getByRole("heading", { name: "결제 확인에 실패했습니다" }),
+  ).toBeVisible({ timeout: 30_000 });
+
+  await page.getByRole("link", { name: "주문 내역 확인" }).click();
+  await page.getByRole("button", { name: "결제하기" }).click();
+  await expect(page).toHaveURL(/\/payment$/, { timeout: 20_000 });
+  await expect(page.getByText("E2E 결제 상품")).toBeVisible();
+  await approvePaymentOnReturn(page);
+  await page.getByRole("button", { name: "12,000원 재결제하기" }).click();
+
+  await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {
+    timeout: 30_000,
+  });
 });
