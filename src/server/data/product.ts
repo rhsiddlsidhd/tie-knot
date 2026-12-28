@@ -771,8 +771,7 @@ type LeanProductCard = Pick<
 > & { _id: Types.ObjectId };
 
 // Home 상품 섹션 공용 조회. 홈은 모든 방문자가 같은 HTML을 받으므로(ISR) 사용자별 값을
-// 받지 않고, 카드에 필요한 값만 내보낸다. 실패를 빈 배열로 바꾸지 않고 던져야 Next.js가
-// 마지막으로 성공한 화면을 유지한다.
+// 받지 않고, 카드에 필요한 값만 내보낸다.
 const listHomeProductCards = async (
   filter: Record<string, unknown>,
   sort: Record<string, -1>,
