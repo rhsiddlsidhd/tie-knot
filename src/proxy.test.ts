@@ -87,6 +87,25 @@ describe("proxy", () => {
 
       expect(redirectsTo(res, "/login")).toBe(true);
     });
+
+    it.each([
+      { label: "token이 없으면", token: undefined },
+      { label: "token 형식이 잘못됐으면", token: "invalid-token" },
+    ])("$label 상품 ID를 남긴 채 로그인으로 보낸다", async ({ token }) => {
+      const res = await proxy(
+        buildRequest("/payment?productId=product-1", token),
+      );
+
+      expect(res.headers.get("location")).toBe(
+        "http://localhost/login?productId=product-1",
+      );
+    });
+
+    it("상품 ID가 없으면 쿼리 없이 로그인으로 보낸다", async () => {
+      const res = await proxy(buildRequest("/payment"));
+
+      expect(res.headers.get("location")).toBe("http://localhost/login");
+    });
   });
 
   describe("/login", () => {

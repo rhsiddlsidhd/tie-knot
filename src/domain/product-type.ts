@@ -69,7 +69,6 @@ export {
   PRODUCT_TYPES,
   PRODUCT_TYPE_LABELS,
   PRODUCT_TYPE_COMBINATION_MESSAGE,
-  PRODUCT_TYPE_NOTICES,
   isProductTypeAllowed,
   isShippingRequired,
   resolveProductNotices,

@@ -3,7 +3,6 @@ import { AlertCircle } from "lucide-react";
 import type { PayStatus } from "@/domain/payment";
 import type { BuyerInfo, ShippingInfo } from "@/domain/schemas/order";
 
-import { Spinner } from "@/ui/components/ui/spinner";
 import { PaymentPendingOverlay } from "./PaymentPendingOverlay";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
@@ -14,7 +13,6 @@ import { CheckoutSubmitBar } from "./CheckoutSubmitBar";
 import { PaymentMethodSelector } from "./PaymentMethodSelector";
 
 interface CheckoutFormProps {
-  loading: boolean;
   paymentStatus: PayStatus | "IDLE";
   agreed: boolean;
   onAgreedChange: (agreed: boolean) => void;
@@ -27,7 +25,6 @@ interface CheckoutFormProps {
 }
 
 const CheckoutForm = ({
-  loading,
   paymentStatus,
   agreed,
   onAgreedChange,
@@ -38,14 +35,6 @@ const CheckoutForm = ({
   pending,
   onSubmit,
 }: CheckoutFormProps) => {
-  if (loading) {
-    return (
-      <div className="flex min-h-100 items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
-
   // 배송 카드는 실물 상품 주문일 때만 트리에 들어간다 — 번호 배지는 그에 맞춰
   // 매번 다시 매긴다(카드를 숨긴다고 결제수단 배지가 "3"으로 남아 건너뛰지 않도록).
   const paymentStep = requiresShipping ? 3 : 2;

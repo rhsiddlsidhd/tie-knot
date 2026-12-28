@@ -21,8 +21,17 @@ const proxy = async (request: NextRequest) => {
   const isAdmin = pathname.startsWith("/admin");
 
   if (isProtected || isAdmin) {
+    // 로그인한 뒤 주문하던 상품으로 돌아올 수 있게 상품 ID를 함께 넘긴다.
+    const productId =
+      pathname === ROUTES.payment.root
+        ? request.nextUrl.searchParams.get("productId")
+        : null;
+    const loginPath = productId
+      ? ROUTES.loginForCheckout(productId)
+      : ROUTES.login;
+
     if (!tokenCookie?.value) {
-      return NextResponse.redirect(new URL(ROUTES.login, request.url));
+      return NextResponse.redirect(new URL(loginPath, request.url));
     }
 
     try {
@@ -38,7 +47,7 @@ const proxy = async (request: NextRequest) => {
       return NextResponse.next();
     } catch (e) {
       console.error("Proxy error:", e);
-      return NextResponse.redirect(new URL(ROUTES.login, request.url));
+      return NextResponse.redirect(new URL(loginPath, request.url));
     }
   }
 

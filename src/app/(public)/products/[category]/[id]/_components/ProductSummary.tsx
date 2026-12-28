@@ -25,7 +25,7 @@ import { resolveProductNotices } from "@/domain/product-type";
 import { calculatePrice, formatDiscountLabel } from "@/domain/price";
 import { ROUTES } from "@/domain/route";
 
-import type { CheckoutItem } from "@/domain/checkout";
+import type { CheckoutSelection } from "@/domain/checkout";
 import { ProductLikeBadge } from "./ProductLikeBadge";
 import { ProductOptions } from "./ProductOptions";
 import { REVIEW_RATING_MAX } from "@/domain/review";
@@ -37,7 +37,7 @@ const ProductSummary = ({
 }: {
   product: Product;
   options: PremiumFeature[];
-  onPurchase: (checkoutData: CheckoutItem) => void;
+  onPurchase: (selection: CheckoutSelection) => void;
 }) => {
   const discountedPrice = useMemo(() => {
     return calculatePrice(product.price, product.discount);

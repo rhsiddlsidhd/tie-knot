@@ -3,13 +3,13 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { OrderJson } from "@/domain/order";
 
-const { pushMock, setOrderMock, setResumePaymentMock, completePaymentMock } =
-  vi.hoisted(() => ({
+const { pushMock, setResumePaymentMock, completePaymentMock } = vi.hoisted(
+  () => ({
     pushMock: vi.fn(),
-    setOrderMock: vi.fn(),
     setResumePaymentMock: vi.fn(),
     completePaymentMock: vi.fn(),
-  }));
+  }),
+);
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: pushMock }),
@@ -17,15 +17,8 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/client/stores/useOrderStore", () => ({
   useOrderStore: (
-    selector: (s: {
-      setOrder: (item: unknown) => void;
-      setResumePayment: (data: unknown) => void;
-    }) => unknown,
-  ) =>
-    selector({
-      setOrder: setOrderMock,
-      setResumePayment: setResumePaymentMock,
-    }),
+    selector: (s: { setResumePayment: (data: unknown) => void }) => unknown,
+  ) => selector({ setResumePayment: setResumePaymentMock }),
 }));
 
 vi.mock("@/server/actions/complete-payment-action", () => ({
@@ -43,15 +36,18 @@ const buildOrder = (): OrderJson =>
     buyerEmail: "buyer@example.com",
     buyerPhone: "01000000000",
     payMethod: "CARD",
-    finalPrice: 9000,
+    finalPrice: 9500,
     product: {
       productId: "product-1",
       title: "봄맞이 청첩장",
       productType: "physical",
       thumbnail: "https://example.com/thumb.jpg",
+      subCategory: "candle",
       pricing: { originalPrice: 10000, discountedPrice: 9000 },
       quantity: 1,
-      selectedFeatures: [],
+      selectedFeatures: [
+        { featureId: "feature-1", code: "WRAP", label: "포장", price: 500 },
+      ],
     },
   }) as unknown as OrderJson;
 
@@ -72,10 +68,10 @@ describe("PaymentButton (컨테이너)", () => {
 
     expect(completePaymentMock).toHaveBeenCalledWith("order-merchant-1");
     expect(pushMock).toHaveBeenCalledWith("/my-orders/order-1");
-    expect(setOrderMock).not.toHaveBeenCalled();
+    expect(setResumePaymentMock).not.toHaveBeenCalled();
   });
 
-  it("PG 확인 결과 미결제면 기존 merchantUid로 재결제 상태를 세팅하고 결제 페이지로 이동한다", async () => {
+  it("PG 확인 결과 미결제면 기존 merchantUid로 재결제 정보와 주문 요약을 저장하고 결제 페이지로 이동한다", async () => {
     completePaymentMock.mockResolvedValue({
       success: true,
       data: { status: "FAILED" },
@@ -85,14 +81,22 @@ describe("PaymentButton (컨테이너)", () => {
 
     await user.click(screen.getByRole("button", { name: /결제하기/ }));
 
-    expect(setOrderMock).toHaveBeenCalledWith(
-      expect.objectContaining({ productId: "product-1" }),
-    );
     expect(setResumePaymentMock).toHaveBeenCalledWith(
       expect.objectContaining({
         merchantUid: "order-merchant-1",
         title: "봄맞이 청첩장",
         productType: "physical",
+        subCategory: "candle",
+        thumbnail: "https://example.com/thumb.jpg",
+        originalPrice: 10000,
+        discountedPrice: 9000,
+        discountAmount: 1000,
+        optionsTotalPrice: 500,
+        finalPrice: 9500,
+        quantity: 1,
+        selectedFeatures: [
+          { featureId: "feature-1", code: "WRAP", label: "포장", price: 500 },
+        ],
       }),
     );
     expect(pushMock).toHaveBeenCalledWith("/payment");

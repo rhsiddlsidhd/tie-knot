@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render } from "@testing-library/react";
-import type { CheckoutItem } from "@/domain/checkout";
-import { INVITATION_CATEGORY } from "@/domain/product-category";
+import type { CheckoutSelection } from "@/domain/checkout";
 
 const { pushMock, setOrderMock } = vi.hoisted(() => ({
   pushMock: vi.fn(),
@@ -22,7 +21,7 @@ vi.mock("./ProductSummary", () => ({
   ProductSummary: (props: {
     product: unknown;
     options: unknown;
-    onPurchase: (item: CheckoutItem) => void;
+    onPurchase: (selection: CheckoutSelection) => void;
   }): null => {
     receivedPropsRef.current = props;
     return null;
@@ -33,25 +32,16 @@ const receivedPropsRef: {
   current: {
     product: unknown;
     options: unknown;
-    onPurchase: ((item: CheckoutItem) => void) | null;
+    onPurchase: ((selection: CheckoutSelection) => void) | null;
   } | null;
 } = { current: null };
 
 import { ProductSummarySection } from "./ProductSummarySection";
 
-const CHECKOUT_ITEM: CheckoutItem = {
+const selection: CheckoutSelection = {
   productId: "product-1",
-  productType: "digital",
-  category: INVITATION_CATEGORY,
-  title: "봄맞이 청첩장",
-  thumbnail: "https://example.com/thumb.jpg",
-  originalPrice: 10000,
-  discountedPrice: 9000,
-  discountAmount: 1000,
-  optionsTotalPrice: 0,
-  finalPrice: 9000,
-  quantity: 1,
-  selectedFeatures: [],
+  quantity: 2,
+  featureIds: ["feature-1"],
 };
 
 describe("ProductSummarySection", () => {
@@ -70,7 +60,7 @@ describe("ProductSummarySection", () => {
     expect(receivedPropsRef.current?.options).toBe(options);
   });
 
-  it("구매 시 주문 정보를 store에 저장하고 /payment로 이동한다", () => {
+  it("구매 시 고른 값을 store에 저장하고 상품 ID가 담긴 결제 주소로 이동한다", () => {
     render(
       <ProductSummarySection
         product={{ id: "product-1" } as never}
@@ -78,11 +68,15 @@ describe("ProductSummarySection", () => {
       />,
     );
 
-    receivedPropsRef.current?.onPurchase?.(CHECKOUT_ITEM);
+    receivedPropsRef.current?.onPurchase?.(selection);
 
-    expect(setOrderMock).toHaveBeenCalledWith(CHECKOUT_ITEM);
+    expect(setOrderMock).toHaveBeenCalledWith({
+      productId: "product-1",
+      quantity: 2,
+      featureIds: ["feature-1"],
+    });
     expect(setOrderMock).toHaveBeenCalledTimes(1);
-    expect(pushMock).toHaveBeenCalledWith("/payment");
+    expect(pushMock).toHaveBeenCalledWith("/payment?productId=product-1");
     expect(pushMock).toHaveBeenCalledTimes(1);
   });
 
@@ -97,7 +91,7 @@ describe("ProductSummarySection", () => {
         options={[]}
       />,
     );
-    receivedPropsRef.current?.onPurchase?.(CHECKOUT_ITEM);
+    receivedPropsRef.current?.onPurchase?.(selection);
 
     expect(callOrder).toEqual(["setOrder", "push"]);
   });

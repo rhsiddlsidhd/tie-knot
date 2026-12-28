@@ -160,6 +160,8 @@ const createOrder = async (
     userId: new mongoose.Types.ObjectId(userId),
     merchantUid,
     finalPrice,
+    // 배송하지 않는 상품에 배송지가 함께 오면 저장하지 않는다.
+    shipping: isShippingRequired(productType) ? data.shipping : undefined,
     product: {
       ...data.product,
       productType,

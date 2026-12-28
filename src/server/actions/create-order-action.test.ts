@@ -15,7 +15,6 @@ vi.mock("next/navigation", () => ({
 import { getAuth } from "@/server/data/auth";
 import { createOrder } from "@/server/data/order";
 import { redirect } from "next/navigation";
-import { ROUTES } from "@/domain/route";
 import { createOrderAction } from "./create-order-action";
 
 const buildFormData = (overrides: Record<string, string> = {}): FormData => {
@@ -24,7 +23,6 @@ const buildFormData = (overrides: Record<string, string> = {}): FormData => {
     buyerEmail: "hong@example.com",
     buyerPhone: "010-1234-5678",
     payMethod: "CARD",
-    productType: "digital",
     productCategory: "invitation",
     productId: "507f1f77bcf86cd799439011",
     productTitle: "모바일 청첩장",
@@ -64,14 +62,16 @@ describe("createOrderAction", () => {
     });
   });
 
-  it("로그인하지 않았으면 로그인 페이지로 redirect하고 주문을 생성하지 않는다", async () => {
+  it("로그인하지 않았으면 상품 ID를 남긴 로그인 페이지로 redirect하고 주문을 생성하지 않는다", async () => {
     vi.mocked(getAuth).mockResolvedValue(null);
 
     await expect(createOrderAction(null, buildFormData())).rejects.toThrow(
       "NEXT_REDIRECT",
     );
 
-    expect(redirect).toHaveBeenCalledWith(ROUTES.login);
+    expect(redirect).toHaveBeenCalledWith(
+      "/login?productId=507f1f77bcf86cd799439011",
+    );
     expect(createOrder).not.toHaveBeenCalled();
   });
 
@@ -94,10 +94,16 @@ describe("createOrderAction", () => {
     expect(createOrder).not.toHaveBeenCalled();
   });
 
-  it("실물 상품인데 배송 정보가 없으면 VALIDATION 오류를 반환하고 서비스를 호출하지 않는다", async () => {
+  it("배송 정보 칸이 비어 있으면 VALIDATION 오류를 반환하고 서비스를 호출하지 않는다", async () => {
     const result = await createOrderAction(
       null,
-      buildFormData({ productType: "physical", productCategory: "favor" }),
+      buildFormData({
+        productCategory: "favor",
+        shippingReceiver: "",
+        shippingPhone: "",
+        ship_address: "",
+        ship_address_detail: "",
+      }),
     );
 
     expect(result).toMatchObject({
@@ -107,7 +113,7 @@ describe("createOrderAction", () => {
     expect(createOrder).not.toHaveBeenCalled();
   });
 
-  it("디지털 상품은 배송 정보 없이도 통과해 정규화한 입력을 서비스에 전달한다", async () => {
+  it("배송 정보 칸이 없으면 배송 정보 없이도 통과해 정규화한 입력을 서비스에 전달한다", async () => {
     vi.mocked(createOrder).mockResolvedValue(buildOrder());
 
     await createOrderAction(null, buildFormData());
@@ -121,7 +127,6 @@ describe("createOrderAction", () => {
         shipping: undefined,
         product: expect.objectContaining({
           productId: "507f1f77bcf86cd799439011",
-          productType: "digital",
           category: "invitation",
           quantity: 1,
           selectedFeatures: [],
@@ -136,7 +141,6 @@ describe("createOrderAction", () => {
     await createOrderAction(
       null,
       buildFormData({
-        productType: "physical",
         productCategory: "favor",
         shippingReceiver: "홍길동",
         shippingPhone: "010-1234-5678",
@@ -153,6 +157,31 @@ describe("createOrderAction", () => {
           address: "서울시 강남구",
           addressDetail: "101동 101호",
         },
+      }),
+    );
+  });
+
+  it("브라우저가 보낸 상품 종류는 쓰지 않고 서비스에도 전달하지 않는다", async () => {
+    vi.mocked(createOrder).mockResolvedValue(buildOrder());
+
+    await createOrderAction(
+      null,
+      buildFormData({
+        productType: "digital",
+        productCategory: "favor",
+        shippingReceiver: "홍길동",
+        shippingPhone: "010-1234-5678",
+        ship_address: "서울시 강남구",
+        ship_address_detail: "101동 101호",
+      }),
+    );
+
+    expect(createOrder).toHaveBeenCalledWith(
+      expect.objectContaining({
+        shipping: expect.objectContaining({ receiver: "홍길동" }),
+        product: expect.not.objectContaining({
+          productType: expect.anything(),
+        }),
       }),
     );
   });

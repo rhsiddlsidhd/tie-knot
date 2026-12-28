@@ -20,7 +20,7 @@ const createAppStore = () =>
       {
         name: "order-storage",
         storage: createJSONStorage(() => sessionStorage),
-        version: 4,
+        version: 5,
         // v2: CheckoutItem에 필수 productType 필드가 추가됨 — 그 이전(version < 2)에
         // persist된 order는 productType이 없어 그대로 두면 배송 필요 여부 판단과
         // FormData 직렬화가 깨진다. 버려서 사용자가 상품 페이지에서 다시 담게 한다.
@@ -29,6 +29,9 @@ const createAppStore = () =>
         // 남기면 재결제가 새 주문 생성으로 바뀌므로 둘 다 버린다.
         // v4: 카테고리 값이 바뀜(mobile-invitation → invitation). 그 이전의 order는 옛
         // 카테고리를 보내 주문 생성 검증에 실패하므로 함께 버린다.
+        // v5: order에는 상품 ID, 수량, 옵션 ID만 저장하고 가격과 상품 정보는 서버에서
+        // 조회한다. resumePayment에는 주문 요약에 보여 줄 값이 추가됐다. 그 이전의 값은
+        // 모양이 달라 함께 버린다.
         migrate: (
           persistedState,
         ): Pick<AppStore, "order" | "resumePayment"> => {

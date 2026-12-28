@@ -1,5 +1,3 @@
-"use client";
-
 import { AppImage } from "@/ui/components/atoms/AppImage";
 import {
   Card,
@@ -10,34 +8,21 @@ import {
 } from "@/ui/components/ui/card";
 import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
-import { TypographyP } from "@/ui/components/atoms/TypographyP";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { DELIVERY_FEE, formatPriceWithComma } from "@/domain/price";
-import { useCheckoutData } from "@/client/hooks/useCheckoutData";
-import { PRODUCT_TYPE_NOTICES, type ProductType } from "@/domain/product-type";
+import type { CheckoutSummary } from "@/domain/checkout";
+import { MOBILE_WEDDING_INVITATION_SUB_CATEGORY } from "@/domain/product-category";
+import { resolveProductNotices, type ProductType } from "@/domain/product-type";
 
 const PRODUCT_TYPE_DESCRIPTIONS: Record<ProductType, string> = {
-  digital: "모바일 초대장",
+  digital: "디지털 상품",
   physical: "배송 상품",
 };
 
-const OrderSummary = () => {
-  const { data, loading } = useCheckoutData();
-
-  if (loading) {
-    return (
-      <main className="bg-background flex min-h-screen items-center justify-center">
-        <TypographyP>주문 정보를 불러오는 중...</TypographyP>
-      </main>
-    );
-  }
-
-  // 결제 성공 직후에는 이동하기 전에 주문이 먼저 비워지고, 주문 없이 들어오면
-  // useCheckoutData가 홈으로 보내므로 안내를 띄우지 않는다.
-  if (!data) return null;
-
+const OrderSummary = ({ order }: { order: CheckoutSummary }) => {
   const {
     productType,
+    subCategory,
     title,
     thumbnail,
     originalPrice,
@@ -47,8 +32,11 @@ const OrderSummary = () => {
     finalPrice,
     selectedFeatures,
     quantity,
-  } = data;
+  } = order;
 
+  const isMobileInvitation =
+    subCategory === MOBILE_WEDDING_INVITATION_SUB_CATEGORY;
+  const notices = resolveProductNotices({ productType, subCategory });
   const total = finalPrice + DELIVERY_FEE;
   return (
     <div className="lg:sticky lg:top-24">
@@ -66,7 +54,9 @@ const OrderSummary = () => {
                 {title}
               </TypographyH3>
               <TypographyMuted>
-                {PRODUCT_TYPE_DESCRIPTIONS[productType]}
+                {isMobileInvitation
+                  ? "모바일 초대장"
+                  : PRODUCT_TYPE_DESCRIPTIONS[productType]}
               </TypographyMuted>
               <TypographyMuted className="text-foreground mt-2 font-semibold">
                 {formatPriceWithComma(discountedPrice)}원
@@ -74,7 +64,7 @@ const OrderSummary = () => {
             </div>
           </div>
 
-          {selectedFeatures && selectedFeatures.length > 0 && (
+          {selectedFeatures.length > 0 && (
             <div className="space-y-1">
               <TypographySmall className="font-medium">
                 선택 옵션:
@@ -151,7 +141,7 @@ const OrderSummary = () => {
         </CardContent>
 
         <CardFooter className="bg-muted/50 flex-col items-start gap-3">
-          {PRODUCT_TYPE_NOTICES[productType].map((notice) => (
+          {notices.map((notice) => (
             <div key={notice} className="flex items-start gap-2">
               <div className="bg-muted-foreground mt-2 h-1.5 w-1.5 shrink-0 rounded-full" />
               <TypographyMuted className="leading-relaxed">

@@ -8,8 +8,8 @@ import { toast } from "sonner";
 import { loginUserAction } from "@/server/actions/login-user-action";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
 import { LoginForm } from "./LoginForm";
-import { ROUTES } from "@/domain/route";
-const LoginFormSection = () => {
+
+const LoginFormSection = ({ returnPath }: { returnPath: string }) => {
   const router = useRouter();
   const [state, action, pending] = useActionState(loginUserAction, null);
 
@@ -25,13 +25,13 @@ const LoginFormSection = () => {
         },
         false,
       );
-      return router.push(ROUTES.home);
+      return router.push(returnPath);
     } else {
       if (!hasFieldErrors(state.error)) {
         toast.error(state.error.message);
       }
     }
-  }, [state, router]);
+  }, [state, router, returnPath]);
 
   const emailError = getFieldError(state, "email");
   const passwordError = getFieldError(state, "password");

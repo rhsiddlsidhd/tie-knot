@@ -1,10 +1,16 @@
 import type { CreateOrderInput } from "@/domain/schemas/order";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
+import type { ProductType } from "@/domain/product-type";
 import { nextObjectId } from "../setup/input-sequence";
 
-const buildOrderInput = (
-  overrides?: Partial<CreateOrderInput & { userId: string }>,
-): CreateOrderInput & { userId: string } => ({
+interface OrderInput extends CreateOrderInput {
+  userId: string;
+  // 주문 요청에는 없고 서버가 상품에서 정한다. insertOrder처럼 주문 문서를 직접 만드는
+  // 테스트가 쓴다.
+  product: CreateOrderInput["product"] & { productType: ProductType };
+}
+
+const buildOrderInput = (overrides?: Partial<OrderInput>): OrderInput => ({
   userId: nextObjectId(),
   buyerName: "김철수",
   buyerEmail: "buyer@example.com",
