@@ -7,7 +7,7 @@ const request = (path: string) =>
 
 describe("배포된 운영 앱", () => {
   it.each([
-    { path: "/", content: "결혼 준비의 시작" },
+    { path: "/", content: "웨딩 이커머스 Tie Knot" },
     { path: "/login", content: "로그인" },
     { path: "/products/accessory", content: "웨딩소품" },
   ])("$path 화면이 열리고 제목을 보여준다", async ({ path, content }) => {
