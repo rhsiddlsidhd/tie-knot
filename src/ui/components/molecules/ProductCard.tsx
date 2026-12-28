@@ -45,7 +45,7 @@ const ProductCard = ({
               {typeof rank === "number" && (
                 <Badge className="bg-foreground/85 border-transparent shadow-sm backdrop-blur-sm">
                   <TypographyMuted className="text-background text-[9px] font-bold sm:text-[10px]">
-                    {rank}
+                    <span aria-hidden="true">{rank}</span>
                     <span className="sr-only">인기 {rank}위</span>
                   </TypographyMuted>
                 </Badge>

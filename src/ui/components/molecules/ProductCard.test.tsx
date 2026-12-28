@@ -106,11 +106,11 @@ describe("ProductCard", () => {
     expect(screen.queryByText(/인기 \d+위/)).not.toBeInTheDocument();
   });
 
-  it("rank={1} 전달 시 순위 배지와 sr-only 텍스트를 렌더링한다", () => {
+  it("rank={1} 전달 시 순위 배지를 보여주고 순위를 한 번만 읽는다", () => {
     render(<ProductCard product={buildProductCardInput()} rank={1} />);
 
-    expect(screen.getByText("1")).toBeInTheDocument();
-    expect(screen.getByText("인기 1위")).toBeInTheDocument();
+    expect(screen.getByText("1")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("인기 1위")).not.toHaveAttribute("aria-hidden");
   });
 
   it("loading 미전달 시 이미지를 지연 로딩한다", () => {
