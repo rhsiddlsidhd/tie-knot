@@ -8,7 +8,13 @@ import {
 import { getFieldError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import type { ProductCategory } from "@/domain/product-category";
+import {
+  PRODUCT_TYPE_LABELS,
+  PRODUCT_TYPES,
+  type ProductType,
+} from "@/domain/product-type";
 import { getMobileInvitationThemeOptions } from "@/domain/theme";
+import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { InputField } from "@/ui/components/molecules/InputField";
 import { SelectField } from "@/ui/components/molecules/SelectField";
 import { TextareaField } from "@/ui/components/molecules/TextareaField";
@@ -19,6 +25,7 @@ interface BasicInfoSlideProps {
   state: ApiResponse<{ message: string }> | null;
   category: ProductCategory;
   subCategory: string;
+  productType: ProductType | "";
   theme: string;
   isMobileInvitation: boolean;
   // 폼에서 현재 단계의 오류가 없으면 undefined를 전달한다.
@@ -32,6 +39,7 @@ const BasicInfoSlide = memo(
     state,
     category,
     subCategory,
+    productType,
     theme,
     isMobileInvitation,
     stepError,
@@ -94,10 +102,38 @@ const BasicInfoSlide = memo(
             }}
             placeholder="서브 카테고리를 선택하세요"
             data={getSubCategoryOptions(category)}
-            error={getFieldError(state, "subCategory") || stepError}
+            error={
+              getFieldError(state, "subCategory") ||
+              (subCategory ? undefined : stepError)
+            }
             required
           >
             서브 카테고리
+          </SelectField>
+
+          <SelectField
+            id="productType"
+            name="productType"
+            defaultValue={productType}
+            onValueChange={(value) =>
+              dispatch({
+                type: "CHANGE_PRODUCT_TYPE",
+                payload: value as ProductType,
+              })
+            }
+            placeholder="상품 종류를 선택하세요"
+            data={PRODUCT_TYPES.map((value) => ({
+              value,
+              label: PRODUCT_TYPE_LABELS[value],
+            }))}
+            // 서브 카테고리를 고른 뒤의 단계 오류는 상품 종류에 관한 것이다.
+            error={
+              getFieldError(state, "productType") ||
+              (subCategory ? stepError : undefined)
+            }
+            required
+          >
+            상품 종류
           </SelectField>
 
           {isMobileInvitation && (
@@ -116,6 +152,9 @@ const BasicInfoSlide = memo(
             </SelectField>
           )}
         </div>
+        <TypographyMuted>
+          상품 종류는 등록한 뒤에는 바꿀 수 없습니다.
+        </TypographyMuted>
       </ProductFormSlideCard>
     );
   },

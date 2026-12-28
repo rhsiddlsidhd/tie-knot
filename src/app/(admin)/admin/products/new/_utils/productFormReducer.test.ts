@@ -51,6 +51,24 @@ describe("productFormReducer", () => {
     expect(next.stepErrors.basic).toBeUndefined();
   });
 
+  it("상품 종류는 고르기 전에 비어 있다", () => {
+    expect(initialProductFormState.productType).toBe("");
+  });
+
+  it("상품 종류를 고르면 기본 정보 오류를 지운다", () => {
+    const state = stateWith({
+      stepErrors: { basic: "상품 종류를 선택해주세요." },
+    });
+
+    const next = productFormReducer(state, {
+      type: "CHANGE_PRODUCT_TYPE",
+      payload: "physical",
+    });
+
+    expect(next.productType).toBe("physical");
+    expect(next.stepErrors.basic).toBeUndefined();
+  });
+
   it("프리미엄을 끄면 선택한 옵션과 가격 스텝 오류를 비운다", () => {
     const state = stateWith({
       isPremium: true,
@@ -132,6 +150,7 @@ describe("productFormReducer", () => {
     const state = stateWith({
       category: "favor",
       subCategory: "gift",
+      productType: "physical",
       theme: "spring",
       isPremium: true,
       isFeature: true,
@@ -148,6 +167,7 @@ describe("productFormReducer", () => {
     expect(next).toEqual({
       category: "favor",
       subCategory: "gift",
+      productType: "",
       theme: "spring",
       isPremium: false,
       isFeature: false,

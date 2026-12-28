@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { productSchema, productResponseSchema } from "./product";
+import {
+  createProductSchema,
+  productSchema,
+  productResponseSchema,
+} from "./product";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const buildValidInput = (overrides?: Record<string, unknown>) => ({
@@ -392,6 +396,57 @@ describe("productSchema", () => {
 
       expect(result.success).toBe(false);
     });
+  });
+});
+
+describe("createProductSchema", () => {
+  it("상품 종류를 고르지 않으면 안내 메시지와 함께 실패한다", () => {
+    const result = createProductSchema.safeParse(buildValidInput());
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({
+      message: "상품 종류를 선택해주세요.",
+      path: ["productType"],
+    });
+  });
+
+  it("모바일 청첩장을 실물 상품으로 입력하면 실패한다", () => {
+    const result = createProductSchema.safeParse(
+      buildValidInput({ productType: "physical" }),
+    );
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({
+      message: "모바일 청첩장은 디지털 상품만 선택할 수 있습니다.",
+      path: ["productType"],
+    });
+  });
+
+  it.each(["digital", "physical"])(
+    "모바일 청첩장이 아니면 %s 상품을 통과시킨다",
+    (productType) => {
+      const result = createProductSchema.safeParse(
+        buildValidInput({
+          category: "ceremony",
+          subCategory: "program-book",
+          productType,
+          images: ["https://example.com/a.jpg"],
+        }),
+      );
+
+      expect(result.data?.productType).toBe(productType);
+    },
+  );
+});
+
+describe("productSchema의 상품 종류", () => {
+  it("수정 입력에 섞인 상품 종류는 버린다", () => {
+    const result = productSchema.safeParse(
+      buildValidInput({ productType: "physical" }),
+    );
+
+    expect(result.success).toBe(true);
+    expect(result.data).not.toHaveProperty("productType");
   });
 });
 

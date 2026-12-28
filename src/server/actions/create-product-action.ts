@@ -5,7 +5,7 @@ import { AppError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { createProduct } from "@/server/data/product";
 import { actionError } from "@/server/http/response";
-import { productSchema } from "@/domain/schemas/product";
+import { createProductSchema } from "@/domain/schemas/product";
 import { ROUTES } from "@/domain/route";
 
 import { revalidatePath } from "next/cache";
@@ -26,6 +26,7 @@ const createProductAction = async (
     description: formData.get("description") as string,
     category: formData.get("category") as string,
     subCategory: formData.get("subCategory") as string,
+    productType: formData.get("productType"),
     theme: (formData.get("theme") as string) || undefined,
     price: Number(formData.get("price")),
     isPremium: formData.get("isPremium") === "true",
@@ -42,7 +43,7 @@ const createProductAction = async (
     maxQuantity: parseOptionalNumber(formData.get("maxQuantity")),
   };
 
-  const parsed = validateAndFlatten(productSchema, data);
+  const parsed = validateAndFlatten(createProductSchema, data);
 
   if (!parsed.success) {
     return actionError(

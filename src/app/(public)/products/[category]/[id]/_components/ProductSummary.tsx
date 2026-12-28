@@ -21,7 +21,7 @@ import {
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
 } from "@/domain/product-category";
-import { PRODUCT_TYPE_NOTICES } from "@/domain/product-type";
+import { resolveProductNotices } from "@/domain/product-type";
 import { calculatePrice, formatDiscountLabel } from "@/domain/price";
 import { ROUTES } from "@/domain/route";
 
@@ -179,7 +179,7 @@ const ProductSummary = ({
 
           {/* Additional Info */}
           <div className="bg-muted space-y-3 rounded-xl p-6">
-            {PRODUCT_TYPE_NOTICES[product.productType].map((notice) => (
+            {resolveProductNotices(product).map((notice) => (
               <div key={notice} className="flex items-start gap-3">
                 <div className="bg-primary mt-2 h-2 w-2 shrink-0 rounded-full" />
                 <TypographyMuted className="leading-relaxed">

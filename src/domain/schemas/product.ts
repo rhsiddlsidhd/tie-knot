@@ -1,10 +1,15 @@
 import * as z from "zod";
 import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
 import {
+  MOBILE_WEDDING_INVITATION_SUB_CATEGORY,
   SUB_CATEGORY_MAP,
   PRODUCT_CATEGORIES,
 } from "@/domain/product-category";
-import { PRODUCT_TYPES, resolveProductType } from "@/domain/product-type";
+import {
+  isProductTypeAllowed,
+  PRODUCT_TYPE_COMBINATION_MESSAGE,
+  PRODUCT_TYPES,
+} from "@/domain/product-type";
 import {
   DISCOUNT_TYPE,
   EDITABLE_PRODUCT_STATUSES,
@@ -87,12 +92,12 @@ const productSchema = z
       path: ["subCategory"],
     },
   )
-  // digital 상품은 previewUrl이 상세 확인을 대신하므로 images 없이도 판매 성립.
-  // physical 상품은 최소 1장 필요. 수정할 때 종류가 다른 카테고리로는 옮길 수 없어
-  // 카테고리로 정한 종류가 저장된 종류와 항상 같다.
+  // 모바일 청첩장은 previewUrl이 상세 확인을 대신하므로 images 없이도 판매 성립.
+  // 그 밖의 상품은 상품 종류와 관계없이 최소 1장 필요.
   .refine(
     (data) =>
-      resolveProductType(data.category) === "digital" || data.images.length > 0,
+      data.subCategory === MOBILE_WEDDING_INVITATION_SUB_CATEGORY ||
+      data.images.length > 0,
     {
       message: "상세 이미지를 1장 이상 등록해주세요.",
       path: ["images"],
@@ -108,6 +113,18 @@ const productSchema = z
   );
 
 type ProductInput = z.infer<typeof productSchema>;
+
+// 상품 종류는 등록할 때만 받는다. 수정 입력(productSchema)에는 없다.
+const createProductSchema = productSchema
+  .safeExtend({
+    productType: z.enum(PRODUCT_TYPES, "상품 종류를 선택해주세요."),
+  })
+  .refine((data) => isProductTypeAllowed(data.subCategory, data.productType), {
+    message: PRODUCT_TYPE_COMBINATION_MESSAGE,
+    path: ["productType"],
+  });
+
+type CreateProductInput = z.infer<typeof createProductSchema>;
 
 const isoDateStringSchema = z.string().refine((v) => !isNaN(Date.parse(v)), {
   message: "ISO date string이 아님",
@@ -156,6 +173,8 @@ export {
   editableProductStatusSchema,
   productSchema,
   type ProductInput,
+  createProductSchema,
+  type CreateProductInput,
   productResponseSchema,
   productsResponseSchema,
   type ProductResponse,

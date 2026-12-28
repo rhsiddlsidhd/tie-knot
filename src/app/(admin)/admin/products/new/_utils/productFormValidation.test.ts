@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { INVITATION_CATEGORY } from "@/domain/product-category";
 import type { StepValidationInput } from "../_types/productForm";
 import { getStepErrorMessage } from "./productFormValidation";
 
 const validInput: StepValidationInput = {
-  category: INVITATION_CATEGORY,
   subCategory: "mobile-wedding-invitation",
+  productType: "digital",
   isPremium: false,
   featureIds: [],
   priceError: null,
@@ -38,6 +37,18 @@ describe("getStepErrorMessage", () => {
     expect(getStepErrorMessage("basic", inputWith({ subCategory: "" }))).toBe(
       "서브 카테고리를 선택해주세요.",
     );
+  });
+
+  it("상품 종류를 고르지 않으면 기본 정보 스텝을 막는다", () => {
+    expect(getStepErrorMessage("basic", inputWith({ productType: "" }))).toBe(
+      "상품 종류를 선택해주세요.",
+    );
+  });
+
+  it("모바일 청첩장에 실물 상품을 고르면 기본 정보 스텝을 막는다", () => {
+    expect(
+      getStepErrorMessage("basic", inputWith({ productType: "physical" })),
+    ).toBe("모바일 청첩장은 디지털 상품만 선택할 수 있습니다.");
   });
 
   it("가격 입력 오류가 있으면 그 메시지를 가격 스텝에 그대로 전달한다", () => {
@@ -73,21 +84,18 @@ describe("getStepErrorMessage", () => {
     ).toBe("썸네일 이미지를 등록해주세요.");
   });
 
-  it("실물 상품은 상세 이미지가 없으면 이미지 스텝을 막는다", () => {
+  it("모바일 청첩장이 아니면 디지털 상품도 상세 이미지가 없으면 이미지 스텝을 막는다", () => {
     expect(
       getStepErrorMessage(
         "images",
-        inputWith({ category: "favor", imageCount: 0 }),
+        inputWith({ subCategory: "program-book", imageCount: 0 }),
       ),
     ).toBe("상세 이미지를 1장 이상 등록해주세요.");
   });
 
   it("모바일 청첩장은 상세 이미지가 없어도 통과시킨다", () => {
     expect(
-      getStepErrorMessage(
-        "images",
-        inputWith({ category: INVITATION_CATEGORY, imageCount: 0 }),
-      ),
+      getStepErrorMessage("images", inputWith({ imageCount: 0 })),
     ).toBeUndefined();
   });
 });

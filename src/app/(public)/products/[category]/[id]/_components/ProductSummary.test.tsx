@@ -122,6 +122,29 @@ describe("ProductSummary (상품 상세)", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("모바일 청첩장이 아닌 디지털 상품이면 초대장 안내 없이 디지털 안내를 한다", () => {
+    render(
+      <ProductSummary
+        product={buildProduct({
+          title: "예식 순서지 파일",
+          description: "내려받아 쓰는 순서지입니다.",
+          category: "ceremony",
+          subCategory: "program-book",
+        })}
+        options={[]}
+        onPurchase={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText("배송 없이 온라인으로 제공됩니다."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("디지털 상품 특성상 구매 후 환불이 불가합니다."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/초대장|배송지/)).not.toBeInTheDocument();
+  });
+
   it("실물 상품이면 배송 안내만 하고 디지털 안내는 보여주지 않는다", () => {
     render(
       <ProductSummary

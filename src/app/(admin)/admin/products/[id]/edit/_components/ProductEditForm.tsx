@@ -27,10 +27,14 @@ import { useImageList } from "@/client/hooks/useImageList";
 import {
   getCategoryOptions,
   getSubCategoryOptions,
+  MOBILE_WEDDING_INVITATION_SUB_CATEGORY,
 } from "@/domain/product-category";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
 import type { ProductCategory } from "@/domain/product-category";
-import { resolveProductType } from "@/domain/product-type";
+import {
+  isProductTypeAllowed,
+  PRODUCT_TYPE_LABELS,
+} from "@/domain/product-type";
 import { getMobileInvitationThemeOptions } from "@/domain/theme";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -74,6 +78,8 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
   const imagesError = getFieldError(state, "images");
   const minQuantityError = getFieldError(state, "minQuantity");
   const maxQuantityError = getFieldError(state, "maxQuantity");
+  const isMobileInvitation =
+    form.subCategory === MOBILE_WEDDING_INVITATION_SUB_CATEGORY;
 
   useEffect(() => {
     if (!state) return;
@@ -163,7 +169,9 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
             data={getCategoryOptions().filter(
               ({ value }) =>
                 value !== "all" &&
-                resolveProductType(value) === product.productType,
+                getSubCategoryOptions(value).some((option) =>
+                  isProductTypeAllowed(option.value, product.productType),
+                ),
             )}
             error={getFieldError(state, "category")}
             required
@@ -179,14 +187,24 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
               dispatch({ type: "CHANGE_SUB_CATEGORY", payload: value })
             }
             placeholder="서브 카테고리를 선택하세요"
-            data={getSubCategoryOptions(form.category)}
+            data={getSubCategoryOptions(form.category).filter(({ value }) =>
+              isProductTypeAllowed(value, product.productType),
+            )}
             error={getFieldError(state, "subCategory")}
             required
           >
             서브 카테고리
           </SelectField>
 
-          {product.productType === "digital" && (
+          <FieldFrame id="edit-productType" label="상품 종류">
+            <Input
+              id="edit-productType"
+              value={PRODUCT_TYPE_LABELS[product.productType]}
+              readOnly
+            />
+          </FieldFrame>
+
+          {isMobileInvitation && (
             <SelectField
               id="edit-theme"
               name="theme"
@@ -331,10 +349,7 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
         />
       </FormSectionCard>
 
-      <FormSectionCard
-        title="상세 이미지"
-        required={product.productType === "physical"}
-      >
+      <FormSectionCard title="상세 이미지" required={!isMobileInvitation}>
         <ImageField
           UploadWidget={CloudinaryWidget}
           id="edit-images-upload"
