@@ -8,6 +8,7 @@ import { useProductFilter } from "@/client/context/product-filter/useProductFilt
 import { useVisibleProducts } from "../_hooks/useVisibleProducts";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { ProductCatalogEmptyState } from "./ProductCatalogEmptyState";
 import { ProductFilters } from "./ProductFilters";
 import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
@@ -38,6 +39,7 @@ const ProductCatalogViewBody = ({
 }: ProductCatalogViewProps) => {
   const [state, dispatch] = useProductFilter();
   const { visibleProducts } = useVisibleProducts({ state, data: products });
+  const { category } = categoryProps;
 
   return (
     <>
@@ -52,12 +54,20 @@ const ProductCatalogViewBody = ({
         dispatch={dispatch}
       />
       {/* Product Grid */}
-      <ProductGrid
-        data={visibleProducts.map(getProductCardData)}
-        {...(products.length
-          ? { onReset: () => dispatch({ type: "RESET_ALL" }) }
-          : {})}
-      />
+      {category && products.length === 0 ? (
+        <ProductCatalogEmptyState
+          category={category}
+          subCategory={subCategory}
+          hasCategoryProducts={availableSubCategories.length > 0}
+        />
+      ) : (
+        <ProductGrid
+          data={visibleProducts.map(getProductCardData)}
+          {...(products.length
+            ? { onReset: () => dispatch({ type: "RESET_ALL" }) }
+            : {})}
+        />
+      )}
 
       {/* 더보기 자동 로드 트리거 — 목록 하단에 닿으면 IntersectionObserver가 다음
           페이지를 요청한다(LiveGuestbookSection.tsx와 동일 패턴, 버튼 없음). */}

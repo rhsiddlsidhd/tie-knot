@@ -141,7 +141,7 @@ describe("ProductFilters", () => {
     );
   });
 
-  it("서버가 내려준 availableSubCategories 순서 그대로 전체 버튼과 함께 렌더링한다", () => {
+  it("상품이 있는 서브카테고리를 전체 버튼과 함께 렌더링한다", () => {
     render(
       <ProductFilters
         data={[]}
@@ -156,6 +156,33 @@ describe("ProductFilters", () => {
       .map((button) => button.textContent);
 
     expect(filterLabels.slice(0, 3)).toEqual(["전체", "캔들", "비누"]);
+  });
+
+  it("상품이 없는 서브카테고리를 선택하면 그 버튼도 선택된 상태로 보여준다", () => {
+    render(
+      <ProductFilters
+        data={[]}
+        {...defaultProps}
+        category="favor"
+        subCategory="diffuser"
+        availableSubCategories={["candle", "soap"]}
+      />,
+    );
+
+    const filterLabels = screen
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+
+    expect(filterLabels.slice(0, 4)).toEqual([
+      "전체",
+      "캔들",
+      "디퓨저",
+      "비누",
+    ]);
+    expect(screen.getByRole("button", { name: "디퓨저" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("availableSubCategories가 비어 있으면 전체 버튼만 서브카테고리 필터로 렌더링한다", () => {
