@@ -1,15 +1,19 @@
 import { MOBILE_INVITATION_EXPIRY_DAYS } from "./mobile-invitation";
-import { INVITATION_CATEGORY, type ProductCategory } from "./product-category";
+import {
+  INVITATION_CATEGORY,
+  MOBILE_WEDDING_INVITATION_SUB_CATEGORY,
+  type ProductCategory,
+  type SubCategory,
+} from "./product-category";
 import { ROUTES } from "./route";
 
 // physical은 배송이 필요한 상품, digital은 배송 없이 온라인으로 제공하는 상품이다.
-// 지금 digital 상품은 모바일 초대장뿐이라 초대장 정보 입력도 이 값으로 판단한다.
 const PRODUCT_TYPES = ["physical", "digital"] as const;
 
 type ProductType = (typeof PRODUCT_TYPES)[number];
 
-// 상품을 등록할 때 저장할 종류를 정한다. 저장한 뒤의 처리는 카테고리가 아니라
-// 저장된 productType을 본다.
+// 상품을 등록할 때 저장할 종류를 정한다. 저장한 뒤 배송지가 필요한지는 카테고리가
+// 아니라 저장된 productType을 본다.
 const resolveProductType = (category: ProductCategory): ProductType =>
   category === INVITATION_CATEGORY ? "digital" : "physical";
 
@@ -17,10 +21,11 @@ const resolveProductType = (category: ProductCategory): ProductType =>
 const isShippingRequired = (productType: ProductType | undefined): boolean =>
   productType !== "digital";
 
+// 결제 후 입력 폼은 서브카테고리마다 다르다. 폼이 없는 서브카테고리는 넣지 않는다.
 const CUSTOMER_INPUT_ROUTES: Partial<
-  Record<ProductType, (orderId: string) => string>
+  Record<SubCategory, (orderId: string) => string>
 > = {
-  digital: ROUTES.myOrders.mobileInvitation,
+  [MOBILE_WEDDING_INVITATION_SUB_CATEGORY]: ROUTES.myOrders.mobileInvitation,
 };
 
 // 상품 상세와 주문 요약이 함께 보여 주는 안내 문구다.

@@ -17,10 +17,8 @@ import {
   PRODUCT_CATEGORIES,
   PRODUCT_CATEGORY_LABELS,
 } from "@/domain/product-category";
-import { resolveProductType } from "@/domain/product-type";
 import { ROUTES } from "@/domain/route";
 import { ORDER_STATUS_TAB_LABELS } from "../_constants/labels";
-import { resolveOrderStatusLabel } from "../_utils/orderStatusLabel";
 
 const ALL_VALUE = "ALL";
 
@@ -47,12 +45,6 @@ const OrderFilters = ({ status, category }: OrderFiltersProps) => {
     );
   };
 
-  // 카테고리를 하나로 좁혔으면 그 카테고리의 구체어를, "전체"면 중립어를 쓴다.
-  const statusLabel = (value: OrderStatus) =>
-    category
-      ? resolveOrderStatusLabel(value, resolveProductType(category))
-      : ORDER_STATUS_TAB_LABELS[value];
-
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Tabs
@@ -70,7 +62,7 @@ const OrderFilters = ({ status, category }: OrderFiltersProps) => {
           <TabsTrigger value={ALL_VALUE}>전체</TabsTrigger>
           {ORDER_STATUSES.map((value) => (
             <TabsTrigger key={value} value={value}>
-              {statusLabel(value)}
+              {ORDER_STATUS_TAB_LABELS[value]}
             </TabsTrigger>
           ))}
         </TabsList>

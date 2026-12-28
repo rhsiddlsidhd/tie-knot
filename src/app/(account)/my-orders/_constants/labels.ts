@@ -1,7 +1,7 @@
 import type { OrderStatus } from "@/domain/order";
 import type { PayMethod } from "@/domain/payment";
 
-// 상태 탭 라벨 — 여러 카테고리가 섞여 보이는 자리(카테고리 필터가 "전체")라 중립어를 쓴다.
+// 상태 탭 라벨 — 한 카테고리에도 여러 종류의 상품이 섞일 수 있어 항상 중립어를 쓴다.
 const ORDER_STATUS_TAB_LABELS: Record<OrderStatus, string> = {
   PENDING: "주문대기",
   CONFIRMED: "결제완료",

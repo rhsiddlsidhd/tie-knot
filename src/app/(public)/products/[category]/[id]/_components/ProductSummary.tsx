@@ -17,6 +17,7 @@ import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import {
   isProductCategory,
+  MOBILE_WEDDING_INVITATION_SUB_CATEGORY,
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
 } from "@/domain/product-category";
@@ -41,6 +42,8 @@ const ProductSummary = ({
   const discountedPrice = useMemo(() => {
     return calculatePrice(product.price, product.discount);
   }, [product.price, product.discount]);
+  const isMobileInvitation =
+    product.subCategory === MOBILE_WEDDING_INVITATION_SUB_CATEGORY;
 
   return (
     <div className="mb-16">
@@ -55,7 +58,7 @@ const ProductSummary = ({
               zoomOnHover
             />
 
-            {product.productType === "digital" && (
+            {isMobileInvitation && (
               <Link
                 href={ROUTES.preview.sampleTheme(product.theme ?? "default")}
                 target="_blank"
@@ -67,7 +70,7 @@ const ProductSummary = ({
 
           <CardHeader className="absolute top-4 right-4 left-4 gap-0 px-0">
             <div>
-              {product.productType === "digital" && (
+              {isMobileInvitation && (
                 <Badge variant="secondary">
                   <Eye className="h-3 w-3" />
                   미리보기

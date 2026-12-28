@@ -69,6 +69,10 @@ const PRODUCT_CATEGORIES = Object.keys(PRODUCT_CATEGORY_TREE) as [
 // 기준이 되는 값이라 리터럴을 다시 입력하지 않는다.
 const INVITATION_CATEGORY = "invitation" satisfies ProductCategory;
 
+// 초대장 입력과 발행, 상품 상세의 테마 미리보기는 이 서브카테고리에만 적용한다.
+const MOBILE_WEDDING_INVITATION_SUB_CATEGORY =
+  "mobile-wedding-invitation" satisfies SubCategory;
+
 const SUB_CATEGORY_MAP = Object.fromEntries(
   PRODUCT_CATEGORIES.map((category) => [
     category,
@@ -183,6 +187,7 @@ export {
   PRODUCT_CATEGORY_TREE,
   PRODUCT_CATEGORIES,
   INVITATION_CATEGORY,
+  MOBILE_WEDDING_INVITATION_SUB_CATEGORY,
   SUB_CATEGORY_MAP,
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,

@@ -123,6 +123,7 @@ interface ProductOrderTerms {
   status: ProductStatus;
   productType: ProductType;
   category: ProductCategory;
+  subCategory: SubCategory;
   originalPrice: number;
   discountedPrice: number;
   featureIds: string[];
@@ -144,7 +145,7 @@ const findProductOrderTerms = async (
     deletedAt: null,
   })
     .select(
-      "minQuantity maxQuantity status productType category price discount featureIds",
+      "minQuantity maxQuantity status productType category subCategory price discount featureIds",
     )
     .lean();
 
@@ -156,6 +157,7 @@ const findProductOrderTerms = async (
     status: product.status,
     productType: product.productType,
     category: product.category,
+    subCategory: product.subCategory,
     originalPrice: product.price,
     discountedPrice: calculatePrice(product.price, product.discount),
     featureIds: (product.featureIds ?? []).map((id) => id.toString()),

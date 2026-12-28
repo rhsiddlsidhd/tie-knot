@@ -59,9 +59,9 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
 
   const { mobileInvitationPublicKey, product } = order;
   const hasDiscount = order.discountRate > 0 || order.discountAmount > 0;
-  const customerInputRoute = CUSTOMER_INPUT_ROUTES[product.productType]?.(
-    order.id,
-  );
+  const customerInputRoute =
+    product.subCategory &&
+    CUSTOMER_INPUT_ROUTES[product.subCategory]?.(order.id);
   // 결제는 완료됐지만 청첩장 콘텐츠를 아직 입력하지 않은 주문.
   const needsCustomerInput =
     order.orderStatus === "CONFIRMED" &&
@@ -79,7 +79,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
 
   const statusLabel = isAwaitingDeposit
     ? "입금대기"
-    : resolveOrderStatusLabel(order.orderStatus, product.productType);
+    : resolveOrderStatusLabel(order.orderStatus, product);
 
   const handleCancel = () => {
     startCancelling(async () => {

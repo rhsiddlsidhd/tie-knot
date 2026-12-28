@@ -64,6 +64,39 @@ describe("ProductSummary (상품 상세)", () => {
     ).toBeInTheDocument();
   });
 
+  it("모바일 청첩장이면 상품 테마의 미리보기로 연결한다", () => {
+    const { container } = render(
+      <ProductSummary
+        product={buildProduct({ theme: "blossom" })}
+        options={[]}
+        onPurchase={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("미리보기")).toBeInTheDocument();
+    expect(
+      container.querySelector('a[href="/preview/sample/blossom"]'),
+    ).toBeInTheDocument();
+  });
+
+  it("모바일 청첩장이 아닌 디지털 상품이면 미리보기를 보여주지 않는다", () => {
+    const { container } = render(
+      <ProductSummary
+        product={buildProduct({
+          category: "ceremony",
+          subCategory: "program-book",
+        })}
+        options={[]}
+        onPurchase={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByText("미리보기")).not.toBeInTheDocument();
+    expect(
+      container.querySelector('a[href^="/preview/sample"]'),
+    ).not.toBeInTheDocument();
+  });
+
   it("디지털 상품이면 발행·열람 기한·환불 불가를 안내한다", () => {
     render(
       <ProductSummary
@@ -97,6 +130,7 @@ describe("ProductSummary (상품 상세)", () => {
           title: "답례품 캔들",
           description: "손님께 드리는 감사 선물입니다.",
           category: "favor",
+          subCategory: "candle",
         })}
         options={[]}
         onPurchase={vi.fn()}
