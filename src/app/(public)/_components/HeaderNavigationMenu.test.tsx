@@ -13,7 +13,6 @@ const groupItem = {
   id: "guestbook",
   label: "방명록 굿즈",
   submenu: [
-    { id: "all", label: "전체보기", href: "/products/guestbook" },
     {
       id: "paper-guestbook",
       label: "종이 방명록",
@@ -33,7 +32,7 @@ describe("HeaderNavigationMenu", () => {
     );
   });
 
-  it("서브카테고리 있는 항목은 트리거로 보여주고, 클릭하면 전체보기·서브카테고리 링크가 나타난다", async () => {
+  it("서브카테고리 있는 항목은 트리거로 보여주고, 클릭하면 서브카테고리 링크가 나타난다", async () => {
     pathnameMock.mockReturnValue("/");
     const user = userEvent.setup();
     render(<HeaderNavigationMenu items={[groupItem]} />);

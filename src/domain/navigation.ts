@@ -50,20 +50,13 @@ const buildCategoryNavigationItems = (
       {
         id: category,
         label: PRODUCT_CATEGORY_LABELS[category],
-        submenu: [
-          {
-            id: `${category}-all`,
-            label: "전체보기",
-            href: ROUTES.products.byCategory(category),
-          },
-          ...subCategories.map(
-            (subCategory): NavigationItem => ({
-              id: subCategory,
-              label: SUB_CATEGORY_LABELS[subCategory],
-              href: ROUTES.products.byCategory(category, subCategory),
-            }),
-          ),
-        ],
+        submenu: subCategories.map(
+          (subCategory): NavigationItem => ({
+            id: subCategory,
+            label: SUB_CATEGORY_LABELS[subCategory],
+            href: ROUTES.products.bySubCategory(category, subCategory),
+          }),
+        ),
       },
     ];
   });
@@ -85,6 +78,13 @@ const resolveActiveNavigationHref = (
   subCategory: string | null,
 ): string =>
   subCategory ? `${pathname}?subCategory=${subCategory}` : pathname;
+
+// 서브카테고리 링크는 같은 카테고리 경로에 쿼리만 다르다 — 그룹의 활성 여부는
+// 쿼리를 뗀 경로로 비교한다.
+const isActiveNavigationGroup = (
+  group: NavigationGroup,
+  pathname: string,
+): boolean => group.submenu.some(({ href }) => href.split("?")[0] === pathname);
 
 const CATEGORY_NAVIGATION_ITEMS: NavigationGroup[] =
   buildCategoryNavigationItems(buildAllSubCategoryPairs());
@@ -246,6 +246,7 @@ export {
   buildCategoryNavigationItems,
   buildAllSubCategoryPairs,
   resolveActiveNavigationHref,
+  isActiveNavigationGroup,
   CATEGORY_NAVIGATION_ITEMS,
   GENERAL_NAVIGATION_ITEMS,
   ADMIN_NAVIGATION_ITEMS,
