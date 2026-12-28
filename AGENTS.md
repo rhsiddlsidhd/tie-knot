@@ -8,7 +8,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## 작업 지침
 
-- 공유 스킬은 `.claude/skills/`에서만 편집하고 Codex 호환본은 `migrate-to-codex`로 생성한다.
 - Claude Code에서는 [feature-team-orchestrator](.claude/skills/feature-team-orchestrator/SKILL.md)의 적용 조건에 해당하면 반드시 이 스킬을 사용한다.
 - 서버와 브라우저 간 데이터 흐름, 캐시·재검증, 오류 처리, 인증·인가, 세션 또는 Proxy를 설계하거나 변경하기 전에 [아키텍처](docs/architecture/README.md)를 끝까지 읽는다.
 

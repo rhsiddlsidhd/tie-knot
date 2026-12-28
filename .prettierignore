@@ -12,9 +12,6 @@ playwright-report/
 .claude/worktrees/
 _workspace/
 
-# generated cross-agent artifacts (source: .claude/skills/)
-.agents/
-
-# shared skill sources use the dedicated migration workflow
+# skill documents are not formatted by Prettier
 .claude/skills/
 
