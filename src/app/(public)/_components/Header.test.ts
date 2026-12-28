@@ -1,11 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { AvailableSubCategory } from "@/domain/product-category";
-
-const { listAvailableSubCategoriesMock } = vi.hoisted(() => ({
-  listAvailableSubCategoriesMock: vi.fn(),
-}));
 
 vi.mock("@/client/hooks/useAuth", () => ({
   useAuth: () => ({ session: null as unknown, isLoading: false }),
@@ -14,26 +9,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/server/data/product", () => ({
-  listAvailableSubCategories: listAvailableSubCategoriesMock,
-}));
 
 import { Header } from "./Header";
 
-const guestbookOnlyBook: AvailableSubCategory[] = [
-  { category: "guestbook", subCategory: "paper-guestbook" },
-];
-
-const renderHeader = async () => render(await Header());
-
 describe("Header", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    listAvailableSubCategoriesMock.mockResolvedValue(guestbookOnlyBook);
-  });
-
-  it("로고는 홈으로 이동하는 링크다", async () => {
-    await renderHeader();
+  it("로고는 홈으로 이동하는 링크다", () => {
+    render(Header());
 
     expect(screen.getByRole("link", { name: "Tie Knot" })).toHaveAttribute(
       "href",
@@ -41,8 +22,8 @@ describe("Header", () => {
     );
   });
 
-  it("검색 아이콘은 /search로 이동하는 링크다", async () => {
-    await renderHeader();
+  it("검색 아이콘은 /search로 이동하는 링크다", () => {
+    render(Header());
 
     expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
       "href",
@@ -52,7 +33,7 @@ describe("Header", () => {
 
   it("메뉴 버튼 클릭 시 Sheet가 열리고 MAIN nav 링크가 보인다", async () => {
     const user = userEvent.setup();
-    await renderHeader();
+    render(Header());
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
 
@@ -64,7 +45,7 @@ describe("Header", () => {
 
   it("닫기 버튼 클릭 시 Sheet가 닫힌다", async () => {
     const user = userEvent.setup();
-    await renderHeader();
+    render(Header());
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     await user.click(screen.getByRole("button", { name: "메뉴 닫기" }));
@@ -72,48 +53,43 @@ describe("Header", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("공개 상품이 있는 서브카테고리만 nav에 그린다", async () => {
+  it("메뉴에 상품 유무와 관계없이 카테고리와 서브카테고리를 모두 보여준다", async () => {
     const user = userEvent.setup();
-    await renderHeader();
+    render(Header());
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const dialog = screen.getByRole("dialog");
+    for (const name of [
+      /초대장/,
+      /답례품/,
+      /웨딩소품/,
+      /방명록 굿즈/,
+      /예식 용품/,
+    ])
+      expect(within(dialog).getByRole("button", { name })).toBeInTheDocument();
+
     await user.click(
       within(dialog).getByRole("button", { name: /방명록 굿즈/ }),
     );
-
     expect(
       within(dialog).getByRole("link", { name: "종이 방명록" }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute(
+      "href",
+      "/products/guestbook?subCategory=paper-guestbook",
+    );
     expect(
-      within(dialog).queryByRole("link", { name: "스탬프" }),
-    ).not.toBeInTheDocument();
-    expect(
-      within(dialog).queryByRole("button", { name: /답례품/ }),
-    ).not.toBeInTheDocument();
+      within(dialog).getByRole("link", { name: "스탬프" }),
+    ).toHaveAttribute("href", "/products/guestbook?subCategory=stamp");
   });
 
   it("nav 링크를 클릭하면 Sheet가 닫힌다", async () => {
     const user = userEvent.setup();
-    await renderHeader();
+    render(Header());
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const dialog = screen.getByRole("dialog");
     await user.click(within(dialog).getByRole("link", { name: /고객 센터/ }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("서브카테고리 조회가 실패하면 정적 카테고리 목록으로 폴백한다", async () => {
-    listAvailableSubCategoriesMock.mockRejectedValue(new Error("db down"));
-    const user = userEvent.setup();
-    await renderHeader();
-
-    await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
-    const dialog = screen.getByRole("dialog");
-
-    expect(
-      within(dialog).getByRole("button", { name: /답례품/ }),
-    ).toBeInTheDocument();
   });
 });

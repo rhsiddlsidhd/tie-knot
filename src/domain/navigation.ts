@@ -29,12 +29,7 @@ interface NavigationSection {
   links: NavigationItem[];
 }
 
-/**
- * 카테고리 nav는 "공개 상품이 하나라도 있는 서브카테고리"만 그린다 — 정적
- * SUB_CATEGORY_MAP 전체를 그리면 상품이 없는 서브카테고리 링크가 노출되고,
- * 클릭해도 `products/[category]/page.tsx`가 그 값을 쓸 수 없어 전체 목록으로
- * 되돌린다(링크는 있는데 아무 일도 안 일어나는 것처럼 보인다).
- */
+// 넘겨받은 서브카테고리를 카테고리별 메뉴로 묶는다.
 const buildCategoryNavigationItems = (
   availableSubCategories: readonly AvailableSubCategory[],
 ): NavigationGroup[] =>
@@ -43,7 +38,7 @@ const buildCategoryNavigationItems = (
       .filter((available) => available.category === category)
       .map(({ subCategory }) => subCategory);
 
-    // 서브카테고리가 하나도 없다 = 그 카테고리에 공개 상품이 없다
+    // 넘겨받은 서브카테고리가 없는 카테고리는 메뉴에서 뺀다
     if (subCategories.length === 0) return [];
 
     return [
@@ -61,7 +56,8 @@ const buildCategoryNavigationItems = (
     ];
   });
 
-// 서브카테고리 조회가 실패했을 때 nav를 통째로 비우지 않기 위한 폴백 입력이다.
+// 상수에 있는 모든 서브카테고리다. 공개 상품이 없는 것도 들어 있으며, 그 링크를
+// 누르면 `products/[category]/page.tsx`가 카테고리 전체 목록을 보여준다.
 const buildAllSubCategoryPairs = (): AvailableSubCategory[] =>
   PRODUCT_CATEGORIES.flatMap((category) =>
     (SUB_CATEGORY_MAP[category] as readonly SubCategory[]).map(
