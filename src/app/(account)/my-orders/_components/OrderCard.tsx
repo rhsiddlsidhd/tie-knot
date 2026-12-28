@@ -28,7 +28,6 @@ import { ROUTES } from "@/domain/route";
 import { cancelOrderAction } from "@/server/actions/cancel-order-action";
 import { PAY_METHOD_LABEL } from "../_constants/labels";
 import { resolveOrderStatusLabel } from "../_utils/orderStatusLabel";
-import { getMobileInvitationInputDaysLeft } from "../_utils/orderDeadline";
 import { PaymentButton } from "./PaymentButton";
 import { PendingCoupleInfoBanner } from "./PendingCoupleInfoBanner";
 import { ReviewFormDialog } from "./ReviewFormDialog";
@@ -253,16 +252,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
           </Alert>
         )}
 
-        {needsCustomerInput && (
-          <PendingCoupleInfoBanner
-            orderId={order.id}
-            {...(order.confirmedAt
-              ? {
-                  daysLeft: getMobileInvitationInputDaysLeft(order.confirmedAt),
-                }
-              : {})}
-          />
-        )}
+        {needsCustomerInput && <PendingCoupleInfoBanner orderId={order.id} />}
 
         {order.orderStatus === "CANCELLED" && (
           <TypographyMuted>

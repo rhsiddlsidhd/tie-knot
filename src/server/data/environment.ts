@@ -19,13 +19,7 @@ const getAppUrl = () => {
   return url;
 };
 
-const getCronSecret = () => process.env.CRON_SECRET;
 const getPortOneWebhookSecret = () => process.env.PORTONE_WEBHOOK_SECRET;
 const getPortOneWebhookStoreId = () => process.env.PORTONE_WEBHOOK_STORE_ID;
 
-export {
-  getAppUrl,
-  getCronSecret,
-  getPortOneWebhookSecret,
-  getPortOneWebhookStoreId,
-};
+export { getAppUrl, getPortOneWebhookSecret, getPortOneWebhookStoreId };
