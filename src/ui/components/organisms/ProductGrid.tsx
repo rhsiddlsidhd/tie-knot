@@ -8,6 +8,9 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographyP } from "@/ui/components/atoms/TypographyP";
 import { PackageOpen, SearchX } from "lucide-react";
 
+// 가장 넓은 화면(5열)의 첫 줄이다. 첫 화면에 보이는 이미지만 바로 받는다.
+const EAGER_IMAGE_COUNT = 5;
+
 interface ProductGridProps {
   data: ProductCardData[];
   onReset?: () => void;
@@ -17,8 +20,12 @@ const ProductGrid = ({ data, onReset }: ProductGridProps) => {
   if (data.length !== 0) {
     return (
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-        {data.map((item) => (
-          <ProductCard key={item.id} product={item} />
+        {data.map((item, index) => (
+          <ProductCard
+            key={item.id}
+            product={item}
+            loading={index < EAGER_IMAGE_COUNT ? "eager" : "lazy"}
+          />
         ))}
       </section>
     );
