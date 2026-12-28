@@ -10,7 +10,7 @@ const MOBILE_PRODUCT_FORM_STEPS: readonly ProductFormStep[] = [
   "quantity",
 ];
 
-const PHYSICAL_PRODUCT_FORM_STEPS: readonly ProductFormStep[] = [
+const DEFAULT_PRODUCT_FORM_STEPS: readonly ProductFormStep[] = [
   "basic",
   "pricing",
   "visibility",
@@ -19,4 +19,4 @@ const PHYSICAL_PRODUCT_FORM_STEPS: readonly ProductFormStep[] = [
   "quantity",
 ];
 
-export { MOBILE_PRODUCT_FORM_STEPS, PHYSICAL_PRODUCT_FORM_STEPS };
+export { MOBILE_PRODUCT_FORM_STEPS, DEFAULT_PRODUCT_FORM_STEPS };

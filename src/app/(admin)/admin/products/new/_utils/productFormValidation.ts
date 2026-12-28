@@ -1,4 +1,8 @@
-import { resolveProductType } from "@/domain/product-type";
+import { MOBILE_WEDDING_INVITATION_SUB_CATEGORY } from "@/domain/product-category";
+import {
+  isProductTypeAllowed,
+  PRODUCT_TYPE_COMBINATION_MESSAGE,
+} from "@/domain/product-type";
 import type {
   ProductFormStep,
   StepValidationInput,
@@ -12,8 +16,12 @@ const getStepErrorMessage = (
   step: ProductFormStep,
   input: StepValidationInput,
 ): string | undefined => {
-  if (step === "basic" && !input.subCategory) {
-    return "서브 카테고리를 선택해주세요.";
+  if (step === "basic") {
+    if (!input.subCategory) return "서브 카테고리를 선택해주세요.";
+    if (!input.productType) return "상품 종류를 선택해주세요.";
+    if (!isProductTypeAllowed(input.subCategory, input.productType)) {
+      return PRODUCT_TYPE_COMBINATION_MESSAGE;
+    }
   }
 
   if (step === "pricing") {
@@ -29,7 +37,7 @@ const getStepErrorMessage = (
 
   if (
     step === "images" &&
-    resolveProductType(input.category) === "physical" &&
+    input.subCategory !== MOBILE_WEDDING_INVITATION_SUB_CATEGORY &&
     input.imageCount === 0
   ) {
     return "상세 이미지를 1장 이상 등록해주세요.";

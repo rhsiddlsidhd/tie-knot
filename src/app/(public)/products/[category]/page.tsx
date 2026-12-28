@@ -62,8 +62,8 @@ export default async function ProductsPage({
     redirect(ROUTES.products.byCategory(category));
   }
 
-  // 공개 상품이 있는 서브카테고리는 첫 페이지에 로드된 상품이 아니라 카테고리 전체를
-  // 기준으로 조회한다(더보기로 아직 안 불러온 서브카테고리도 탭에는 항상 보여야 한다).
+  // 선택한 서브카테고리에 상품이 없을 때 카테고리의 다른 상품으로 안내할 수 있는지
+  // 알아야 하므로, 공개 상품이 있는 서브카테고리를 카테고리 전체에서 조회한다.
   const [availablePairs, firstPage] = await Promise.all([
     listAvailableSubCategories(category),
     listPublicProducts({

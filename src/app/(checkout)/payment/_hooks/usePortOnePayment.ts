@@ -22,8 +22,8 @@ const usePortOnePayment = ({
   onSuccess,
   onError,
 }: UsePortOnePaymentOptions) => {
-  // OrderSummary(sibling)도 같은 결제 진행 상태를 봐야 "주문 없음" 오탐 리다이렉트를 막을 수
-  // 있어 로컬 state가 아니라 주문 스토어에 둔다(useCheckoutData.ts 참고).
+  // 결제가 끝나기 전에 화면을 벗어났다 돌아와도 진행 상태가 이어지도록 로컬 state가
+  // 아니라 주문 스토어에 둔다.
   const paymentStatus = useOrderStore((state) => state.paymentStatus);
   const setPaymentStatus = useOrderStore((state) => state.setPaymentStatus);
 

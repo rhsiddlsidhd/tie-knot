@@ -24,13 +24,13 @@ describe("LoginFormSection", () => {
     vi.clearAllMocks();
   });
 
-  it("로그인 성공 시 세션 캐시를 낙관적으로 갱신하고 홈으로 이동한다", async () => {
+  it("로그인 성공 시 세션 캐시를 낙관적으로 갱신하고 전달받은 주소로 이동한다", async () => {
     vi.mocked(loginUserAction).mockResolvedValue({
       success: true,
       data: { role: "USER", email: "a@b.com", userId: "user-1" },
     });
     const user = userEvent.setup();
-    render(<LoginFormSection />);
+    render(<LoginFormSection returnPath="/payment?productId=product-1" />);
 
     await user.type(screen.getByLabelText("이메일"), "a@b.com");
     await user.type(screen.getByLabelText("비밀번호"), "password1234");
@@ -43,7 +43,7 @@ describe("LoginFormSection", () => {
         false,
       );
     });
-    expect(pushMock).toHaveBeenCalledWith("/");
+    expect(pushMock).toHaveBeenCalledWith("/payment?productId=product-1");
   });
 
   it("로그인 실패 시 세션 캐시를 갱신하지 않는다", async () => {
@@ -55,7 +55,7 @@ describe("LoginFormSection", () => {
       },
     });
     const user = userEvent.setup();
-    render(<LoginFormSection />);
+    render(<LoginFormSection returnPath="/payment?productId=product-1" />);
 
     await user.type(screen.getByLabelText("이메일"), "a@b.com");
     await user.type(screen.getByLabelText("비밀번호"), "wrongpassword");

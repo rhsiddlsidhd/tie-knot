@@ -659,6 +659,21 @@ describe("order", () => {
         });
         expect(await OrderModel.countDocuments({})).toBe(0);
       });
+
+      it("디지털 상품에 배송 정보를 함께 보내면 저장하지 않는다", async () => {
+        const input = await buildPricedOrderInput({ price: 10000 });
+        input.shipping = {
+          receiver: "홍길동",
+          phone: "010-1234-5678",
+          address: "서울시 강남구",
+          addressDetail: "101동 202호",
+        };
+
+        const result = await createOrderAs(input);
+
+        expect(result.product.productType).toBe("digital");
+        expect(result.shipping).toBeUndefined();
+      });
     });
   });
 

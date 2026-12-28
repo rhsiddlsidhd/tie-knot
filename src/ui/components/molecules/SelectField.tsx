@@ -43,9 +43,11 @@ const SelectField = ({
 
   return (
     <FieldFrame id={id} label={children} error={error}>
+      {/* Radix의 숨은 select는 form.reset() 뒤 첫 항목으로 돌아가 화면과 다른 값을
+          제출한다. name은 reset에 값이 바뀌지 않는 hidden input에 준다. */}
+      <input type="hidden" name={name} value={info ?? ""} />
       <BaseSelect
         id={id}
-        name={name}
         value={info ?? ""}
         onValueChange={handleChange}
         placeholder={placeholder}

@@ -84,7 +84,7 @@ interface ProductDocument extends ProductDb {
   updatedAt: Date;
 }
 
-// digital 상품(모바일 초대장) 전용 필드 — mongoose discriminator로 base(ProductDocument)에 병합된다.
+// digital 상품 전용 필드(모바일 청첩장에서 쓴다) — mongoose discriminator로 base(ProductDocument)에 병합된다.
 interface MobileInvitationProductDocument extends ProductDocument {
   previewUrl?: string;
   theme?: MobileInvitationTheme;

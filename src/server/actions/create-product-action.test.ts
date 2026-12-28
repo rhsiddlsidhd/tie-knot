@@ -21,6 +21,7 @@ const buildFormData = (overrides?: Record<string, string>): FormData => {
     description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
     category: "invitation",
     subCategory: "mobile-wedding-invitation",
+    productType: "digital",
     price: "9900",
     isPremium: "false",
     isFeatured: "false",
@@ -54,6 +55,32 @@ describe("createProductAction", () => {
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
     expect(revalidatePath).toHaveBeenCalledWith(ROUTES.admin.products.root);
     expect(result.success).toBe(true);
+  });
+
+  it("상품 종류를 고르지 않으면 등록하지 않는다", async () => {
+    const formData = buildFormData();
+    formData.delete("productType");
+
+    const result = await createProductAction(null, formData);
+
+    expect(createProduct).not.toHaveBeenCalled();
+    expect(result).toMatchObject({
+      success: false,
+      error: { errors: { productType: ["상품 종류를 선택해주세요."] } },
+    });
+  });
+
+  it("모바일 청첩장을 실물 상품으로 보내면 등록하지 않는다", async () => {
+    const result = await createProductAction(
+      null,
+      buildFormData({ productType: "physical" }),
+    );
+
+    expect(createProduct).not.toHaveBeenCalled();
+    expect(result).toMatchObject({
+      success: false,
+      error: { errors: { productType: expect.any(Array) } },
+    });
   });
 
   it("검증 실패면 서비스 호출과 재검증 없이 필드 에러를 반환한다", async () => {

@@ -123,7 +123,7 @@ describe("ProductOptions — 총 상품 금액/구매 (수량 반영, 회귀 방
     expect(screen.getByText("20,000원")).toBeInTheDocument();
   });
 
-  it("구매하기 클릭 시 checkoutData.quantity/finalPrice가 변경된 수량을 반영한다(stale quantity 회귀 방지)", async () => {
+  it("구매하기 클릭 시 변경한 수량과 상품 ID만 전달한다(stale quantity 회귀 방지)", async () => {
     const user = userEvent.setup();
     const onPurchase = vi.fn();
     render(
@@ -143,9 +143,11 @@ describe("ProductOptions — 총 상품 금액/구매 (수량 반영, 회귀 방
     await user.click(screen.getByLabelText("수량 증가"));
     await user.click(screen.getByRole("button", { name: /구매하기/ }));
 
-    expect(onPurchase).toHaveBeenCalledWith(
-      expect.objectContaining({ quantity: 3, finalPrice: 30000 }),
-    );
+    expect(onPurchase).toHaveBeenCalledWith({
+      productId: "product-1",
+      quantity: 3,
+      featureIds: [],
+    });
   });
 });
 
@@ -254,7 +256,7 @@ describe("ProductOptions — 프리미엄 옵션 선택/해제", () => {
     expect(screen.getByText("10,000원")).toBeInTheDocument();
   });
 
-  it("구매하기 클릭 시 선택된 옵션이 selectedFeatures로 전달된다", async () => {
+  it("구매하기 클릭 시 선택된 옵션의 ID가 전달된다", async () => {
     const user = userEvent.setup();
     const onPurchase = vi.fn();
     render(
@@ -274,17 +276,10 @@ describe("ProductOptions — 프리미엄 옵션 선택/해제", () => {
     await user.click(await screen.findByRole("option", { name: /방명록/ }));
     await user.click(screen.getByRole("button", { name: /구매하기/ }));
 
-    expect(onPurchase).toHaveBeenCalledWith(
-      expect.objectContaining({
-        finalPrice: 15000,
-        selectedFeatures: [
-          expect.objectContaining({
-            featureId: "feature-1",
-            label: "방명록",
-            price: 5000,
-          }),
-        ],
-      }),
-    );
+    expect(onPurchase).toHaveBeenCalledWith({
+      productId: "product-1",
+      quantity: 1,
+      featureIds: ["feature-1"],
+    });
   });
 });

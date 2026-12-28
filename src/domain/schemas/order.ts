@@ -1,6 +1,5 @@
 import { PAY_METHOD } from "@/domain/payment";
 import { PRODUCT_CATEGORIES } from "@/domain/product-category";
-import { PRODUCT_TYPES } from "@/domain/product-type";
 import * as z from "zod";
 
 const phoneSchema = z.string().regex(/^\d{3}-\d{3,4}-\d{4}$/, {
@@ -34,7 +33,6 @@ const productSnapshotSchema = z.object({
   productId: z.string().min(1, "상품 ID가 필요합니다."),
   title: z.string().min(1, "상품명은 필수입니다."),
   thumbnail: z.string().url("유효한 이미지 경로가 필요합니다."),
-  productType: z.enum(PRODUCT_TYPES),
   category: z.enum(PRODUCT_CATEGORIES),
   pricing: z.object({
     originalPrice: z.number().min(0),

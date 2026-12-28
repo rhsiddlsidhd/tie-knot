@@ -147,7 +147,7 @@ describe("ProductEditForm", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("모바일 초대장 상품의 카테고리 선택지는 모바일 초대장뿐이다", async () => {
+  it("디지털 상품은 모든 카테고리를 고를 수 있다", async () => {
     const user = userEvent.setup();
     renderForm(buildProduct());
 
@@ -155,7 +155,34 @@ describe("ProductEditForm", () => {
       screen.getByRole("combobox", { name: /카테고리\(대분류\)/ }),
     );
 
-    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(screen.getAllByRole("option")).toHaveLength(5);
+  });
+
+  it("상품 종류는 읽기 전용으로 보여주고 제출하지 않는다", () => {
+    const { container } = renderForm(buildProduct());
+
+    const productType = screen.getByLabelText("상품 종류");
+    expect(productType).toHaveValue("디지털 상품");
+    expect(productType).toHaveAttribute("readonly");
+    expect(container.querySelector('[name="productType"]')).toBeNull();
+  });
+
+  it("모바일 청첩장이 아닌 디지털 상품은 테마를 보여주지 않는다", () => {
+    renderForm(
+      buildProduct({ category: "ceremony", subCategory: "program-book" }),
+    );
+
+    expect(screen.queryByText("테마")).not.toBeInTheDocument();
+  });
+
+  it("모바일 청첩장이 아닌 디지털 상품은 상세 이미지를 필수로 표시한다", () => {
+    renderForm(
+      buildProduct({ category: "ceremony", subCategory: "program-book" }),
+    );
+
+    expect(
+      screen.getByText("상세 이미지").querySelector("svg"),
+    ).toBeInTheDocument();
   });
 
   it("취소 링크는 상품 목록으로 이동한다", () => {

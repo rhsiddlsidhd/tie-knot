@@ -9,7 +9,6 @@ import { getAuth } from "@/server/data/auth";
 import { createOrder } from "@/server/data/order";
 import { actionError } from "@/server/http/response";
 
-import { isShippingRequired, type ProductType } from "@/domain/product-type";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { createOrderSchema } from "@/domain/schemas/order";
 import type { PayMethod } from "@/domain/payment";
@@ -23,17 +22,21 @@ const createOrderAction = async (
 ): Promise<ApiResponse<CreateOrderResult>> => {
   // 로그인 안 된 상태면 로그인 페이지로(리다이렉트는 try/catch 밖에서)
   if (!(await getAuth())) {
-    redirect(ROUTES.login);
+    const productId = formData.get("productId");
+    redirect(
+      typeof productId === "string"
+        ? ROUTES.loginForCheckout(productId)
+        : ROUTES.login,
+    );
   }
 
   // FormData에서 주문 정보 추출
   const selectedOptionsRaw = formData.get("selectedFeatures") as string;
 
-  const productType = formData.get("productType") as ProductType;
-
   // 디지털 상품 주문은 ShippingInfoCard 자체가 폼에 없어 이 필드들이 애초에 안
-  // 실려있다 — 상품 종류로 판단하고, 실물 상품인데 값이
-  // 비었으면 아래 zod 검증(shipping.optional())을 통과 못 시켜 걸러지게 둔다.
+  // 실려있다 — 칸이 있었는지만 보고, 있는데 값이 비었으면 아래 zod
+  // 검증(shipping.optional())을 통과 못 시켜 걸러지게 둔다. 배송 정보가 필요한 상품인지는
+  // 브라우저 값이 아니라 createOrder가 DB의 상품 종류로 판단한다.
   const data = {
     buyerName: formData.get("buyerName") as string,
     buyerEmail: formData.get("buyerEmail") as string,
@@ -43,7 +46,6 @@ const createOrderAction = async (
       productId: formData.get("productId") as string,
       title: formData.get("productTitle") as string,
       thumbnail: formData.get("productThumbnail") as string,
-      productType,
       category: formData.get("productCategory") as ProductCategory,
       pricing: {
         originalPrice: Number(formData.get("originalPrice")),
@@ -52,7 +54,7 @@ const createOrderAction = async (
       quantity: Number(formData.get("productQuantity")),
       selectedFeatures: JSON.parse(selectedOptionsRaw) ?? [],
     },
-    shipping: isShippingRequired(productType)
+    shipping: formData.has("shippingReceiver")
       ? {
           receiver: formData.get("shippingReceiver") as string,
           phone: formData.get("shippingPhone") as string,

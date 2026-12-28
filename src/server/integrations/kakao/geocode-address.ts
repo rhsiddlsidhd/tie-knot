@@ -30,6 +30,7 @@ const geocodeAddress = async (address: string): Promise<KakaoMapResponse> => {
     throw new AppError(
       "EXTERNAL_SERVICE",
       `카카오맵 API 요청 실패: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     );
   }
 
@@ -57,6 +58,7 @@ const geocodeAddress = async (address: string): Promise<KakaoMapResponse> => {
     throw new AppError(
       "EXTERNAL_SERVICE",
       "카카오맵 API 응답 형태가 예상과 다릅니다.",
+      { cause: parsed.error },
     );
   }
 

@@ -136,6 +136,34 @@ describe("product", () => {
       expect(saved).not.toHaveProperty("theme");
     });
 
+    it("모바일 청첩장을 실물 상품으로 등록하면 거절하고 저장하지 않는다", async () => {
+      const input = buildProductInput({ productType: "physical" });
+
+      await expect(createProduct(input)).rejects.toMatchObject({
+        code: "VALIDATION",
+      });
+      expect(await ProductModel.countDocuments()).toBe(0);
+    });
+
+    it("모바일 청첩장이 아닌 디지털 상품은 digital로 저장하고 미리보기 주소는 저장하지 않는다", async () => {
+      const input = buildProductInput({
+        category: "ceremony",
+        subCategory: "program-book",
+        productType: "digital",
+        previewUrl: "https://example.com/preview.jpg",
+      });
+
+      await createProduct(input);
+
+      const saved = await MobileInvitationProductModel.findOne({
+        title: input.title,
+      })
+        .lean()
+        .orFail();
+      expect(saved.productType).toBe("digital");
+      expect(saved).not.toHaveProperty("previewUrl");
+    });
+
     it("theme을 지정하지 않으면 기본값 default가 저장된다", async () => {
       const input = buildProductInput();
 
@@ -1789,34 +1817,60 @@ describe("product", () => {
       expect(result.productType).toBe("physical");
     });
 
+    it("실물 상품을 모바일 청첩장으로 바꾸면 거절하고 상품을 바꾸지 않는다", async () => {
+      await insertProduct(
+        buildProductInput({ category: "favor", subCategory: "candle" }),
+      );
+      const saved = await ProductModel.findOne().lean().orFail();
+
+      await expect(
+        updateProduct(saved._id.toString(), buildProductInput()),
+      ).rejects.toMatchObject({ code: "VALIDATION" });
+
+      const stored = await ProductModel.findById(saved._id).lean().orFail();
+      expect(stored.category).toBe("favor");
+      expect(stored.productType).toBe("physical");
+    });
+
+    it("디지털 상품은 다른 서브카테고리로 옮겨도 digital이고 테마를 바꾸지 않는다", async () => {
+      await insertProduct(buildProductInput());
+      const saved = await ProductModel.findOne().lean().orFail();
+
+      const result = await updateProduct(
+        saved._id.toString(),
+        buildProductInput({
+          category: "ceremony",
+          subCategory: "program-book",
+          productType: "digital",
+          theme: "blossom",
+        }),
+      );
+
+      expect(result.subCategory).toBe("program-book");
+      expect(result.productType).toBe("digital");
+      expect(result.theme).toBe("default");
+    });
+
     it.each([
-      {
-        from: { category: "favor", subCategory: "candle" },
-        to: {
-          category: "invitation",
-          subCategory: "mobile-wedding-invitation",
-        },
-      },
-      {
-        from: {
-          category: "invitation",
-          subCategory: "mobile-wedding-invitation",
-        },
-        to: { category: "favor", subCategory: "candle" },
-      },
+      { from: "physical", forged: "digital" },
+      { from: "digital", forged: "physical" },
     ] as const)(
-      "$from.category 상품을 $to.category로 바꾸면 거절하고 상품을 바꾸지 않는다",
-      async ({ from, to }) => {
-        await insertProduct(buildProductInput(from));
+      "$from 상품의 수정 요청에 $forged 종류를 섞어도 종류는 바뀌지 않는다",
+      async ({ from, forged }) => {
+        const input = {
+          category: "ceremony",
+          subCategory: "program-book",
+        } as const;
+        await insertProduct(buildProductInput({ ...input, productType: from }));
         const saved = await ProductModel.findOne().lean().orFail();
 
-        await expect(
-          updateProduct(saved._id.toString(), buildProductInput(to)),
-        ).rejects.toMatchObject({ code: "VALIDATION" });
+        await updateProduct(
+          saved._id.toString(),
+          buildProductInput({ ...input, productType: forged }),
+        );
 
         const stored = await ProductModel.findById(saved._id).lean().orFail();
-        expect(stored.category).toBe(from.category);
-        expect(stored.productType).toBe(saved.productType);
+        expect(stored.productType).toBe(from);
       },
     );
 

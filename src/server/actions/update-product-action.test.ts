@@ -47,6 +47,18 @@ describe("updateProductAction", () => {
     );
   });
 
+  it("요청에 섞은 상품 종류는 서비스에 전달하지 않는다", async () => {
+    await updateProductAction(
+      "product-1",
+      null,
+      buildFormData({ productType: "physical" }),
+    );
+
+    expect(vi.mocked(updateProduct).mock.calls[0]?.[1]).not.toHaveProperty(
+      "productType",
+    );
+  });
+
   it("수정 성공 시 상세·목록과 홈을 재검증한다", async () => {
     const result = await updateProductAction(
       "product-1",

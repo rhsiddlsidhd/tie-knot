@@ -48,7 +48,6 @@ const ProductCatalogViewBody = ({
         data={products}
         {...categoryProps}
         subCategory={subCategory}
-        availableSubCategories={availableSubCategories}
         premiumFeatures={premiumFeatures}
         state={state}
         dispatch={dispatch}
