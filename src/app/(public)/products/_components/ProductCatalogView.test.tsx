@@ -105,6 +105,23 @@ describe("ProductCatalogView", () => {
     expect(screen.getByText("또 다른 청첩장")).toBeInTheDocument();
   });
 
+  it("상품이 없는 서브카테고리면 안내와 카테고리 전체 목록 링크를 보여준다", () => {
+    render(
+      <ProductCatalogView
+        products={[]}
+        {...defaultProps}
+        category="favor"
+        subCategory="candle"
+        availableSubCategories={["soap"]}
+      />,
+    );
+
+    expect(screen.getByText("캔들 상품이 아직 없어요")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "답례품 전체 보기" }),
+    ).toHaveAttribute("href", "/products/favor");
+  });
+
   it("hasMore가 true면 더보기 sentinel을 렌더링한다", () => {
     render(
       <ProductCatalogView

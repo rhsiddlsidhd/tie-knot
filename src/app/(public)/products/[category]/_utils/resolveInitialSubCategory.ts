@@ -2,11 +2,11 @@ import type { SubCategory } from "@/domain/product-category";
 
 const resolveInitialSubCategory = (
   querySubCategory: string | string[] | undefined,
-  availableSubCategories: readonly SubCategory[],
+  subCategories: readonly SubCategory[],
 ): SubCategory | "all" => {
   if (typeof querySubCategory !== "string") return "all";
 
-  const matchingSubCategory = availableSubCategories.find(
+  const matchingSubCategory = subCategories.find(
     (subCategory) => subCategory === querySubCategory,
   );
 
