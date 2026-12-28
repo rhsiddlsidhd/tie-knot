@@ -348,6 +348,14 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   await expect(
     page.getByRole("heading", { name: "결제가 완료되었습니다!" }),
   ).toBeVisible();
+  await expect(page.getByText("상품 정보를 찾을 수 없습니다.")).toHaveCount(0);
+  const orderId = new URL(page.url()).searchParams.get("orderId");
+  if (!orderId) throw new Error("결제 완료 URL에 orderId가 없습니다.");
+  await page.reload();
+  // 저장 상태를 읽은 뒤의 클라이언트 이동까지 지켜본 다음 확인한다.
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/);
+  await expect(page.getByText(orderId, { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "주문 내역 확인" }).click();
   await expect(page.getByText("E2E 결제 상품")).toBeVisible();
 });
