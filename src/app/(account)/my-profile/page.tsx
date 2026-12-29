@@ -17,7 +17,7 @@ const Page = async () => {
   const { email, name, phone } = user;
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <TypographyH1 className="mb-2 text-left text-3xl font-bold">
           프로필 관리

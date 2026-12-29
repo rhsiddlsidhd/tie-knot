@@ -7,18 +7,14 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 const PageTitle = () => {
   const pathname = usePathname();
   const key = pathname.replace("/", "");
+  if (!isPageTitle(key)) return null;
 
   return (
     <div className="mb-8">
       <TypographyH1 className="mb-2 text-left text-3xl font-bold md:text-4xl">
-        {/* 결제하기 */}
-        {/* {PAGET_TITLE[isPageTitle[]]} */}
-        {isPageTitle(key) && PAGE_TITLE[key].title}
+        {PAGE_TITLE[key].title}
       </TypographyH1>
-      <TypographyMuted>
-        {/* 안전하고 빠른 결제를 진행해주세요 */}
-        {isPageTitle(key) && PAGE_TITLE[key].subTitle}
-      </TypographyMuted>
+      <TypographyMuted>{PAGE_TITLE[key].subTitle}</TypographyMuted>
     </div>
   );
 };
