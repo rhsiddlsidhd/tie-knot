@@ -1,3 +1,6 @@
+// 서버 컴포넌트로 두면 이 화면의 내용이 모든 화면의 HTML에 실린다.
+"use client";
+
 import Link from "next/link";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ROUTES } from "@/domain/route";
