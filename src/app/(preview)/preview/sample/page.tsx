@@ -11,6 +11,7 @@ export default function Page() {
     <MobileInvitation
       content={sampleInvitation}
       publicKey={ROUTES.preview.samplePublicKey}
+      canEditGuestbook
       features={[...SAMPLE_FEATURES]}
       theme={SAMPLE_THEME}
     />

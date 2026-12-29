@@ -16,7 +16,13 @@ const buildKey = (publicKey: string, cursor?: string) => {
   return `/api/guestbook?${params.toString()}`;
 };
 
-const LiveGuestbookSection = ({ publicKey }: { publicKey: string }) => {
+const LiveGuestbookSection = ({
+  publicKey,
+  canEditGuestbook,
+}: {
+  publicKey: string;
+  canEditGuestbook: boolean;
+}) => {
   const { data, size, setSize, isValidating, mutate } =
     useSWRInfinite<GuestbookListResponse>(
       (pageIndex, previousPage) => {
@@ -79,30 +85,35 @@ const LiveGuestbookSection = ({ publicKey }: { publicKey: string }) => {
             hasMore={hasMore}
             scrollContainerRef={scrollContainerRef}
             sentinelRef={sentinelRef}
-            onDeleteClick={(id) =>
-              setIsOpen({
-                isOpen: true,
-                type: "DELETE_GUESTBOOK",
-                payload: { id, publicKey },
-              })
+            onDeleteClick={
+              canEditGuestbook
+                ? (id) =>
+                    setIsOpen({
+                      isOpen: true,
+                      type: "DELETE_GUESTBOOK",
+                      payload: { id, publicKey },
+                    })
+                : undefined
             }
           />
         </div>
 
-        <Button
-          variant="secondary"
-          onClick={() =>
-            setIsOpen({
-              isOpen: true,
-              type: "WRITE_GUESTBOOK",
-              payload: { publicKey },
-            })
-          }
-          className="w-full gap-2 px-8 py-6 sm:w-auto"
-        >
-          <PenLine className="h-5 w-5" />
-          <span className="font-semibold">방명록 작성하기</span>
-        </Button>
+        {canEditGuestbook && (
+          <Button
+            variant="secondary"
+            onClick={() =>
+              setIsOpen({
+                isOpen: true,
+                type: "WRITE_GUESTBOOK",
+                payload: { publicKey },
+              })
+            }
+            className="w-full gap-2 px-8 py-6 sm:w-auto"
+          >
+            <PenLine className="h-5 w-5" />
+            <span className="font-semibold">방명록 작성하기</span>
+          </Button>
+        )}
       </div>
     </EyebrowSection>
   );

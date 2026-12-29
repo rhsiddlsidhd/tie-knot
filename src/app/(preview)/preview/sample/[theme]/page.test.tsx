@@ -19,15 +19,20 @@ vi.mock("../../../../_components/MobileInvitation", () => ({
     publicKey,
     features,
     theme,
+    canEditGuestbook,
   }: {
     content: MobileInvitationContent;
     publicKey: string;
     features: string[];
     theme: string;
+    canEditGuestbook: boolean;
   }) => (
     <div>
-      초대장:theme={theme}:publicKey={publicKey}:features=
-      {features.join(",")}:venue={content.venue}
+      <p>
+        초대장:theme={theme}:publicKey={publicKey}:features=
+        {features.join(",")}:venue={content.venue}
+      </p>
+      {canEditGuestbook && <p>방명록 쓰기 가능</p>}
     </div>
   ),
 }));
@@ -55,6 +60,13 @@ describe("sample/[theme] 프리뷰 페이지", () => {
         "초대장:theme=botanical:publicKey=sample:features=GALLERY_LIGHTBOX:venue=타이노트 웨딩홀",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("샘플은 방명록을 쓸 수 있고 편집으로 돌아가는 링크가 없다", async () => {
+    render(await Page({ params: buildParams("botanical") }));
+
+    expect(screen.getByText("방명록 쓰기 가능")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it.each(MOBILE_INVITATION_THEMES)(

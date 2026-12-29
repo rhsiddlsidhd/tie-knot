@@ -16,7 +16,8 @@ interface GuestbookListProps {
   hasMore: boolean;
   scrollContainerRef: RefObject<HTMLDivElement | null>;
   sentinelRef: RefObject<HTMLDivElement | null>;
-  onDeleteClick: (id: string) => void;
+  /** 넘기지 않으면 삭제 버튼을 렌더하지 않는다. */
+  onDeleteClick?: ((id: string) => void) | undefined;
 }
 
 const GuestbookList = ({
@@ -56,14 +57,16 @@ const GuestbookList = ({
                 <p className="overflow-scroll-hidden wrap-break-words text-muted-foreground mt-1 line-clamp-3 overflow-hidden text-sm">
                   {item.message}
                 </p>
-                <motion.button
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="absolute top-0 right-0 cursor-pointer"
-                  onClick={() => onDeleteClick(item.id)}
-                >
-                  <X className="h-4 w-4" />
-                </motion.button>
+                {onDeleteClick && (
+                  <motion.button
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="absolute top-0 right-0 cursor-pointer"
+                    onClick={() => onDeleteClick(item.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </motion.button>
+                )}
               </motion.div>
             </li>
           ))}

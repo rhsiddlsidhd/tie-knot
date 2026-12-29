@@ -13,12 +13,17 @@ vi.mock("../../../_components/MobileInvitation", () => ({
   MobileInvitation: ({
     publicKey,
     theme,
+    canEditGuestbook,
   }: {
     publicKey: string;
     theme: string;
+    canEditGuestbook: boolean;
   }) => (
     <div>
-      청첩장:{publicKey}:{theme}
+      <p>
+        청첩장:{publicKey}:{theme}
+      </p>
+      {canEditGuestbook && <p>방명록 쓰기 가능</p>}
     </div>
   ),
 }));
@@ -77,5 +82,21 @@ describe("공개 청첩장 페이지", () => {
     expect(
       screen.getByText("청첩장:published-key:blossom"),
     ).toBeInTheDocument();
+  });
+
+  it("게시된 청첩장은 방명록을 쓸 수 있고 편집으로 돌아가는 링크가 없다", async () => {
+    getPublishedMobileInvitationMock.mockResolvedValue({
+      status: "published",
+      productId: "product-1",
+      features: [],
+      content: { weddingDate: new Date("2099-01-01"), theme: "blossom" },
+    });
+
+    render(
+      await Page({ params: Promise.resolve({ publicKey: "published-key" }) }),
+    );
+
+    expect(screen.getByText("방명록 쓰기 가능")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });
