@@ -381,6 +381,8 @@ test("관리자 표는 스크롤바 없이 가로로 스크롤되고 동작 줄�
   await page.setViewportSize({ width: 1024, height: 768 });
   await loginAsAdmin(page);
   await page.goto("/admin/products");
+  // 첫 로딩 표가 목록으로 바뀌는 동안에는 두 표가 함께 있으므로 목록이 보일 때까지 기다린다.
+  await expect(page.getByText("E2E 기존 이미지 상품")).toBeVisible();
   const scrollArea = page.locator('[data-slot="table-container"]');
   await expect(scrollArea).toHaveCSS("scrollbar-width", "none");
   await expect(scrollArea).toHaveCSS("scroll-behavior", "smooth");
