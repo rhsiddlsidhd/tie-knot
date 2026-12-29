@@ -78,25 +78,23 @@ const LiveGuestbookSection = ({
   return (
     <EyebrowSection eyebrow="GUESTBOOK" heading="방명록">
       <div className="flex flex-col items-center gap-4">
-        <div className="h-full">
-          <GuestbookList
-            status={data ? "ready" : "loading"}
-            items={items}
-            hasMore={hasMore}
-            scrollContainerRef={scrollContainerRef}
-            sentinelRef={sentinelRef}
-            onDeleteClick={
-              canEditGuestbook
-                ? (id) =>
-                    setIsOpen({
-                      isOpen: true,
-                      type: "DELETE_GUESTBOOK",
-                      payload: { id, publicKey },
-                    })
-                : undefined
-            }
-          />
-        </div>
+        <GuestbookList
+          status={data ? "ready" : "loading"}
+          items={items}
+          hasMore={hasMore}
+          scrollContainerRef={scrollContainerRef}
+          sentinelRef={sentinelRef}
+          onDeleteClick={
+            canEditGuestbook
+              ? (id) =>
+                  setIsOpen({
+                    isOpen: true,
+                    type: "DELETE_GUESTBOOK",
+                    payload: { id, publicKey },
+                  })
+              : undefined
+          }
+        />
 
         {canEditGuestbook && (
           <Button

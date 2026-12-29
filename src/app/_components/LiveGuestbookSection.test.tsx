@@ -111,7 +111,9 @@ describe("LiveGuestbookSection", () => {
     const user = userEvent.setup();
     render(<LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook />);
 
-    const deleteButton = screen.getByRole("button", { name: "" });
+    const deleteButton = screen.getByRole("button", {
+      name: "김철수님의 글 삭제",
+    });
     await user.click(deleteButton);
 
     expect(setIsOpenMock).toHaveBeenCalledWith({
