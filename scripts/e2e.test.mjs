@@ -41,7 +41,7 @@ test("결제 상품은 청첩장으로 저장되고 상품 모델의 기본값�
   );
   assert.equal(checkout.subCategory, "mobile-wedding-invitation");
   assert.equal(checkout.theme, "default");
-  assert.equal(products.length, 2);
+  assert.equal(products.length, 12);
   for (const product of products) assert.equal(product.likesCount, 0);
 });
 

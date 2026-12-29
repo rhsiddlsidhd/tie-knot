@@ -77,8 +77,10 @@ describe("useOffsetTableList", () => {
     });
 
     expect(result.current.list).toEqual(page);
+    expect(result.current.isPending).toBe(false);
 
     await waitFor(() => expect(result.current.list.total).toBe(22));
+    expect(result.current.isPending).toBe(false);
     expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
       "/api/admin/reviews?page=1",
     );
@@ -126,19 +128,25 @@ describe("useOffsetTableList", () => {
   it.each([
     { name: "응답 범위를 넘으면 마지막 페이지", totalPages: 5, expected: 5 },
     { name: "목록이 비었으면 1페이지", totalPages: 0, expected: 1 },
-  ])("요청한 page가 $name로 바꾼다", async ({ totalPages, expected }) => {
-    const replacePage = vi.fn();
-    const listKey = "/api/admin/reviews?page=8";
+  ])(
+    "요청한 page가 $name로 바꾸고 그동안 대기로 알린다",
+    async ({ totalPages, expected }) => {
+      const replacePage = vi.fn();
+      const listKey = "/api/admin/reviews?page=8";
+      const outOfRangeList = buildPage({ items: [], page: 8, totalPages });
+      fetcherMock.mockResolvedValue(outOfRangeList);
 
-    renderList({
-      fallback: { [listKey]: buildPage({ items: [], page: 8, totalPages }) },
-      listKey,
-      page: 8,
-      replacePage,
-    });
+      const { result } = renderList({
+        fallback: { [listKey]: outOfRangeList },
+        listKey,
+        page: 8,
+        replacePage,
+      });
 
-    await waitFor(() => expect(replacePage).toHaveBeenCalledWith(expected));
-  });
+      await waitFor(() => expect(replacePage).toHaveBeenCalledWith(expected));
+      expect(result.current.isPending).toBe(true);
+    },
+  );
 
   it("요청한 page가 응답 범위 안이면 page를 바꾸지 않는다", async () => {
     const replacePage = vi.fn();

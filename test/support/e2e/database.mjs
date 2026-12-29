@@ -18,6 +18,8 @@ const { ProductModel } = load("@/server/db/product");
 const adminPasswordHash = await bcrypt.hash(admin.password, 12);
 const buyerPasswordHash = await bcrypt.hash(buyer.password, 12);
 const timestamp = new Date("2026-01-01T00:00:00Z");
+// 기존 상품이 최신순 목록의 첫 페이지에 남도록 더 이르게 둔다.
+const listProductTimestamp = new Date("2025-12-01T00:00:00Z");
 
 async function seedDatabase() {
   const timestamps = { createdAt: timestamp, updatedAt: timestamp };
@@ -73,6 +75,25 @@ async function seedDatabase() {
       category: "invitation",
       subCategory: "mobile-wedding-invitation",
       isPremium: false,
+    }),
+    // 관리자 목록이 두 페이지가 되게 한다. 비활성 상품이라 공개 화면에는 나오지 않는다.
+    ...Array.from({ length: 10 }, (_, index) => {
+      const number = String(index + 1).padStart(2, "0");
+      return new ProductModel({
+        createdAt: listProductTimestamp,
+        updatedAt: listProductTimestamp,
+        _id: `64b0000000000000000001${number}`,
+        authorId: users[0].id,
+        title: `E2E 목록 상품 ${number}`,
+        description: "관리자 목록의 페이지 이동을 검증하는 상품입니다.",
+        thumbnail: "https://res.cloudinary.com/e2e/image/upload/list.png",
+        price: 10000,
+        productType: "physical",
+        category: "favor",
+        subCategory: "candle",
+        isPremium: false,
+        status: "inactive",
+      });
     }),
   ];
   // 한 문서라도 검증에 실패하면 아무것도 저장하지 않는다.
