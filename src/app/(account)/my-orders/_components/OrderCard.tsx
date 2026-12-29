@@ -217,7 +217,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
                 variant="outline"
                 onClick={() =>
                   copyToClipboard(
-                    `${window.location.origin}${ROUTES.preview.detail(mobileInvitationPublicKey)}`,
+                    `${window.location.origin}${ROUTES.invitation.detail(mobileInvitationPublicKey)}`,
                   )
                 }
               >

@@ -19,7 +19,7 @@ const PUBLIC_ROUTES = [
   "/payment-result",
   "/preview/sample",
   "/preview/sample/blossom",
-  "/preview/sample-public-key",
+  "/invitations/sample-public-key",
 ] as const;
 
 const PROTECTED_ROUTES = [
@@ -92,6 +92,35 @@ test.describe("옛 카테고리 주소", () => {
 
     expect(response.status()).toBe(200);
   });
+});
+
+test.describe("옛 초대장 주소", () => {
+  for (const [from, to] of [
+    ["/preview/public-key-1", "/invitations/public-key-1"],
+    // "sample"로 시작하는 공개 키도 샘플이 아니라 발행된 초대장이다.
+    ["/preview/sample-public-key", "/invitations/sample-public-key"],
+    [
+      "/preview/public-key-1?utm_source=share",
+      "/invitations/public-key-1?utm_source=share",
+    ],
+  ] as const) {
+    test(`하객에게 보낸 ${from} 링크를 ${to}로 임시 이동시킨다`, async ({
+      request,
+    }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toBe(to);
+    });
+  }
+
+  for (const path of ["/preview/sample", "/preview/sample/blossom"]) {
+    test(`샘플 ${path}는 이동 없이 열린다`, async ({ request }) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(200);
+    });
+  }
 });
 
 test("전체 상품 화면에서 카테고리 버튼을 누르면 카테고리 목록으로 이동한다", async ({

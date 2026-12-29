@@ -26,7 +26,7 @@ const deleteGuestbookAction = async (
   try {
     await deleteGuestbookEntry(parsed.data);
 
-    revalidatePath(ROUTES.preview.detail(parsed.data.publicKey));
+    revalidatePath(ROUTES.invitation.detail(parsed.data.publicKey));
 
     return {
       success: true,
