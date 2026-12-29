@@ -48,6 +48,13 @@ async function loginAsUser(page: Page) {
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
 }
 
+// 로그인 상태 조회는 화면이 조작을 받을 준비를 마친 뒤에 나간다.
+function waitForSession(page: Page) {
+  return page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/auth/me",
+  );
+}
+
 async function fillProductUntilThumbnail(
   page: Page,
   title: string,
@@ -127,6 +134,41 @@ test("사용자 메뉴에서 프로필과 주문으로 이동해도 화면이 vi
 
     expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth);
   }
+});
+
+test("390px 화면에서 서랍으로 로그인하고 로그아웃한다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menu = page.getByRole("dialog", { name: "메뉴" });
+  const openMenu = () =>
+    page.getByRole("button", { name: "메뉴 열기" }).click();
+
+  await Promise.all([waitForSession(page), page.goto("/")]);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "상품 검색" })).toBeHidden();
+  await expect(header.getByRole("link", { name: "로그인" })).toBeHidden();
+
+  await openMenu();
+  await expect(menu.getByRole("link", { name: "상품 검색" })).toBeVisible();
+  expect(await menu.boundingBox()).toMatchObject({ y: 0, height: 844 });
+  await menu.getByRole("link", { name: "로그인" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill(buyer.password);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
+
+  await openMenu();
+  await expect(menu.getByRole("link", { name: "주문 정보" })).toBeVisible();
+  await Promise.all([
+    waitForSession(page),
+    menu.getByRole("button", { name: "로그아웃" }).click(),
+  ]);
+
+  await expect(page).toHaveURL(/\/$/);
+  await openMenu();
+  await expect(menu.getByRole("link", { name: "로그인" })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "로그아웃" })).toHaveCount(0);
 });
 
 test("ADMIN은 상세 이미지 없이 invitation 상품을 실제 DB에 등록한다", async ({
@@ -231,7 +273,7 @@ test("조건이 있는 상품 목록 주소를 새로고침하면 오류 없이 
   expect(pageErrors).toEqual([]);
 });
 
-test("필터를 바꿔 목록을 기다리는 동안에도 열 제목의 위치와 모양이 그대로다", async ({
+test("필터를 바꿔 목록을 기다리는 동안에도 이전 행과 페이지 버튼, 표의 높이와 열 제목이 그대로다", async ({
   page,
 }) => {
   await loginAsAdmin(page);
@@ -255,6 +297,14 @@ test("필터를 바꿔 목록을 기다리는 동안에도 열 제목의 위치�
       }),
     );
   const loadedHeadings = await readHeadings();
+  const readTableHeight = () =>
+    page
+      .getByRole("table")
+      .evaluate((element) => element.getBoundingClientRect().height);
+  const loadedTableHeight = await readTableHeight();
+  const body = page.getByLabel("목록", { exact: true });
+  const secondPageButton = page.getByRole("button", { name: "2페이지" });
+  await expect(secondPageButton).toBeVisible();
 
   let releaseList!: () => void;
   const listReleased = new Promise<void>((resolve) => (releaseList = resolve));
@@ -266,14 +316,88 @@ test("필터를 바꿔 목록을 기다리는 동안에도 열 제목의 위치�
   await page.getByRole("option", { name: "품절" }).click();
 
   await expect(page.getByLabel("목록 불러오는 중")).toBeVisible();
+  await expect(body).toHaveAttribute("aria-busy", "true");
+  const previousRowLink = body.getByRole("link", {
+    name: "E2E 기존 이미지 상품",
+    includeHidden: true,
+  });
+  await expect(previousRowLink).toBeVisible();
+  // 막힌 행의 링크는 포커스를 받지 못한다.
+  expect(
+    await previousRowLink.evaluate((element) => {
+      (element as HTMLElement).focus();
+      return document.activeElement === element;
+    }),
+  ).toBe(false);
+  await expect(secondPageButton).toBeVisible();
+  expect(await readTableHeight()).toBe(loadedTableHeight);
   expect(await readHeadings()).toEqual(loadedHeadings);
 
   releaseList();
-  await expect(page.getByLabel("목록", { exact: true })).toBeVisible();
+  await expect(body).not.toHaveAttribute("aria-busy");
+  await expect(page.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
   expect(await readHeadings()).toEqual(loadedHeadings);
 });
 
-test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 404를 보여준다", async ({
+test("가려진 열이 있는 상품 목록에서 키보드로 버튼을 눌러 마지막 열까지 볼 수 있다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await loginAsAdmin(page);
+  await page.goto("/admin/products");
+  const lastHeading = page.getByRole("columnheader", { name: "관리" });
+  const leftButton = page.getByRole("button", { name: "왼쪽 열 보기" });
+  const rightButton = page.getByRole("button", { name: "오른쪽 열 보기" });
+  await expect(rightButton).toBeVisible();
+  await expect(leftButton).toHaveCount(0);
+  await expect(lastHeading).not.toBeInViewport();
+
+  // 부드러운 이동이 끝난 횟수를 남겨, 버튼과 포커스가 정해진 뒤에 다음 키를 누른다.
+  const scrollArea = page.locator('[data-slot="table-container"]');
+  await scrollArea.evaluate((element) => {
+    let scrollCount = 0;
+    element.addEventListener("scrollend", () => {
+      scrollCount += 1;
+      element.setAttribute("data-scroll-count", String(scrollCount));
+    });
+  });
+  await rightButton.focus();
+  for (let count = 1; await rightButton.isVisible(); count += 1) {
+    await expect(rightButton).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(scrollArea).toHaveAttribute(
+      "data-scroll-count",
+      String(count),
+    );
+  }
+
+  await expect(lastHeading).toBeInViewport({ ratio: 0.9 });
+  await expect(leftButton).toBeFocused();
+});
+
+test("관리자 표는 스크롤바 없이 가로로 스크롤되고 동작 줄이기 설정에서는 바로 이동한다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await loginAsAdmin(page);
+  await page.goto("/admin/products");
+  // 첫 로딩 표가 목록으로 바뀌는 동안에는 두 표가 함께 있으므로 목록이 보일 때까지 기다린다.
+  await expect(page.getByText("E2E 기존 이미지 상품")).toBeVisible();
+  const scrollArea = page.locator('[data-slot="table-container"]');
+  await expect(scrollArea).toHaveCSS("scrollbar-width", "none");
+  await expect(scrollArea).toHaveCSS("scroll-behavior", "smooth");
+
+  await scrollArea.hover();
+  await page.mouse.wheel(5_000, 0);
+  await expect(page.getByRole("columnheader", { name: "관리" })).toBeInViewport(
+    { ratio: 0.9 },
+  );
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(scrollArea).toHaveCSS("scroll-behavior", "auto");
+});
+
+test("없는 상품의 수정 화면은 헤더를 유지한 채 관리자 404를 보여준다", async ({
   page,
 }) => {
   await loginAsAdmin(page);
@@ -285,6 +409,60 @@ test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 
   await expect(page.getByRole("link", { name: "주문 관리" })).toBeVisible();
   await page.getByRole("link", { name: "대시보드로 이동" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+});
+
+test("800px 화면에서도 관리자 메뉴로 이동하고 로그아웃하면 홈으로 이동한다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 768 });
+  await loginAsAdmin(page);
+  await page.goto("/admin");
+  await expect(
+    page.getByText(/관리자 대시보드에 오신 것을 환영합니다/),
+  ).toBeVisible();
+
+  const header = page.getByRole("banner");
+  const accountMenuButton = header.getByRole("button", {
+    name: "사용자 메뉴",
+  });
+  await expect(accountMenuButton).toBeVisible();
+  // 창은 800px이어도 헤더는 본문과 같은 너비를 유지해 배경이 끊기지 않는다.
+  expect((await header.boundingBox())?.width).toBe(1024);
+
+  await header.getByRole("link", { name: "주문 관리" }).click();
+  await expect(page).toHaveURL(/\/admin\/orders$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "주문 관리" }),
+  ).toBeVisible();
+  // 마우스를 올린 상태의 배경과 섞이지 않도록 포인터를 메뉴 밖으로 옮기고 포커스를 뺀다.
+  await page.mouse.move(400, 700);
+  await header
+    .getByRole("link", { name: "주문 관리" })
+    .evaluate((element) => element.blur());
+  await expect(header.getByRole("link", { name: "리뷰 관리" })).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(header.getByRole("link", { name: "주문 관리" })).not.toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+
+  await header.getByRole("button", { name: "상품 관리", exact: true }).hover();
+  await header.getByRole("link", { name: "상품 목록" }).click();
+  await expect(page).toHaveURL(/\/admin\/products$/);
+  await expect(
+    page.getByRole("link", { name: "E2E 기존 이미지 상품" }),
+  ).toBeVisible();
+
+  await accountMenuButton.click();
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByRole("menuitem", { name: "로그아웃" }).click(),
+  ]);
+  // 로그인 화면으로 보내는 처리와 겹칠 수 있어 이동이 모두 끝난 뒤의 주소를 확인한다.
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL(/\/$/);
 });
 
 const checkoutProductPath = `/products/invitation/${checkoutProductId}`;
@@ -451,6 +629,46 @@ test("저장된 값을 바꿔도 배송지 폼과 가격은 DB의 상품을 따�
   );
 });
 
+for (const { name, open } of [
+  {
+    name: "계정",
+    open: async (page: Page) => {
+      await Promise.all([waitForSession(page), page.goto("/my-profile")]);
+      await expect(
+        page.getByRole("heading", { name: "프로필 관리" }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: "결제",
+    open: async (page: Page) => {
+      await purchaseProduct(page, checkoutProductPath);
+      await expect(page.getByText("구매자 정보")).toBeVisible();
+    },
+  },
+]) {
+  test(`390px ${name} 화면의 서랍에서 로그아웃하면 홈으로 이동한다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await loginAsUser(page);
+    await open(page);
+
+    const menu = page.getByRole("dialog", { name: "메뉴" });
+    await page.getByRole("button", { name: "메뉴 열기" }).click();
+    await Promise.all([
+      page.waitForEvent("load"),
+      menu.getByRole("button", { name: "로그아웃" }).click(),
+    ]);
+
+    // 로그인 화면으로 보내는 처리와 겹칠 수 있어 이동이 모두 끝난 뒤의 주소를 확인한다.
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole("button", { name: "메뉴 열기" }).click();
+    await expect(menu.getByRole("link", { name: "로그인" })).toBeVisible();
+  });
+}
+
 test("없는 상품이거나 상품 ID가 잘못된 주소면 주문 폼 대신 안내를 보여준다", async ({
   page,
 }) => {
@@ -488,4 +706,59 @@ test("결제하지 않은 주문을 내 주문에서 다시 결제한다", async
   await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {
     timeout: 30_000,
   });
+});
+
+test("같은 탭에서 다른 계정으로 로그인하면 이전 사용자의 주문이 보이지 않는다", async ({
+  page,
+}) => {
+  await loginAsUser(page);
+  await purchaseProduct(page, checkoutProductPath);
+  await fillBuyerInfo(page);
+  await approvePaymentOnReturn(page);
+  await page.getByRole("button", { name: "결제하기" }).click();
+  await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {
+    timeout: 30_000,
+  });
+  const orderId = new URL(page.url()).searchParams.get("orderId");
+  if (!orderId) throw new Error("결제 완료 URL에 orderId가 없습니다.");
+  await page.getByRole("link", { name: "주문 내역 확인" }).click();
+  await expect(page.getByText(orderId, { exact: true })).toBeVisible();
+
+  // 목록을 다시 조회해야 SWR 캐시에 남는다. SWR은 화면을 연 뒤 5초 동안 포커스를
+  // 무시하므로 응답이 올 때까지 이벤트를 다시 보낸다.
+  let isOrderListRefetched = false;
+  page.on("response", async (response) => {
+    if (new URL(response.url()).pathname !== "/api/orders" || !response.ok())
+      return;
+    await response.finished();
+    isOrderListRefetched = true;
+  });
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+        return isOrderListRefetched;
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+
+  // 여기부터 page.goto를 쓰면 테스트가 메모리의 캐시를 대신 지우므로 링크로만 이동한다.
+  await page.getByRole("link", { name: "Tie Knot" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("button", { name: "사용자 메뉴" }).click();
+  await page.getByRole("menuitem", { name: "로그아웃" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "로그인", exact: true })
+    .click();
+  await page.getByLabel("이메일").fill(admin.email);
+  await page.getByLabel("비밀번호").fill(admin.password);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await page.getByRole("button", { name: "사용자 메뉴" }).click();
+  await page.getByRole("menuitem", { name: "주문 정보" }).click();
+
+  await expect(page.getByRole("heading", { name: "주문 목록" })).toBeVisible();
+  await expect(page.getByText(orderId, { exact: true })).toHaveCount(0);
+  await expect(page.getByText("주문 내역이 없습니다.")).toBeVisible();
 });

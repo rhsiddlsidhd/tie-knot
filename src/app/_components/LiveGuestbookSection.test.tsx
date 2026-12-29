@@ -67,7 +67,7 @@ describe("LiveGuestbookSection", () => {
   it("첫 페이지 응답 전에는 로딩 상태를 GuestbookList에 전달한다", () => {
     mockSwrInfinite(undefined);
 
-    render(<LiveGuestbookSection publicKey={PUBLIC_KEY} />);
+    render(<LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook />);
 
     expect(screen.getByText("방명록을 불러오는 중입니다.")).toBeInTheDocument();
   });
@@ -75,16 +75,27 @@ describe("LiveGuestbookSection", () => {
   it("로드된 SWR 페이지를 방명록 항목으로 매핑해 렌더한다", () => {
     mockSwrInfinite([page1]);
 
-    render(<LiveGuestbookSection publicKey={PUBLIC_KEY} />);
+    render(<LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook />);
 
     expect(screen.getByText("김철수")).toBeInTheDocument();
     expect(screen.getByText("결혼 축하합니다")).toBeInTheDocument();
   });
 
+  it("canEditGuestbook이 false면 글은 보여주고 작성과 삭제 버튼은 렌더하지 않는다", () => {
+    mockSwrInfinite([page1]);
+
+    render(
+      <LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook={false} />,
+    );
+
+    expect(screen.getByText("결혼 축하합니다")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("방명록 작성하기 버튼을 클릭하면 이 publicKey로 작성 모달을 연다", async () => {
     mockSwrInfinite([page1]);
     const user = userEvent.setup();
-    render(<LiveGuestbookSection publicKey={PUBLIC_KEY} />);
+    render(<LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook />);
 
     await user.click(screen.getByRole("button", { name: "방명록 작성하기" }));
 
@@ -98,9 +109,11 @@ describe("LiveGuestbookSection", () => {
   it("항목의 삭제 버튼을 클릭하면 그 항목 id와 publicKey로 삭제 모달을 연다", async () => {
     mockSwrInfinite([page1]);
     const user = userEvent.setup();
-    render(<LiveGuestbookSection publicKey={PUBLIC_KEY} />);
+    render(<LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook />);
 
-    const deleteButton = screen.getByRole("button", { name: "" });
+    const deleteButton = screen.getByRole("button", {
+      name: "김철수님의 글 삭제",
+    });
     await user.click(deleteButton);
 
     expect(setIsOpenMock).toHaveBeenCalledWith({

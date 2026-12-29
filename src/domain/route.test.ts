@@ -20,3 +20,11 @@ it("결제와 로그인 주소에 상품 ID를 인코딩해 담는다", () => {
   );
   expect(ROUTES.loginForCheckout("a&b=c")).toBe("/login?productId=a%26b%3Dc");
 });
+
+it("발행된 초대장과 샘플의 주소를 나눈다", () => {
+  expect(ROUTES.invitation.detail("public-key-1")).toBe(
+    "/invitations/public-key-1",
+  );
+  expect(ROUTES.preview.sample).toBe("/preview/sample");
+  expect(ROUTES.preview.sampleTheme("blossom")).toBe("/preview/sample/blossom");
+});

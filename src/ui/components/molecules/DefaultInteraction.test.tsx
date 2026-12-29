@@ -27,8 +27,9 @@ describe("DefaultInteraction", () => {
 
     expect(glow).not.toBeNull();
     // SPOTLIGHT_SIZE(220)의 절반만큼 빼서 커서가 정중앙에 오도록 좌상단을 계산한다.
-    expect(glow?.style.left).toBe("90px");
-    expect(glow?.style.top).toBe("40px");
+    expect(glow?.style.transform).toBe("translateX(90px) translateY(40px)");
+    expect(glow?.style.left).toBe("");
+    expect(glow?.style.top).toBe("");
     expect(glow?.style.width).toBe("220px");
     expect(glow?.style.height).toBe("220px");
   });
@@ -40,7 +41,6 @@ describe("DefaultInteraction", () => {
     const { container } = render(<DefaultInteraction x={x} y={y} />);
     const glow = getGlow(container);
 
-    expect(glow?.style.left).toBe("-110px");
-    expect(glow?.style.top).toBe("-110px");
+    expect(glow?.style.transform).toBe("translateX(-110px) translateY(-110px)");
   });
 });

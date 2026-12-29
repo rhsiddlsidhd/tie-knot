@@ -38,7 +38,8 @@ const ListError = ({ error, listKey, onRecover }: ListErrorProps) => {
   };
   // 검색어·필터·정렬·페이지를 모두 지워 조건 없는 목록으로 돌아간다.
   const resetQuery = () => {
-    // 오류를 먼저 지우면 이전 조건으로 다시 조회하므로 URL 변경과 함께 반영한다.
+    // 오류를 먼저 지우면 이전 조건으로 다시 조회한다. Next.js는 바뀐 URL을 microtask에서 반영하므로
+    // 오류 지우기를 transition으로 미뤄 URL이 먼저 반영되게 한다.
     startTransition(() => {
       window.history.replaceState(null, "", pathname);
       onRecover();

@@ -26,7 +26,7 @@ const LoginForm = ({
   return (
     <div className="space-y-6">
       <div className="space-y-2 text-center lg:text-left">
-        <TypographyH1 className="text-left text-3xl font-[var(--font-NotoSerif)] font-bold">
+        <TypographyH1 className="text-left text-3xl font-bold">
           로그인
         </TypographyH1>
         <TypographyMuted className="text-sm">

@@ -176,6 +176,17 @@ describe("ProductRegistrationFormView", () => {
     expect(new FormData(form).get("productType")).toBe("digital");
   });
 
+  it("단계 영역의 높이를 애니메이션으로 바꾸지 않는다", () => {
+    renderForm();
+
+    const viewport = screen
+      .getByRole("region", { name: "상품 등록 단계" })
+      .querySelector('[data-slot="carousel-content"]');
+
+    assert.exists(viewport);
+    expect(viewport.className).not.toMatch(/transition/);
+  });
+
   it("기본 정보 입력 필드를 렌더링한다", () => {
     renderForm();
 

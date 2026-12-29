@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import type { Announcement } from "@/domain/announcement";
 import { useIntervalIndex } from "../_hooks/useIntervalIndex";
 
@@ -18,10 +18,11 @@ const AnnouncementBar = ({
   activeIndex,
   interval = 4000,
 }: AnnouncementBarProps) => {
+  const shouldReduceMotion = useReducedMotion();
   const { currentIndex } = useIntervalIndex({
     length: items.length,
     interval,
-    isPaused: activeIndex !== undefined,
+    isPaused: activeIndex !== undefined || shouldReduceMotion === true,
   });
 
   const currentAnnouncement = items[activeIndex ?? currentIndex];
@@ -30,7 +31,7 @@ const AnnouncementBar = ({
   return (
     <div className="bg-foreground text-background relative flex min-h-9 items-center justify-center overflow-hidden text-xs font-medium tracking-tight">
       <div className="container mx-auto flex items-center justify-center px-4">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={currentAnnouncement.id}
             initial={{ y: 20, opacity: 0 }}

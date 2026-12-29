@@ -40,6 +40,8 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/domain/route";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
+import { clearListCache } from "../../../../_utils/clear-list-cache";
+import { ADMIN_PRODUCTS_ENDPOINT } from "../../../_constants/admin-products-endpoint";
 import {
   createProductEditFormState,
   productEditFormReducer,
@@ -85,6 +87,7 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
     if (!state) return;
     if (state.success) {
       toast.message(state.data.message);
+      clearListCache(ADMIN_PRODUCTS_ENDPOINT);
       router.push(ROUTES.admin.products.root);
     } else if (!hasFieldErrors(state.error)) {
       toast.error(state.error.message);

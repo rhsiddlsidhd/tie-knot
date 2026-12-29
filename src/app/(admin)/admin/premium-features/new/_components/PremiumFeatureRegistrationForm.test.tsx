@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import useSWR from "swr";
+import { cache } from "swr/_internal";
 
 vi.mock("@/server/actions/create-premium-feature-action", () => ({
   createPremiumFeatureAction: vi.fn(),
@@ -49,6 +51,25 @@ describe("PremiumFeatureRegistrationForm", () => {
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith("프리미엄 기능을 등록하였습니다."),
     );
+  });
+
+  it("등록에 성공하면 이전 기능 목록의 캐시를 비운다", async () => {
+    const { result, unmount } = renderHook(() =>
+      useSWR("/api/admin/premium-features?page=1", () => "이전 목록"),
+    );
+    await waitFor(() => expect(result.current.data).toBe("이전 목록"));
+    unmount();
+    vi.mocked(createPremiumFeatureAction).mockResolvedValue({
+      success: true,
+      data: { message: "프리미엄 기능을 등록하였습니다." },
+    });
+
+    await fillAndSubmit();
+
+    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+    expect(
+      cache.get("/api/admin/premium-features?page=1")?.data,
+    ).toBeUndefined();
   });
 
   it("등록에 실패하면 alert를 호출하지 않는다", async () => {

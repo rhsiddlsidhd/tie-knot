@@ -1,7 +1,15 @@
 import { useRef, type ComponentProps, type RefObject } from "react";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { assert, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  assert,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { GuestbookList } from "./GuestbookList";
 
 type GuestbookListProps = ComponentProps<typeof GuestbookList>;
@@ -88,13 +96,18 @@ describe("GuestbookList", () => {
       onDeleteClick,
     });
 
-    const deleteButtons = screen.getAllByRole("button");
-    expect(deleteButtons).toHaveLength(2);
-    const [firstDeleteButton] = deleteButtons;
-    assert.isDefined(firstDeleteButton);
-    await user.click(firstDeleteButton);
+    await user.click(
+      screen.getByRole("button", { name: "작성자1님의 글 삭제" }),
+    );
 
     expect(onDeleteClick).toHaveBeenCalledWith("1");
+  });
+
+  it("onDeleteClick이 없으면 항목은 보여주고 삭제 버튼은 렌더링하지 않는다", () => {
+    renderGuestbookList({ status: "ready", items, hasMore: false });
+
+    expect(screen.getByText("메시지1")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("hasMore가 true면 무한스크롤 sentinel을 마운트한다", () => {
@@ -117,5 +130,67 @@ describe("GuestbookList", () => {
     });
 
     expect(getSentinelRef().current).toBeNull();
+  });
+});
+
+describe("GuestbookList의 아래쪽 표시", () => {
+  let notifyResizeCallbacks: (() => void)[] = [];
+
+  beforeEach(() => {
+    notifyResizeCallbacks = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          notifyResizeCallbacks.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // jsdom은 높이를 계산하지 않으므로 브라우저가 줄 값을 지정한다.
+  const renderScrollArea = (scrollHeight: number) => {
+    const { container, getScrollContainerRef } = renderGuestbookList({
+      status: "ready",
+      items,
+      hasMore: false,
+    });
+    const scrollArea = getScrollContainerRef().current;
+    assert.exists(scrollArea);
+    Object.defineProperties(scrollArea, {
+      clientHeight: { value: 480 },
+      scrollHeight: { value: scrollHeight },
+    });
+    act(() => notifyResizeCallbacks.forEach((notify) => notify()));
+    return {
+      scrollArea,
+      queryFade: () =>
+        container.querySelector('[data-slot="guestbook-list-fade"]'),
+    };
+  };
+
+  it("목록이 모두 보이면 아래쪽을 흐리게 하지 않는다", () => {
+    const { queryFade } = renderScrollArea(480);
+
+    expect(queryFade()).toBeNull();
+  });
+
+  it("아래에 글이 남아 있으면 흐리게 하고 끝까지 스크롤하면 없앤다", () => {
+    const { scrollArea, queryFade } = renderScrollArea(900);
+    expect(queryFade()).not.toBeNull();
+
+    scrollArea.scrollTop = 420;
+    fireEvent.scroll(scrollArea);
+    expect(queryFade()).toBeNull();
+
+    scrollArea.scrollTop = 100;
+    fireEvent.scroll(scrollArea);
+    expect(queryFade()).not.toBeNull();
   });
 });

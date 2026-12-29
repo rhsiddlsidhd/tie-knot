@@ -13,12 +13,11 @@ import { safeParseAdminProductListQuery } from "@/domain/schemas/admin-product-l
 import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
+import { ADMIN_PRODUCTS_ENDPOINT } from "./_constants/admin-products-endpoint";
 import { PRODUCT_PAGE_LINKS } from "./_constants/page-links";
 import { PRODUCT_TABLE_ACTIONS } from "./_constants/table-actions";
 import { PRODUCT_TABLE_COLUMNS } from "./_constants/table-columns";
 import { PRODUCT_TABLE_FILTERS } from "./_constants/table-filters";
-
-const ADMIN_PRODUCTS_ENDPOINT = "/api/admin/products";
 
 const ProductsPage = async ({
   searchParams,

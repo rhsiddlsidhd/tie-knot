@@ -80,8 +80,8 @@ export default async function ProductsPage({
   const currentCategoryLabel = PRODUCT_CATEGORY_LABELS[category];
 
   return (
-    <main className="bg-background min-h-screen">
-      <div className="container mx-auto px-4 pt-24 pb-16">
+    <div className="bg-background min-h-screen">
+      <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center">
             <TypographyH1 className="mb-4 text-4xl font-bold text-balance md:text-5xl">
@@ -100,7 +100,7 @@ export default async function ProductsPage({
           />
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 

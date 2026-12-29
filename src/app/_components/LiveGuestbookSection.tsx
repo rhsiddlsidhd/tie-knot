@@ -16,7 +16,13 @@ const buildKey = (publicKey: string, cursor?: string) => {
   return `/api/guestbook?${params.toString()}`;
 };
 
-const LiveGuestbookSection = ({ publicKey }: { publicKey: string }) => {
+const LiveGuestbookSection = ({
+  publicKey,
+  canEditGuestbook,
+}: {
+  publicKey: string;
+  canEditGuestbook: boolean;
+}) => {
   const { data, size, setSize, isValidating, mutate } =
     useSWRInfinite<GuestbookListResponse>(
       (pageIndex, previousPage) => {
@@ -72,37 +78,40 @@ const LiveGuestbookSection = ({ publicKey }: { publicKey: string }) => {
   return (
     <EyebrowSection eyebrow="GUESTBOOK" heading="방명록">
       <div className="flex flex-col items-center gap-4">
-        <div className="h-full">
-          <GuestbookList
-            status={data ? "ready" : "loading"}
-            items={items}
-            hasMore={hasMore}
-            scrollContainerRef={scrollContainerRef}
-            sentinelRef={sentinelRef}
-            onDeleteClick={(id) =>
+        <GuestbookList
+          status={data ? "ready" : "loading"}
+          items={items}
+          hasMore={hasMore}
+          scrollContainerRef={scrollContainerRef}
+          sentinelRef={sentinelRef}
+          onDeleteClick={
+            canEditGuestbook
+              ? (id) =>
+                  setIsOpen({
+                    isOpen: true,
+                    type: "DELETE_GUESTBOOK",
+                    payload: { id, publicKey },
+                  })
+              : undefined
+          }
+        />
+
+        {canEditGuestbook && (
+          <Button
+            variant="secondary"
+            onClick={() =>
               setIsOpen({
                 isOpen: true,
-                type: "DELETE_GUESTBOOK",
-                payload: { id, publicKey },
+                type: "WRITE_GUESTBOOK",
+                payload: { publicKey },
               })
             }
-          />
-        </div>
-
-        <Button
-          variant="secondary"
-          onClick={() =>
-            setIsOpen({
-              isOpen: true,
-              type: "WRITE_GUESTBOOK",
-              payload: { publicKey },
-            })
-          }
-          className="w-full gap-2 px-8 py-6 sm:w-auto"
-        >
-          <PenLine className="h-5 w-5" />
-          <span className="font-semibold">방명록 작성하기</span>
-        </Button>
+            className="w-full gap-2 px-8 py-6 sm:w-auto"
+          >
+            <PenLine className="h-5 w-5" />
+            <span className="font-semibold">방명록 작성하기</span>
+          </Button>
+        )}
       </div>
     </EyebrowSection>
   );

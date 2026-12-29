@@ -49,6 +49,13 @@ module.exports = () => {
           destination: "/products/ceremony?subCategory=document-case",
           permanent: false,
         },
+        // 발행된 초대장을 /invitations로 옮기기 전의 주소다. 하객이 이미 받은 링크라 기한 없이 남긴다.
+        // 샘플(/preview/sample)은 옮기지 않는다.
+        {
+          source: "/preview/:publicKey((?!sample$)[^/]+)",
+          destination: "/invitations/:publicKey",
+          permanent: false,
+        },
       ];
     },
   };

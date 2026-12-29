@@ -8,6 +8,8 @@ import { createProductAction } from "@/server/actions/create-product-action";
 import type { PremiumFeature } from "@/domain/premium-feature";
 import { ProductRegistrationFormView } from "./ProductRegistrationFormView";
 import { ROUTES } from "@/domain/route";
+import { clearListCache } from "../../../_utils/clear-list-cache";
+import { ADMIN_PRODUCTS_ENDPOINT } from "../../_constants/admin-products-endpoint";
 
 const ProductRegistrationForm = ({
   premiumFeatures,
@@ -25,6 +27,7 @@ const ProductRegistrationForm = ({
     if (!state) return;
     if (state.success) {
       toast.success(state.data.message);
+      clearListCache(ADMIN_PRODUCTS_ENDPOINT);
       if (!continueRegistrationRef.current) {
         router.push(ROUTES.admin.products.root);
       }

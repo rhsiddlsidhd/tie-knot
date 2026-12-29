@@ -25,8 +25,8 @@ const ProductSearch = () => {
   const isLoadingState = isLoading || (isValidating && !products?.length);
 
   return (
-    <main className="bg-background min-h-screen">
-      <div className="container mx-auto px-4 pt-24 pb-16">
+    <div className="bg-background min-h-screen">
+      <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="mx-auto max-w-7xl">
           <SearchBar value={input} onChange={setInput} />
 
@@ -51,7 +51,7 @@ const ProductSearch = () => {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

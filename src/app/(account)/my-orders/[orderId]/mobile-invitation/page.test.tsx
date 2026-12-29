@@ -88,4 +88,19 @@ describe("모바일 청첩장 편집 페이지", () => {
 
     expect(screen.getByText("MobileInvitationForm")).toBeInTheDocument();
   });
+
+  it("레이아웃이 이미 그리는 본문 영역을 다시 만들지 않는다", async () => {
+    render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
+
+    expect(screen.queryByRole("main")).not.toBeInTheDocument();
+  });
+
+  it("주문 목록으로 돌아가는 링크를 보여준다", async () => {
+    render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
+
+    expect(screen.getByRole("link", { name: "주문 목록으로" })).toHaveAttribute(
+      "href",
+      "/my-orders",
+    );
+  });
 });

@@ -46,22 +46,20 @@ const DemoGuestbookSection = () => {
   return (
     <EyebrowSection eyebrow="GUESTBOOK" heading="방명록">
       <div className="flex flex-col items-center gap-4">
-        <div className="h-full">
-          <GuestbookList
-            status="ready"
-            items={items}
-            hasMore={hasMore}
-            scrollContainerRef={scrollContainerRef}
-            sentinelRef={sentinelRef}
-            onDeleteClick={(id) =>
-              setIsOpen({
-                isOpen: true,
-                type: "DELETE_GUESTBOOK",
-                payload: { id, publicKey: ROUTES.preview.samplePublicKey },
-              })
-            }
-          />
-        </div>
+        <GuestbookList
+          status="ready"
+          items={items}
+          hasMore={hasMore}
+          scrollContainerRef={scrollContainerRef}
+          sentinelRef={sentinelRef}
+          onDeleteClick={(id) =>
+            setIsOpen({
+              isOpen: true,
+              type: "DELETE_GUESTBOOK",
+              payload: { id, publicKey: ROUTES.preview.samplePublicKey },
+            })
+          }
+        />
 
         <Button
           variant="secondary"
