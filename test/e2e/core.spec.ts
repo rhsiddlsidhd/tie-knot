@@ -297,6 +297,62 @@ test("필터를 바꿔 목록을 기다리는 동안에도 이전 행과 페이�
   expect(await readHeadings()).toEqual(loadedHeadings);
 });
 
+test("가려진 열이 있는 상품 목록에서 키보드로 버튼을 눌러 마지막 열까지 볼 수 있다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await loginAsAdmin(page);
+  await page.goto("/admin/products");
+  const lastHeading = page.getByRole("columnheader", { name: "관리" });
+  const leftButton = page.getByRole("button", { name: "왼쪽 열 보기" });
+  const rightButton = page.getByRole("button", { name: "오른쪽 열 보기" });
+  await expect(rightButton).toBeVisible();
+  await expect(leftButton).toHaveCount(0);
+  await expect(lastHeading).not.toBeInViewport();
+
+  // 부드러운 이동이 끝난 횟수를 남겨, 버튼과 포커스가 정해진 뒤에 다음 키를 누른다.
+  const scrollArea = page.locator('[data-slot="table-container"]');
+  await scrollArea.evaluate((element) => {
+    let scrollCount = 0;
+    element.addEventListener("scrollend", () => {
+      scrollCount += 1;
+      element.setAttribute("data-scroll-count", String(scrollCount));
+    });
+  });
+  await rightButton.focus();
+  for (let count = 1; await rightButton.isVisible(); count += 1) {
+    await expect(rightButton).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(scrollArea).toHaveAttribute(
+      "data-scroll-count",
+      String(count),
+    );
+  }
+
+  await expect(lastHeading).toBeInViewport({ ratio: 0.9 });
+  await expect(leftButton).toBeFocused();
+});
+
+test("관리자 표는 스크롤바 없이 가로로 스크롤되고 동작 줄이기 설정에서는 바로 이동한다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await loginAsAdmin(page);
+  await page.goto("/admin/products");
+  const scrollArea = page.locator('[data-slot="table-container"]');
+  await expect(scrollArea).toHaveCSS("scrollbar-width", "none");
+  await expect(scrollArea).toHaveCSS("scroll-behavior", "smooth");
+
+  await scrollArea.hover();
+  await page.mouse.wheel(5_000, 0);
+  await expect(page.getByRole("columnheader", { name: "관리" })).toBeInViewport(
+    { ratio: 0.9 },
+  );
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(scrollArea).toHaveCSS("scroll-behavior", "auto");
+});
+
 test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 404를 보여준다", async ({
   page,
 }) => {
