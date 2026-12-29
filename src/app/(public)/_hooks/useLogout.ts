@@ -1,13 +1,12 @@
 "use client";
 
-import { mutate } from "swr";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useOrderStore } from "@/client/stores/useOrderStore";
 import { logoutUserAction } from "@/server/actions/logout-user-action";
 import { ROUTES } from "@/domain/route";
 
 const useLogout = () => {
-  const router = useRouter();
+  const clearOrder = useOrderStore((state) => state.clearOrder);
 
   const logout = async () => {
     const result = await logoutUserAction();
@@ -19,11 +18,13 @@ const useLogout = () => {
       return;
     }
 
-    mutate("/api/auth/me", null, false);
-    toast.success("로그아웃되었습니다.");
-
-    router.push(ROUTES.home);
-    router.refresh();
+    clearOrder();
+    // 뒤로 가기 캐시에서 이 화면이 복원되면 메모리에 있던 데이터도 함께 돌아온다.
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) window.location.reload();
+    });
+    // 전체 새로고침으로 열어 메모리의 SWR 캐시와 라우터 캐시를 모두 버린다.
+    window.location.assign(ROUTES.home);
   };
 
   return { logout };

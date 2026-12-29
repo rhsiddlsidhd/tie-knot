@@ -489,3 +489,58 @@ test("결제하지 않은 주문을 내 주문에서 다시 결제한다", async
     timeout: 30_000,
   });
 });
+
+test("같은 탭에서 다른 계정으로 로그인하면 이전 사용자의 주문이 보이지 않는다", async ({
+  page,
+}) => {
+  await loginAsUser(page);
+  await purchaseProduct(page, checkoutProductPath);
+  await fillBuyerInfo(page);
+  await approvePaymentOnReturn(page);
+  await page.getByRole("button", { name: "결제하기" }).click();
+  await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {
+    timeout: 30_000,
+  });
+  const orderId = new URL(page.url()).searchParams.get("orderId");
+  if (!orderId) throw new Error("결제 완료 URL에 orderId가 없습니다.");
+  await page.getByRole("link", { name: "주문 내역 확인" }).click();
+  await expect(page.getByText(orderId, { exact: true })).toBeVisible();
+
+  // 목록을 다시 조회해야 SWR 캐시에 남는다. SWR은 화면을 연 뒤 5초 동안 포커스를
+  // 무시하므로 응답이 올 때까지 이벤트를 다시 보낸다.
+  let isOrderListRefetched = false;
+  page.on("response", async (response) => {
+    if (new URL(response.url()).pathname !== "/api/orders" || !response.ok())
+      return;
+    await response.finished();
+    isOrderListRefetched = true;
+  });
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+        return isOrderListRefetched;
+      },
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+
+  // 여기부터 page.goto를 쓰면 테스트가 메모리의 캐시를 대신 지우므로 링크로만 이동한다.
+  await page.getByRole("button", { name: "Toggle Sidebar" }).click();
+  await page.getByRole("link", { name: "Tie Knot" }).click();
+  await page.getByRole("button", { name: "사용자 메뉴" }).click();
+  await page.getByRole("menuitem", { name: "로그아웃" }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "로그인", exact: true })
+    .click();
+  await page.getByLabel("이메일").fill(admin.email);
+  await page.getByLabel("비밀번호").fill(admin.password);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await page.getByRole("button", { name: "사용자 메뉴" }).click();
+  await page.getByRole("menuitem", { name: "주문 정보" }).click();
+
+  await expect(page.getByRole("heading", { name: "주문 목록" })).toBeVisible();
+  await expect(page.getByText(orderId, { exact: true })).toHaveCount(0);
+  await expect(page.getByText("주문 내역이 없습니다.")).toBeVisible();
+});
