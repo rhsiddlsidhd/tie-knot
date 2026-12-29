@@ -776,6 +776,24 @@ const eslintConfig = [
     },
   },
   {
+    // 루트 파일의 클라이언트 코드는 모든 화면에 실리므로 애니메이션은 CSS로만 만든다.
+    files: ["src/app/{layout,not-found,global-error}.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^motion(/|$)",
+              message:
+                "루트 파일의 코드는 모든 화면에 실린다. 애니메이션은 CSS로 만드세요.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Next.js는 route segment config를 직접 export한 const 선언에서 정적으로 추출한다.
     files: [
       "src/app/**/page.tsx",
