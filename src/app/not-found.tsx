@@ -1,32 +1,26 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ROUTES } from "@/domain/route";
+import { cn } from "@/lib/cn";
 
-const FADE_DELAY = { 1: 0.1, 2: 0.25, 3: 0.4, 4: 0.6, 5: 0.75 } as const;
+// Tailwind의 ease-out은 CSS 키워드 ease-out과 곡선이 달라 키워드를 직접 지정한다.
+const RISE_ANIMATION =
+  "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:fill-mode-both motion-safe:duration-700 motion-safe:ease-[ease-out]";
 
 export default function NotFound() {
-  const [isCtaHovered, setIsCtaHovered] = useState(false);
-
   return (
     <main
       className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden"
       style={{ background: "oklch(0.985 0.006 75)" }}
     >
       {/* Dot grid texture */}
-      <motion.div
-        className="pointer-events-none absolute inset-0"
+      <div
+        className="motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both pointer-events-none absolute inset-0 motion-safe:delay-200 motion-safe:duration-1200 motion-safe:ease-[ease-out]"
         style={{
           backgroundImage:
             "radial-gradient(circle, oklch(0.5 0.02 60 / 0.18) 1px, transparent 1px)",
           backgroundSize: "28px 28px",
         }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.2, ease: "easeOut", delay: 0.2 }}
       />
 
       {/* Ambient glow */}
@@ -39,8 +33,8 @@ export default function NotFound() {
       />
 
       {/* Ghost 404 */}
-      <motion.div
-        className="text-foreground pointer-events-none absolute font-serif leading-none font-black select-none"
+      <div
+        className="text-foreground motion-safe:animate-ghost-pulse pointer-events-none absolute font-serif leading-none font-black opacity-4 select-none"
         style={{
           fontSize: "clamp(160px, 38vw, 380px)",
           letterSpacing: "-0.06em",
@@ -48,24 +42,18 @@ export default function NotFound() {
           left: "50%",
           transform: "translate(-50%, -50%)",
         }}
-        animate={{ opacity: [0.04, 0.08, 0.04] }}
-        transition={{ duration: 5, ease: "easeInOut", repeat: Infinity }}
       >
         404
-      </motion.div>
+      </div>
 
       {/* Main card — floating */}
-      <motion.div
-        className="relative z-10 flex flex-col items-center"
-        animate={{ y: [0, -14, 0], rotate: [-1, 1, -1] }}
-        transition={{ duration: 6, ease: "easeInOut", repeat: Infinity }}
-      >
+      <div className="motion-safe:animate-card-float relative z-10 flex flex-col items-center">
         {/* Top flourish */}
-        <motion.div
-          className="mb-8 flex items-center gap-4"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut", delay: FADE_DELAY[1] }}
+        <div
+          className={cn(
+            "mb-8 flex items-center gap-4 motion-safe:delay-100",
+            RISE_ANIMATION,
+          )}
         >
           <div
             className="h-px w-20"
@@ -87,11 +75,14 @@ export default function NotFound() {
                 "linear-gradient(to left, transparent, oklch(0.5 0.02 60 / 0.4))",
             }}
           />
-        </motion.div>
+        </div>
 
         {/* Envelope card */}
-        <motion.div
-          className="relative flex flex-col items-center px-12 py-14"
+        <div
+          className={cn(
+            "relative flex flex-col items-center px-12 py-14 motion-safe:delay-250",
+            RISE_ANIMATION,
+          )}
           style={{
             minWidth: "min(90vw, 460px)",
             background: "oklch(1 0 0 / 0.85)",
@@ -100,9 +91,6 @@ export default function NotFound() {
             boxShadow:
               "0 2px 0 oklch(0.75 0.03 60 / 0.15), 0 20px 60px -10px oklch(0.5 0.05 60 / 0.12)",
           }}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut", delay: FADE_DELAY[2] }}
         >
           {/* Corner marks */}
           <div
@@ -122,16 +110,7 @@ export default function NotFound() {
             style={{ borderColor: "oklch(0.7 0.03 60 / 0.35)" }}
           />
           {/* Envelope icon */}
-          <motion.div
-            className="mb-6"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.7,
-              ease: "easeOut",
-              delay: FADE_DELAY[2],
-            }}
-          >
+          <div className={cn("mb-6 motion-safe:delay-250", RISE_ANIMATION)}>
             <svg
               width="48"
               height="36"
@@ -155,47 +134,35 @@ export default function NotFound() {
                 strokeLinejoin="round"
               />
             </svg>
-          </motion.div>
+          </div>
           {/* 404 number */}
-          <motion.p
-            className="mb-1 font-serif leading-none font-black tracking-tighter"
+          <p
+            className={cn(
+              "mb-1 font-serif leading-none font-black tracking-tighter motion-safe:delay-400",
+              RISE_ANIMATION,
+            )}
             style={{
               fontSize: "clamp(56px, 14vw, 80px)",
               color: "oklch(0.85 0.03 60)",
             }}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.7,
-              ease: "easeOut",
-              delay: FADE_DELAY[3],
-            }}
           >
             404
-          </motion.p>
+          </p>
           {/* Title */}
-          <motion.h1
-            className="text-foreground font-serif text-xl font-semibold tracking-tight"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.7,
-              ease: "easeOut",
-              delay: FADE_DELAY[3],
-            }}
+          <h1
+            className={cn(
+              "text-foreground font-serif text-xl font-semibold tracking-tight motion-safe:delay-400",
+              RISE_ANIMATION,
+            )}
           >
             페이지를 찾을 수 없습니다
-          </motion.h1>
+          </h1>
           {/* Divider */}
-          <motion.div
-            className="my-6 flex items-center gap-3"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.7,
-              ease: "easeOut",
-              delay: FADE_DELAY[4],
-            }}
+          <div
+            className={cn(
+              "my-6 flex items-center gap-3 motion-safe:delay-600",
+              RISE_ANIMATION,
+            )}
           >
             <div
               className="h-px w-10"
@@ -211,57 +178,33 @@ export default function NotFound() {
               className="h-px w-10"
               style={{ background: "oklch(0.7 0.03 60 / 0.3)" }}
             />
-          </motion.div>
+          </div>
           {/* Description */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.7,
-              ease: "easeOut",
-              delay: FADE_DELAY[4],
-            }}
-          >
+          <div className={cn("motion-safe:delay-600", RISE_ANIMATION)}>
             <TypographyMuted className="max-w-[260px] text-center leading-relaxed">
               요청하신 청첩장 또는 페이지가
               <br />
               존재하지 않거나 삭제되었습니다.
             </TypographyMuted>
-          </motion.div>
+          </div>
           {/* CTA button */}
-          <motion.div
-            className="mt-10"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.7,
-              ease: "easeOut",
-              delay: FADE_DELAY[5],
-            }}
-          >
+          <div className={cn("mt-10 motion-safe:delay-750", RISE_ANIMATION)}>
             <Link
               href={ROUTES.home}
-              onMouseEnter={() => setIsCtaHovered(true)}
-              onMouseLeave={() => setIsCtaHovered(false)}
-              className="border-foreground text-foreground hover:text-background relative inline-block overflow-hidden border px-10 py-3 font-serif text-sm font-medium tracking-widest transition-colors duration-[350ms] ease-out"
+              className="border-foreground text-foreground hover:text-background focus-visible:text-background group relative inline-block overflow-hidden border px-10 py-3 font-serif text-sm font-medium tracking-widest transition-colors duration-[350ms] ease-out"
             >
-              <motion.span
-                className="bg-foreground absolute inset-0"
-                initial={{ y: "100%" }}
-                animate={{ y: isCtaHovered ? "0%" : "100%" }}
-                transition={{ duration: 0.35, ease: [0.76, 0, 0.24, 1] }}
-              />
+              <span className="bg-foreground absolute inset-0 translate-y-full group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-safe:transition-transform motion-safe:duration-350 motion-safe:ease-[cubic-bezier(0.76,0,0.24,1)]" />
               <span className="relative z-10">홈으로 돌아가기</span>
             </Link>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         {/* Bottom brand mark */}
-        <motion.div
-          className="mt-8 flex items-center gap-3"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut", delay: FADE_DELAY[5] }}
+        <div
+          className={cn(
+            "mt-8 flex items-center gap-3 motion-safe:delay-750",
+            RISE_ANIMATION,
+          )}
         >
           <div
             className="h-px w-10"
@@ -283,8 +226,8 @@ export default function NotFound() {
                 "linear-gradient(to left, transparent, oklch(0.5 0.02 60 / 0.3))",
             }}
           />
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </main>
   );
 }

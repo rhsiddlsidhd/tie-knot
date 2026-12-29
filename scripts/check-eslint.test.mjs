@@ -786,3 +786,22 @@ test("일반 객체 타입, 명시적 any, 미사용 인자와 단언을 테스�
     await check(file, code, [`@typescript-eslint/${rule}`]);
   }
 });
+
+test("모든 화면에 실리는 루트 파일은 motion을 직접 가져올 수 없다", async () => {
+  const importMotion =
+    'import { motion } from "motion/react"; export { motion };';
+  for (const name of ["layout", "not-found", "global-error"]) {
+    const file = `src/app/${name}.tsx`;
+    await check(file, importMotion, ["no-restricted-imports"]);
+    await check(file, 'import "motion/react-client";', [
+      "no-restricted-imports",
+    ]);
+  }
+  for (const file of [
+    "src/app/(public)/layout.tsx",
+    "src/app/(admin)/admin/not-found.tsx",
+    "src/app/_components/KakaoMap.tsx",
+  ]) {
+    await check(file, importMotion);
+  }
+});
