@@ -12,41 +12,49 @@ import {
 } from "@/ui/components/ui/navigation-menu";
 
 interface CategoryNavigationGroupProps {
-  items: NavigationGroup[];
-  pathname: string;
+  item: NavigationGroup;
+  activeHref: string | null;
 }
 
 const CategoryNavigationGroup = ({
-  items,
-  pathname,
+  item,
+  activeHref,
 }: CategoryNavigationGroupProps) => {
-  return items.map((item) => {
-    const isActive = isActiveNavigationGroup(item, pathname);
+  const isActive =
+    activeHref !== null && isActiveNavigationGroup(item, activeHref);
 
-    return (
-      <NavigationMenuItem key={item.id}>
-        <NavigationMenuTrigger
-          className={cn(
-            "bg-transparent",
-            isActive && "bg-accent/50 text-accent-foreground",
-          )}
-        >
-          {item.label}
-        </NavigationMenuTrigger>
-        <NavigationMenuContent>
-          <ul className="grid w-56 gap-1 p-2">
-            {item.submenu.map((sub) => (
-              <li key={sub.id}>
-                <NavigationMenuLink asChild>
-                  <Link href={sub.href}>{sub.label}</Link>
-                </NavigationMenuLink>
-              </li>
-            ))}
-          </ul>
-        </NavigationMenuContent>
-      </NavigationMenuItem>
-    );
-  });
+  return (
+    <NavigationMenuItem>
+      <NavigationMenuTrigger
+        aria-current={isActive ? "true" : undefined}
+        className={cn(
+          "bg-transparent",
+          isActive && "bg-accent/50 text-accent-foreground",
+        )}
+      >
+        {item.label}
+      </NavigationMenuTrigger>
+      {/* 원본은 768px 이상에서만 목록을 띄운다. 관리자 메뉴는 더 좁은 창에서도 보인다. */}
+      <NavigationMenuContent className="absolute w-auto">
+        <ul className="grid w-56 gap-1 p-2">
+          {item.submenu.map((sub) => (
+            <li key={sub.id}>
+              <NavigationMenuLink
+                asChild
+                active={activeHref === sub.href}
+                className={cn(
+                  activeHref === sub.href &&
+                    "bg-accent/50 text-accent-foreground",
+                )}
+              >
+                <Link href={sub.href}>{sub.label}</Link>
+              </NavigationMenuLink>
+            </li>
+          ))}
+        </ul>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+  );
 };
 
 export { CategoryNavigationGroup };

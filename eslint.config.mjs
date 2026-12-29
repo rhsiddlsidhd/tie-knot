@@ -743,10 +743,7 @@ const eslintConfig = [
   },
   {
     // shadcn CLI가 생성한 객체 타입은 원본을 유지한다.
-    files: [
-      "src/ui/components/ui/carousel.tsx",
-      "src/ui/components/ui/sidebar.tsx",
-    ],
+    files: ["src/ui/components/ui/carousel.tsx"],
     rules: { "@typescript-eslint/consistent-type-definitions": "off" },
   },
   {

@@ -2,8 +2,11 @@ import { describe, it, expect } from "vitest";
 import type { AvailableSubCategory } from "@/domain/product-category";
 import {
   buildCategoryNavigationItems,
+  buildSortedEntries,
   buildUserNavigationItems,
+  findActiveHref,
   isActiveNavigationGroup,
+  NAVIGATION_BY_TYPE,
   resolveActiveNavigationHref,
 } from "./navigation";
 
@@ -106,5 +109,61 @@ describe("resolveActiveNavigationHref", () => {
     expect(resolveActiveNavigationHref("/products/guestbook", "stamp")).toBe(
       "/products/guestbook?subCategory=stamp",
     );
+  });
+});
+
+describe("buildSortedEntries", () => {
+  it("관리자 메뉴는 묶음과 링크를 섞어 정해진 순서로 둔다", () => {
+    const { groups, links } = NAVIGATION_BY_TYPE.ADMIN;
+
+    expect(
+      buildSortedEntries(groups, links).map(({ kind, label }) => [kind, label]),
+    ).toEqual([
+      ["link", "대시보드"],
+      ["group", "상품 관리"],
+      ["group", "프리미엄 기능 관리"],
+      ["link", "주문 관리"],
+      ["link", "리뷰 관리"],
+      ["link", "회원 관리"],
+      ["link", "설정"],
+    ]);
+  });
+
+  it("순서를 정하지 않은 쇼핑 메뉴는 카테고리 뒤에 링크를 둔다", () => {
+    const { groups, links } = NAVIGATION_BY_TYPE.MAIN;
+
+    expect(buildSortedEntries(groups, links).map(({ label }) => label)).toEqual(
+      ["초대장", "답례품", "웨딩소품", "방명록 굿즈", "예식 용품", "고객 센터"],
+    );
+  });
+});
+
+describe("findActiveHref", () => {
+  const hrefs = [
+    "/admin",
+    "/admin/products",
+    "/admin/products/new",
+    "/admin/premium-features",
+    "/admin/orders",
+  ];
+
+  it.each([
+    ["/admin", "/admin"],
+    ["/admin/products", "/admin/products"],
+    ["/admin/products/new", "/admin/products/new"],
+    ["/admin/products/product-1/edit", "/admin/products"],
+    ["/admin/premium-features/feature-1/products", "/admin/premium-features"],
+  ])("%s에서는 가장 길게 일치하는 %s를 고른다", (pathname, href) => {
+    expect(findActiveHref(pathname, hrefs)).toBe(href);
+  });
+
+  it("휴지통은 상품 목록에서 들어가므로 상품 목록을 고른다", () => {
+    expect(findActiveHref("/admin/deleted-products", hrefs)).toBe(
+      "/admin/products",
+    );
+  });
+
+  it("메뉴에 속하지 않는 경로에서는 대시보드를 포함해 아무것도 고르지 않는다", () => {
+    expect(findActiveHref("/admin/products-archive", hrefs)).toBeNull();
   });
 });

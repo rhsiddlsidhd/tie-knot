@@ -30,6 +30,10 @@ interface NavigationSection {
   links: NavigationItem[];
 }
 
+type NavigationEntry =
+  | ({ kind: "group" } & NavigationGroup)
+  | ({ kind: "link" } & NavigationItem);
+
 // 넘겨받은 서브카테고리를 카테고리별 메뉴로 묶는다.
 const buildCategoryNavigationItems = (
   availableSubCategories: readonly AvailableSubCategory[],
@@ -82,6 +86,45 @@ const isActiveNavigationGroup = (
   group: NavigationGroup,
   pathname: string,
 ): boolean => group.submenu.some(({ href }) => href.split("?")[0] === pathname);
+
+// order가 없으면 묶음, 링크 순서로 둔다.
+const buildSortedEntries = (
+  groups: NavigationGroup[],
+  links: NavigationItem[],
+): NavigationEntry[] =>
+  [
+    ...groups.map((group, index) => ({
+      ...group,
+      kind: "group" as const,
+      order: group.order ?? index,
+    })),
+    ...links.map((link, index) => ({
+      ...link,
+      kind: "link" as const,
+      order: link.order ?? groups.length + index,
+    })),
+  ].sort((a, b) => a.order - b.order);
+
+// 대시보드 경로는 모든 관리자 경로의 앞부분이라, 정확히 그 화면일 때만 일치로 본다.
+const isWithinHref = (pathname: string, href: string): boolean =>
+  pathname === href ||
+  (href !== ROUTES.admin.dashboard && pathname.startsWith(`${href}/`));
+
+// 하위 경로(/admin/products/new, /admin/premium-features/{id}/products)에서도 메뉴 하나가
+// 활성으로 보이도록, 현재 경로를 포함하는 메뉴 경로 중 가장 긴 것을 고른다.
+const findActiveHref = (pathname: string, hrefs: string[]): string | null => {
+  // 휴지통은 메뉴에 없고 상품 목록에서 들어간다.
+  const menuPathname =
+    pathname === ROUTES.admin.deletedProducts
+      ? ROUTES.admin.products.root
+      : pathname;
+
+  const [longestHref = null] = hrefs
+    .filter((href) => isWithinHref(menuPathname, href))
+    .sort((a, b) => b.length - a.length);
+
+  return longestHref;
+};
 
 const CATEGORY_NAVIGATION_ITEMS: NavigationGroup[] =
   buildCategoryNavigationItems(buildAllSubCategoryPairs());
@@ -174,53 +217,16 @@ const adminNavigationLinks: NavigationItem[] = [
   },
 ];
 
-const authUserOrderNavigationGroups: NavigationGroup[] = [
+type NavigationType = "MAIN" | "ADMIN";
+
+const NAVIGATION_BY_TYPE: Readonly<Record<NavigationType, NavigationSection>> =
   {
-    id: "orders",
-    label: "주문 정보",
-    submenu: [
-      {
-        id: "orders-list",
-        label: "주문 목록",
-        href: ROUTES.myOrders.root,
-      },
-    ],
-  },
-];
-
-const authUserProfileNavigationLinks: NavigationItem[] = [
-  {
-    id: "profile",
-    label: "프로필",
-    href: ROUTES.profile,
-  },
-];
-
-const NAVIGATION_BY_TYPE: Readonly<
-  Record<"MAIN" | "ADMIN" | "MY_ORDER" | "MY_PROFILE", NavigationSection>
-> = {
-  MAIN: { groups: CATEGORY_NAVIGATION_ITEMS, links: GENERAL_NAVIGATION_ITEMS },
-  ADMIN: { groups: adminNavigationGroups, links: adminNavigationLinks },
-  MY_ORDER: { groups: authUserOrderNavigationGroups, links: [] },
-  MY_PROFILE: { groups: [], links: authUserProfileNavigationLinks },
-};
-
-// 메뉴에 등록된 경로와 관리자 화면 제목의 라벨이다. 브레드크럼과 목록 화면 제목이 같은 이름을 쓰도록 여기서 한 번 만든다.
-const NAVIGATION_LABEL_BY_HREF: Readonly<Record<string, string>> =
-  Object.values(NAVIGATION_BY_TYPE).reduce<Record<string, string>>(
-    (labelByHref, section) => {
-      section.groups.forEach((group) => {
-        group.submenu.forEach((subItem) => {
-          labelByHref[subItem.href] = subItem.label;
-        });
-      });
-      section.links.forEach((link) => {
-        labelByHref[link.href] = link.label;
-      });
-      return labelByHref;
+    MAIN: {
+      groups: CATEGORY_NAVIGATION_ITEMS,
+      links: GENERAL_NAVIGATION_ITEMS,
     },
-    { ...ADMIN_PAGE_TITLE_BY_HREF },
-  );
+    ADMIN: { groups: adminNavigationGroups, links: adminNavigationLinks },
+  };
 
 const ADMIN_NAVIGATION_ITEMS: NavigationItem[] = [
   {
@@ -247,13 +253,15 @@ const buildUserNavigationItems = (role?: UserRole): NavigationItem[] =>
 export {
   buildCategoryNavigationItems,
   buildAllSubCategoryPairs,
+  buildSortedEntries,
   buildUserNavigationItems,
+  findActiveHref,
   resolveActiveNavigationHref,
   isActiveNavigationGroup,
   NAVIGATION_BY_TYPE,
-  NAVIGATION_LABEL_BY_HREF,
   ADMIN_PAGE_TITLE_BY_HREF,
   type NavigationSection,
   type NavigationItem,
   type NavigationGroup,
+  type NavigationType,
 };

@@ -11,7 +11,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
     <div className="bg-background flex min-h-screen w-full flex-col">
       {/* 폭 제약 없음 — 각 라우트/섹션이 container/max-w-*로 자체 관리한다(과거 480px 모바일폭 캡 제거됨) */}
       <AnnouncementBar items={activeAnnouncements} />
-      <Header isLoginRequired={false} />
+      <Header navigationType="MAIN" isLoginRequired={false} />
       <main className="flex-1">{children}</main>
       <Footer />
     </div>
