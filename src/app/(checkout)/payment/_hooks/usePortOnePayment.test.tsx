@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import type { CreateOrderResult } from "@/domain/checkout";
@@ -18,22 +19,9 @@ vi.mock("sonner", () => ({
   toast: { error: vi.fn() },
 }));
 
-// paymentStatus는 주문 스토어에 있다 — 실제 zustand
-// create로 대체 구현해 hook의 selector 구독이 실제로 재렌더를 트리거하게 한다.
-vi.mock("@/client/stores/useOrderStore", async () => {
-  const { create } = await import("zustand");
-  const useOrderStore = create<{
-    paymentStatus: string;
-    setPaymentStatus: (status: string) => void;
-  }>((set) => ({
-    paymentStatus: "IDLE",
-    setPaymentStatus: (status) => set({ paymentStatus: status }),
-  }));
-  return { useOrderStore };
-});
-
 import { completePaymentAction } from "@/server/actions/complete-payment-action";
-import { useOrderStore } from "@/client/stores/useOrderStore";
+import { createAppStore } from "@/client/stores/create-app-store";
+import { StoreProvider } from "@/client/stores/StoreProvider";
 import { usePortOnePayment } from "./usePortOnePayment";
 
 const orderData: CreateOrderResult = {
@@ -50,24 +38,26 @@ const orderData: CreateOrderResult = {
   message: "",
 };
 
+const renderPayment = (
+  options: Parameters<typeof usePortOnePayment>[0],
+  store = createAppStore(),
+) =>
+  renderHook(() => usePortOnePayment(options), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <StoreProvider store={store}>{children}</StoreProvider>
+    ),
+  });
+
 describe("usePortOnePayment", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // useOrderStore는 여기서 실제 zustand create()로 대체 mock됐지만, 정적 타입은
-    // 여전히 실제 selector-only 훅 시그니처라 setState가 안 보인다 — mock 전용 캐스팅.
-    (
-      useOrderStore as unknown as {
-        setState: (partial: { paymentStatus: string }) => void;
-      }
-    ).setState({
-      paymentStatus: "IDLE",
-    });
     vi.stubEnv("NEXT_PUBLIC_PORTONE_STORE_ID", "store-1");
     vi.stubEnv("NEXT_PUBLIC_PORTONE_CHANNEL_KEY", "channel-1");
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    sessionStorage.clear();
   });
 
   it("정상 경로: 결제/검증 성공 시 onSuccess를 merchantUid로 호출한다", async () => {
@@ -78,7 +68,7 @@ describe("usePortOnePayment", () => {
     });
 
     const onSuccess = vi.fn();
-    const { result } = renderHook(() => usePortOnePayment({ onSuccess }));
+    const { result } = renderPayment({ onSuccess });
 
     await act(async () => {
       await result.current.triggerPayment(orderData);
@@ -93,7 +83,10 @@ describe("usePortOnePayment", () => {
     await waitFor(() => {
       expect(result.current.paymentStatus).toBe("PAID");
     });
-    expect(onSuccess).toHaveBeenCalledWith("merchant-1");
+    expect(onSuccess).toHaveBeenCalledExactlyOnceWith("merchant-1", {
+      isOnScreen: true,
+      isOrderUnchanged: true,
+    });
   });
 
   it("주문의 결제 식별자·금액·결제수단·상품 ID로 결제를 요청한다", async () => {
@@ -102,9 +95,7 @@ describe("usePortOnePayment", () => {
       success: true,
       data: { status: "PAID" },
     });
-    const { result } = renderHook(() =>
-      usePortOnePayment({ onSuccess: vi.fn() }),
-    );
+    const { result } = renderPayment({ onSuccess: vi.fn() });
 
     await act(async () => {
       await result.current.triggerPayment(orderData);
@@ -138,9 +129,7 @@ describe("usePortOnePayment", () => {
     "$name 상품이면 상품 종류 $sent와 상품명 그대로의 주문명을 보낸다",
     async ({ productType, title, sent }) => {
       requestPaymentMock.mockResolvedValue({ paymentId: undefined });
-      const { result } = renderHook(() =>
-        usePortOnePayment({ onSuccess: vi.fn() }),
-      );
+      const { result } = renderPayment({ onSuccess: vi.fn() });
 
       await act(async () => {
         await result.current.triggerPayment({
@@ -165,9 +154,7 @@ describe("usePortOnePayment", () => {
 
     const onSuccess = vi.fn();
     const onError = vi.fn();
-    const { result } = renderHook(() =>
-      usePortOnePayment({ onSuccess, onError }),
-    );
+    const { result } = renderPayment({ onSuccess, onError });
 
     await act(async () => {
       await result.current.triggerPayment(orderData);
@@ -185,9 +172,7 @@ describe("usePortOnePayment", () => {
 
     const onSuccess = vi.fn();
     const onError = vi.fn();
-    const { result } = renderHook(() =>
-      usePortOnePayment({ onSuccess, onError }),
-    );
+    const { result } = renderPayment({ onSuccess, onError });
 
     await act(async () => {
       await result.current.triggerPayment(orderData);
@@ -206,9 +191,7 @@ describe("usePortOnePayment", () => {
 
     const onSuccess = vi.fn();
     const onError = vi.fn();
-    const { result } = renderHook(() =>
-      usePortOnePayment({ onSuccess, onError }),
-    );
+    const { result } = renderPayment({ onSuccess, onError });
 
     await act(async () => {
       await result.current.triggerPayment(orderData);
@@ -228,9 +211,7 @@ describe("usePortOnePayment", () => {
 
     const onSuccess = vi.fn();
     const onError = vi.fn();
-    const { result } = renderHook(() =>
-      usePortOnePayment({ onSuccess, onError }),
-    );
+    const { result } = renderPayment({ onSuccess, onError });
 
     await act(async () => {
       await result.current.triggerPayment(orderData);
@@ -239,4 +220,31 @@ describe("usePortOnePayment", () => {
     expect(completePaymentAction).not.toHaveBeenCalled();
     expect(onError).toHaveBeenCalledWith("결제 중 오류가 발생했습니다.");
   });
+
+  it.each([
+    { name: "성공", status: "PAID" as const },
+    { name: "실패", status: "FAILED" as const },
+  ])(
+    "확인 중 다른 상품을 고르면 $name 결과가 새 주문의 결제 상태를 바꾸지 않는다",
+    async ({ status }) => {
+      const store = createAppStore();
+      store
+        .getState()
+        .setOrder({ productId: "product-1", quantity: 1, featureIds: [] });
+      requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
+      vi.mocked(completePaymentAction).mockImplementation(async () => {
+        store
+          .getState()
+          .setOrder({ productId: "product-2", quantity: 1, featureIds: [] });
+        return { success: true, data: { status } };
+      });
+      const { result } = renderPayment({ onSuccess: vi.fn() }, store);
+
+      await act(async () => {
+        await result.current.triggerPayment(orderData);
+      });
+
+      expect(store.getState().paymentStatus).toBe("IDLE");
+    },
+  );
 });
