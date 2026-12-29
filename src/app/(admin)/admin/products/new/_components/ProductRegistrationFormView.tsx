@@ -92,10 +92,7 @@ const ProductRegistrationFormView = ({
         keyboardNavigation={false}
         aria-label="상품 등록 단계"
       >
-        <CarouselContent
-          className="ml-0 items-start"
-          viewportClassName="transition-[height] duration-300 ease-out"
-        >
+        <CarouselContent className="ml-0 items-start">
           <CarouselItem {...slideProps("basic", "1단계: 기본 정보")}>
             <BasicInfoSlide
               state={state}
