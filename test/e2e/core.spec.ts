@@ -397,7 +397,7 @@ test("관리자 표는 스크롤바 없이 가로로 스크롤되고 동작 줄�
   await expect(scrollArea).toHaveCSS("scroll-behavior", "auto");
 });
 
-test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 404를 보여준다", async ({
+test("없는 상품의 수정 화면은 헤더를 유지한 채 관리자 404를 보여준다", async ({
   page,
 }) => {
   await loginAsAdmin(page);
@@ -409,6 +409,60 @@ test("없는 상품의 수정 화면은 사이드바를 유지한 채 관리자 
   await expect(page.getByRole("link", { name: "주문 관리" })).toBeVisible();
   await page.getByRole("link", { name: "대시보드로 이동" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+});
+
+test("800px 화면에서도 관리자 메뉴로 이동하고 로그아웃하면 홈으로 이동한다", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 768 });
+  await loginAsAdmin(page);
+  await page.goto("/admin");
+  await expect(
+    page.getByText(/관리자 대시보드에 오신 것을 환영합니다/),
+  ).toBeVisible();
+
+  const header = page.getByRole("banner");
+  const accountMenuButton = header.getByRole("button", {
+    name: "사용자 메뉴",
+  });
+  await expect(accountMenuButton).toBeVisible();
+  // 창은 800px이어도 헤더는 본문과 같은 너비를 유지해 배경이 끊기지 않는다.
+  expect((await header.boundingBox())?.width).toBe(1024);
+
+  await header.getByRole("link", { name: "주문 관리" }).click();
+  await expect(page).toHaveURL(/\/admin\/orders$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "주문 관리" }),
+  ).toBeVisible();
+  // 마우스를 올린 상태의 배경과 섞이지 않도록 포인터를 메뉴 밖으로 옮기고 포커스를 뺀다.
+  await page.mouse.move(400, 700);
+  await header
+    .getByRole("link", { name: "주문 관리" })
+    .evaluate((element) => element.blur());
+  await expect(header.getByRole("link", { name: "리뷰 관리" })).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await expect(header.getByRole("link", { name: "주문 관리" })).not.toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+
+  await header.getByRole("button", { name: "상품 관리", exact: true }).hover();
+  await header.getByRole("link", { name: "상품 목록" }).click();
+  await expect(page).toHaveURL(/\/admin\/products$/);
+  await expect(
+    page.getByRole("link", { name: "E2E 기존 이미지 상품" }),
+  ).toBeVisible();
+
+  await accountMenuButton.click();
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByRole("menuitem", { name: "로그아웃" }).click(),
+  ]);
+  // 로그인 화면으로 보내는 처리와 겹칠 수 있어 이동이 모두 끝난 뒤의 주소를 확인한다.
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL(/\/$/);
 });
 
 const checkoutProductPath = `/products/invitation/${checkoutProductId}`;

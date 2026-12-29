@@ -15,7 +15,7 @@ vi.mock("../_hooks/useLogout", () => ({
 import Layout from "./layout";
 
 describe("(account) Layout", () => {
-  it("공통 헤더와 페이지 내용을 사이드바 없이 보여준다", () => {
+  it("공통 헤더와 페이지 내용을 보여준다", () => {
     render(<Layout>주문 페이지</Layout>);
 
     const header = within(screen.getByRole("banner"));
@@ -27,9 +27,6 @@ describe("(account) Layout", () => {
       header.getByRole("button", { name: "메뉴 열기" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("주문 페이지");
-    expect(
-      screen.queryByRole("button", { name: "Toggle Sidebar" }),
-    ).not.toBeInTheDocument();
   });
 
   it("로그인 상태를 조회하지 못하면 헤더에 로그아웃을 보여준다", () => {

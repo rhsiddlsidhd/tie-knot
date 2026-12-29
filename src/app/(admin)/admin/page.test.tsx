@@ -60,7 +60,7 @@ describe("관리자 홈 /admin", () => {
     });
   });
 
-  it("사이드바 메뉴 이름을 제목으로 표시하고 환영 문구를 보여준다", async () => {
+  it("관리자 메뉴 이름을 제목으로 표시하고 환영 문구를 보여준다", async () => {
     await renderPage();
 
     expect(

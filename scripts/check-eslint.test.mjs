@@ -646,7 +646,7 @@ test("공용 UI는 조회와 라우팅 및 도메인 계산을 호출부에 맡�
 });
 
 test("primitive는 도메인과 cn 이외의 lib 모듈을 참조하지 않는다", async () => {
-  const file = "src/ui/components/ui/sidebar.tsx";
+  const file = "src/ui/components/ui/sheet.tsx";
   await check(file, 'import "@/domain/route";', restrictedPath);
   await check(file, 'import "../../../lib/hangul";', restrictedPath);
   await check(file, 'import "./button"; import "@/lib/cn";');
@@ -689,7 +689,7 @@ test("동적 import에도 공용 UI의 조회·라우터·스토어 경계를 �
   ]) {
     await check(file, `import("${path}");`, ["no-restricted-syntax"]);
   }
-  await check(file, 'import("@/client/hooks/useIsMobile");');
+  await check(file, 'import("@/client/hooks/useDebounce");');
   await check(file, 'import("next/image");');
 });
 

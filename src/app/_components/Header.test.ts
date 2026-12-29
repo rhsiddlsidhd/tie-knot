@@ -24,7 +24,7 @@ describe("Header", () => {
   });
 
   it("로고는 홈으로 이동하는 링크다", () => {
-    render(Header({ isLoginRequired: false }));
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     expect(screen.getByRole("link", { name: "Tie Knot" })).toHaveAttribute(
       "href",
@@ -33,7 +33,7 @@ describe("Header", () => {
   });
 
   it("검색 아이콘은 /search로 이동하는 링크다", () => {
-    render(Header({ isLoginRequired: false }));
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
       "href",
@@ -43,7 +43,7 @@ describe("Header", () => {
 
   it("메뉴 버튼 클릭 시 Sheet가 열리고 MAIN nav 링크가 보인다", async () => {
     const user = userEvent.setup();
-    render(Header({ isLoginRequired: false }));
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
 
@@ -55,7 +55,7 @@ describe("Header", () => {
 
   it("닫기 버튼 클릭 시 Sheet가 닫힌다", async () => {
     const user = userEvent.setup();
-    render(Header({ isLoginRequired: false }));
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     await user.click(screen.getByRole("button", { name: "메뉴 닫기" }));
@@ -65,7 +65,7 @@ describe("Header", () => {
 
   it("메뉴에 상품 유무와 관계없이 카테고리와 서브카테고리를 모두 보여준다", async () => {
     const user = userEvent.setup();
-    render(Header({ isLoginRequired: false }));
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const dialog = screen.getByRole("dialog");
@@ -94,7 +94,7 @@ describe("Header", () => {
 
   it("nav 링크를 클릭하면 Sheet가 닫힌다", async () => {
     const user = userEvent.setup();
-    render(Header({ isLoginRequired: false }));
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const dialog = screen.getByRole("dialog");
@@ -104,7 +104,7 @@ describe("Header", () => {
   });
 
   it("1024px 미만에서는 상단의 검색과 로그인 상태를 display로 숨긴다", () => {
-    render(Header({ isLoginRequired: false }));
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     const search = screen.getByRole("link", { name: "상품 검색" });
     const login = screen.getByRole("link", { name: "로그인" });
@@ -117,7 +117,7 @@ describe("Header", () => {
     { name: "로그인", href: "/login" },
   ])("서랍의 $href 링크를 누르면 Sheet가 닫힌다", async ({ name, href }) => {
     const user = userEvent.setup();
-    render(Header({ isLoginRequired: false }));
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const link = within(screen.getByRole("dialog")).getByRole("link", { name });
@@ -139,7 +139,7 @@ describe("Header", () => {
         isError: true,
       });
       const user = userEvent.setup();
-      render(Header({ isLoginRequired }));
+      render(Header({ navigationType: "MAIN", isLoginRequired }));
 
       expect(screen.getByRole(role, { name })).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
@@ -148,4 +148,30 @@ describe("Header", () => {
       ).toBeInTheDocument();
     },
   );
+
+  it("관리자 메뉴에서는 로고와 관리자 메뉴만 두고 검색과 서랍을 뺀다", () => {
+    render(Header({ navigationType: "ADMIN", isLoginRequired: true }));
+
+    expect(screen.getByRole("link", { name: "Tie Knot" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "관리자 메뉴" })).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "상품 검색" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "메뉴 열기" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("관리자 메뉴에서는 화면 너비와 관계없이 사용자 메뉴를 보여준다", () => {
+    useAuthMock.mockReturnValue({
+      session: { role: "ADMIN" },
+      isLoading: false,
+      isError: false,
+    });
+    render(Header({ navigationType: "ADMIN", isLoginRequired: true }));
+
+    expect(
+      screen.getByRole("button", { name: "사용자 메뉴" }).closest(".hidden"),
+    ).toBeNull();
+  });
 });
