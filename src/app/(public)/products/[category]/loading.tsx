@@ -2,7 +2,7 @@ import { Skeleton } from "@/ui/components/ui/skeleton";
 
 export default function ProductsLoading() {
   return (
-    <main className="bg-background min-h-screen">
+    <div className="bg-background min-h-screen">
       <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 flex flex-col items-center gap-3">
@@ -35,6 +35,6 @@ export default function ProductsLoading() {
           </section>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

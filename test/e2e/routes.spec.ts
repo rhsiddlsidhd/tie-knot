@@ -133,11 +133,34 @@ test("전체 상품 화면에서 카테고리 버튼을 누르면 카테고리 �
 
   await page
     .getByRole("main")
-    .last()
     .getByRole("link", { name: "초대장", exact: true })
     .click();
 
   await expect(page).toHaveURL(/\/products\/invitation$/);
+});
+
+test.describe("본문 영역", () => {
+  for (const path of [
+    "/products",
+    "/products/invitation",
+    `/products/invitation/${checkoutProductId}`,
+  ]) {
+    test(`${path} 화면의 본문 영역은 하나다`, async ({ page }) => {
+      await page.goto(path);
+
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByRole("main")).toHaveCount(1);
+    });
+  }
+
+  test("/search 화면의 본문 영역은 하나다", async ({ page }) => {
+    await page.goto("/search");
+
+    await expect(
+      page.getByRole("searchbox", { name: "상품 검색" }),
+    ).toBeVisible();
+    await expect(page.getByRole("main")).toHaveCount(1);
+  });
 });
 
 test("상품이 없는 서브카테고리는 이동하지 않고 안내하며 링크로 카테고리 목록을 연다", async ({

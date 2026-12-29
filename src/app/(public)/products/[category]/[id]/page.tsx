@@ -88,7 +88,7 @@ export default async function ProductDetailPage({
   });
 
   return (
-    <main className="bg-background min-h-screen">
+    <div className="bg-background min-h-screen">
       <ProductViewTracker productId={product.id} />
       <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="mx-auto max-w-4xl">
@@ -97,7 +97,7 @@ export default async function ProductDetailPage({
           <ReviewsSection reviews={reviews} sort={sort} />
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 
