@@ -66,7 +66,7 @@ const Banner = (props: BannerProps) => {
             {props.badge}
           </span>
 
-          <TypographyH2 className="border-none pb-0 [font-family:var(--font-NotoSerif)] text-2xl leading-snug font-bold text-balance break-keep whitespace-pre-line lg:text-3xl">
+          <TypographyH2 className="border-none pb-0 font-serif text-2xl leading-snug font-bold text-balance break-keep whitespace-pre-line lg:text-3xl">
             {props.title}
           </TypographyH2>
 

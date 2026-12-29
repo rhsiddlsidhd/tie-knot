@@ -15,7 +15,7 @@ const gowunBatang = Gowun_Batang({
   preload: false,
   subsets: ["latin"],
   weight: ["400", "700"],
-  variable: "--font-NotoSerif",
+  variable: "--font-gowun-batang",
 });
 
 const appUrl = getAppUrl();

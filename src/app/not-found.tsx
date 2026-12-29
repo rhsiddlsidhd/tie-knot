@@ -40,7 +40,7 @@ export default function NotFound() {
 
       {/* Ghost 404 */}
       <motion.div
-        className="text-foreground pointer-events-none absolute leading-none font-[var(--font-NotoSerif)] font-black select-none"
+        className="text-foreground pointer-events-none absolute font-serif leading-none font-black select-none"
         style={{
           fontSize: "clamp(160px, 38vw, 380px)",
           letterSpacing: "-0.06em",
@@ -75,7 +75,7 @@ export default function NotFound() {
             }}
           />
           <span
-            className="text-base font-[var(--font-NotoSerif)]"
+            className="font-serif text-base"
             style={{ color: "oklch(0.5 0.02 60 / 0.5)" }}
           >
             ✦
@@ -158,7 +158,7 @@ export default function NotFound() {
           </motion.div>
           {/* 404 number */}
           <motion.p
-            className="mb-1 leading-none font-[var(--font-NotoSerif)] font-black tracking-tighter"
+            className="mb-1 font-serif leading-none font-black tracking-tighter"
             style={{
               fontSize: "clamp(56px, 14vw, 80px)",
               color: "oklch(0.85 0.03 60)",
@@ -175,7 +175,7 @@ export default function NotFound() {
           </motion.p>
           {/* Title */}
           <motion.h1
-            className="text-foreground text-xl font-[var(--font-NotoSerif)] font-semibold tracking-tight"
+            className="text-foreground font-serif text-xl font-semibold tracking-tight"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
@@ -202,7 +202,7 @@ export default function NotFound() {
               style={{ background: "oklch(0.7 0.03 60 / 0.3)" }}
             />
             <span
-              className="text-xs font-[var(--font-NotoSerif)]"
+              className="font-serif text-xs"
               style={{ color: "oklch(0.7 0.03 60 / 0.5)" }}
             >
               ✦
@@ -243,7 +243,7 @@ export default function NotFound() {
               href={ROUTES.home}
               onMouseEnter={() => setIsCtaHovered(true)}
               onMouseLeave={() => setIsCtaHovered(false)}
-              className="border-foreground text-foreground hover:text-background relative inline-block overflow-hidden border px-10 py-3 text-sm font-[var(--font-NotoSerif)] font-medium tracking-widest transition-colors duration-[350ms] ease-out"
+              className="border-foreground text-foreground hover:text-background relative inline-block overflow-hidden border px-10 py-3 font-serif text-sm font-medium tracking-widest transition-colors duration-[350ms] ease-out"
             >
               <motion.span
                 className="bg-foreground absolute inset-0"
@@ -271,7 +271,7 @@ export default function NotFound() {
             }}
           />
           <span
-            className="text-xs font-[var(--font-NotoSerif)] tracking-widest"
+            className="font-serif text-xs tracking-widest"
             style={{ color: "oklch(0.5 0.02 60 / 0.45)" }}
           >
             Tie Knot
