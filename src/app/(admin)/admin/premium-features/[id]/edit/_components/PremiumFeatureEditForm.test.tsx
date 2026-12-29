@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import useSWR from "swr";
+import { cache } from "swr/_internal";
 import type { PremiumFeature } from "@/domain/premium-feature";
 
 const { routerPushMock } = vi.hoisted(() => ({ routerPushMock: vi.fn() }));
@@ -99,6 +101,28 @@ describe("PremiumFeatureEditForm", () => {
     const formData = vi.mocked(updatePremiumFeatureAction).mock.calls[0]?.[1];
     expect(formData?.get("featureId")).toBe("feature-1");
     expect(formData?.get("code")).toBe("GALLERY_LIGHTBOX");
+  });
+
+  it("저장에 성공하면 목록으로 돌아가기 전에 이전 기능 목록의 캐시를 비운다", async () => {
+    const { result, unmount } = renderHook(() =>
+      useSWR("/api/admin/premium-features?page=1", () => "이전 목록"),
+    );
+    await waitFor(() => expect(result.current.data).toBe("이전 목록"));
+    unmount();
+    let cachedListOnPush: unknown = "이동하지 않음";
+    routerPushMock.mockImplementationOnce(() => {
+      cachedListOnPush = cache.get("/api/admin/premium-features?page=1")?.data;
+    });
+    vi.mocked(updatePremiumFeatureAction).mockResolvedValue({
+      success: true,
+      data: { message: "프리미엄 기능이 수정되었습니다." },
+    });
+    render(<PremiumFeatureEditForm premiumFeature={buildFeature()} />);
+
+    await submit();
+
+    await waitFor(() => expect(routerPushMock).toHaveBeenCalledOnce());
+    expect(cachedListOnPush).toBeUndefined();
   });
 
   it("저장하는 동안 버튼을 막고 문구를 바꾼다", async () => {
