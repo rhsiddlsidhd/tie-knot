@@ -20,7 +20,7 @@ export default async function Page({
     session.userId,
   );
   return (
-    <main>
+    <div>
       <LinkButton
         variant="ghost"
         size="sm"
@@ -35,6 +35,6 @@ export default async function Page({
         {...(invitation ? { status: invitation.status } : {})}
       />
       <MobileInvitationForm />
-    </main>
+    </div>
   );
 }

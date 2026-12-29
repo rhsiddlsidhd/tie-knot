@@ -26,7 +26,7 @@ export default async function AllProductsPage() {
   ];
 
   return (
-    <main className="bg-background min-h-screen">
+    <div className="bg-background min-h-screen">
       <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 text-center">
@@ -43,7 +43,7 @@ export default async function AllProductsPage() {
           />
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 
