@@ -26,7 +26,7 @@ const ProductSearch = () => {
 
   return (
     <main className="bg-background min-h-screen">
-      <div className="container mx-auto px-4 pt-24 pb-16">
+      <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="mx-auto max-w-7xl">
           <SearchBar value={input} onChange={setInput} />
 

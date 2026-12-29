@@ -1,5 +1,4 @@
 [
-  "src/app/(checkout)/_components/PageTitle.tsx",
   "src/app/(preview)/preview/sample/_constants/sampleInvitation.ts",
   "src/app/api/auth/me/route.ts",
   "src/app/api/premium-features/route.ts",

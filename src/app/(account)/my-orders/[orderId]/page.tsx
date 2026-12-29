@@ -69,7 +69,7 @@ const Page = async ({ params }: { params: Promise<{ orderId: string }> }) => {
   );
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div className="space-y-2">
         <LinkButton
           variant="ghost"

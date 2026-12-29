@@ -90,7 +90,7 @@ export default async function ProductDetailPage({
   return (
     <main className="bg-background min-h-screen">
       <ProductViewTracker productId={product.id} />
-      <div className="container mx-auto px-4 pt-24 pb-16">
+      <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="mx-auto max-w-4xl">
           <ProductSummarySection product={product} options={options} />
           <ProductFeatures options={options} images={product.images} />

@@ -48,6 +48,13 @@ async function loginAsUser(page: Page) {
   await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
 }
 
+// 로그인 상태 조회는 화면이 조작을 받을 준비를 마친 뒤에 나간다.
+function waitForSession(page: Page) {
+  return page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/auth/me",
+  );
+}
+
 async function fillProductUntilThumbnail(
   page: Page,
   title: string,
@@ -134,13 +141,8 @@ test("390px 화면에서 서랍으로 로그인하고 로그아웃한다", async
   const menu = page.getByRole("dialog", { name: "메뉴" });
   const openMenu = () =>
     page.getByRole("button", { name: "메뉴 열기" }).click();
-  // 로그인 상태 조회는 화면이 조작을 받을 준비를 마친 뒤에 나간다.
-  const waitForSession = () =>
-    page.waitForResponse(
-      (response) => new URL(response.url()).pathname === "/api/auth/me",
-    );
 
-  await Promise.all([waitForSession(), page.goto("/")]);
+  await Promise.all([waitForSession(page), page.goto("/")]);
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: "상품 검색" })).toBeHidden();
   await expect(header.getByRole("link", { name: "로그인" })).toBeHidden();
@@ -159,7 +161,7 @@ test("390px 화면에서 서랍으로 로그인하고 로그아웃한다", async
   await openMenu();
   await expect(menu.getByRole("link", { name: "주문 정보" })).toBeVisible();
   await Promise.all([
-    waitForSession(),
+    waitForSession(page),
     menu.getByRole("button", { name: "로그아웃" }).click(),
   ]);
 
@@ -571,6 +573,46 @@ test("저장된 값을 바꿔도 배송지 폼과 가격은 DB의 상품을 따�
   );
 });
 
+for (const { name, open } of [
+  {
+    name: "계정",
+    open: async (page: Page) => {
+      await Promise.all([waitForSession(page), page.goto("/my-profile")]);
+      await expect(
+        page.getByRole("heading", { name: "프로필 관리" }),
+      ).toBeVisible();
+    },
+  },
+  {
+    name: "결제",
+    open: async (page: Page) => {
+      await purchaseProduct(page, checkoutProductPath);
+      await expect(page.getByText("구매자 정보")).toBeVisible();
+    },
+  },
+]) {
+  test(`390px ${name} 화면의 서랍에서 로그아웃하면 홈으로 이동한다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await loginAsUser(page);
+    await open(page);
+
+    const menu = page.getByRole("dialog", { name: "메뉴" });
+    await page.getByRole("button", { name: "메뉴 열기" }).click();
+    await Promise.all([
+      page.waitForEvent("load"),
+      menu.getByRole("button", { name: "로그아웃" }).click(),
+    ]);
+
+    // 로그인 화면으로 보내는 처리와 겹칠 수 있어 이동이 모두 끝난 뒤의 주소를 확인한다.
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole("button", { name: "메뉴 열기" }).click();
+    await expect(menu.getByRole("link", { name: "로그인" })).toBeVisible();
+  });
+}
+
 test("없는 상품이거나 상품 ID가 잘못된 주소면 주문 폼 대신 안내를 보여준다", async ({
   page,
 }) => {
@@ -646,8 +688,8 @@ test("같은 탭에서 다른 계정으로 로그인하면 이전 사용자의 �
     .toBe(true);
 
   // 여기부터 page.goto를 쓰면 테스트가 메모리의 캐시를 대신 지우므로 링크로만 이동한다.
-  await page.getByRole("button", { name: "Toggle Sidebar" }).click();
   await page.getByRole("link", { name: "Tie Knot" }).click();
+  await expect(page).toHaveURL(/\/$/);
   await page.getByRole("button", { name: "사용자 메뉴" }).click();
   await page.getByRole("menuitem", { name: "로그아웃" }).click();
   await page

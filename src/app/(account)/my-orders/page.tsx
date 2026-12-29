@@ -41,7 +41,7 @@ const Page = async ({
   });
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <TypographyH1 className="mb-2 text-left text-3xl font-bold">
           주문 목록
