@@ -231,7 +231,7 @@ test("조건이 있는 상품 목록 주소를 새로고침하면 오류 없이 
   expect(pageErrors).toEqual([]);
 });
 
-test("필터를 바꿔 목록을 기다리는 동안에도 열 제목의 위치와 모양이 그대로다", async ({
+test("필터를 바꿔 목록을 기다리는 동안에도 이전 행과 페이지 버튼, 표의 높이와 열 제목이 그대로다", async ({
   page,
 }) => {
   await loginAsAdmin(page);
@@ -255,6 +255,14 @@ test("필터를 바꿔 목록을 기다리는 동안에도 열 제목의 위치�
       }),
     );
   const loadedHeadings = await readHeadings();
+  const readTableHeight = () =>
+    page
+      .getByRole("table")
+      .evaluate((element) => element.getBoundingClientRect().height);
+  const loadedTableHeight = await readTableHeight();
+  const body = page.getByLabel("목록", { exact: true });
+  const secondPageButton = page.getByRole("button", { name: "2페이지" });
+  await expect(secondPageButton).toBeVisible();
 
   let releaseList!: () => void;
   const listReleased = new Promise<void>((resolve) => (releaseList = resolve));
@@ -266,10 +274,26 @@ test("필터를 바꿔 목록을 기다리는 동안에도 열 제목의 위치�
   await page.getByRole("option", { name: "품절" }).click();
 
   await expect(page.getByLabel("목록 불러오는 중")).toBeVisible();
+  await expect(body).toHaveAttribute("aria-busy", "true");
+  const previousRowLink = body.getByRole("link", {
+    name: "E2E 기존 이미지 상품",
+    includeHidden: true,
+  });
+  await expect(previousRowLink).toBeVisible();
+  // 막힌 행의 링크는 포커스를 받지 못한다.
+  expect(
+    await previousRowLink.evaluate((element) => {
+      (element as HTMLElement).focus();
+      return document.activeElement === element;
+    }),
+  ).toBe(false);
+  await expect(secondPageButton).toBeVisible();
+  expect(await readTableHeight()).toBe(loadedTableHeight);
   expect(await readHeadings()).toEqual(loadedHeadings);
 
   releaseList();
-  await expect(page.getByLabel("목록", { exact: true })).toBeVisible();
+  await expect(body).not.toHaveAttribute("aria-busy");
+  await expect(page.getByText("조건에 맞는 항목이 없습니다")).toBeVisible();
   expect(await readHeadings()).toEqual(loadedHeadings);
 });
 

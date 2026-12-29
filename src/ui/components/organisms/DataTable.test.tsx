@@ -104,7 +104,69 @@ describe("DataTable", () => {
     expect(screen.getByText("청첩장")).toBeVisible();
   });
 
-  it("오류와 로딩 행은 표가 직접 그리지 않는다", () => {
+  it("갱신 중이면 행의 버튼을 막고 열 제목과 페이지 버튼은 계속 쓸 수 있다", async () => {
+    const tableState = buildTableState({
+      isPending: true,
+      pageInfo: { total: 25, totalPages: 3 },
+    });
+    renderTable({
+      tableState,
+      actions: [
+        { key: "run", label: "실행", labelKeys: ["name"], action: vi.fn() },
+      ],
+    });
+
+    // jsdom은 inert의 클릭 차단을 구현하지 않으므로 버튼이 inert 영역에 속하는지로 확인한다.
+    expect(
+      screen.getByRole("button", { name: "청첩장 실행" }).closest("[inert]"),
+    ).toBe(screen.getByRole("rowgroup", { name: "목록" }));
+    const sortButton = screen.getByRole("button", { name: "이름 정렬" });
+    const pageButton = screen.getByRole("button", { name: "2페이지" });
+    expect(sortButton.closest("[inert]")).toBeNull();
+    expect(pageButton.closest("[inert]")).toBeNull();
+    await userEvent.click(sortButton);
+    await userEvent.click(pageButton);
+    expect(tableState.toggleSort).toHaveBeenCalledWith("name");
+    expect(tableState.setPage).toHaveBeenCalledWith(2);
+  });
+
+  it("갱신 중이 아니면 행의 버튼을 막지 않는다", () => {
+    renderTable({
+      actions: [
+        { key: "run", label: "실행", labelKeys: ["name"], action: vi.fn() },
+      ],
+    });
+
+    expect(
+      screen.getByRole("button", { name: "청첩장 실행" }).closest("[inert]"),
+    ).toBeNull();
+  });
+
+  it("갱신 중에는 표 밖에 조회 중 표시를 겹치고 클릭을 가로막지 않는다", () => {
+    renderTable({ tableState: buildTableState({ isPending: true }) });
+
+    const status = screen.getByRole("status", { name: "목록 불러오는 중" });
+    expect(status).toBeVisible();
+    expect(status.closest("[inert]")).toBeNull();
+    expect(status.closest('[data-slot="table-container"]')).toBeNull();
+    expect(status).toHaveClass("pointer-events-none");
+  });
+
+  it.each([{ isFiltered: false }, { isFiltered: true }])(
+    "항목이 없는 상태에서 갱신 중이면 빈 목록 문구 대신 조회 중 표시를 보여준다 (조건 적용: $isFiltered)",
+    ({ isFiltered }) => {
+      renderTable({
+        tableState: buildTableState({ items: [], isPending: true, isFiltered }),
+      });
+
+      expect(screen.queryByText(/항목이 없습니다/)).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("status", { name: "목록 불러오는 중" }),
+      ).toBeVisible();
+    },
+  );
+
+  it("갱신 중이 아니면 오류와 조회 중 표시를 그리지 않는다", () => {
     renderTable();
 
     expect(

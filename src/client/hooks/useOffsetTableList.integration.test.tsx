@@ -55,12 +55,11 @@ const recordRequests = (
 };
 
 const ReviewList = () => {
-  const { listKey, query, isPending, setPage, replacePage } =
-    useOffsetListQuery({
-      endpoint: "/api/admin/reviews",
-      sortKeys: ["createdAt"],
-    });
-  const { list } = useOffsetTableList<Row>({
+  const { listKey, query, setPage, replacePage } = useOffsetListQuery({
+    endpoint: "/api/admin/reviews",
+    sortKeys: ["createdAt"],
+  });
+  const { list, isPending } = useOffsetTableList<Row>({
     listKey,
     page: query.page,
     replacePage,
@@ -71,6 +70,7 @@ const ReviewList = () => {
       <output aria-busy={isPending}>
         조회 {query.page} / 응답 {list.page} / {list.items[0]?.id}
       </output>
+      <button onClick={() => setPage(1)}>1페이지</button>
       <button onClick={() => setPage(2)}>2페이지</button>
     </>
   );
@@ -79,17 +79,23 @@ const ReviewList = () => {
 const ReviewPage = ({ search }: { search: string }) => {
   const [searchParams, setSearchParams] = useState(new URLSearchParams(search));
 
-  // Next.js처럼 pushState가 호출된 transition 안에서 검색 조건을 갱신한다.
+  // Next.js처럼 바뀐 주소를 microtask에서 반영한다. 호출한 쪽의 transition 범위는 그 전에 끝난다.
   useEffect(() => {
-    const pushState = vi
-      .spyOn(window.history, "pushState")
-      .mockImplementation((_state, _title, url) => {
+    const applyUrl: typeof window.history.pushState = (_state, _title, url) =>
+      queueMicrotask(() =>
         setSearchParams(
           new URL(String(url), window.location.href).searchParams,
-        );
-      });
+        ),
+      );
+    const pushState = vi
+      .spyOn(window.history, "pushState")
+      .mockImplementation(applyUrl);
+    const replaceState = vi
+      .spyOn(window.history, "replaceState")
+      .mockImplementation(applyUrl);
     return () => {
       pushState.mockRestore();
+      replaceState.mockRestore();
     };
   }, []);
 
@@ -164,7 +170,7 @@ describe("useOffsetTableList와 SWRConfig fallback", () => {
     expect(requests).toEqual(["/api/admin/reviews?page=1"]);
   });
 
-  it("2페이지 응답 전에는 전환 중인 1페이지를 유지하고 응답 후 2페이지로 바뀐다", async () => {
+  it("2페이지 응답 전에는 1페이지의 행을 유지하고 응답 후 2페이지로 바뀐다", async () => {
     const secondPage = Promise.withResolvers<OffsetList<Row>>();
     const requests = recordRequests((url) =>
       url.searchParams.get("page") === "2"
@@ -182,7 +188,7 @@ describe("useOffsetTableList와 SWRConfig fallback", () => {
       expect(requests).toContain("/api/admin/reviews?page=2"),
     );
     expect(screen.queryByText("불러오는 중")).not.toBeInTheDocument();
-    expect(screen.getByText("조회 1 / 응답 1 / server")).toHaveAttribute(
+    expect(screen.getByText("조회 2 / 응답 1 / server")).toHaveAttribute(
       "aria-busy",
       "true",
     );
@@ -196,6 +202,34 @@ describe("useOffsetTableList와 SWRConfig fallback", () => {
       "/api/admin/reviews?page=1",
       "/api/admin/reviews?page=2",
     ]);
+  });
+
+  it("이미 조회한 1페이지로 돌아가면 재조회 응답을 기다리지 않고 저장된 행을 보여준다", async () => {
+    const refreshedPage = Promise.withResolvers<OffsetList<Row>>();
+    let firstPageRequestCount = 0;
+    recordRequests((url) => {
+      if (url.searchParams.get("page") === "2") return buildPage(2, "second");
+      firstPageRequestCount += 1;
+      return firstPageRequestCount === 1
+        ? buildPage(1, "server")
+        : refreshedPage.promise;
+    });
+    renderList("initial");
+    await screen.findByText("조회 1 / 응답 1 / server");
+    await act(async () => {
+      fireEvent.click(screen.getByText("2페이지"));
+    });
+    await screen.findByText("조회 2 / 응답 2 / second");
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("1페이지"));
+    });
+
+    expect(screen.getByText("조회 1 / 응답 1 / server")).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+    refreshedPage.resolve(buildPage(1, "server"));
   });
 
   it("같은 캐시로 재진입하면 새 fallback보다 이전 서버 행을 먼저 보여주고 한 번 더 재검증한다", async () => {

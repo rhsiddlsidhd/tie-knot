@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useTransition } from "react";
+import { useCallback } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import {
@@ -43,9 +43,6 @@ const useOffsetListQuery = <
   const cleanupKey = namesToRemove.join("\0");
   const listKey = buildOffsetListKey(endpoint, queryState);
 
-  // 조건을 transition으로 바꿔 새 목록을 기다리는 동안 이전 행을 유지한다.
-  const [isPending, startTransition] = useTransition();
-
   const createHref = useCallback(
     (update: (nextParams: URLSearchParams) => void) => {
       const nextParams = new URLSearchParams(searchParams.toString());
@@ -66,7 +63,7 @@ const useOffsetListQuery = <
         if (nextPage <= 1) nextParams.delete("page");
         else nextParams.set("page", String(nextPage));
       });
-      startTransition(() => window.history.pushState(null, "", href));
+      window.history.pushState(null, "", href);
     },
     [createHref],
   );
@@ -91,7 +88,7 @@ const useOffsetListQuery = <
         if (trimmedSearch) nextParams.set("q", trimmedSearch);
         else nextParams.delete("q");
       });
-      startTransition(() => window.history.replaceState(null, "", href));
+      window.history.replaceState(null, "", href);
     },
     [createHref],
   );
@@ -109,7 +106,7 @@ const useOffsetListQuery = <
           nextParams.delete("direction");
         }
       });
-      startTransition(() => window.history.replaceState(null, "", href));
+      window.history.replaceState(null, "", href);
     },
     [createHref, sortState],
   );
@@ -121,7 +118,7 @@ const useOffsetListQuery = <
         if (value === null) nextParams.delete(name);
         else nextParams.set(name, value);
       });
-      startTransition(() => window.history.replaceState(null, "", href));
+      window.history.replaceState(null, "", href);
     },
     [createHref],
   );
@@ -129,7 +126,6 @@ const useOffsetListQuery = <
   return {
     listKey,
     query: { page, q, sortState, params, isFiltered },
-    isPending,
     setPage,
     replacePage,
     setSearch,

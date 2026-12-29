@@ -2,7 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Next.js는 history.pushState/replaceState를 패치해 useSearchParams를 갱신한다.
-// URL 상태를 구독하는 fake로 재현하되, 갱신을 transition으로 감쌀지는 훅이 정하게 둔다.
+// URL 상태를 구독하는 fake로 재현한다.
 const navigation = vi.hoisted(() => ({
   pathname: "/admin/reviews",
   searchParams: new URLSearchParams(),
@@ -93,7 +93,7 @@ describe("useOffsetListQuery", () => {
     expect(renderKey()).toBe("/api/admin/reviews?page=1");
   });
 
-  it("URL에 조건이 없으면 기본 조회 조건과 대기 아님 상태를 돌려준다", () => {
+  it("URL에 조건이 없으면 기본 조회 조건을 돌려준다", () => {
     const { result } = renderQuery();
 
     expect(result.current.query).toEqual({
@@ -103,7 +103,6 @@ describe("useOffsetListQuery", () => {
       params: { status: null },
       isFiltered: false,
     });
-    expect(result.current.isPending).toBe(false);
   });
 
   it("replacePage는 page만 바꿔 replace하고 1페이지면 page를 지운다", () => {

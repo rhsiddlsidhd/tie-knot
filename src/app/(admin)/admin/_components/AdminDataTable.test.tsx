@@ -13,6 +13,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { OffsetList } from "@/domain/offset";
 
 // Next.js가 패치한 history처럼 pushState/replaceState가 useSearchParams를 갱신하게 한다.
+// 바뀐 주소는 microtask에서 반영되므로 호출한 쪽의 transition에 포함되지 않는다.
 const navigation = vi.hoisted(() => ({
   searchParams: new URLSearchParams(),
   listeners: new Set<(searchParams: URLSearchParams) => void>(),
@@ -65,10 +66,14 @@ const applyUrl = (url: string) => {
 
 const pushStateSpy = vi
   .spyOn(window.history, "pushState")
-  .mockImplementation((_data, _unused, url) => applyUrl(String(url)));
+  .mockImplementation((_data, _unused, url) =>
+    queueMicrotask(() => applyUrl(String(url))),
+  );
 const replaceStateSpy = vi
   .spyOn(window.history, "replaceState")
-  .mockImplementation((_data, _unused, url) => applyUrl(String(url)));
+  .mockImplementation((_data, _unused, url) =>
+    queueMicrotask(() => applyUrl(String(url))),
+  );
 
 const buildPage = (overrides: Partial<OffsetList<Row>> = {}) => ({
   items: [{ id: "row-1", name: "청첩장" }],
@@ -232,6 +237,179 @@ describe("AdminDataTable", () => {
       "",
       "/admin/rows?sort=name&direction=desc&page=2",
     );
+  });
+
+  it.each([
+    {
+      name: "페이지",
+      change: () =>
+        fireEvent.click(screen.getByRole("button", { name: "2페이지" })),
+    },
+    {
+      name: "정렬",
+      change: () =>
+        fireEvent.click(screen.getByRole("button", { name: "이름 정렬" })),
+    },
+    {
+      name: "검색어",
+      change: async () => {
+        fireEvent.change(screen.getByRole("searchbox", { name: "이름 검색" }), {
+          target: { value: "카드" },
+        });
+        await waitFor(() => expect(replaceStateSpy).toHaveBeenCalled());
+      },
+    },
+    {
+      name: "필터",
+      change: async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByRole("combobox", { name: "상태" }));
+        await user.click(await screen.findByRole("option", { name: "숨김" }));
+      },
+    },
+  ])(
+    "$name 조건을 바꾸면 응답 전까지 이전 행과 페이지 버튼을 유지하고 조회 중임을 알린다",
+    async ({ change }) => {
+      const nextList = Promise.withResolvers<OffsetList<Row>>();
+      fetcherMock.mockImplementation((key: string) =>
+        key === DEFAULT_KEY ? Promise.resolve(buildPage()) : nextList.promise,
+      );
+      await renderTable({ filters });
+
+      await act(async () => change());
+
+      expect(screen.getByRole("cell", { name: "청첩장" })).toBeVisible();
+      expect(screen.getByRole("button", { name: "3페이지" })).toBeVisible();
+      expect(screen.getByRole("rowgroup", { name: "목록" })).toHaveAttribute(
+        "aria-busy",
+        "true",
+      );
+
+      await act(async () =>
+        nextList.resolve(
+          buildPage({ items: [{ id: "row-2", name: "초대장" }] }),
+        ),
+      );
+
+      expect(await screen.findByRole("cell", { name: "초대장" })).toBeVisible();
+      expect(
+        screen.getByRole("rowgroup", { name: "목록" }),
+      ).not.toHaveAttribute("aria-busy");
+    },
+  );
+
+  it("서버가 넘긴 첫 목록을 재조회하는 동안에는 조회 중으로 표시하지 않는다", async () => {
+    fetcherMock.mockReturnValue(new Promise(() => undefined));
+
+    await renderTable();
+    await waitFor(() => expect(fetcherMock).toHaveBeenCalledOnce());
+
+    expect(screen.getByRole("rowgroup", { name: "목록" })).not.toHaveAttribute(
+      "aria-busy",
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("새 조건의 응답이 이전 목록과 같아도 대기 상태를 푼다", async () => {
+    const nextList = Promise.withResolvers<OffsetList<Row>>();
+    fetcherMock.mockImplementation((key: string) =>
+      key === DEFAULT_KEY ? Promise.resolve(buildPage()) : nextList.promise,
+    );
+    await renderTable();
+    await waitFor(() => expect(fetcherMock).toHaveBeenCalledOnce());
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "이름 정렬" })),
+    );
+    const body = screen.getByRole("rowgroup", { name: "목록" });
+    expect(body).toHaveAttribute("aria-busy", "true");
+
+    await act(async () => nextList.resolve(buildPage()));
+
+    await waitFor(() => expect(body).not.toHaveAttribute("aria-busy"));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("이전 행이 있어도 새 조건의 조회가 실패하면 오류와 다시 시도 버튼을 보여준다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const nextList = Promise.withResolvers<OffsetList<Row>>();
+    fetcherMock.mockImplementation((key: string) =>
+      key === DEFAULT_KEY ? Promise.resolve(buildPage()) : nextList.promise,
+    );
+    await renderTable();
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "2페이지" })),
+    );
+    expect(screen.getByRole("cell", { name: "청첩장" })).toBeVisible();
+
+    await act(async () =>
+      nextList.reject({ status: 500, message: "목록을 불러오지 못했습니다." }),
+    );
+
+    expect(
+      await screen.findByText("목록을 불러오지 못했습니다."),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "다시 시도" })).toBeVisible();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("0건인 목록에서 조건을 바꾸면 응답 전에는 빈 목록 문구를 보여주지 않는다", async () => {
+    const emptyList = buildPage({ items: [], total: 0, totalPages: 0 });
+    const nextList = Promise.withResolvers<OffsetList<Row>>();
+    fetcherMock.mockImplementation((key: string) =>
+      key === DEFAULT_KEY ? Promise.resolve(emptyList) : nextList.promise,
+    );
+    await renderTable({ initialList: emptyList });
+    expect(screen.getByText("항목이 없습니다")).toBeVisible();
+
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "이름 정렬" })),
+    );
+
+    expect(screen.queryByText("항목이 없습니다")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "목록 불러오는 중" }),
+    ).toBeVisible();
+
+    await act(async () => nextList.resolve(emptyList));
+
+    expect(await screen.findByText("항목이 없습니다")).toBeVisible();
+  });
+
+  it("범위를 넘은 페이지는 마지막 페이지의 응답이 올 때까지 빈 목록 문구 없이 조회 중으로 표시한다", async () => {
+    const lastList = Promise.withResolvers<OffsetList<Row>>();
+    fetcherMock.mockImplementation((key: string) => {
+      if (key === DEFAULT_KEY) return Promise.resolve(buildPage());
+      return key.includes("page=3")
+        ? Promise.resolve(buildPage({ items: [], page: 3, totalPages: 2 }))
+        : lastList.promise;
+    });
+    await renderTable();
+    // 첫 렌더의 재조회가 뒤로 밀려 마지막 호출이 되지 않게 먼저 끝낸다.
+    await waitFor(() => expect(fetcherMock).toHaveBeenCalledOnce());
+
+    await act(async () =>
+      fireEvent.click(screen.getByRole("button", { name: "3페이지" })),
+    );
+
+    await waitFor(() =>
+      expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/rows?page=2"),
+    );
+    expect(replaceStateSpy).toHaveBeenLastCalledWith(
+      null,
+      "",
+      "/admin/rows?page=2",
+    );
+    expect(screen.queryByText("항목이 없습니다")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("status", { name: "목록 불러오는 중" }),
+    ).toBeVisible();
+
+    await act(async () =>
+      lastList.resolve(buildPage({ page: 2, totalPages: 2 })),
+    );
+
+    expect(await screen.findByRole("cell", { name: "청첩장" })).toBeVisible();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("조회가 실패하면 fetcher 오류 메시지와 다시 시도 버튼을 보여주고, 다시 시도하면 목록을 표시한다", async () => {
