@@ -15,6 +15,11 @@ import { WeddingMonthCalendar } from "./WeddingMonthCalendar";
 interface MobileInvitationProps {
   content: MobileInvitationContent;
   publicKey: string;
+  /**
+   * 방명록 쓰기와 삭제를 허용한다. 빠뜨렸을 때 실제 초대장에 글이 저장되지
+   * 않도록 기본값 없이 필수로 받는다.
+   */
+  canEditGuestbook: boolean;
   features: string[];
   theme: string;
 }
@@ -22,6 +27,7 @@ interface MobileInvitationProps {
 const MobileInvitation = ({
   content,
   publicKey,
+  canEditGuestbook,
   features,
   theme,
 }: MobileInvitationProps) => {
@@ -66,7 +72,12 @@ const MobileInvitation = ({
         <AppImage src={divider} sizes="(max-width: 512px) 100vw, 512px" />
       }
       guestbook={
-        content.guestbookEnabled && <GuestbookSection publicKey={publicKey} />
+        content.guestbookEnabled && (
+          <GuestbookSection
+            publicKey={publicKey}
+            canEditGuestbook={canEditGuestbook}
+          />
+        )
       }
       accounts={<AccountSection {...mapCoupleInfoToAccountProps(content)} />}
       footer={

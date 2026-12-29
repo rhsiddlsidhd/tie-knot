@@ -97,6 +97,13 @@ describe("GuestbookList", () => {
     expect(onDeleteClick).toHaveBeenCalledWith("1");
   });
 
+  it("onDeleteClick이 없으면 항목은 보여주고 삭제 버튼은 렌더링하지 않는다", () => {
+    renderGuestbookList({ status: "ready", items, hasMore: false });
+
+    expect(screen.getByText("메시지1")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("hasMore가 true면 무한스크롤 sentinel을 마운트한다", () => {
     const { getSentinelRef } = renderGuestbookList({
       status: "ready",

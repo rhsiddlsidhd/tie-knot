@@ -47,8 +47,16 @@ vi.mock("@/ui/components/organisms/WeddingGallerySection", () => ({
   ),
 }));
 vi.mock("./GuestbookSection", () => ({
-  GuestbookSection: (props: { publicKey: string }) => (
-    <div data-testid="guestbook-section">{props.publicKey}</div>
+  GuestbookSection: (props: {
+    publicKey: string;
+    canEditGuestbook: boolean;
+  }) => (
+    <div
+      data-testid="guestbook-section"
+      data-can-edit={String(props.canEditGuestbook)}
+    >
+      {props.publicKey}
+    </div>
   ),
 }));
 vi.mock("@/ui/components/organisms/InvitationHero", () => ({
@@ -106,6 +114,7 @@ describe("MobileInvitation", () => {
       <MobileInvitation
         content={baseContent}
         publicKey="public-key-1"
+        canEditGuestbook
         features={[]}
         theme="botanical"
       />,
@@ -131,6 +140,7 @@ describe("MobileInvitation", () => {
       <MobileInvitation
         content={baseContent}
         publicKey="public-key-1"
+        canEditGuestbook
         features={[]}
         theme="botanical"
       />,
@@ -156,6 +166,7 @@ describe("MobileInvitation", () => {
       <MobileInvitation
         content={{ ...baseContent, guestbookEnabled: true }}
         publicKey="public-key-1"
+        canEditGuestbook
         features={[]}
         theme="default"
       />,
@@ -169,6 +180,7 @@ describe("MobileInvitation", () => {
       <MobileInvitation
         content={{ ...baseContent, guestbookEnabled: false }}
         publicKey="public-key-1"
+        canEditGuestbook
         features={[]}
         theme="default"
       />,
@@ -177,11 +189,32 @@ describe("MobileInvitation", () => {
     expect(screen.queryByTestId("guestbook-section")).not.toBeInTheDocument();
   });
 
+  it.each([true, false])(
+    "방명록을 고칠 수 있는지(%s)를 방명록 섹션에 그대로 전달한다",
+    (canEditGuestbook) => {
+      render(
+        <MobileInvitation
+          content={baseContent}
+          publicKey="public-key-1"
+          canEditGuestbook={canEditGuestbook}
+          features={[]}
+          theme="default"
+        />,
+      );
+
+      expect(screen.getByTestId("guestbook-section")).toHaveAttribute(
+        "data-can-edit",
+        String(canEditGuestbook),
+      );
+    },
+  );
+
   it("features에 GALLERY_LIGHTBOX가 포함되면 갤러리 라이트박스를 활성화한다", () => {
     render(
       <MobileInvitation
         content={baseContent}
         publicKey="public-key-1"
+        canEditGuestbook
         features={["GALLERY_LIGHTBOX"]}
         theme="default"
       />,
@@ -198,6 +231,7 @@ describe("MobileInvitation", () => {
       <MobileInvitation
         content={baseContent}
         publicKey="public-key-1"
+        canEditGuestbook
         features={[]}
         theme="default"
       />,
@@ -214,6 +248,7 @@ describe("MobileInvitation", () => {
       <MobileInvitation
         content={baseContent}
         publicKey="public-key-1"
+        canEditGuestbook
         features={[]}
         theme="default"
       />,

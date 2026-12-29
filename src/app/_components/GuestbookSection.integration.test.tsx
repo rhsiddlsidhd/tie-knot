@@ -27,11 +27,14 @@ const PUBLIC_KEY = "guestbook-infinite-scroll-test";
 
 let testStore: AppStoreApi;
 
-const renderGuestbookSection = () =>
+const renderGuestbookSection = ({ canEditGuestbook = true } = {}) =>
   render(
     <StoreProvider store={testStore}>
       <TestSWR>
-        <GuestbookSection publicKey={PUBLIC_KEY} />
+        <GuestbookSection
+          publicKey={PUBLIC_KEY}
+          canEditGuestbook={canEditGuestbook}
+        />
       </TestSWR>
     </StoreProvider>,
   );
@@ -113,6 +116,23 @@ describe("GuestbookSection — 실제 useSWRInfinite + MSW HTTP 경계", () => {
     expect(screen.getByText("1페이지 메시지")).toBeInTheDocument();
     expect(screen.queryByText("2페이지-작성자")).not.toBeInTheDocument();
     expect(requestedCursors).toEqual([null]);
+  });
+
+  it("canEditGuestbook이 false면 조회한 글만 보여주고 버튼을 렌더하지 않는다", async () => {
+    renderGuestbookSection({ canEditGuestbook: false });
+
+    expect(await screen.findByText("1페이지 메시지")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("canEditGuestbook이 true면 작성과 삭제 버튼을 렌더한다", async () => {
+    renderGuestbookSection();
+    await screen.findByText("1페이지 메시지");
+
+    expect(
+      screen.getByRole("button", { name: "방명록 작성하기" }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button")).toHaveLength(2);
   });
 
   it("무한스크롤 트리거가 교차하면 nextCursor로 다음 페이지를 이어붙인다", async () => {

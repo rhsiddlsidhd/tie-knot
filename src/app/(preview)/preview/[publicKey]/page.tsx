@@ -36,6 +36,7 @@ export default async function Page({
     <MobileInvitation
       content={invitation.content}
       publicKey={publicKey}
+      canEditGuestbook
       features={invitation.features}
       theme={invitation.content.theme}
     />

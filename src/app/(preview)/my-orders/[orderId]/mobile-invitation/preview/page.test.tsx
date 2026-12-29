@@ -34,13 +34,20 @@ vi.mock("../../../../../_components/MobileInvitation", () => ({
     publicKey,
     theme,
     features,
+    canEditGuestbook,
   }: {
     publicKey: string;
     theme: string;
     features: string[];
+    canEditGuestbook: boolean;
   }) => (
     <div>
-      초대장:publicKey={publicKey}:theme={theme}:features={features.length}
+      <p>
+        초대장:publicKey={publicKey}:theme={theme}:features={features.length}
+      </p>
+      <p>
+        {canEditGuestbook === false ? "방명록 보기 전용" : "방명록 쓰기 가능"}
+      </p>
     </div>
   ),
 }));
@@ -124,5 +131,22 @@ describe("모바일 청첩장 미리보기 페이지", () => {
     expect(
       screen.getByText("초대장:publicKey=pub-1:theme=default:features=0"),
     ).toBeInTheDocument();
+  });
+
+  it("방명록은 보기 전용으로 두고 그 주문의 편집 화면으로 돌아가는 링크를 보여준다", async () => {
+    findOwnedMobileInvitationPreviewByOrderMock.mockResolvedValue({
+      productId: "prod-1",
+      publicKey: "pub-1",
+      content: {},
+      features: [],
+    });
+    findProductMock.mockResolvedValue(null);
+
+    render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
+
+    expect(screen.getByText("방명록 보기 전용")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "편집으로 돌아가기" }),
+    ).toHaveAttribute("href", "/my-orders/order-1/mobile-invitation");
   });
 });
