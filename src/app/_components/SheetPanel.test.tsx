@@ -19,6 +19,19 @@ describe("SheetPanel", () => {
     expect(screen.getByText("본문 콘텐츠")).toBeInTheDocument();
   });
 
+  it("서랍 설명에 계정 기능을 알린다", async () => {
+    const user = userEvent.setup();
+    render(
+      <SheetPanel>
+        <p>본문 콘텐츠</p>
+      </SheetPanel>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
+
+    expect(screen.getByRole("dialog")).toHaveAccessibleDescription(/계정/);
+  });
+
   it("셸의 커스텀 닫기 버튼 클릭 시 패널이 닫힌다", async () => {
     const user = userEvent.setup();
     render(

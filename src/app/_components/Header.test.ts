@@ -1,9 +1,11 @@
-import { describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/client/hooks/useAuth", () => ({
-  useAuth: () => ({ session: null as unknown, isLoading: false }),
+const { useAuthMock } = vi.hoisted(() => ({ useAuthMock: vi.fn() }));
+vi.mock("@/client/hooks/useAuth", () => ({ useAuth: useAuthMock }));
+vi.mock("../_hooks/useLogout", () => ({
+  useLogout: () => ({ logout: vi.fn() }),
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
@@ -13,8 +15,16 @@ vi.mock("next/navigation", () => ({
 import { Header } from "./Header";
 
 describe("Header", () => {
+  beforeEach(() => {
+    useAuthMock.mockReturnValue({
+      session: null,
+      isLoading: false,
+      isError: false,
+    });
+  });
+
   it("로고는 홈으로 이동하는 링크다", () => {
-    render(Header());
+    render(Header({ isLoginRequired: false }));
 
     expect(screen.getByRole("link", { name: "Tie Knot" })).toHaveAttribute(
       "href",
@@ -23,7 +33,7 @@ describe("Header", () => {
   });
 
   it("검색 아이콘은 /search로 이동하는 링크다", () => {
-    render(Header());
+    render(Header({ isLoginRequired: false }));
 
     expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
       "href",
@@ -33,7 +43,7 @@ describe("Header", () => {
 
   it("메뉴 버튼 클릭 시 Sheet가 열리고 MAIN nav 링크가 보인다", async () => {
     const user = userEvent.setup();
-    render(Header());
+    render(Header({ isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
 
@@ -45,7 +55,7 @@ describe("Header", () => {
 
   it("닫기 버튼 클릭 시 Sheet가 닫힌다", async () => {
     const user = userEvent.setup();
-    render(Header());
+    render(Header({ isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     await user.click(screen.getByRole("button", { name: "메뉴 닫기" }));
@@ -55,7 +65,7 @@ describe("Header", () => {
 
   it("메뉴에 상품 유무와 관계없이 카테고리와 서브카테고리를 모두 보여준다", async () => {
     const user = userEvent.setup();
-    render(Header());
+    render(Header({ isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const dialog = screen.getByRole("dialog");
@@ -84,7 +94,7 @@ describe("Header", () => {
 
   it("nav 링크를 클릭하면 Sheet가 닫힌다", async () => {
     const user = userEvent.setup();
-    render(Header());
+    render(Header({ isLoginRequired: false }));
 
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
     const dialog = screen.getByRole("dialog");
@@ -92,4 +102,50 @@ describe("Header", () => {
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("1024px 미만에서는 상단의 검색과 로그인 상태를 display로 숨긴다", () => {
+    render(Header({ isLoginRequired: false }));
+
+    const search = screen.getByRole("link", { name: "상품 검색" });
+    const login = screen.getByRole("link", { name: "로그인" });
+    expect(search.closest(".hidden")).toHaveClass("lg:flex");
+    expect(login.closest(".hidden")).toHaveClass("lg:flex");
+  });
+
+  it.each([
+    { name: /상품 검색/, href: "/search" },
+    { name: "로그인", href: "/login" },
+  ])("서랍의 $href 링크를 누르면 Sheet가 닫힌다", async ({ name, href }) => {
+    const user = userEvent.setup();
+    render(Header({ isLoginRequired: false }));
+
+    await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
+    const link = within(screen.getByRole("dialog")).getByRole("link", { name });
+    expect(link).toHaveAttribute("href", href);
+    await user.click(link);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { isLoginRequired: false, role: "link", name: "로그인" },
+    { isLoginRequired: true, role: "button", name: "로그아웃" },
+  ])(
+    "조회에 실패하면 isLoginRequired가 $isLoginRequired인 화면의 상단과 서랍에 $name을 보여준다",
+    async ({ isLoginRequired, role, name }) => {
+      useAuthMock.mockReturnValue({
+        session: null,
+        isLoading: false,
+        isError: true,
+      });
+      const user = userEvent.setup();
+      render(Header({ isLoginRequired }));
+
+      expect(screen.getByRole(role, { name })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
+      expect(
+        within(screen.getByRole("dialog")).getByRole(role, { name }),
+      ).toBeInTheDocument();
+    },
+  );
 });

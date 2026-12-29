@@ -22,6 +22,7 @@ describe("AccountMenu", () => {
     useAuthMock.mockReturnValue({
       session: { role: "USER", email: "a@b.com", userId: "user-1" },
       isLoading: false,
+      isError: false,
     });
   });
 
@@ -44,6 +45,24 @@ describe("AccountMenu", () => {
     expect(
       screen.getByRole("menuitem", { name: "주문 정보" }).querySelector("svg"),
     ).toHaveClass("lucide-shopping-cart");
+  });
+
+  it.each([
+    { role: "USER", names: ["프로필", "주문 정보", "로그아웃"] },
+    { role: "ADMIN", names: ["대시보드", "프로필", "주문 정보", "로그아웃"] },
+  ])("$role 계정의 메뉴 항목을 순서대로 보여준다", async ({ role, names }) => {
+    useAuthMock.mockReturnValue({
+      session: { role, email: "a@b.com", userId: "user-1" },
+      isLoading: false,
+      isError: false,
+    });
+    const user = userEvent.setup();
+    render(<AccountMenu />);
+    await user.click(screen.getByRole("button", { name: "사용자 메뉴" }));
+
+    expect(
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual(names);
   });
 
   it("로그아웃 클릭 시 useLogout의 logout을 호출한다", async () => {

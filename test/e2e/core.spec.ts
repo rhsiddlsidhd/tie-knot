@@ -129,6 +129,46 @@ test("사용자 메뉴에서 프로필과 주문으로 이동해도 화면이 vi
   }
 });
 
+test("390px 화면에서 서랍으로 로그인하고 로그아웃한다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const menu = page.getByRole("dialog", { name: "메뉴" });
+  const openMenu = () =>
+    page.getByRole("button", { name: "메뉴 열기" }).click();
+  // 로그인 상태 조회는 화면이 조작을 받을 준비를 마친 뒤에 나간다.
+  const waitForSession = () =>
+    page.waitForResponse(
+      (response) => new URL(response.url()).pathname === "/api/auth/me",
+    );
+
+  await Promise.all([waitForSession(), page.goto("/")]);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "상품 검색" })).toBeHidden();
+  await expect(header.getByRole("link", { name: "로그인" })).toBeHidden();
+
+  await openMenu();
+  await expect(menu.getByRole("link", { name: "상품 검색" })).toBeVisible();
+  expect(await menu.boundingBox()).toMatchObject({ y: 0, height: 844 });
+  await menu.getByRole("link", { name: "로그인" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill(buyer.password);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
+
+  await openMenu();
+  await expect(menu.getByRole("link", { name: "주문 정보" })).toBeVisible();
+  await Promise.all([
+    waitForSession(),
+    menu.getByRole("button", { name: "로그아웃" }).click(),
+  ]);
+
+  await expect(page).toHaveURL(/\/$/);
+  await openMenu();
+  await expect(menu.getByRole("link", { name: "로그인" })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "로그아웃" })).toHaveCount(0);
+});
+
 test("ADMIN은 상세 이미지 없이 invitation 상품을 실제 DB에 등록한다", async ({
   page,
 }) => {

@@ -15,19 +15,11 @@ import {
 } from "@/ui/components/ui/dropdown-menu";
 
 import { UserIcon, LogOut } from "lucide-react";
-import {
-  ADMIN_NAVIGATION_ITEMS,
-  USER_NAVIGATION_ITEMS,
-} from "@/domain/navigation";
+import { buildUserNavigationItems } from "@/domain/navigation";
 
 const AccountMenu = () => {
   const { session } = useAuth();
   const { logout } = useLogout();
-
-  const navigationItems =
-    session?.role === "ADMIN"
-      ? [...ADMIN_NAVIGATION_ITEMS, ...USER_NAVIGATION_ITEMS]
-      : USER_NAVIGATION_ITEMS;
 
   return (
     <DropdownMenu>
@@ -37,7 +29,7 @@ const AccountMenu = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
-        {navigationItems.map((item) => (
+        {buildUserNavigationItems(session?.role).map((item) => (
           <DropdownMenuItem key={item.href} asChild>
             <Link href={item.href ?? "#"} className="flex w-full items-center">
               <NavigationIcon id={item.id} className="mr-2 size-4" />

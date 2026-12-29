@@ -9,6 +9,7 @@ import {
   SUB_CATEGORY_MAP,
 } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
+import type { UserRole } from "@/domain/user";
 
 interface NavigationItem {
   id: string;
@@ -238,15 +239,17 @@ const USER_NAVIGATION_ITEMS: NavigationItem[] = [
   },
 ];
 
+const buildUserNavigationItems = (role?: UserRole): NavigationItem[] =>
+  role === "ADMIN"
+    ? [...ADMIN_NAVIGATION_ITEMS, ...USER_NAVIGATION_ITEMS]
+    : USER_NAVIGATION_ITEMS;
+
 export {
   buildCategoryNavigationItems,
   buildAllSubCategoryPairs,
+  buildUserNavigationItems,
   resolveActiveNavigationHref,
   isActiveNavigationGroup,
-  CATEGORY_NAVIGATION_ITEMS,
-  GENERAL_NAVIGATION_ITEMS,
-  ADMIN_NAVIGATION_ITEMS,
-  USER_NAVIGATION_ITEMS,
   NAVIGATION_BY_TYPE,
   NAVIGATION_LABEL_BY_HREF,
   ADMIN_PAGE_TITLE_BY_HREF,

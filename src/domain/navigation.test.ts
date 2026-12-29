@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { AvailableSubCategory } from "@/domain/product-category";
 import {
   buildCategoryNavigationItems,
+  buildUserNavigationItems,
   isActiveNavigationGroup,
   resolveActiveNavigationHref,
 } from "./navigation";
@@ -48,6 +49,27 @@ describe("buildCategoryNavigationItems", () => {
     );
 
     expect(labels).toEqual(["답례품", "방명록 굿즈"]);
+  });
+});
+
+describe("buildUserNavigationItems", () => {
+  it("일반회원에게는 프로필과 주문 정보만 준다", () => {
+    expect(
+      buildUserNavigationItems("USER").map(({ label, href }) => [label, href]),
+    ).toEqual([
+      ["프로필", "/my-profile"],
+      ["주문 정보", "/my-orders"],
+    ]);
+  });
+
+  it("관리자에게는 대시보드를 맨 앞에 더한다", () => {
+    expect(
+      buildUserNavigationItems("ADMIN").map(({ label, href }) => [label, href]),
+    ).toEqual([
+      ["대시보드", "/admin"],
+      ["프로필", "/my-profile"],
+      ["주문 정보", "/my-orders"],
+    ]);
   });
 });
 

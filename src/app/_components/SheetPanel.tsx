@@ -60,7 +60,7 @@ const SheetPanel = ({
           <SheetTitle>메뉴</SheetTitle>
           {/* Radix는 Description 없는 DialogContent에 콘솔 경고를 낸다 */}
           <SheetDescription>
-            카테고리와 주요 페이지로 이동하는 메뉴입니다.
+            카테고리와 주요 페이지로 이동하고 내 계정을 이용하는 메뉴입니다.
           </SheetDescription>
         </SheetHeader>
 
