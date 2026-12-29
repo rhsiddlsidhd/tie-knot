@@ -2,7 +2,7 @@ import { GuestbookModal } from "./_components/GuestbookModal";
 import { GuestbookDemoProvider } from "@/client/context/guestbook-demo/GuestbookDemoProvider";
 import React from "react";
 
-const PreviewLayout = ({ children }: { children: React.ReactNode }) => {
+const InvitationLayout = ({ children }: { children: React.ReactNode }) => {
   // theme, 공통 Style 정의
 
   return (
@@ -17,4 +17,4 @@ const PreviewLayout = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export default PreviewLayout;
+export default InvitationLayout;

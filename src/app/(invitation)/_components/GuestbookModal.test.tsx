@@ -18,15 +18,15 @@ import {
 } from "@/client/stores/create-app-store";
 import { StoreProvider } from "@/client/stores/StoreProvider";
 import { MobileInvitationMessage } from "../../_components/MobileInvitationMessage";
-import PreviewLayout from "../layout";
+import InvitationLayout from "../layout";
 
 let testStore: AppStoreApi;
 
-// 창을 여는 버튼은 초대장 본문에, 창은 (preview) 레이아웃에 있어 둘을 함께 렌더한다.
+// 창을 여는 버튼은 초대장 본문에, 창은 (invitation) 레이아웃에 있어 둘을 함께 렌더한다.
 const renderInvitationMessage = () =>
   render(
     <StoreProvider store={testStore}>
-      <PreviewLayout>
+      <InvitationLayout>
         <MobileInvitationMessage
           parties={[
             {
@@ -40,7 +40,7 @@ const renderInvitationMessage = () =>
             { title: "신부", name: "이영희", parents: [], contacts: [] },
           ]}
         />
-      </PreviewLayout>
+      </InvitationLayout>
     </StoreProvider>,
   );
 

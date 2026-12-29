@@ -151,6 +151,25 @@ describe("OrderCard", () => {
     expect(screen.getByText("발행완료")).toBeInTheDocument();
   });
 
+  it("공개 링크를 복사하면 발행된 초대장의 주소를 클립보드에 넣는다", async () => {
+    const user = userEvent.setup();
+    render(
+      <OrderCard
+        order={buildOrder({
+          orderStatus: "COMPLETED",
+          mobileInvitationStatus: "published",
+          mobileInvitationPublicKey: "public-key-1",
+        })}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /공개 링크 복사/ }));
+
+    expect(await navigator.clipboard.readText()).toBe(
+      `${window.location.origin}/invitations/public-key-1`,
+    );
+  });
+
   it("결제한 모바일 청첩장 주문은 초대장 입력 화면으로 연결한다", () => {
     render(<OrderCard order={buildOrder({ orderStatus: "CONFIRMED" })} />);
 

@@ -25,7 +25,7 @@ const createGuestbookAction = async (
   try {
     await createGuestbookEntry(parsed.data);
 
-    revalidatePath(ROUTES.preview.detail(parsed.data.publicKey));
+    revalidatePath(ROUTES.invitation.detail(parsed.data.publicKey));
 
     return {
       success: true,

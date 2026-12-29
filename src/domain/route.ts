@@ -38,8 +38,10 @@ const ROUTES = {
     detail: (category: ProductCategory, id: string) =>
       `/products/${category}/${id}`,
   },
+  invitation: {
+    detail: (publicKey: string) => `/invitations/${publicKey}`,
+  },
   preview: {
-    detail: (publicKey: string) => `/preview/${publicKey}`,
     sample: "/preview/sample",
     sampleTheme: (theme: MobileInvitationTheme) => `/preview/sample/${theme}`,
     samplePublicKey: "sample",
