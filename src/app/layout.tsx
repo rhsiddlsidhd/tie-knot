@@ -11,6 +11,8 @@ const notoSansKR = Noto_Sans_KR({
 });
 
 const gowunBatang = Gowun_Batang({
+  // latin만 지정해도 굵기 700의 한글 조각까지 preload되어, 쓰는 화면에서만 받게 한다.
+  preload: false,
   subsets: ["latin"],
   weight: ["400", "700"],
   variable: "--font-NotoSerif",
