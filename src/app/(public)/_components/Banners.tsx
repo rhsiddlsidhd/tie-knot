@@ -38,7 +38,7 @@ const Bullet = (props: BulletProps) => {
     >
       <span
         className={cn(
-          "h-1.5 rounded-full transition-all",
+          "h-1.5 rounded-full transition-colors",
           props.selectedIndex === props.index
             ? "bg-primary w-4"
             : "bg-secondary-foreground/60 w-1.5",
@@ -93,13 +93,20 @@ const Banners = ({ promotions }: BannersProps) => {
     <section className="bg-secondary text-secondary-foreground relative overflow-hidden">
       <CarouselList
         label="프로모션"
-        opts={{ loop: true, dragFree: false }}
+        opts={{
+          loop: true,
+          dragFree: false,
+          breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+        }}
         setApi={setApi}
         plugins={[
           Autoplay({
             delay: AUTOPLAY_INTERVAL_MS,
             stopOnInteraction: false,
             stopOnMouseEnter: true,
+            breakpoints: {
+              "(prefers-reduced-motion: reduce)": { active: false },
+            },
           }),
         ]}
       >
