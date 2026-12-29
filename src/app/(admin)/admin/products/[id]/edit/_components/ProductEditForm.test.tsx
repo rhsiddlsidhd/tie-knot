@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import useSWR from "swr";
+import { cache } from "swr/_internal";
 import type { Product } from "@/domain/product";
 import type { PremiumFeature } from "@/domain/premium-feature";
 
@@ -270,6 +272,29 @@ describe("ProductEditForm", () => {
       expect(routerPushMock).toHaveBeenCalledExactlyOnceWith("/admin/products"),
     );
     expect(toast.message).toHaveBeenCalledWith("상품이 수정되었습니다.");
+  });
+
+  it("수정에 성공하면 목록으로 돌아가기 전에 이전 상품 목록의 캐시를 비운다", async () => {
+    const { result, unmount } = renderHook(() =>
+      useSWR("/api/admin/products?page=1", () => "이전 목록"),
+    );
+    await waitFor(() => expect(result.current.data).toBe("이전 목록"));
+    unmount();
+    let cachedListOnPush: unknown = "이동하지 않음";
+    routerPushMock.mockImplementationOnce(() => {
+      cachedListOnPush = cache.get("/api/admin/products?page=1")?.data;
+    });
+    vi.mocked(updateProductAction).mockResolvedValue({
+      success: true,
+      data: { message: "상품이 수정되었습니다." },
+    });
+    const user = userEvent.setup();
+    renderForm(buildProduct());
+
+    await user.click(screen.getByRole("button", { name: "상품 수정" }));
+
+    await waitFor(() => expect(routerPushMock).toHaveBeenCalledOnce());
+    expect(cachedListOnPush).toBeUndefined();
   });
 
   it("필드 에러 없는 실패면 에러 메시지를 표시하고 페이지에 머문다", async () => {

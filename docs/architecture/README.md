@@ -14,6 +14,7 @@
 ## 변경 후 캐시 갱신
 
 서버 렌더링 결과와 브라우저 목록이 모두 바뀌면 Server Action은 관련 경로를 재검증하고 목록은 성공 후 현재 SWR 키의 `mutate()`를 호출한다. 서버 재검증만으로는 SWR 캐시가 갱신되지 않는다. SWR 캐시가 채워진 뒤에는 `fallback`이 바뀌어도 화면에 반영되지 않으므로 목록 갱신에 `router.refresh()`를 쓰지 않는다.
+관리자 등록·수정 화면처럼 저장한 뒤 목록 화면으로 이동하면 현재 SWR 키가 없으므로 [clearListCache](<../../src/app/(admin)/admin/_utils/clear-list-cache.ts>)로 그 목록의 캐시를 모두 비운다. SWR은 2초 안의 같은 요청을 다시 보내지 않아, 마운트 후 재조회만으로는 저장하기 전 목록이 남을 수 있다.
 [공개 초대장 조회](../../src/server/data/mobile-invitation.ts)는 공개 키별로 캐시하므로 [저장](../../src/server/actions/save-mobile-invitation-action.ts)과 [발행 상태 변경](../../src/server/actions/set-mobile-invitation-status-action.ts) 양쪽에서 해당 키의 태그를 만료시킨다.
 
 ## 권한 경계

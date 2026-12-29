@@ -21,6 +21,8 @@ import { InputField } from "@/ui/components/molecules/InputField";
 import { SwitchField } from "@/ui/components/molecules/SwitchField";
 import { TextareaField } from "@/ui/components/molecules/TextareaField";
 import { getFieldError, hasFieldErrors } from "@/domain/error";
+import { clearListCache } from "../../../../_utils/clear-list-cache";
+import { ADMIN_PREMIUM_FEATURES_ENDPOINT } from "../../../_constants/admin-premium-features-endpoint";
 
 interface PremiumFeatureEditFormProps {
   premiumFeature: PremiumFeature;
@@ -39,6 +41,7 @@ const PremiumFeatureEditForm = ({
     if (!state) return;
     if (state.success) {
       toast.success(state.data.message);
+      clearListCache(ADMIN_PREMIUM_FEATURES_ENDPOINT);
       router.push(ROUTES.admin.premiumFeatures.root);
     } else if (!hasFieldErrors(state.error)) {
       toast.error(state.error.message);

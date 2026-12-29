@@ -13,12 +13,11 @@ import { safeParseAdminPremiumFeatureListQuery } from "@/domain/schemas/admin-pr
 import { resolveOffsetListRequest } from "@/lib/offset-list-query";
 import { AdminPageHeader } from "../_components/AdminPageHeader";
 import { AdminDataTable } from "../_components/AdminDataTable";
+import { ADMIN_PREMIUM_FEATURES_ENDPOINT } from "./_constants/admin-premium-features-endpoint";
 import { PREMIUM_FEATURE_PAGE_LINKS } from "./_constants/page-links";
 import { PREMIUM_FEATURE_TABLE_ACTIONS } from "./_constants/table-actions";
 import { PREMIUM_FEATURE_TABLE_COLUMNS } from "./_constants/table-columns";
 import { PREMIUM_FEATURE_TABLE_FILTERS } from "./_constants/table-filters";
-
-const ADMIN_PREMIUM_FEATURES_ENDPOINT = "/api/admin/premium-features";
 
 const Page = async ({
   searchParams,
