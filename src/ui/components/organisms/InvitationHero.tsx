@@ -47,9 +47,9 @@ const InvitationHero = ({
           <TypographyMuted className="mb-4 text-xs font-light tracking-[0.4em] text-white/80 uppercase">
             Wedding Invitation
           </TypographyMuted>
-          <TypographyH1 className="mb-6 text-5xl leading-tight font-[var(--font-NotoSerif)] text-white md:text-7xl">
+          <TypographyH1 className="mb-6 font-serif text-5xl leading-tight text-white md:text-7xl">
             {groomName}{" "}
-            <span className="mx-2 text-2xl font-[var(--font-NotoSansKR)] font-light opacity-70 md:text-4xl">
+            <span className="mx-2 font-(family-name:--font-NotoSansKR) text-2xl font-light opacity-70 md:text-4xl">
               &
             </span>{" "}
             {brideName}

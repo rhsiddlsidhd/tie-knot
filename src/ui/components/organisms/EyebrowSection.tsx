@@ -19,7 +19,7 @@ const EyebrowSection = ({
         <TypographyEyebrow className="text-primary">
           {eyebrow}
         </TypographyEyebrow>
-        <TypographyLead className="text-foreground p-4 font-[var(--font-NotoSerif)] font-semibold sm:text-2xl">
+        <TypographyLead className="text-foreground p-4 font-serif font-semibold sm:text-2xl">
           {heading}
         </TypographyLead>
         <div className="space-y-4">{children}</div>

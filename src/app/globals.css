@@ -8,6 +8,7 @@
 }
 
 @theme inline {
+  --font-serif: var(--font-gowun-batang);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -62,7 +63,7 @@
 }
 
 :root {
-  font-family: var(--font-NotoSansKR), var(--font-NotoSerif), sans-serif;
+  font-family: var(--font-NotoSansKR), var(--font-gowun-batang), sans-serif;
   --preview-background: #ffffff;
   --card: #ffffff;
   --card-foreground: #3a342e;
