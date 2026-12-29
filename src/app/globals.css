@@ -272,10 +272,22 @@
   background-color: transparent;
 }
 
-.scrollbar-hide {
+.scrollbar-hide,
+[data-slot="table-container"] {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.scrollbar-hide::-webkit-scrollbar {
+.scrollbar-hide::-webkit-scrollbar,
+[data-slot="table-container"]::-webkit-scrollbar {
   display: none;
+}
+
+/* 키보드로 옮긴 포커스가 DataTableFrame의 가장자리 버튼(40px) 밑에 가려지지 않게 한다. */
+[data-slot="table-container"] {
+  scroll-padding-inline: 2.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="table-container"] {
+    scroll-behavior: smooth;
+  }
 }
