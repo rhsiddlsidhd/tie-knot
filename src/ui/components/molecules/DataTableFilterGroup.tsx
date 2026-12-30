@@ -18,7 +18,7 @@ const DataTableFilterGroup = ({
   values,
   onFilterChange,
 }: DataTableFilterGroupProps) => {
-  if (filters.length <= 0) return null;
+  if (filters.length === 0) return null;
 
   return (
     <div className="flex flex-wrap items-end gap-2">
