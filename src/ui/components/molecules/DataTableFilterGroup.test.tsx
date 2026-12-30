@@ -76,6 +76,18 @@ describe("DataTableFilterGroup", () => {
     expect(onFilterChange).not.toHaveBeenCalled();
   });
 
+  it("필터가 없으면 빈 영역도 그리지 않는다", () => {
+    const { container } = render(
+      <DataTableFilterGroup
+        filters={[]}
+        values={{}}
+        onFilterChange={vi.fn()}
+      />,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("선택지가 없는 필터는 비활성화한다", () => {
     render(
       <DataTableFilterGroup
