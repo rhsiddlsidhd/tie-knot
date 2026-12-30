@@ -30,13 +30,11 @@ const DataTableToolbar = ({
   onFilterChange,
 }: DataTableToolbarProps) => (
   <div className="flex items-end justify-between gap-4">
-    {filters.length > 0 && (
-      <DataTableFilterGroup
-        filters={filters}
-        values={filterValues}
-        onFilterChange={onFilterChange}
-      />
-    )}
+    <DataTableFilterGroup
+      filters={filters}
+      values={filterValues}
+      onFilterChange={onFilterChange}
+    />
     <div className="ml-auto w-full min-w-0 sm:max-w-sm">
       <SearchInputBar
         {...searchField}
