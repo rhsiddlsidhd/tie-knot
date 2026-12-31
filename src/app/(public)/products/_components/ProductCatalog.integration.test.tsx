@@ -143,6 +143,54 @@ describe("ProductCatalog", () => {
     ).not.toBeNull();
   });
 
+  it("분류가 없는 화면의 정적 HTML에서 대분류 링크와 상품 검색 링크는 누를 수 있다", () => {
+    const view = prerenderCatalog(
+      <ProductCatalog
+        firstPage={buildPage(["a"])}
+        availableCategories={["favor"]}
+      />,
+    );
+
+    for (const [name, href] of [
+      ["답례품", "/products/favor"],
+      ["상품 검색", "/products/search"],
+    ] as const) {
+      const link = view.queryByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
+      expect(link?.closest("[inert]")).toBeNull();
+    }
+  });
+
+  it("분류가 없는 화면의 정적 HTML에서 정렬과 상세 필터는 입력을 받지 않는다", () => {
+    const view = prerenderCatalog(
+      <ProductCatalog firstPage={buildPage(["a"])} />,
+    );
+
+    for (const name of ["추천순", "상세 필터"]) {
+      expect(
+        view.getByRole("button", { name }).closest("[inert]"),
+      ).not.toBeNull();
+    }
+  });
+
+  it("분류가 없는 화면은 주소의 조건을 읽은 뒤 링크와 필터에 inert가 없다", () => {
+    render(
+      <ProductCatalog
+        firstPage={buildPage(["a"])}
+        availableCategories={["favor"]}
+      />,
+    );
+
+    for (const control of [
+      screen.getByRole("link", { name: "답례품" }),
+      screen.getByRole("link", { name: "상품 검색" }),
+      screen.getByRole("button", { name: "추천순" }),
+      screen.getByRole("button", { name: "상세 필터" }),
+    ]) {
+      expect(control.closest("[inert]")).toBeNull();
+    }
+  });
+
   it("상품이 없는 분류의 정적 HTML에 빈 안내가 있다", () => {
     const view = prerenderCatalog(
       <ProductCatalog
@@ -174,7 +222,8 @@ describe("ProductCatalog", () => {
   it("검색어와 정렬을 바꾸면 주소에 쓰고 그 조건으로 조회한다", async () => {
     const user = userEvent.setup();
     const requests = recordRequests(() => buildPage(["found"]));
-    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+    openUrl("/products/favor");
+    render(<ProductCatalog firstPage={buildPage(["a"])} category="favor" />);
 
     await user.type(
       screen.getByRole("searchbox", { name: "상품 검색" }),
@@ -188,7 +237,10 @@ describe("ProductCatalog", () => {
 
     expect(window.location.search).toBe("?q=abc&sort=POPULAR");
     await waitFor(() =>
-      expect(requests).toEqual(["?q=abc", "?q=abc&sort=POPULAR"]),
+      expect(requests).toEqual([
+        "?category=favor&q=abc",
+        "?category=favor&q=abc&sort=POPULAR",
+      ]),
     );
   });
 
@@ -359,10 +411,10 @@ describe("ProductCatalog", () => {
   });
 
   it("조회에 실패하면 안내를 보여주고 다시 시도하면 목록을 보여준다", async () => {
-    openUrl("/products?q=캔들");
+    openUrl("/products/favor?q=캔들");
     let isBroken = true;
     recordRequests(() => (isBroken ? null : buildPage(["found"])));
-    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+    render(<ProductCatalog firstPage={buildPage(["a"])} category="favor" />);
 
     const retry = await screen.findByRole("button", { name: "다시 시도" });
     expect(
@@ -444,6 +496,55 @@ describe("ProductCatalog", () => {
     expect(requests).toEqual(["?category=favor&subCategory=soap&sort=POPULAR"]);
 
     expect(screen.getByText("비누 상품이 아직 없어요")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "필터 초기화" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("분류가 없는 화면은 검색창 대신 상품 검색 링크를 보여주고 정렬과 상세 필터를 남긴다", () => {
+    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+
+    expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
+      "href",
+      "/products/search",
+    );
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "추천순" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "상세 필터" }),
+    ).toBeInTheDocument();
+  });
+
+  it("분류가 없는 화면은 주소의 q를 무시해 서버가 준 첫 페이지를 보여주고 다음 페이지에도 보내지 않는다", async () => {
+    openUrl("/products?q=캔들");
+    const requests = recordRequests(() => buildPage(["b"]));
+    render(<ProductCatalog firstPage={buildPage(["a"], "n")} />);
+
+    expect(shownIds()).toEqual(["상품 a"]);
+    await waitFor(() => {
+      reachListEnd();
+      expect(shownIds()).toEqual(["상품 a", "상품 b"]);
+    });
+    expect(requests).toEqual(["?cursor=n"]);
+  });
+
+  it("분류가 없는 화면은 다른 조건으로 조회할 때도 q를 요청에 넣지 않는다", async () => {
+    openUrl("/products?q=캔들&sort=POPULAR");
+    const requests = recordRequests(() => buildPage(["popular"]));
+    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+
+    expect(await screen.findByText("상품 popular")).toBeInTheDocument();
+    expect(requests).toEqual(["?sort=POPULAR"]);
+  });
+
+  it("분류가 없는 화면은 q만 있는 빈 목록을 필터 결과로 보지 않는다", async () => {
+    openUrl("/products?q=캔들");
+    recordRequests(() => buildPage([]));
+    render(<ProductCatalog firstPage={buildPage([])} />);
+
+    expect(
+      await screen.findByText("상품을 준비 중에 있습니다"),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "필터 초기화" }),
     ).not.toBeInTheDocument();

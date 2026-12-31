@@ -17,7 +17,7 @@ import { Logo } from "@/ui/components/atoms/Logo";
 const SEARCH_NAVIGATION_ITEM: NavigationItem = {
   id: "search",
   label: "상품 검색",
-  href: ROUTES.search,
+  href: ROUTES.products.search,
 };
 
 interface HeaderProps {

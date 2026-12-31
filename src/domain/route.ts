@@ -14,7 +14,6 @@ const ROUTES = {
   support: "/support",
   terms: "/terms",
   privacy: "/privacy",
-  search: "/search",
   payment: {
     root: "/payment",
     checkout: (productId: string) =>
@@ -33,6 +32,7 @@ const ROUTES = {
   },
   products: {
     root: "/products",
+    search: "/products/search",
     byCategory: (category: ProductCategory) => `/products/${category}`,
     bySubCategory: (category: ProductCategory, subCategory: SubCategory) =>
       `/products/${category}/sub/${subCategory}`,

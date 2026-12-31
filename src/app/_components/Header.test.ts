@@ -31,12 +31,12 @@ describe("Header", () => {
     );
   });
 
-  it("검색 아이콘은 /search로 이동하는 링크다", () => {
+  it("검색 아이콘은 /products/search로 이동하는 링크다", () => {
     render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
       "href",
-      "/search",
+      "/products/search",
     );
   });
 
@@ -122,7 +122,7 @@ describe("Header", () => {
   });
 
   it.each([
-    { name: /상품 검색/, href: "/search" },
+    { name: /상품 검색/, href: "/products/search" },
     { name: "로그인", href: "/login" },
   ])("서랍의 $href 링크를 누르면 Sheet가 닫힌다", async ({ name, href }) => {
     const user = userEvent.setup();

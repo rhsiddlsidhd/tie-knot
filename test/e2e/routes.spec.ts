@@ -6,7 +6,7 @@ const PUBLIC_ROUTES = [
   "/privacy",
   "/terms",
   "/support",
-  "/search",
+  "/products/search",
   "/products",
   "/products/invitation",
   "/products/favor",
@@ -198,6 +198,21 @@ test.describe("옛 결제 결과 주소", () => {
   });
 });
 
+test.describe("옛 검색 주소", () => {
+  test("/search 요청을 쿼리를 유지한 채 /products/search로 임시 이동시킨다", async ({
+    request,
+  }) => {
+    const response = await request.get("/search?q=candle&sort=POPULAR", {
+      maxRedirects: 0,
+    });
+
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toBe(
+      "/products/search?q=candle&sort=POPULAR",
+    );
+  });
+});
+
 test.describe("옛 청첩장 편집 주소", () => {
   for (const [from, to] of [
     ["/my-orders/order-1/mobile-invitation", "/my-invitations/order-1"],
@@ -247,8 +262,8 @@ test.describe("본문 영역", () => {
     });
   }
 
-  test("/search 화면의 본문 영역은 하나다", async ({ page }) => {
-    await page.goto("/search");
+  test("/products/search 화면의 본문 영역은 하나다", async ({ page }) => {
+    await page.goto("/products/search");
 
     await expect(
       page.getByRole("searchbox", { name: "상품 검색" }),
@@ -308,6 +323,28 @@ test("상품 목록의 검색어와 정렬은 새로고침하고 소분류를 �
     /\/products\/favor\/sub\/soap\?q=[^&]+&sort=PRICE_LOW$/,
   );
   await expect(search).toHaveValue("ㄱㅈ");
+});
+
+test("상품 검색 결과는 새로고침해도 같다", async ({ page }) => {
+  await page.goto("/products/search");
+  const search = page.getByRole("searchbox", { name: "상품 검색" });
+  const found = page.getByText("E2E 기존 이미지 상품");
+  const unrelated = page.getByText("E2E 결제 상품");
+
+  // 정적 화면이 입력을 받을 준비를 마치기 전이면 입력이 무시된다.
+  await expect(async () => {
+    await search.fill("");
+    await search.fill("답례품");
+    await expect(page).toHaveURL(/\/products\/search\?q=/, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await expect(found).toBeVisible();
+  await expect(unrelated).toBeHidden();
+
+  await page.reload();
+
+  await expect(search).toHaveValue("답례품");
+  await expect(found).toBeVisible();
+  await expect(unrelated).toBeHidden();
 });
 
 test.describe("라우트 그룹 스모크", () => {

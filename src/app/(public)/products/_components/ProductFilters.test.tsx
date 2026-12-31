@@ -73,6 +73,51 @@ describe("ProductFilters", () => {
     }
   });
 
+  it("isSearchable을 생략하면 검색창을 보여주고 상품 검색 링크는 없다", () => {
+    render(<UrlProductFilters subCategory="all" />);
+
+    expect(
+      screen.getByRole("searchbox", { name: "상품 검색" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "상품 검색" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("isSearchable이 false면 검색창 대신 상품 검색 링크를 보여주고 정렬과 상세 필터는 남긴다", () => {
+    render(<UrlProductFilters subCategory="all" isSearchable={false} />);
+
+    expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
+      "href",
+      "/products/search",
+    );
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "추천순" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "상세 필터" }),
+    ).toBeInTheDocument();
+  });
+
+  it("onQueryChange가 없어도 대분류 링크와 상품 검색 링크는 inert 밖에 있고 정렬과 상세 필터는 안에 있다", () => {
+    render(
+      <ProductFilters
+        subCategory="all"
+        availableCategories={["favor"]}
+        query={DEFAULT_QUERY}
+        isSearchable={false}
+      />,
+    );
+
+    for (const name of ["답례품", "상품 검색"]) {
+      expect(screen.getByRole("link", { name }).closest("[inert]")).toBeNull();
+    }
+    for (const name of ["추천순", "상세 필터"]) {
+      expect(
+        screen.getByRole("button", { name }).closest("[inert]"),
+      ).not.toBeNull();
+    }
+  });
+
   it("onQueryChange가 있으면 필터가 입력을 받는다", () => {
     render(<UrlProductFilters category="favor" subCategory="all" />);
 
@@ -228,9 +273,14 @@ describe("ProductFilters", () => {
       />,
     );
 
-    expect(
-      screen.getAllByRole("link").map((link) => link.getAttribute("href")),
-    ).toEqual(["/products/favor", "/products/ceremony"]);
+    expect(screen.getByRole("link", { name: "답례품" })).toHaveAttribute(
+      "href",
+      "/products/favor",
+    );
+    expect(screen.getByRole("link", { name: "예식 용품" })).toHaveAttribute(
+      "href",
+      "/products/ceremony",
+    );
     expect(
       screen.queryByRole("button", { name: "전체" }),
     ).not.toBeInTheDocument();

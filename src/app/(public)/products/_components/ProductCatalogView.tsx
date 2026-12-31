@@ -1,7 +1,7 @@
 "use client";
 
 import { getProductCardData } from "@/domain/get-product-card-data";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { Button } from "@/ui/components/ui/button";
@@ -24,6 +24,10 @@ interface ProductCatalogViewProps {
   /** 검색어나 가격대가 기본값이 아닌지 */
   isFiltered: boolean;
   onReset?: () => void;
+  isSearchable?: boolean;
+  autoFocus?: boolean;
+  /** 결과가 없을 때 기본 안내 대신 보여줄 내용 */
+  emptyState?: ReactNode;
   hasMore: boolean;
   isLoading: boolean;
   hasError: boolean;
@@ -37,6 +41,7 @@ const ProductCatalogView = ({
   subCategory,
   isFiltered,
   onReset,
+  emptyState,
   hasMore,
   isLoading,
   hasError,
@@ -46,25 +51,28 @@ const ProductCatalogView = ({
 }: ProductCatalogViewProps) => {
   const { category } = filterProps;
   const isEmpty = products.length === 0 && !isLoading && !hasError;
+  const emptyContent =
+    emptyState ??
+    (category && !isFiltered && (
+      <ProductCatalogEmptyState
+        category={category}
+        subCategory={subCategory}
+        hasCategoryProducts={availableSubCategories.length > 0}
+      />
+    ));
 
   return (
     <>
       <ProductFilters {...filterProps} subCategory={subCategory} />
 
-      {isEmpty && category && !isFiltered ? (
-        <ProductCatalogEmptyState
-          category={category}
-          subCategory={subCategory}
-          hasCategoryProducts={availableSubCategories.length > 0}
-        />
-      ) : (
-        (isEmpty || products.length > 0) && (
-          <ProductGrid
-            data={products.map(getProductCardData)}
-            {...(isFiltered && onReset ? { onReset } : {})}
-          />
-        )
-      )}
+      {isEmpty && emptyContent
+        ? emptyContent
+        : (isEmpty || products.length > 0) && (
+            <ProductGrid
+              data={products.map(getProductCardData)}
+              {...(isFiltered && onReset ? { onReset } : {})}
+            />
+          )}
 
       {/* 더보기 자동 로드 트리거 — 목록 하단에 닿으면 IntersectionObserver가 다음
           페이지를 요청한다(LiveGuestbookSection.tsx와 동일 패턴, 버튼 없음). */}

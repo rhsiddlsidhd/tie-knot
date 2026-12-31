@@ -1,13 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { mswServer } from "@test/support/fake-servers/msw-server";
 import type { Product, PublicProductListPage } from "@/domain/product";
-
-vi.mock("next/navigation", async () => ({
-  useSearchParams: (await import("@test/support/setup/use-url-search-params"))
-    .useUrlSearchParams,
-}));
 
 import { useProductList } from "./useProductList";
 
@@ -20,7 +15,6 @@ const buildPage = (
 });
 
 it("실패한 다음 페이지만 다시 조회해 앞의 상품 뒤에 붙인다", async () => {
-  window.history.replaceState(null, "", "/products/favor?sort=LATEST");
   const requestedCursors: (string | null)[] = [];
   let isBroken = true;
   mswServer.use(
@@ -39,7 +33,12 @@ it("실패한 다음 페이지만 다시 조회해 앞의 상품 뒤에 붙인�
       });
     }),
   );
-  const { result } = renderHook(() => useProductList({ category: "favor" }));
+  const { result } = renderHook(() =>
+    useProductList(
+      { category: "favor" },
+      { q: "", sort: "LATEST", price: "ALL" },
+    ),
+  );
   await waitFor(() => expect(result.current.hasMore).toBe(true));
 
   act(() => result.current.loadMore());
@@ -53,4 +52,30 @@ it("실패한 다음 페이지만 다시 조회해 앞의 상품 뒤에 붙인�
   );
   expect(result.current).toMatchObject({ hasError: false, hasMore: false });
   expect(requestedCursors).toEqual([null, "next", "next"]);
+});
+
+it("query가 null이면 요청하지 않는다", async () => {
+  let requestCount = 0;
+  mswServer.use(
+    http.get("http://localhost/api/products", () => {
+      requestCount += 1;
+      return HttpResponse.json({
+        success: true,
+        data: buildPage(["a"], null),
+      });
+    }),
+  );
+  const { result } = renderHook(() =>
+    useProductList({ category: "ceremony" }, null),
+  );
+
+  await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+  expect(requestCount).toBe(0);
+  expect(result.current).toMatchObject({
+    products: [],
+    hasMore: false,
+    isLoading: false,
+    hasError: false,
+  });
 });

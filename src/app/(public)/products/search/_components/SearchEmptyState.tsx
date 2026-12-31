@@ -25,11 +25,6 @@ const SearchEmptyState = ({ query }: { query: string }) => {
         </EmptyDescription>
       </EmptyHeader>
 
-      {/*
-        U8 리더 판정(01_ui_flow.md §9) — 막다른 페이지 방지 목적의 최소 링크.
-        TODO(Phase3): 서브카테고리 진입 카드 섹션은 아직 미구현이라 이번 범위에선
-        문구 + 이 링크까지만 노출한다(00_requirements REQ-4).
-      */}
       <EmptyContent>
         <Link
           href={ROUTES.products.root}
