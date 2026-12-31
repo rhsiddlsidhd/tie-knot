@@ -35,7 +35,6 @@ const PROTECTED_ROUTES = [
   "/admin/products",
   "/admin/products/new",
   "/admin/reviews",
-  "/admin/settings",
   "/admin/users",
 ] as const;
 

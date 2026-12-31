@@ -191,12 +191,6 @@ const adminNavigationLinks: NavigationItem[] = [
     href: ROUTES.admin.users,
     order: 4,
   },
-  {
-    id: "settings",
-    label: "설정",
-    href: ROUTES.admin.settings,
-    order: 5,
-  },
 ];
 
 type NavigationType = "MAIN" | "ADMIN";
