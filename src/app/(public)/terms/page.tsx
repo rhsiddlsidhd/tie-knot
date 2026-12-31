@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
+import { LEGAL_DOCUMENTS } from "@/domain/legal-document";
 import { LegalDocument } from "@/ui/components/templates/LegalDocument";
-import {
-  TERMS_SECTIONS,
-  TERMS_EFFECTIVE_DATE,
-} from "./_constants/terms-sections";
 
 const metadata: Metadata = { title: "이용약관" };
 
@@ -11,9 +8,9 @@ const metadata: Metadata = { title: "이용약관" };
 export default function TermsPage() {
   return (
     <LegalDocument
-      title="이용약관"
-      effectiveDate={TERMS_EFFECTIVE_DATE}
-      sections={TERMS_SECTIONS}
+      title={LEGAL_DOCUMENTS.terms.title}
+      effectiveDate={LEGAL_DOCUMENTS.terms.effectiveDate}
+      sections={LEGAL_DOCUMENTS.terms.sections}
     />
   );
 }

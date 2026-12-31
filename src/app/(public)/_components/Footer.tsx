@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
+import { LegalDocumentDialog } from "@/ui/components/organisms/LegalDocumentDialog";
 import { ROUTES } from "@/domain/route";
 import {
   PRODUCT_CATEGORIES,
@@ -52,6 +53,20 @@ const Footer = () => {
         </div>
 
         <div className="border-border text-muted-foreground mt-8 border-t pt-8 text-center text-sm">
+          <div className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-2">
+            <LegalDocumentDialog
+              kind="terms"
+              triggerClassName="hover:text-foreground cursor-pointer"
+            >
+              이용약관
+            </LegalDocumentDialog>
+            <LegalDocumentDialog
+              kind="privacy"
+              triggerClassName="hover:text-foreground cursor-pointer"
+            >
+              개인정보 처리방침
+            </LegalDocumentDialog>
+          </div>
           <p>{"© 2026 Tie Knot. All rights reserved."}</p>
         </div>
       </div>
