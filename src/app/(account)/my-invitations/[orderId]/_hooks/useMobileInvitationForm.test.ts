@@ -42,12 +42,6 @@ vi.mock("./useImageUpload", () => ({
 vi.mock("@/client/hooks/useImageList", () => ({
   useImageList: () => ({ getUrls: getUrlsMock }),
 }));
-vi.mock("./useFetchMobileInvitation", () => ({
-  useFetchMobileInvitation: () => ({
-    data: undefined as unknown,
-    isLoading: false,
-  }),
-}));
 vi.mock("@/client/hooks/useBanks", () => ({
   useBanks: () => ({ banks: [] as unknown[] }),
 }));
@@ -71,7 +65,7 @@ describe("useMobileInvitationForm", () => {
 
   it("URL의 orderId를 그대로 리턴한다(결제 완료 후 my-orders 진입 흐름)", () => {
     useActionStateMock.mockReturnValue([null, vi.fn()]);
-    const { result } = renderHook(() => useMobileInvitationForm());
+    const { result } = renderHook(() => useMobileInvitationForm(null));
 
     expect(result.current.orderId).toBe("order-1");
   });
@@ -82,7 +76,7 @@ describe("useMobileInvitationForm", () => {
       vi.fn(),
     ]);
 
-    renderHook(() => useMobileInvitationForm());
+    renderHook(() => useMobileInvitationForm(null));
 
     expect(routerPushMock).toHaveBeenCalledWith("/my-orders");
   });
@@ -93,7 +87,7 @@ describe("useMobileInvitationForm", () => {
       vi.fn(),
     ]);
 
-    renderHook(() => useMobileInvitationForm());
+    renderHook(() => useMobileInvitationForm(null));
 
     expect(routerPushMock).toHaveBeenCalledWith("/my-orders");
   });
@@ -101,7 +95,7 @@ describe("useMobileInvitationForm", () => {
   it("state가 없으면 이동하지 않는다", () => {
     useActionStateMock.mockReturnValue([null, vi.fn()]);
 
-    renderHook(() => useMobileInvitationForm());
+    renderHook(() => useMobileInvitationForm(null));
 
     expect(routerPushMock).not.toHaveBeenCalled();
   });
@@ -111,7 +105,7 @@ describe("useMobileInvitationForm", () => {
     useActionStateMock.mockReturnValue([null, actionMock]);
     uploadMock.mockResolvedValue(null);
 
-    const { result } = renderHook(() => useMobileInvitationForm());
+    const { result } = renderHook(() => useMobileInvitationForm(null));
 
     await act(async () => {
       await result.current.handleSubmit(buildSubmitEvent());
@@ -125,7 +119,7 @@ describe("useMobileInvitationForm", () => {
     useActionStateMock.mockReturnValue([null, actionMock]);
     uploadMock.mockResolvedValue({ thumbnailUrls: ["a"], galleryUrls: ["b"] });
 
-    const { result } = renderHook(() => useMobileInvitationForm());
+    const { result } = renderHook(() => useMobileInvitationForm(null));
 
     await act(async () => {
       await result.current.handleSubmit(buildSubmitEvent());

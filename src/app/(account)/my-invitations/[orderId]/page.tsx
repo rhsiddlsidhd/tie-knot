@@ -34,7 +34,7 @@ export default async function Page({
         orderId={orderId}
         {...(invitation ? { status: invitation.status } : {})}
       />
-      <MobileInvitationForm />
+      <MobileInvitationForm invitation={invitation} />
     </div>
   );
 }

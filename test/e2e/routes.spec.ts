@@ -25,8 +25,8 @@ const PUBLIC_ROUTES = [
 const PROTECTED_ROUTES = [
   "/my-orders",
   "/my-orders/order-smoke",
-  "/my-orders/order-smoke/mobile-invitation",
-  "/my-orders/order-smoke/mobile-invitation/preview",
+  "/my-invitations/order-smoke",
+  "/my-invitations/order-smoke/preview",
   "/my-profile",
   "/payment",
   "/payment/success?orderId=order-smoke",
@@ -137,6 +137,25 @@ test.describe("옛 결제 결과 주소", () => {
 
     expect(response.status()).toBe(200);
   });
+});
+
+test.describe("옛 청첩장 편집 주소", () => {
+  for (const [from, to] of [
+    ["/my-orders/order-1/mobile-invitation", "/my-invitations/order-1"],
+    [
+      "/my-orders/order-1/mobile-invitation/preview",
+      "/my-invitations/order-1/preview",
+    ],
+    // 청첩장만 모은 목록은 없으므로 주문 목록으로 보낸다.
+    ["/my-invitations", "/my-orders"],
+  ] as const) {
+    test(`${from} 요청을 ${to}로 임시 이동시킨다`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toBe(to);
+    });
+  }
 });
 
 test("전체 상품 화면에서 카테고리 버튼을 누르면 카테고리 목록으로 이동한다", async ({

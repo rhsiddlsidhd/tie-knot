@@ -19,6 +19,7 @@ const proxy = async (request: NextRequest) => {
 
   const protectedPaths = [
     ROUTES.myOrders.root,
+    ROUTES.myInvitations.root,
     ROUTES.profile,
     ROUTES.payment.root,
   ];
@@ -89,6 +90,7 @@ export const config = {
     "/admin/:path*",
     "/my-orders/:path*",
     "/my-orders",
+    "/my-invitations/:path*",
     "/my-profile",
     "/payment/:path*",
   ],

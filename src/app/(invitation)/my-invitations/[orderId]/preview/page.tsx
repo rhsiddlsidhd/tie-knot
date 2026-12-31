@@ -7,7 +7,7 @@ import { findOwnedMobileInvitationPreviewByOrder } from "@/server/data/mobile-in
 import { findProduct } from "@/server/data/product";
 import { verifySession } from "@/server/data/auth";
 import { LinkButton } from "@/ui/components/atoms/LinkButton";
-import { MobileInvitation } from "../../../../../_components/MobileInvitation";
+import { MobileInvitation } from "../../../../_components/MobileInvitation";
 
 export default async function Page({
   params,
@@ -28,7 +28,7 @@ export default async function Page({
       {/* 테마 색과 무관하게 읽히도록 색을 고정하고, 첫 장면을 밀지 않도록 흐름 밖에 띄운다. 포인터 효과(z-40)보다 위, 대화상자(z-50)보다 아래다. */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-45 mx-auto max-w-lg p-4">
         <LinkButton
-          href={ROUTES.myOrders.mobileInvitation(orderId)}
+          href={ROUTES.myInvitations.edit(orderId)}
           size="sm"
           className="pointer-events-auto rounded-full bg-black/70 text-white hover:bg-black/85"
         >

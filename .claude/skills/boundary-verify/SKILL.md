@@ -45,7 +45,7 @@ description: "API, Server Action, 서버 조회와 외부 연동의 실제 소�
 
 ```json
 {
-  "endpoint": "/api/mobile-invitations",
+  "endpoint": "/api/orders",
   "rounds": [
     {
       "round": 1,
@@ -78,13 +78,13 @@ description: "API, Server Action, 서버 조회와 외부 연동의 실제 소�
 
 ## 4. 판정 리포트 형식
 
-담당 구현자에게 보내는 SendMessage에는 판정 근거가 되는 파일과 줄 번호를 적는다. FIX·REDO는 수정 방향도 포함한다. 다음은 초대장 조회에서 두 기준을 확인한 예다.
+담당 구현자에게 보내는 SendMessage에는 판정 근거가 되는 파일과 줄 번호를 적는다. FIX·REDO는 수정 방향도 포함한다. 다음은 로그인 상태 조회에서 두 기준을 확인한 예다.
 
 ```text
 판정: PASS (기준 1·7)
-경계면: GET /api/mobile-invitations/[orderId] ↔ useFetchMobileInvitation
+경계면: GET /api/auth/me ↔ useAuth
 기준: #1 응답 래핑, #7 nullable 처리
-생산자: src/app/api/mobile-invitations/[orderId]/route.ts:15에서 초대장이 없으면 routeSuccess(null)을 반환한다.
-소비자: src/app/(account)/my-orders/[orderId]/mobile-invitation/_hooks/useFetchMobileInvitation.ts:11에서 fetcher<MobileInvitationEditor | null>(url)로 data를 받는다.
+생산자: src/app/api/auth/me/route.ts:9에서 로그인하지 않았으면 routeSuccess(null)을 반환한다.
+소비자: src/client/hooks/useAuth.ts:11에서 useSWR<AuthSessionResponse>로 받고 AuthSessionResponse는 null을 허용한다.
 결과: 두 기준 모두 일치한다. 정상 응답의 null은 SWR이 아직 데이터를 받지 못한 undefined와 구별한다.
 ```

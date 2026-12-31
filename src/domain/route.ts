@@ -25,10 +25,11 @@ const ROUTES = {
   myOrders: {
     root: "/my-orders",
     detail: (orderId: string) => `/my-orders/${orderId}`,
-    mobileInvitation: (orderId: string) =>
-      `/my-orders/${orderId}/mobile-invitation`,
-    mobileInvitationPreview: (orderId: string) =>
-      `/my-orders/${orderId}/mobile-invitation/preview`,
+  },
+  myInvitations: {
+    root: "/my-invitations",
+    edit: (orderId: string) => `/my-invitations/${orderId}`,
+    preview: (orderId: string) => `/my-invitations/${orderId}/preview`,
   },
   products: {
     root: "/products",

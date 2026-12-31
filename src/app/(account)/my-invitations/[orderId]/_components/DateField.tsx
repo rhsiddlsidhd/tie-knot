@@ -38,7 +38,7 @@ const DateField = ({
     defaultValue?.getTime(),
   );
 
-  // defaultValue의 시각이 바뀌면 state 업데이트 (data 로딩 후 반영)
+  // 저장이나 발행 뒤 서버가 새 값을 내려주면 그 값으로 바꾼다.
   // Object.is는 NaN끼리 같다고 보므로 Invalid Date에서도 반복되지 않는다.
   if (!Object.is(defaultValue?.getTime(), prevDefaultTime)) {
     setPrevDefaultTime(defaultValue?.getTime());

@@ -17,12 +17,12 @@ describe("PendingCoupleInfoBanner", () => {
     expect(screen.queryByText(/자동취소|환불/)).not.toBeInTheDocument();
   });
 
-  it("정보 입력하기 링크가 해당 주문의 청첩장 편집 화면을 가리킨다", () => {
+  it("청첩장 만들기 링크가 해당 주문의 청첩장 편집 화면을 가리킨다", () => {
     render(<PendingCoupleInfoBanner orderId="order-1" />);
 
-    expect(screen.getByRole("link", { name: /정보 입력하기/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /청첩장 만들기/ })).toHaveAttribute(
       "href",
-      "/my-orders/order-1/mobile-invitation",
+      "/my-invitations/order-1",
     );
   });
 });

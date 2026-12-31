@@ -5,12 +5,13 @@ import { seedDatabase } from "../test/support/e2e/database.mjs";
 import { createPortOneServer } from "../test/support/fake-servers/create-port-one-server.mjs";
 
 function captureInserts(t) {
-  const users = [];
-  const products = [];
-  for (const [name, documents] of [
-    ["users", users],
-    ["products", products],
-  ]) {
+  const inserted = {
+    users: [],
+    products: [],
+    orders: [],
+    mobileinvitations: [],
+  };
+  for (const [name, documents] of Object.entries(inserted)) {
     t.mock.method(
       mongoose.connection.collection(name),
       "insertOne",
@@ -20,7 +21,7 @@ function captureInserts(t) {
       },
     );
   }
-  return { users, products };
+  return inserted;
 }
 
 test("초기 사용자는 탈퇴하지 않은 관리자와 구매자다", async (t) => {
@@ -45,15 +46,36 @@ test("결제 상품은 청첩장으로 저장되고 상품 모델의 기본값�
   for (const product of products) assert.equal(product.likesCount, 0);
 });
 
+test("초기 주문은 구매자가 결제를 마친 모바일 청첩장 주문이다", async (t) => {
+  const { users, orders } = captureInserts(t);
+  await seedDatabase();
+  const buyer = users.find((user) => user.role === "USER");
+  assert.equal(orders.length, 1);
+  const [order] = orders;
+  assert.equal(String(order.userId), String(buyer._id));
+  assert.equal(order.orderStatus, "CONFIRMED");
+  assert.equal(order.product.subCategory, "mobile-wedding-invitation");
+});
+
+test("초기 청첩장은 구매자의 청첩장 주문을 가리키는 초안이다", async (t) => {
+  const { users, orders, mobileinvitations } = captureInserts(t);
+  await seedDatabase();
+  const buyer = users.find((user) => user.role === "USER");
+  assert.equal(mobileinvitations.length, 1);
+  const [invitation] = mobileinvitations;
+  assert.equal(invitation.status, "draft");
+  assert.equal(String(invitation.userId), String(buyer._id));
+  assert.equal(String(invitation.orderId), String(orders[0]._id));
+});
+
 test("모델 검증이 실패하면 잘못된 상품을 저장하지 않는다", async (t) => {
   const Product = mongoose.model("Product");
   t.mock.method(Product.prototype, "validate", async () => {
     throw new Error("검증 실패");
   });
-  const { users, products } = captureInserts(t);
+  const inserted = captureInserts(t);
   await assert.rejects(seedDatabase(), /검증 실패/);
-  assert.deepEqual(users, []);
-  assert.deepEqual(products, []);
+  assert.deepEqual(Object.values(inserted).flat(), []);
 });
 
 test("결제한 주문만 PAID로 조회되고 초기화하면 다시 READY가 된다", async () => {

@@ -44,7 +44,7 @@ const MobileInvitationStatusControls = ({
       </Button>
       <LinkButton
         variant="outline"
-        href={ROUTES.myOrders.mobileInvitationPreview(orderId)}
+        href={ROUTES.myInvitations.preview(orderId)}
       >
         미리보기
       </LinkButton>

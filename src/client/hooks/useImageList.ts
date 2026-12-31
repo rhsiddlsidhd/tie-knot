@@ -17,7 +17,7 @@ const useImageList = (defaultUrls?: string[]) => {
   const [items, setItems] = useState<ImageItem[]>([]);
   const [initialized, setInitialized] = useState(false);
 
-  // defaultUrls가 준비되면 한 번만 초기화 (SWR 비동기 로드 대응).
+  // defaultUrls가 준비되면 한 번만 초기화.
   // 초기 항목은 배열 index로 결정적 id를 부여해 이후 add()의 카운터 id와
   // 겹치지 않는다("init-" 접두사로 네임스페이스 분리).
   if (!initialized && defaultUrls?.length) {
