@@ -60,3 +60,23 @@ test("법률 문서 모달: 회원가입에서 열고 닫아도 입력한 이메
   await expect(email).toHaveValue("a@b.com");
   expect(hydrationErrors).toEqual([]);
 });
+
+test("법률 문서 모달: 고객센터 푸터의 처리방침 버튼은 이용약관 버튼보다 굵고 색이 다르다", async ({
+  page,
+}) => {
+  await page.goto("/support");
+  const readStyle = (name: string) =>
+    page
+      .getByRole("contentinfo")
+      .getByRole("button", { name, exact: true })
+      .evaluate((button) => {
+        const { color, fontWeight } = getComputedStyle(button);
+        return { color, fontWeight: Number(fontWeight) };
+      });
+
+  const terms = await readStyle("이용약관");
+  const privacy = await readStyle("개인정보 처리방침");
+
+  expect.soft(privacy.fontWeight).toBeGreaterThan(terms.fontWeight);
+  expect.soft(privacy.color).not.toBe(terms.color);
+});

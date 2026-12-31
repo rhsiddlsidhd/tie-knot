@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { LegalDocumentSections } from "./LegalDocumentSections";
 
 describe("LegalDocumentSections", () => {
-  it("문단이 있는 조항은 level 2 제목과 모든 문단을 렌더한다", () => {
+  it("문단이 있는 조항은 level 3 제목과 모든 문단을 렌더한다", () => {
     render(
       <LegalDocumentSections
         sections={[
@@ -14,7 +14,7 @@ describe("LegalDocumentSections", () => {
     );
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "목적" }),
+      screen.getByRole("heading", { level: 3, name: "목적" }),
     ).toBeInTheDocument();
     expect(screen.getByText("첫 번째 문단")).toBeInTheDocument();
     expect(screen.getByText("두 번째 문단")).toBeInTheDocument();

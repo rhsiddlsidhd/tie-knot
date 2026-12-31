@@ -60,9 +60,10 @@ const Footer = () => {
             >
               이용약관
             </LegalDocumentDialog>
+            {/* 표준 개인정보 보호지침 제20조: 처리방침은 다른 고지사항과 구분해 표시한다. */}
             <LegalDocumentDialog
               kind="privacy"
-              triggerClassName="hover:text-foreground cursor-pointer"
+              triggerClassName="text-foreground cursor-pointer font-bold underline-offset-4 hover:underline"
             >
               개인정보 처리방침
             </LegalDocumentDialog>
