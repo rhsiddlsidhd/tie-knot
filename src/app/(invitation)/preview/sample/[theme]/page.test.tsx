@@ -17,20 +17,17 @@ vi.mock("../../../../_components/MobileInvitation", () => ({
   MobileInvitation: ({
     content,
     publicKey,
-    features,
     theme,
     canEditGuestbook,
   }: {
     content: MobileInvitationContent;
     publicKey: string;
-    features: string[];
     theme: string;
     canEditGuestbook: boolean;
   }) => (
     <div>
       <p>
-        초대장:theme={theme}:publicKey={publicKey}:features=
-        {features.join(",")}:venue={content.venue}
+        초대장:theme={theme}:publicKey={publicKey}:venue={content.venue}
       </p>
       {canEditGuestbook && <p>방명록 쓰기 가능</p>}
     </div>
@@ -57,7 +54,7 @@ describe("sample/[theme] 프리뷰 페이지", () => {
 
     expect(
       screen.getByText(
-        "초대장:theme=botanical:publicKey=sample:features=GALLERY_LIGHTBOX:venue=타이노트 웨딩홀",
+        "초대장:theme=botanical:publicKey=sample:venue=타이노트 웨딩홀",
       ),
     ).toBeInTheDocument();
   });

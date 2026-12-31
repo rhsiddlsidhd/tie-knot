@@ -35,8 +35,6 @@ const candle: Product = {
   productType: "physical",
   category: "favor",
   subCategory: "candle",
-  isPremium: false,
-  featureIds: [],
   isFeatured: false,
   priority: 0,
   likesCount: 0,
@@ -59,12 +57,12 @@ const candle: Product = {
 const renderCheckout = (store: ReturnType<typeof createAppStore>) =>
   render(
     <StoreProvider store={store}>
-      <ProductCheckout product={candle} options={[]} />
+      <ProductCheckout product={candle} />
     </StoreProvider>,
   );
 
 const expectReturnToProduct = () => {
-  expect(toast.error).toHaveBeenCalledWith("수량과 옵션을 다시 선택해주세요.");
+  expect(toast.error).toHaveBeenCalledWith("수량을 다시 선택해주세요.");
   expect(router.replace).toHaveBeenCalledWith("/products/favor/product-1");
   expect(screen.queryByText("구매자 정보")).not.toBeInTheDocument();
   expect(screen.queryByText("총 결제금액")).not.toBeInTheDocument();
@@ -81,12 +79,11 @@ describe("ProductCheckout", () => {
     sessionStorage.setItem(
       "order-storage",
       JSON.stringify({
-        version: 5,
+        version: 6,
         state: {
           order: {
             productId: "product-1",
             quantity: 2,
-            featureIds: [],
             productType: "digital",
             title: "바꾼 이름",
             discountedPrice: 1,
@@ -113,37 +110,25 @@ describe("ProductCheckout", () => {
 
   it("다른 상품을 고른 뒤 이 상품의 주소로 돌아오면 상품 상세로 보낸다", () => {
     const store = createAppStore();
-    store
-      .getState()
-      .setOrder({ productId: "product-2", quantity: 1, featureIds: [] });
+    store.getState().setOrder({ productId: "product-2", quantity: 1 });
 
     renderCheckout(store);
 
     expectReturnToProduct();
   });
 
-  it.each([
-    { label: "최대 수량을 넘으면", quantity: 6, featureIds: [] },
-    { label: "없어진 옵션이 있으면", quantity: 1, featureIds: ["deleted"] },
-  ])(
-    "저장된 선택에 $label 고쳐 쓰지 않고 상품 상세로 보낸다",
-    ({ quantity, featureIds }) => {
-      const store = createAppStore();
-      store
-        .getState()
-        .setOrder({ productId: "product-1", quantity, featureIds });
+  it("저장된 선택이 최대 수량을 넘으면 고쳐 쓰지 않고 상품 상세로 보낸다", () => {
+    const store = createAppStore();
+    store.getState().setOrder({ productId: "product-1", quantity: 6 });
 
-      renderCheckout(store);
+    renderCheckout(store);
 
-      expectReturnToProduct();
-    },
-  );
+    expectReturnToProduct();
+  });
 
   it("저장된 값을 읽기 전에는 폼을 보여주거나 이동하지 않고, 읽은 뒤 폼을 보여준다", () => {
     const store = createAppStore();
-    store
-      .getState()
-      .setOrder({ productId: "product-1", quantity: 1, featureIds: [] });
+    store.getState().setOrder({ productId: "product-1", quantity: 1 });
     store.getState().setHasHydrated(false);
 
     renderCheckout(store);
@@ -159,9 +144,7 @@ describe("ProductCheckout", () => {
 
   it("결제에 성공해 저장된 선택이 비워져도 화면을 유지하고 이동하지 않는다", () => {
     const store = createAppStore();
-    store
-      .getState()
-      .setOrder({ productId: "product-1", quantity: 1, featureIds: [] });
+    store.getState().setOrder({ productId: "product-1", quantity: 1 });
     renderCheckout(store);
 
     act(() => store.getState().clearOrder());

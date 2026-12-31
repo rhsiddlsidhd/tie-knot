@@ -15,7 +15,7 @@ import { RetryPaymentCard } from "./RetryPaymentCard";
 
 // PaymentButton이 PG 조회 결과 진짜 미결제로 판정한 기존 주문 — 새 주문(createOrderAction)
 // 대신 같은 merchantUid로 재결제한다(GH #78). 이미 저장된 주문이라 상품 ID 없이 열리고
-// 수량과 옵션을 다시 확인하지 않는다.
+// 수량을 다시 확인하지 않는다.
 const RetryCheckout = () => {
   const router = useRouter();
   const hasHydrated = useOrderStore((state) => state._hasHydrated);

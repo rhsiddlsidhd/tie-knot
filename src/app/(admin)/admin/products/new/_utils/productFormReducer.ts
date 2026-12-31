@@ -10,9 +10,7 @@ const initialProductFormState: ProductFormState = {
   subCategory: "",
   productType: "",
   theme: "default",
-  isPremium: false,
   isFeature: false,
-  featureIds: [],
   priceError: null,
   // 등록 폼 초기값 1 — 서버 defaultValue와 일치.
   minQuantity: 1,
@@ -51,14 +49,6 @@ const productFormReducer = (
         ...state,
         productType: action.payload,
         stepErrors: withoutStepError(state, "basic"),
-      };
-
-    // 가격 스텝 입력이 바뀌면 그 스텝에 남아있던 오류도 함께 지운다.
-    case "TOGGLE_PREMIUM":
-    case "TOGGLE_PREMIUM_FEATURE":
-      return {
-        ...productFormFieldsReducer(state, action),
-        stepErrors: withoutStepError(state, "pricing"),
       };
 
     case "SET_PRICE_ERROR":

@@ -6,7 +6,6 @@ import { toast } from "sonner";
 
 import { useOrderStore } from "@/client/stores/useOrderStore";
 import { resolveCheckoutItem, type CheckoutItem } from "@/domain/checkout";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import type { Product } from "@/domain/product";
 import { ROUTES } from "@/domain/route";
 import { Spinner } from "@/ui/components/ui/spinner";
@@ -16,12 +15,10 @@ import { OrderSummary } from "./OrderSummary";
 
 interface ProductCheckoutProps {
   product: Product;
-  options: PremiumFeature[];
 }
 
-// 상품 정보와 가격은 서버가 조회한 값을 쓰고, 브라우저에 저장된 값에서는 수량과 옵션
-// ID만 읽는다.
-const ProductCheckout = ({ product, options }: ProductCheckoutProps) => {
+// 상품 정보와 가격은 서버가 조회한 값을 쓰고, 브라우저에 저장된 값에서는 수량만 읽는다.
+const ProductCheckout = ({ product }: ProductCheckoutProps) => {
   const router = useRouter();
   const hasHydrated = useOrderStore((state) => state._hasHydrated);
   const selection = useOrderStore((state) => state.order);
@@ -32,7 +29,7 @@ const ProductCheckout = ({ product, options }: ProductCheckoutProps) => {
   const [initialOrder, setInitialOrder] = useState<CheckoutItem | null>(null);
   const order =
     initialOrder ??
-    (hasHydrated ? resolveCheckoutItem(product, options, selection) : null);
+    (hasHydrated ? resolveCheckoutItem(product, selection) : null);
   if (order !== initialOrder) setInitialOrder(order);
 
   const isSelectionInvalid = hasHydrated && !order;
@@ -40,7 +37,7 @@ const ProductCheckout = ({ product, options }: ProductCheckoutProps) => {
 
   useEffect(() => {
     if (!isSelectionInvalid) return;
-    toast.error("수량과 옵션을 다시 선택해주세요.");
+    toast.error("수량을 다시 선택해주세요.");
     router.replace(productPath);
   }, [isSelectionInvalid, productPath, router]);
 

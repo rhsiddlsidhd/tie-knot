@@ -78,8 +78,7 @@ const product = {
   priority: 3,
   category: "invitation",
   subCategory: "mobile-wedding-invitation",
-  isPremium: true,
-  isFeatured: false,
+  isFeatured: true,
   status: "active",
   createdAt: "2026-09-01T00:00:00.000Z",
   deletedAt: null,
@@ -152,8 +151,8 @@ describe("관리자 상품 목록 페이지", () => {
     expect(screen.getByText("초대장")).toBeVisible();
     expect(screen.getByText("모바일 청첩장")).toBeVisible();
     expect(screen.getByRole("cell", { name: "29,000원" })).toBeVisible();
-    expect(screen.getByText("프리미엄")).toBeVisible();
-    expect(screen.queryByText("추천")).toBeNull();
+    expect(screen.getByText("추천")).toBeVisible();
+    expect(screen.queryByText("프리미엄")).toBeNull();
     expect(
       screen.getByRole("combobox", { name: "봄맞이 청첩장 판매 상태" }),
     ).toHaveTextContent("판매중");

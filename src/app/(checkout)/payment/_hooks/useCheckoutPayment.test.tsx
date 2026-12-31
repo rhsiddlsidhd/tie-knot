@@ -53,8 +53,8 @@ const resumePayment: ResumePayment = {
   quantity: 1,
   selectedFeatures: [],
 };
-const selection = { productId: "product-1", quantity: 1, featureIds: [] };
-const otherSelection = { productId: "product-2", quantity: 3, featureIds: [] };
+const selection = { productId: "product-1", quantity: 1 };
+const otherSelection = { productId: "product-2", quantity: 3 };
 
 const approved: PaymentResponse = {
   transactionType: "PAYMENT",

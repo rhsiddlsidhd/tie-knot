@@ -59,33 +59,10 @@ describe("filterReducer", () => {
     expect(result.price).toBe("UNDER-10k");
   });
 
-  it("SELECT_PREMIUM_FEAT는 포함되지 않은 값을 추가한다", () => {
-    const state = buildState({ premiumFeat: ["gold-foil"] });
-
-    const result = filterReducer(state, {
-      type: "SELECT_PREMIUM_FEAT",
-      payload: "letterpress",
-    });
-
-    expect(result.premiumFeat).toEqual(["gold-foil", "letterpress"]);
-  });
-
-  it("SELECT_PREMIUM_FEAT는 이미 포함된 값을 제거한다(토글)", () => {
-    const state = buildState({ premiumFeat: ["gold-foil", "letterpress"] });
-
-    const result = filterReducer(state, {
-      type: "SELECT_PREMIUM_FEAT",
-      payload: "gold-foil",
-    });
-
-    expect(result.premiumFeat).toEqual(["letterpress"]);
-  });
-
-  it("CLEAR_DETAIL_FILTER는 price와 premiumFeat만 초기화하고 keyword는 유지한다", () => {
+  it("CLEAR_DETAIL_FILTER는 price만 초기화하고 keyword는 유지한다", () => {
     const state = buildState({
       keyword: "청첩장",
       price: "UNDER-10k",
-      premiumFeat: ["gold-foil"],
     });
 
     const result = filterReducer(state, {
@@ -96,7 +73,6 @@ describe("filterReducer", () => {
     expect(result).toEqual({
       ...state,
       price: "ALL",
-      premiumFeat: [],
     });
   });
 
@@ -106,7 +82,6 @@ describe("filterReducer", () => {
       isOpen: true,
       sortBy: "POPULAR",
       price: "UNDER-10k",
-      premiumFeat: ["gold-foil"],
     });
 
     const result = filterReducer(state, { type: "RESET_ALL" });

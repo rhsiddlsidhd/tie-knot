@@ -29,13 +29,11 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     productType: "digital",
     category: INVITATION_CATEGORY,
     subCategory: "mobile-wedding-invitation",
-    isPremium: false,
     isFeatured: false,
     priority: 0,
     discount: { discountType: "rate", value: 0 },
     status: "active",
     likesCount: 0,
-    featureIds: [],
     isLiked: false,
     discountedPrice: 10000,
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -50,13 +48,7 @@ describe("ProductSummary (상품 상세)", () => {
   });
 
   it("상품 제목/설명/카테고리 라벨을 렌더링한다", () => {
-    render(
-      <ProductSummary
-        product={buildProduct()}
-        options={[]}
-        onPurchase={vi.fn()}
-      />,
-    );
+    render(<ProductSummary product={buildProduct()} onPurchase={vi.fn()} />);
 
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
     expect(
@@ -64,11 +56,21 @@ describe("ProductSummary (상품 상세)", () => {
     ).toBeInTheDocument();
   });
 
+  it("추천 상품이면 추천 배지를 보여준다", () => {
+    render(
+      <ProductSummary
+        product={buildProduct({ isFeatured: true })}
+        onPurchase={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("추천")).toBeInTheDocument();
+  });
+
   it("모바일 청첩장이면 상품 테마의 미리보기로 연결한다", () => {
     const { container } = render(
       <ProductSummary
         product={buildProduct({ theme: "blossom" })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -86,7 +88,6 @@ describe("ProductSummary (상품 상세)", () => {
           category: "ceremony",
           subCategory: "program-book",
         })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -98,13 +99,7 @@ describe("ProductSummary (상품 상세)", () => {
   });
 
   it("디지털 상품이면 발행·열람 기한·환불 불가를 안내한다", () => {
-    render(
-      <ProductSummary
-        product={buildProduct()}
-        options={[]}
-        onPurchase={vi.fn()}
-      />,
-    );
+    render(<ProductSummary product={buildProduct()} onPurchase={vi.fn()} />);
 
     expect(
       screen.getByText(
@@ -131,7 +126,6 @@ describe("ProductSummary (상품 상세)", () => {
           category: "ceremony",
           subCategory: "program-book",
         })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -155,7 +149,6 @@ describe("ProductSummary (상품 상세)", () => {
           category: "favor",
           subCategory: "candle",
         })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );

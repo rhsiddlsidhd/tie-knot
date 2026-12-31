@@ -2,10 +2,7 @@ import { notFound } from "next/navigation";
 import { ROUTES } from "@/domain/route";
 import { MOBILE_INVITATION_THEMES } from "@/domain/theme";
 import { MobileInvitation } from "../../../../_components/MobileInvitation";
-import {
-  SAMPLE_FEATURES,
-  sampleInvitation,
-} from "../_constants/sampleInvitation";
+import { sampleInvitation } from "../_constants/sampleInvitation";
 import { isMobileInvitationTheme } from "./_utils/isMobileInvitationTheme";
 
 const generateStaticParams = () => {
@@ -25,7 +22,6 @@ export default async function Page({
       content={sampleInvitation}
       publicKey={ROUTES.preview.samplePublicKey}
       canEditGuestbook
-      features={[...SAMPLE_FEATURES]}
       theme={theme}
     />
   );

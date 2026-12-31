@@ -31,3 +31,20 @@ it("정액 할인 상품의 할인 금액은 1보다 크게 변경할 수 있다
     ),
   ).resolves.toBeNull();
 });
+
+it("프리미엄 필드와 인덱스가 없고 추천 필터 인덱스는 유지한다", () => {
+  const indexes = ProductModel.schema.indexes().map(([fields]) => fields);
+
+  expect(ProductModel.schema.path("isPremium")).toBeUndefined();
+  expect(ProductModel.schema.path("featureIds")).toBeUndefined();
+  for (const fields of indexes) {
+    expect(fields).not.toHaveProperty("isPremium");
+    expect(fields).not.toHaveProperty("featureIds");
+  }
+  expect(indexes).toContainEqual({
+    deletedAt: 1,
+    isFeatured: 1,
+    createdAt: -1,
+    _id: -1,
+  });
+});

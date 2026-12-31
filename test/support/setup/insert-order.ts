@@ -5,7 +5,7 @@ import { nextObjectId } from "./input-sequence";
 
 // 인가와 가격 검증을 거치지 않고 테스트의 초기 주문 상태를 DB에 직접 만든다.
 const insertOrder = async (input: ReturnType<typeof buildOrderInput>) => {
-  const { category, pricing, quantity, selectedFeatures } = input.product;
+  const { category, pricing, quantity, selectedFeatures = [] } = input.product;
   const order = await OrderModel.create({
     ...input,
     // 주문 요청에는 없고 서버가 상품에서 채우는 값이다.

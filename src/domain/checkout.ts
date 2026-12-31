@@ -1,6 +1,5 @@
 import type { PayMethod } from "./payment";
-import type { SelectedFeatureInput } from "@/domain/schemas/order";
-import type { PremiumFeature } from "./premium-feature";
+import type { OrderJson } from "./order";
 import type { Product } from "./product";
 import type { ProductCategory, SubCategory } from "./product-category";
 import type { ProductType } from "./product-type";
@@ -10,7 +9,6 @@ import type { ProductType } from "./product-type";
 interface CheckoutSelection {
   productId: string;
   quantity: number;
-  featureIds: string[];
 }
 
 interface CheckoutSummary {
@@ -24,11 +22,9 @@ interface CheckoutSummary {
   originalPrice: number;
   discountedPrice: number;
   discountAmount: number;
-  optionsTotalPrice: number;
   finalPrice: number;
 
   quantity: number;
-  selectedFeatures: SelectedFeatureInput[];
 }
 
 interface CheckoutItem extends CheckoutSummary {
@@ -50,42 +46,30 @@ interface CreateOrderResult {
   message: string;
 }
 
-// 미결제 주문을 다시 결제할 때는 상품을 조회하지 않고 주문에 저장된 값을 보여 준다.
-type ResumePayment = CreateOrderResult & CheckoutSummary;
+// 미결제 주문을 다시 결제할 때는 상품을 조회하지 않고 주문에 저장된 값을 보여 준다. 새
+// 주문에는 옵션이 없지만 옵션을 팔던 때의 주문에는 옵션과 그 금액이 남아 있다.
+type ResumePayment = CreateOrderResult &
+  CheckoutSummary & {
+    optionsTotalPrice: number;
+    selectedFeatures: OrderJson["product"]["selectedFeatures"];
+  };
 
 /**
- * 저장된 선택을 서버가 조회한 상품과 옵션에 맞춰 주문 내용으로 바꾼다. 저장된 값은
- * 사용자가 바꿀 수 있고 상품 정보도 그사이 달라질 수 있다. 하나라도 맞지 않으면 고르지
- * 않은 수량이나 옵션으로 바꾸지 않고 null을 돌려준다.
+ * 저장된 선택을 서버가 조회한 상품에 맞춰 주문 내용으로 바꾼다. 저장된 값은 사용자가
+ * 바꿀 수 있고 상품 정보도 그사이 달라질 수 있다. 하나라도 맞지 않으면 고르지 않은
+ * 수량으로 바꾸지 않고 null을 돌려준다.
  */
 const resolveCheckoutItem = (
   product: Product,
-  options: PremiumFeature[],
   selection: CheckoutSelection | null,
 ): CheckoutItem | null => {
   if (selection?.productId !== product.id) return null;
 
-  const { quantity, featureIds } = selection;
+  const { quantity } = selection;
   const { minQuantity, maxQuantity } = product;
   // createOrder가 주문을 저장하기 전에 확인하는 범위와 같다. 0은 상한이 없다는 뜻이다.
   if (!Number.isInteger(quantity) || quantity < minQuantity) return null;
   if (maxQuantity !== 0 && quantity > maxQuantity) return null;
-
-  if (!Array.isArray(featureIds)) return null;
-  const selectedFeatures = options
-    .filter((option) => featureIds.includes(option.id))
-    .map((option) => ({
-      featureId: option.id,
-      code: option.code,
-      label: option.label,
-      price: option.additionalPrice,
-    }));
-  if (selectedFeatures.length !== featureIds.length) return null;
-
-  const optionsTotalPrice = selectedFeatures.reduce(
-    (total, feature) => total + feature.price,
-    0,
-  );
 
   return {
     productId: product.id,
@@ -97,10 +81,8 @@ const resolveCheckoutItem = (
     originalPrice: product.price,
     discountedPrice: product.discountedPrice,
     discountAmount: product.price - product.discountedPrice,
-    optionsTotalPrice,
-    finalPrice: product.discountedPrice * quantity + optionsTotalPrice,
+    finalPrice: product.discountedPrice * quantity,
     quantity,
-    selectedFeatures,
   };
 };
 

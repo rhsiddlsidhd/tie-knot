@@ -2,7 +2,6 @@ import { assert, describe, it, expect, vi } from "vitest";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ProductRegistrationFormView } from "./ProductRegistrationFormView";
-import type { PremiumFeature } from "@/domain/premium-feature";
 
 vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
   CloudinaryWidget: ({
@@ -23,27 +22,15 @@ vi.mock("@/client/integrations/cloudinary/CloudinaryWidget", () => ({
     }),
 }));
 
-const buildFeature = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
-  id: "feature-1",
-  code: "GUESTBOOK",
-  label: "방명록",
-  description: "방명록 기능",
-  additionalPrice: 3000,
-  isActive: true,
-  createdAt: new Date().toISOString(),
-  ...overrides,
-});
-
 const getUploadButton = (id: string) => {
   const button = document.getElementById(id);
   assert.exists(button, id);
   return button;
 };
 
-const renderForm = (premiumFeatures: PremiumFeature[] = []) =>
+const renderForm = () =>
   render(
     <ProductRegistrationFormView
-      premiumFeatures={premiumFeatures}
       action={vi.fn()}
       pending={false}
       state={null}
@@ -267,44 +254,22 @@ describe("ProductRegistrationFormView", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("프리미엄 스위치를 켜면 옵션 체크박스가 나타나고, 체크하면 featureIds hidden input이 추가된다", async () => {
+  it("가격 단계에 프리미엄 설정을 보여주지 않고 제출하지도 않는다", async () => {
     const user = userEvent.setup();
-    const { container } = renderForm([buildFeature()]);
+    const { container } = renderForm();
     await goToPricing(user);
 
-    await user.click(screen.getByRole("switch", { name: /프리미엄 상품/ }));
-    expect(screen.getByText("프리미엄 기능 선택")).toBeInTheDocument();
-
-    await user.click(screen.getByLabelText("방명록"));
-
-    const hiddenInput = container.querySelector(
-      'input[name="featureIds"][value="feature-1"]',
-    );
-    expect(hiddenInput).not.toBeNull();
-
-    await user.click(screen.getByLabelText("방명록"));
+    expect(screen.getByLabelText(/기본 가격/)).toBeInTheDocument();
     expect(
-      container.querySelector('input[name="featureIds"][value="feature-1"]'),
-    ).toBeNull();
-  });
-
-  it("프리미엄 스위치를 끄면 선택된 옵션이 초기화된다", async () => {
-    const user = userEvent.setup();
-    renderForm([buildFeature()]);
-    await goToPricing(user);
-
-    const premiumSwitch = screen.getByRole("switch", { name: /프리미엄 상품/ });
-    await user.click(premiumSwitch);
-    await user.click(screen.getByLabelText("방명록"));
-    await user.click(premiumSwitch);
-
-    expect(screen.queryByText("프리미엄 기능 선택")).not.toBeInTheDocument();
+      screen.queryByRole("switch", { name: /프리미엄/ }),
+    ).not.toBeInTheDocument();
+    expect(container.querySelector('[name="isPremium"]')).toBeNull();
+    expect(container.querySelector('[name="featureIds"]')).toBeNull();
   });
 
   it("필드 에러가 있으면 각 필드 아래에 에러 메시지를 렌더링한다", () => {
     render(
       <ProductRegistrationFormView
-        premiumFeatures={[]}
         action={vi.fn()}
         pending={false}
         state={{
@@ -318,7 +283,6 @@ describe("ProductRegistrationFormView", () => {
               price: ["가격은 0 이상이어야 합니다."],
               priority: ["우선순위 오류"],
               thumbnail: ["썸네일 이미지를 등록해주세요."],
-              featureIds: ["옵션을 선택해주세요."],
             },
           },
         }}
@@ -412,7 +376,6 @@ describe("ProductRegistrationFormView", () => {
     const onCancel = vi.fn();
     render(
       <ProductRegistrationFormView
-        premiumFeatures={[]}
         action={vi.fn()}
         pending={false}
         state={null}
@@ -430,7 +393,6 @@ describe("ProductRegistrationFormView", () => {
     const user = userEvent.setup();
     render(
       <ProductRegistrationFormView
-        premiumFeatures={[]}
         action={vi.fn()}
         pending={true}
         state={null}
@@ -465,7 +427,6 @@ describe("ProductRegistrationFormView", () => {
       const user = userEvent.setup();
       render(
         <ProductRegistrationFormView
-          premiumFeatures={[]}
           action={vi.fn()}
           pending={false}
           state={null}
@@ -493,7 +454,6 @@ describe("ProductRegistrationFormView", () => {
       const onSubmitIntentChange = vi.fn();
       render(
         <ProductRegistrationFormView
-          premiumFeatures={[]}
           action={vi.fn()}
           pending={false}
           state={null}
@@ -514,7 +474,6 @@ describe("ProductRegistrationFormView", () => {
       const onSubmitIntentChange = vi.fn();
       render(
         <ProductRegistrationFormView
-          premiumFeatures={[]}
           action={vi.fn()}
           pending={false}
           state={null}
@@ -536,7 +495,6 @@ describe("ProductRegistrationFormView", () => {
       const user = userEvent.setup();
       const { container, rerender } = render(
         <ProductRegistrationFormView
-          premiumFeatures={[]}
           action={vi.fn()}
           pending={false}
           state={null}
@@ -570,7 +528,6 @@ describe("ProductRegistrationFormView", () => {
 
       rerender(
         <ProductRegistrationFormView
-          premiumFeatures={[]}
           action={vi.fn()}
           pending={false}
           state={{ success: true, data: { message: "등록 완료" } }}
@@ -608,7 +565,6 @@ describe("ProductRegistrationFormView", () => {
       const user = userEvent.setup();
       const { rerender } = render(
         <ProductRegistrationFormView
-          premiumFeatures={[]}
           action={vi.fn()}
           pending={false}
           state={null}
@@ -624,7 +580,6 @@ describe("ProductRegistrationFormView", () => {
 
       rerender(
         <ProductRegistrationFormView
-          premiumFeatures={[]}
           action={vi.fn()}
           pending={false}
           state={{ success: true, data: { message: "등록 완료" } }}
@@ -695,7 +650,6 @@ describe("ProductRegistrationFormView — 상세 이미지 갤러리(REQ-2/3)", 
   it("images 필드 에러가 있으면 갤러리 하단에 렌더된다", () => {
     render(
       <ProductRegistrationFormView
-        premiumFeatures={[]}
         action={vi.fn()}
         pending={false}
         state={{
@@ -763,7 +717,6 @@ describe("ProductRegistrationFormView — 구매 수량(REQ-2/3, §3-4 무제한
   it("minQuantity/maxQuantity 필드 에러가 각각 렌더된다", () => {
     render(
       <ProductRegistrationFormView
-        premiumFeatures={[]}
         action={vi.fn()}
         pending={false}
         state={{

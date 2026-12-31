@@ -18,3 +18,12 @@ it("상품명 셀은 실제로 있는 수정 화면으로 이동하고 행 id가
     true,
   );
 });
+
+it("타입 열은 추천 배지만 보여준다", () => {
+  const column = PRODUCT_TABLE_COLUMNS.find(({ label }) => label === "타입");
+
+  expect(column).toMatchObject({
+    key: "isFeatured",
+    cell: { type: "badges", items: [{ key: "isFeatured", label: "추천" }] },
+  });
+});

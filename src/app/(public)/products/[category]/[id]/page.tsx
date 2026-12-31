@@ -6,7 +6,6 @@ import { ProductFeatures } from "./_components/ProductFeatures";
 import { ProductViewTracker } from "./_components/ProductViewTracker";
 import { ReviewsSection } from "./_components/ReviewsSection";
 import { getAuth } from "@/server/data/auth";
-import { listPremiumFeaturesByIds } from "@/server/data/premium-feature";
 import { listProductReviews } from "@/server/data/review";
 import { findProduct } from "@/server/data/product";
 import { productReviewListQuerySchema } from "@/domain/schemas/product-review-list";
@@ -75,7 +74,6 @@ export default async function ProductDetailPage({
   const product = await findProduct(id, session?.userId);
 
   if (!product) notFound();
-  const options = await listPremiumFeaturesByIds(product.featureIds);
 
   const { sort = "LATEST", reviewCursor } = resolveReviewQuery(
     await searchParams,
@@ -92,8 +90,8 @@ export default async function ProductDetailPage({
       <ProductViewTracker productId={product.id} />
       <div className="container mx-auto px-4 pt-8 pb-16">
         <div className="mx-auto max-w-4xl">
-          <ProductSummarySection product={product} options={options} />
-          <ProductFeatures options={options} images={product.images} />
+          <ProductSummarySection product={product} />
+          <ProductFeatures images={product.images} />
           <ReviewsSection reviews={reviews} sort={sort} />
         </div>
       </div>

@@ -58,8 +58,6 @@ interface ProductDb {
   productType: ProductType;
   category: ProductCategory;
   subCategory: SubCategory;
-  isPremium: boolean;
-  featureIds?: mongoose.Types.ObjectId[];
   isFeatured: boolean;
   priority: number;
   likes: mongoose.Types.ObjectId[];
@@ -158,15 +156,10 @@ const productDocumentSchema = new Schema<ProductDocument>(
       type: discountSchema,
       default: () => ({ discountType: DISCOUNT_TYPE.RATE, value: 0 }),
     },
-    isPremium: { type: Boolean, required: true },
     status: {
       type: String,
       enum: PRODUCT_STATUSES,
       default: "active",
-    },
-    featureIds: {
-      type: [{ type: Schema.Types.ObjectId, ref: "Feature" }],
-      default: [],
     },
     deletedAt: { type: Date, default: null },
     images: { type: [String], default: [] },
@@ -214,9 +207,9 @@ productDocumentSchema.index({
 // 커버하는 패턴).
 productDocumentSchema.index({ deletedAt: 1, createdAt: -1, _id: -1 });
 
-// 관리자 상품 목록의 status/type(isPremium|isFeatured) 필터 전용 — 위 admin cursor
+// 관리자 상품 목록의 status/isFeatured 필터 전용 — 위 admin cursor
 // index와 동일하게 equality 필드(deletedAt + 필터 1개)를 앞에, 기본 정렬(createdAt/_id)을
-// 뒤에 둔다. 세 인덱스는 필터 1개짜리 조회만 커버한다 — status+type을 동시에 거는
+// 뒤에 둔다. 두 인덱스는 필터 1개짜리 조회만 커버한다 — status+isFeatured를 동시에 거는
 // 조합은 이번 스코프 밖(#389에 그런 UI 없음)이라 만들지 않는다.
 // status 인덱스는 Home 신상품 섹션(listNewProducts)도 쓴다.
 productDocumentSchema.index({
@@ -227,24 +220,7 @@ productDocumentSchema.index({
 });
 productDocumentSchema.index({
   deletedAt: 1,
-  isPremium: 1,
-  createdAt: -1,
-  _id: -1,
-});
-productDocumentSchema.index({
-  deletedAt: 1,
   isFeatured: 1,
-  createdAt: -1,
-  _id: -1,
-});
-
-// 기능-상품 연결 목록(listAdminFeatureProductBindings)의 attached 필터 전용.
-// featureIds가 multikey라 같은 index에 array 필드는 이것 하나까지만 둘 수 있다
-// (MongoDB 제약) — isPremium/deletedAt은 scalar라 함께 둬도 문제없다.
-productDocumentSchema.index({
-  isPremium: 1,
-  deletedAt: 1,
-  featureIds: 1,
   createdAt: -1,
   _id: -1,
 });

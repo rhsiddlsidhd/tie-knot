@@ -105,6 +105,49 @@ describe("RetryCheckout", () => {
     expect(router.replace).not.toHaveBeenCalled();
   });
 
+  it("옵션이 있는 미결제 주문이면 옵션을 보여주고 저장된 결제금액 그대로 결제를 요청한다", async () => {
+    requestPaymentMock.mockResolvedValue({ paymentId: "ORDER-1" });
+    completePaymentMock.mockResolvedValue({
+      success: true,
+      data: { status: "PAID" },
+    });
+    const store = createAppStore();
+    // 상품 9,000원과 옵션 5,000원의 합과 다른 금액이라 다시 계산하면 드러난다.
+    store.getState().setResumePayment({
+      ...pendingOrder,
+      finalPrice: 13500,
+      optionsTotalPrice: 5000,
+      selectedFeatures: [
+        {
+          featureId: "feature-1",
+          code: "GUESTBOOK",
+          label: "방명록",
+          price: 5000,
+        },
+      ],
+    });
+    const user = userEvent.setup();
+    renderRetry(store);
+
+    expect(screen.getByText("- 방명록")).toBeInTheDocument();
+    expect(screen.getByText("옵션 총액").parentElement).toHaveTextContent(
+      "+5,000원",
+    );
+    expect(screen.getByText("총 결제금액").parentElement).toHaveTextContent(
+      "13,500원",
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "13,500원 재결제하기" }),
+    );
+
+    await waitFor(() =>
+      expect(requestPaymentMock).toHaveBeenCalledWith(
+        expect.objectContaining({ paymentId: "ORDER-1", totalAmount: 13500 }),
+      ),
+    );
+  });
+
   it("미결제 주문 없이 들어오면 알리고 홈으로 보낸다", () => {
     renderRetry(createAppStore());
 

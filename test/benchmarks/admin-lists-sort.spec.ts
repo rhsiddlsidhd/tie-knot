@@ -19,12 +19,6 @@ const LISTS: readonly ListTarget[] = [
     column: "가격",
   },
   {
-    name: "premium-features",
-    path: "/admin/premium-features",
-    api: "/api/admin/premium-features",
-    column: "추가 비용",
-  },
-  {
     name: "orders",
     path: "/admin/orders",
     api: "/api/admin/orders",
@@ -121,7 +115,7 @@ async function timeFirstSort(page: Page, list: ListTarget) {
   );
 }
 
-test("관리자 목록 5개의 첫 정렬 결과 표시 시간을 측정한다", async ({
+test("관리자 목록 4개의 첫 정렬 결과 표시 시간을 측정한다", async ({
   page,
   browser,
 }, testInfo) => {

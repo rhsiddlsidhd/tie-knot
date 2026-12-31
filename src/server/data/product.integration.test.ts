@@ -2,11 +2,6 @@ import "server-only";
 import { assert, describe, it, expect, beforeEach, afterAll, vi } from "vitest";
 import mongoose from "mongoose";
 import { dbConnect } from "@/server/db/connect";
-import { FeatureModel } from "@/server/db/feature";
-import {
-  buildPremiumFeatureInput,
-  buildPremiumFeatureDocumentInput,
-} from "@test/support/factories/premium-feature";
 import { buildProductInput } from "@test/support/factories/build-product-input";
 import {
   addProductLike,
@@ -35,9 +30,6 @@ vi.mock("@/server/integrations/cloudinary/delete-product-asset", () => ({
 vi.mock("@/server/data/cookie", () => ({ getCookie: vi.fn() }));
 
 import {
-  attachPremiumFeatureToProduct,
-  detachPremiumFeatureFromProduct,
-  listAdminFeatureProductBindings,
   findProduct,
   incrementProductViews,
   listAdminProducts,
@@ -460,15 +452,12 @@ describe("product", () => {
   });
 
   describe("findProductOrderTerms", () => {
-    it("저장된 수량 범위·카테고리·서브카테고리·옵션과 할인을 적용한 가격을 리턴한다", async () => {
-      const featureId = new mongoose.Types.ObjectId().toString();
+    it("저장된 수량 범위·카테고리·서브카테고리와 할인을 적용한 가격을 리턴한다", async () => {
       const input = buildProductInput({
         minQuantity: 2,
         maxQuantity: 5,
         price: 10000,
         discount: { discountType: "amount", value: 3000 },
-        isPremium: true,
-        featureIds: [featureId],
       });
       await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
@@ -486,7 +475,6 @@ describe("product", () => {
         subCategory: "mobile-wedding-invitation",
         originalPrice: 10000,
         discountedPrice: 7000,
-        featureIds: [featureId],
       });
     });
 
@@ -865,7 +853,6 @@ describe("product", () => {
             views: 7,
             salesCount: 3,
             priority: 5,
-            isPremium: true,
             isFeatured: true,
             createdAt: new Date("2026-08-01T00:00:00.000Z"),
           },
@@ -888,7 +875,6 @@ describe("product", () => {
           priority: 5,
           category: product.category,
           subCategory: product.subCategory,
-          isPremium: true,
           isFeatured: true,
           status: product.status,
           createdAt: "2026-08-01T00:00:00.000Z",
@@ -1491,14 +1477,12 @@ describe("product", () => {
         price: 1000,
         category: INVITATION_CATEGORY,
         subCategory: "mobile-wedding-invitation",
-        isPremium: false,
         isFeatured: false,
         priority: 0,
         views: 0,
         salesCount: 0,
         discount: { discountType: "rate", value: 0 },
         status: "active",
-        featureIds: [],
         deletedAt: null,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -1616,7 +1600,6 @@ describe("product", () => {
           thumbnail: "https://example.com/thumbnail.jpg",
           category: "invitation",
           subCategoryLabel: "모바일 청첩장",
-          isPremium: false,
           isFeatured: true,
           likeCount: 1,
           originalPriceLabel: "10,000원",
@@ -1725,41 +1708,6 @@ describe("product", () => {
       ).rejects.toMatchObject({
         code: "NOT_FOUND",
       });
-    });
-
-    it("isPremium과 featureIds를 같이 보내면 featureIds를 ObjectId로 변환해 저장한다", async () => {
-      const input = buildProductInput();
-      await insertProduct(input);
-      const saved = await ProductModel.findOne({ title: input.title })
-        .lean()
-        .orFail();
-
-      const result = await updateProduct(
-        saved._id.toString(),
-        buildProductInput({
-          isPremium: true,
-          featureIds: ["64b0000000000000000000f1"],
-        }),
-      );
-
-      expect(result.featureIds).toEqual(["64b0000000000000000000f1"]);
-    });
-
-    it("일반 상품으로 바꾸면 연결된 프리미엄 기능을 비운다", async () => {
-      await insertProduct(
-        buildProductInput({
-          isPremium: true,
-          featureIds: ["64b0000000000000000000f1"],
-        }),
-      );
-      const saved = await ProductModel.findOne().lean().orFail();
-
-      const result = await updateProduct(
-        saved._id.toString(),
-        buildProductInput({ isPremium: false }),
-      );
-
-      expect(result.featureIds).toEqual([]);
     });
 
     it("카테고리에 맞는 subCategory로 바꾼다", async () => {
@@ -1930,22 +1878,19 @@ describe("product", () => {
       expect(result.status).toBe("inactive");
     });
 
-    it("상태를 바꿔도 연결된 프리미엄 기능을 유지한다", async () => {
-      const featureId = "64b0000000000000000000f1";
-      await insertProduct(
-        buildProductInput({ isPremium: true, featureIds: [featureId] }),
-      );
+    it("상태를 바꿔도 저장된 다른 값은 그대로 둔다", async () => {
+      await insertProduct(buildProductInput());
       const saved = await ProductModel.findOne().lean().orFail();
       await signIn("ADMIN");
 
-      const result = await updateProductStatus(
-        saved._id.toString(),
-        "inactive",
-      );
+      await updateProductStatus(saved._id.toString(), "inactive");
 
-      expect(result.featureIds).toEqual([featureId]);
       const stored = await ProductModel.findById(saved._id).lean().orFail();
-      expect(stored.featureIds?.map(String)).toEqual([featureId]);
+      expect(stored).toEqual({
+        ...saved,
+        status: "inactive",
+        updatedAt: expect.any(Date),
+      });
     });
 
     it.each([
@@ -2292,15 +2237,6 @@ describe("product", () => {
   });
 });
 
-const createBindableProduct = async (
-  title: string,
-  overrides?: Parameters<typeof buildProductInput>[0],
-) => {
-  await insertProduct(buildProductInput({ title, ...overrides }));
-  const product = await ProductModel.findOne({ title }).lean().orFail();
-  return String(product._id);
-};
-
 const signIn = async (role: "ADMIN" | "USER") => {
   const user = await UserModel.create(
     buildUserDocumentInput({ name: "세션 사용자", role }),
@@ -2314,403 +2250,152 @@ const signIn = async (role: "ADMIN" | "USER") => {
   return user._id.toString();
 };
 
-describe("featureProductBinding", () => {
-  let featureId: string;
+// 필드를 지우기 전에 저장한 문서에는 isPremium과 featureIds가 남아 있다.
+const insertLegacyProduct = async (
+  overrides?: Parameters<typeof buildProductInput>[0],
+) => {
+  const input = buildProductInput({ title: "옛 필드 상품", ...overrides });
+  await insertProduct(input);
+  const { _id } = await ProductModel.findOne({ title: input.title })
+    .lean()
+    .orFail();
+  await ProductModel.collection.updateOne(
+    { _id },
+    {
+      $set: {
+        isPremium: true,
+        featureIds: [new mongoose.Types.ObjectId("64b0000000000000000000f1")],
+        likes: [new mongoose.Types.ObjectId("64b000000000000000000001")],
+        likesCount: 1,
+        views: 7,
+        salesCount: 3,
+        ratingAverage: 4.5,
+        ratingCount: 2,
+        createdAt: new Date("2026-08-01T00:00:00.000Z"),
+        updatedAt: new Date("2026-08-02T00:00:00.000Z"),
+      },
+    },
+  );
+  return _id.toString();
+};
 
+describe("DB에 옛 프리미엄 필드가 남은 상품", () => {
   beforeEach(async () => {
-    const feature = await FeatureModel.create(buildPremiumFeatureInput());
-    featureId = String(feature._id);
     await signIn("ADMIN");
   });
 
-  describe("listAdminFeatureProductBindings", () => {
-    it("세션이 없으면 UNAUTHENTICATED를 던진다", async () => {
-      vi.mocked(getCookie).mockResolvedValue(undefined);
-
-      await expect(
-        listAdminFeatureProductBindings(featureId, {}),
-      ).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
-    });
-
-    it("관리자가 아니면 FORBIDDEN을 던진다", async () => {
-      await signIn("USER");
-
-      await expect(
-        listAdminFeatureProductBindings(featureId, {}),
-      ).rejects.toMatchObject({ code: "FORBIDDEN" });
-    });
-
-    it("프리미엄 상품만 리턴한다", async () => {
-      await createBindableProduct("프리미엄 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      await createBindableProduct("일반 청첩장", { isPremium: false });
-
-      const page = await listAdminFeatureProductBindings(featureId, {});
-
-      expect(page.items.map((item) => item.title)).toEqual(["프리미엄 청첩장"]);
-    });
-
-    it("휴지통에 있는 상품은 제외한다", async () => {
-      const productId = await createBindableProduct("삭제될 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      await softDeleteProduct(productId);
-
-      const page = await listAdminFeatureProductBindings(featureId, {});
-
-      expect(page.items).toEqual([]);
-    });
-
-    it("이 기능을 쓰는 상품은 attached로 표시한다", async () => {
-      await createBindableProduct("붙은 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      const other = await FeatureModel.create(
-        buildPremiumFeatureDocumentInput({ code: "OTHER" }),
-      );
-      await createBindableProduct("안 붙은 청첩장", {
-        isPremium: true,
-        featureIds: [String(other._id)],
-      });
-
-      const page = await listAdminFeatureProductBindings(featureId, {});
-
-      expect(
-        Object.fromEntries(
-          page.items.map((item) => [item.title, item.attached]),
-        ),
-      ).toEqual({ "붙은 청첩장": true, "안 붙은 청첩장": false });
-    });
-
-    it("attached=attached면 연결된 상품만, unattached면 연결 안 된 상품만 좁힌다", async () => {
-      await createBindableProduct("붙은 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      await createBindableProduct("안 붙은 청첩장", {
-        isPremium: true,
-      });
-
-      const attachedPage = await listAdminFeatureProductBindings(featureId, {
-        attached: "attached",
-      });
-      const unattachedPage = await listAdminFeatureProductBindings(featureId, {
-        attached: "unattached",
-      });
-
-      expect(attachedPage.items.map((item) => item.title)).toEqual([
-        "붙은 청첩장",
-      ]);
-      expect(unattachedPage.items.map((item) => item.title)).toEqual([
-        "안 붙은 청첩장",
-      ]);
-    });
-
-    it("검색어로 상품명을 부분일치 조회한다", async () => {
-      await createBindableProduct("봄맞이 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      await createBindableProduct("겨울 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-
-      const page = await listAdminFeatureProductBindings(featureId, {
-        q: "봄맞이",
-      });
-
-      expect(page.items.map((item) => item.title)).toEqual(["봄맞이 청첩장"]);
-    });
-
-    it("검색어 대소문자를 무시한다", async () => {
-      await createBindableProduct("Spring Invitation", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-
-      const page = await listAdminFeatureProductBindings(featureId, {
-        q: "spring",
-      });
-
-      expect(page.items).toHaveLength(1);
-    });
-
-    // 정규식 특수문자가 그대로 들어가면 쿼리가 깨지거나 의도치 않게 매칭된다.
-    it("정규식 특수문자를 글자 그대로 찾는다", async () => {
-      await createBindableProduct("청첩장 (봄)", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      await createBindableProduct("청첩장 봄", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-
-      const page = await listAdminFeatureProductBindings(featureId, {
-        q: "(봄)",
-      });
-
-      expect(page.items.map((item) => item.title)).toEqual(["청첩장 (봄)"]);
-    });
-
-    it("offset 페이지가 total과 totalPages를 반환한다", async () => {
-      for (let i = 0; i < 3; i += 1) {
-        await createBindableProduct(`청첩장 ${i}`, {
-          isPremium: true,
-          featureIds: [featureId],
-        });
-      }
-
-      const first = await listAdminFeatureProductBindings(featureId, {
-        limit: 2,
-        page: 1,
-      });
-      expect(first.items).toHaveLength(2);
-      expect(first).toMatchObject({
-        total: 3,
-        page: 1,
-        limit: 2,
-        totalPages: 2,
-      });
-
-      const second = await listAdminFeatureProductBindings(featureId, {
-        limit: 2,
-        page: 2,
-      });
-
-      expect(second.items).toHaveLength(1);
-      expect(second.totalPages).toBe(2);
-      const titles = [...first.items, ...second.items].map((i) => i.title);
-      expect(new Set(titles).size).toBe(3);
-    });
-
-    it("범위를 벗어난 page는 빈 페이지와 전체 건수를 반환한다", async () => {
-      await createBindableProduct("청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      const result = await listAdminFeatureProductBindings(featureId, {
-        page: 2,
-      });
-      expect(result.items).toEqual([]);
-      expect(result).toMatchObject({ total: 1, page: 2, totalPages: 1 });
-    });
-
-    it.each(["createdAt", "title", "price"] as const)(
-      "%s를 양방향 정렬한다",
-      async (sort) => {
-        const firstId = await createBindableProduct("가 상품", {
-          isPremium: true,
-          featureIds: [featureId],
-          price: 1000,
-        });
-        const secondId = await createBindableProduct("나 상품", {
-          isPremium: true,
-          featureIds: [featureId],
-          price: 2000,
-        });
-        if (sort === "createdAt") {
-          await ProductModel.updateOne(
-            { _id: firstId },
-            { $set: { createdAt: new Date("2026-01-01") } },
-            { timestamps: false, overwriteImmutable: true },
-          );
-          await ProductModel.updateOne(
-            { _id: secondId },
-            { $set: { createdAt: new Date("2026-02-01") } },
-            { timestamps: false, overwriteImmutable: true },
-          );
-        }
-        const asc = await listAdminFeatureProductBindings(featureId, {
-          sort,
-          direction: "asc",
-        });
-        const desc = await listAdminFeatureProductBindings(featureId, {
-          sort,
-          direction: "desc",
-        });
-        expect(asc.items.map((item) => item.id)).toEqual([firstId, secondId]);
-        expect(desc.items.map((item) => item.id)).toEqual([secondId, firstId]);
+  it.each([
+    { name: "findProduct", read: (id: string) => findProduct(id) },
+    { name: "findAdminProduct", read: (id: string) => findAdminProduct(id) },
+    {
+      name: "listPublicProducts",
+      read: async () => (await listPublicProducts({})).items[0],
+    },
+    {
+      name: "searchProducts",
+      read: async () => (await searchProducts("옛 필드"))[0],
+    },
+    {
+      name: "listAdminProducts",
+      read: async () => (await listAdminProducts({})).items[0],
+    },
+    {
+      name: "listAdminDeletedProducts",
+      read: async (id: string) => {
+        await softDeleteProduct(id);
+        return (await listAdminDeletedProducts({})).items[0];
       },
-    );
+    },
+    {
+      name: "listPopularProducts",
+      read: async () => (await listPopularProducts())[0],
+    },
+    {
+      name: "listNewProducts",
+      read: async () => (await listNewProducts())[0],
+    },
+    {
+      name: "updateProduct",
+      read: (id: string) => updateProduct(id, buildProductInput()),
+    },
+    {
+      name: "updateProductStatus",
+      read: (id: string) => updateProductStatus(id, "inactive"),
+    },
+  ])("$name 결과에 옛 필드를 내보내지 않는다", async ({ read }) => {
+    const productId = await insertLegacyProduct();
+
+    const result = await read(productId);
+
+    expect(result).toHaveProperty("id", productId);
+    expect(result).not.toHaveProperty("isPremium");
+    expect(result).not.toHaveProperty("featureIds");
   });
 
-  describe("attachPremiumFeatureToProduct", () => {
-    it.each([
-      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
-    ] as const)(
-      "$condition $category를 던지고 상품의 기능을 바꾸지 않는다",
-      async ({ role, code }) => {
-        const other = await FeatureModel.create(
-          buildPremiumFeatureDocumentInput({ code: "OTHER" }),
-        );
-        const productId = await createBindableProduct("봄맞이 청첩장", {
-          isPremium: true,
-          featureIds: [String(other._id)],
-        });
-        if (role) await signIn(role);
-        else vi.mocked(getCookie).mockResolvedValue(undefined);
-
-        await expect(
-          attachPremiumFeatureToProduct(productId, featureId),
-        ).rejects.toMatchObject({ code });
-
-        const saved = await ProductModel.findById(productId).lean();
-        expect(saved?.featureIds?.map(String)).toEqual([String(other._id)]);
-      },
-    );
-
-    it("기존 기능을 유지한 채 상품의 featureIds에 기능을 추가한다", async () => {
-      const other = await FeatureModel.create(
-        buildPremiumFeatureDocumentInput({ code: "OTHER" }),
-      );
-      const productId = await createBindableProduct("봄맞이 청첩장", {
-        isPremium: true,
-        featureIds: [String(other._id)],
-      });
-
-      await attachPremiumFeatureToProduct(productId, featureId);
-
-      const saved = await ProductModel.findById(productId).lean();
-      expect(saved?.featureIds?.map(String)).toEqual([
-        String(other._id),
-        featureId,
-      ]);
+  it.each([
+    { name: "findProduct", read: (id: string) => findProduct(id) },
+    {
+      name: "listPublicProducts",
+      read: async () => (await listPublicProducts({})).items[0],
+    },
+    {
+      name: "searchProducts",
+      read: async () => (await searchProducts("옛 필드"))[0],
+    },
+  ])("$name은 나머지 상품 필드를 모두 내보낸다", async ({ read }) => {
+    const productId = await insertLegacyProduct({
+      theme: "blossom",
+      previewUrl: "https://example.com/preview.jpg",
+      images: ["https://example.com/detail.jpg"],
+      discount: { discountType: "rate", value: 0.1 },
+      price: 10000,
+      isFeatured: true,
+      priority: 5,
+      minQuantity: 2,
+      maxQuantity: 9,
     });
 
-    it("이미 붙어 있으면 중복으로 넣지 않는다", async () => {
-      const productId = await createBindableProduct("봄맞이 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-
-      await attachPremiumFeatureToProduct(productId, featureId);
-
-      const saved = await ProductModel.findById(productId).lean();
-      expect(saved?.featureIds).toHaveLength(1);
-    });
-
-    // isPremium이 false면 서비스가 featureIds를 비우므로, 붙여도 조용히 사라진다.
-    it("프리미엄 상품이 아니면 VALIDATION을 던진다", async () => {
-      const productId = await createBindableProduct("일반 청첩장", {
-        isPremium: false,
-      });
-
-      await expect(
-        attachPremiumFeatureToProduct(productId, featureId),
-      ).rejects.toMatchObject({ code: "VALIDATION" });
-    });
-
-    it("휴지통에 있는 상품이면 NOT_FOUND를 던진다", async () => {
-      const productId = await createBindableProduct("삭제될 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      await softDeleteProduct(productId);
-
-      await expect(
-        attachPremiumFeatureToProduct(productId, featureId),
-      ).rejects.toMatchObject({ code: "NOT_FOUND" });
-    });
-
-    it("존재하지 않는 기능이면 NOT_FOUND를 던진다", async () => {
-      const productId = await createBindableProduct("봄맞이 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-      const missingFeatureId = new mongoose.Types.ObjectId().toString();
-
-      await expect(
-        attachPremiumFeatureToProduct(productId, missingFeatureId),
-      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(await read(productId)).toStrictEqual({
+      id: productId,
+      title: "옛 필드 상품",
+      description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
+      thumbnail: "https://example.com/thumbnail.jpg",
+      price: 10000,
+      productType: "digital",
+      category: "invitation",
+      subCategory: "mobile-wedding-invitation",
+      isFeatured: true,
+      priority: 5,
+      likesCount: 1,
+      views: 7,
+      salesCount: 3,
+      discount: { discountType: "rate", value: 0.1 },
+      status: "active",
+      images: ["https://example.com/detail.jpg"],
+      minQuantity: 2,
+      maxQuantity: 9,
+      ratingAverage: 4.5,
+      ratingCount: 2,
+      previewUrl: "https://example.com/preview.jpg",
+      theme: "blossom",
+      isLiked: false,
+      discountedPrice: 9000,
+      createdAt: "2026-08-01T00:00:00.000Z",
+      updatedAt: "2026-08-02T00:00:00.000Z",
+      deletedAt: null,
     });
   });
 
-  describe("detachPremiumFeatureFromProduct", () => {
-    it.each([
-      { condition: "세션이 없으면", role: null, code: "UNAUTHENTICATED" },
-      { condition: "관리자가 아니면", role: "USER", code: "FORBIDDEN" },
-    ] as const)(
-      "$condition $category를 던지고 상품의 기능을 바꾸지 않는다",
-      async ({ role, code }) => {
-        const other = await FeatureModel.create(
-          buildPremiumFeatureDocumentInput({ code: "OTHER" }),
-        );
-        const productId = await createBindableProduct("봄맞이 청첩장", {
-          isPremium: true,
-          featureIds: [featureId, String(other._id)],
-        });
-        if (role) await signIn(role);
-        else vi.mocked(getCookie).mockResolvedValue(undefined);
-
-        await expect(
-          detachPremiumFeatureFromProduct(productId, featureId),
-        ).rejects.toMatchObject({ code });
-
-        const saved = await ProductModel.findById(productId).lean();
-        expect(saved?.featureIds?.map(String)).toEqual([
-          featureId,
-          String(other._id),
-        ]);
-      },
-    );
-
-    it("상품의 featureIds에서 기능을 뺀다", async () => {
-      const other = await FeatureModel.create(
-        buildPremiumFeatureDocumentInput({ code: "OTHER" }),
-      );
-      const productId = await createBindableProduct("봄맞이 청첩장", {
-        isPremium: true,
-        featureIds: [featureId, String(other._id)],
-      });
-
-      await detachPremiumFeatureFromProduct(productId, featureId);
-
-      const saved = await ProductModel.findById(productId).lean();
-      expect(saved?.featureIds?.map(String)).toEqual([String(other._id)]);
+  it("실물 상품에는 previewUrl과 theme을 빈 값으로도 내보내지 않는다", async () => {
+    const productId = await insertLegacyProduct({
+      category: "favor",
+      subCategory: "candle",
     });
 
-    // 마지막 기능을 빼면 isPremium인데 featureIds가 비어 product.schema의 refine을
-    // 통과하지 못해 그 상품은 이후 수정 저장이 전부 막힌다.
-    it("마지막 기능이면 차단하고 그대로 둔다", async () => {
-      const productId = await createBindableProduct("봄맞이 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
+    const result = await findProduct(productId);
 
-      await expect(
-        detachPremiumFeatureFromProduct(productId, featureId),
-      ).rejects.toMatchObject({ code: "VALIDATION" });
-
-      const saved = await ProductModel.findById(productId).lean();
-      expect(saved?.featureIds?.map(String)).toEqual([featureId]);
-    });
-
-    it("차단 메시지에 상품명을 담는다", async () => {
-      const productId = await createBindableProduct("봄맞이 청첩장", {
-        isPremium: true,
-        featureIds: [featureId],
-      });
-
-      await expect(
-        detachPremiumFeatureFromProduct(productId, featureId),
-      ).rejects.toMatchObject({
-        message: expect.stringContaining("봄맞이 청첩장"),
-      });
-    });
-
-    it("존재하지 않는 상품이면 NOT_FOUND를 던진다", async () => {
-      const missingProductId = new mongoose.Types.ObjectId().toString();
-
-      await expect(
-        detachPremiumFeatureFromProduct(missingProductId, featureId),
-      ).rejects.toMatchObject({ code: "NOT_FOUND" });
-    });
+    expect(result).toHaveProperty("id", productId);
+    expect(result).not.toHaveProperty("previewUrl");
+    expect(result).not.toHaveProperty("theme");
   });
 });

@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import useSWRInfinite from "swr/infinite";
 import { fetcher } from "@/client/fetcher";
-import { usePremiumFeature } from "@/client/hooks/usePremiumFeature";
 import { ProductCatalogView } from "./ProductCatalogView";
 import type { PublicProductListPage } from "@/domain/product";
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
@@ -67,8 +66,6 @@ const ProductCatalog = ({
       },
     );
 
-  const { premiumFeatures } = usePremiumFeature();
-
   const pages = data ?? [firstPage];
   const products = pages.flatMap((page) => page.items);
   const hasMore = Boolean(pages.at(-1)?.nextCursor);
@@ -93,7 +90,6 @@ const ProductCatalog = ({
     <ProductCatalogView
       products={products}
       {...categoryProps}
-      premiumFeatures={premiumFeatures}
       availableSubCategories={availableSubCategories}
       subCategory={initialSubCategory}
       hasMore={hasMore}

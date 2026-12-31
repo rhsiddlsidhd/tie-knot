@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import type { RefObject } from "react";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import type { SubCategory } from "@/domain/product-category";
 import { ProductCatalogView } from "./ProductCatalogView";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
@@ -24,13 +23,11 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     price: 10000,
     category: INVITATION_CATEGORY,
     subCategory: "mobile-wedding-invitation",
-    isPremium: false,
     isFeatured: false,
     priority: 0,
     discount: { discountType: "rate", value: 0 },
     status: "active",
     likesCount: 0,
-    featureIds: [],
     isLiked: false,
     discountedPrice: 10000,
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -44,7 +41,6 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 // 상수 참조 대신 리터럴에 직접 as const를 건다.
 const defaultProps = {
   category: "invitation" as const,
-  premiumFeatures: [] as PremiumFeature[],
   availableSubCategories: [] as SubCategory[],
   subCategory: "all" as const,
   hasMore: false,

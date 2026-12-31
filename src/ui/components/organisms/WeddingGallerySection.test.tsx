@@ -5,72 +5,33 @@ import { WeddingGallerySection } from "./WeddingGallerySection";
 
 describe("WeddingGallerySection", () => {
   it("이미지가 없으면 아무것도 렌더링하지 않는다", () => {
-    const { container } = render(
-      <WeddingGallerySection images={[]} lightboxEnabled={false} />,
-    );
+    const { container } = render(<WeddingGallerySection images={[]} />);
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it("이미지 목록을 썸네일 그리드로 렌더링한다", () => {
     render(
-      <WeddingGallerySection
-        images={["/gallery-1.jpg", "/gallery-2.jpg"]}
-        lightboxEnabled={false}
-      />,
+      <WeddingGallerySection images={["/gallery-1.jpg", "/gallery-2.jpg"]} />,
     );
 
     expect(screen.getByAltText("Gallery image 1")).toBeInTheDocument();
     expect(screen.getByAltText("Gallery image 2")).toBeInTheDocument();
   });
 
-  // 라이트박스를 구매하지 않은 청첩장에서 썸네일이 버튼처럼 보이면 "유료 기능"이
-  // 아니라 "고장"으로 읽힌다. 눌러도 아무 일이 없다면 누를 수 있게 보이면 안 된다.
-  it("lightboxEnabled가 false면 썸네일이 버튼이 아니다", () => {
-    render(
-      <WeddingGallerySection
-        images={["/gallery-1.jpg"]}
-        lightboxEnabled={false}
-      />,
-    );
-
-    expect(screen.getByAltText("Gallery image 1").closest("button")).toBeNull();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
-  });
-
-  it("lightboxEnabled가 false면 썸네일을 클릭해도 라이트박스가 열리지 않는다", async () => {
-    const user = userEvent.setup();
-    render(
-      <WeddingGallerySection
-        images={["/gallery-1.jpg"]}
-        lightboxEnabled={false}
-      />,
-    );
-
-    await user.click(screen.getByAltText("Gallery image 1"));
-
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("lightboxEnabled가 true면 썸네일이 누를 수 있는 버튼이다", () => {
-    render(
-      <WeddingGallerySection
-        images={["/gallery-1.jpg"]}
-        lightboxEnabled={true}
-      />,
-    );
+  it("썸네일이 누를 수 있는 버튼이다", () => {
+    render(<WeddingGallerySection images={["/gallery-1.jpg"]} />);
 
     expect(
       screen.getByAltText("Gallery image 1").closest("button"),
     ).toBeInTheDocument();
   });
 
-  it("lightboxEnabled가 true면 클릭한 이미지로 라이트박스를 연다", async () => {
+  it("클릭한 이미지로 라이트박스를 연다", async () => {
     const user = userEvent.setup();
     render(
       <WeddingGallerySection
         images={["/gallery-1.jpg", "/gallery-2.jpg", "/gallery-3.jpg"]}
-        lightboxEnabled={true}
       />,
     );
 
@@ -85,7 +46,6 @@ describe("WeddingGallerySection", () => {
     render(
       <WeddingGallerySection
         images={["/gallery-1.jpg", "/gallery-2.jpg", "/gallery-3.jpg"]}
-        lightboxEnabled={true}
       />,
     );
 
@@ -108,12 +68,7 @@ describe("WeddingGallerySection", () => {
 
   it("라이트박스에서 닫기 버튼을 클릭하면 라이트박스가 닫힌다", async () => {
     const user = userEvent.setup();
-    render(
-      <WeddingGallerySection
-        images={["/gallery-1.jpg"]}
-        lightboxEnabled={true}
-      />,
-    );
+    render(<WeddingGallerySection images={["/gallery-1.jpg"]} />);
 
     await user.click(screen.getByRole("button", { name: "Gallery image 1" }));
     const dialog = screen.getByRole("dialog");

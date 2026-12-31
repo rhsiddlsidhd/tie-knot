@@ -12,7 +12,6 @@ const buildValidInput = (overrides?: Record<string, unknown>) => ({
   category: INVITATION_CATEGORY,
   subCategory: "mobile-wedding-invitation",
   price: 9900,
-  isPremium: false,
   isFeatured: false,
   priority: 0,
   thumbnail: "https://cdn.example.com/thumb.png",
@@ -57,22 +56,6 @@ describe("productSchema", () => {
     );
 
     expect(result.success).toBe(false);
-  });
-
-  it("isPremium인데 featureIds가 비어있으면 실패한다", () => {
-    const result = productSchema.safeParse(
-      buildValidInput({ isPremium: true, featureIds: [] }),
-    );
-
-    expect(result.success).toBe(false);
-  });
-
-  it("isPremium이고 featureIds가 채워져 있으면 통과한다", () => {
-    const result = productSchema.safeParse(
-      buildValidInput({ isPremium: true, featureIds: ["feature-1"] }),
-    );
-
-    expect(result.success).toBe(true);
   });
 
   it("title이 비어있으면 안내 메시지와 함께 실패한다", () => {
@@ -264,21 +247,6 @@ describe("productSchema", () => {
     ).toBe(false);
   });
 
-  it("isPremium이고 featureIds를 아예 생략하면 실패한다 (옵션을 선택해주세요)", () => {
-    const result = productSchema.safeParse(
-      buildValidInput({ isPremium: true }),
-    );
-
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      const [issue] = result.error.issues;
-      expect(issue).toMatchObject({
-        message: "옵션을 선택해주세요.",
-        path: ["featureIds"],
-      });
-    }
-  });
-
   // ── REQ-2/REQ-3: images/minQuantity/maxQuantity ──────────────────────
   describe("images/minQuantity/maxQuantity", () => {
     it("images/minQuantity/maxQuantity를 생략해도 통과한다 (default: []/1/0, invitation)", () => {
@@ -459,8 +427,6 @@ const buildValidProduct = (overrides?: Record<string, unknown>) => ({
   productType: "digital",
   category: INVITATION_CATEGORY,
   subCategory: "mobile-wedding-invitation",
-  isPremium: false,
-  featureIds: [] as string[],
   isFeatured: false,
   priority: 0,
   likesCount: 0,

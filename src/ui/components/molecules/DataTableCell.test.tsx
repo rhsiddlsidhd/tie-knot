@@ -19,9 +19,7 @@ const row = {
   rating: 4,
   status: "active",
   isActive: false,
-  isPremium: true,
-  isFeatured: false,
-  attached: false,
+  isFeatured: true,
   memo: null,
 };
 type Row = typeof row;
@@ -195,25 +193,25 @@ describe("DataTableCell", () => {
   it("badges는 값이 true인 불리언 필드의 라벨만 표시한다", () => {
     render(
       buildCell({
-        fieldKey: "isPremium",
+        fieldKey: "isFeatured",
         cell: {
           type: "badges",
           items: [
-            { key: "isPremium", label: "프리미엄" },
             { key: "isFeatured", label: "추천" },
+            { key: "isActive", label: "활성" },
           ],
         },
       }),
     );
 
-    expect(screen.getByText("프리미엄")).toBeVisible();
-    expect(screen.queryByText("추천")).not.toBeInTheDocument();
+    expect(screen.getByText("추천")).toBeVisible();
+    expect(screen.queryByText("활성")).not.toBeInTheDocument();
   });
 
   describe("값을 바로 바꾸는 셀", () => {
-    type InlineAction<V> = (
+    type InlineAction = (
       id: string,
-      value: V,
+      value: string,
     ) => Promise<ApiResponse<{ message: string }>>;
 
     const success: ApiResponse<{ message: string }> = {
@@ -225,9 +223,11 @@ describe("DataTableCell", () => {
       error: { status: 403, message: "권한이 없습니다." },
     };
 
-    const buildSelectCell = (action: InlineAction<string>, item = row) =>
+    const buildSelectCell = (
+      action: InlineAction,
+      props: Partial<CellProps> = {},
+    ) =>
       buildCell({
-        item,
         label: "판매 상태",
         fieldKey: "status",
         cell: {
@@ -238,15 +238,6 @@ describe("DataTableCell", () => {
           ],
           action,
         },
-      });
-
-    const buildToggleCell = (
-      action: InlineAction<boolean>,
-      props: Partial<CellProps> = {},
-    ) =>
-      buildCell({
-        fieldKey: "attached",
-        cell: { type: "toggle", label: "연결 여부", action },
         ...props,
       });
 
@@ -285,12 +276,13 @@ describe("DataTableCell", () => {
       const action = vi.fn().mockResolvedValue(success);
       const onChanged = vi.fn();
       const user = userEvent.setup();
-      render(buildToggleCell(action, { onChanged }));
+      render(buildSelectCell(action, { onChanged }));
 
-      await user.click(screen.getByRole("checkbox", { name: "연결 여부" }));
+      await user.click(screen.getByRole("combobox", { name: "판매 상태" }));
+      await user.click(await screen.findByRole("option", { name: "비활성" }));
 
       await waitFor(() => expect(onChanged).toHaveBeenCalledOnce());
-      expect(action).toHaveBeenCalledExactlyOnceWith("a b/1", true);
+      expect(action).toHaveBeenCalledExactlyOnceWith("a b/1", "inactive");
       expect(toastMocks.success).toHaveBeenCalledWith("변경했습니다.");
     });
 
@@ -298,16 +290,17 @@ describe("DataTableCell", () => {
       const action = vi.fn().mockResolvedValue(failure);
       const onChanged = vi.fn();
       const user = userEvent.setup();
-      render(buildToggleCell(action, { onChanged }));
-      const checkbox = screen.getByRole("checkbox", { name: "연결 여부" });
+      render(buildSelectCell(action, { onChanged }));
+      const select = screen.getByRole("combobox", { name: "판매 상태" });
 
-      await user.click(checkbox);
+      await user.click(select);
+      await user.click(await screen.findByRole("option", { name: "비활성" }));
 
       await waitFor(() =>
         expect(toastMocks.error).toHaveBeenCalledWith("권한이 없습니다."),
       );
-      await waitFor(() => expect(checkbox).not.toBeChecked());
-      expect(checkbox).toBeEnabled();
+      await waitFor(() => expect(select).toHaveTextContent("판매중"));
+      expect(select).toBeEnabled();
       expect(onChanged).not.toHaveBeenCalled();
     });
 
@@ -334,19 +327,13 @@ describe("DataTableCell", () => {
     it("select는 새 서버 값을 받으면 그 값을 표시한다", () => {
       const { rerender } = render(buildSelectCell(vi.fn()));
 
-      rerender(buildSelectCell(vi.fn(), { ...row, status: "inactive" }));
+      rerender(
+        buildSelectCell(vi.fn(), { item: { ...row, status: "inactive" } }),
+      );
 
       expect(
         screen.getByRole("combobox", { name: "판매 상태" }),
       ).toHaveTextContent("비활성");
-    });
-
-    it("toggle은 새 서버 값을 받으면 그 값을 표시한다", () => {
-      const { rerender } = render(buildToggleCell(vi.fn()));
-
-      rerender(buildToggleCell(vi.fn(), { item: { ...row, attached: true } }));
-
-      expect(screen.getByRole("checkbox", { name: "연결 여부" })).toBeChecked();
     });
 
     it("select에 labelKey가 있으면 행 값을 앞에 붙여 선택 상자 이름을 짓는다", () => {
@@ -365,24 +352,6 @@ describe("DataTableCell", () => {
 
       expect(
         screen.getByRole("combobox", { name: "봄빛 청첩장 판매 상태" }),
-      ).toBeVisible();
-    });
-
-    it("toggle에 labelKey가 있으면 행 값을 앞에 붙여 체크박스 이름을 짓는다", () => {
-      render(
-        buildCell({
-          fieldKey: "attached",
-          cell: {
-            type: "toggle",
-            label: "연결",
-            labelKey: "title",
-            action: vi.fn(),
-          },
-        }),
-      );
-
-      expect(
-        screen.getByRole("checkbox", { name: "봄빛 청첩장 연결" }),
       ).toBeVisible();
     });
   });

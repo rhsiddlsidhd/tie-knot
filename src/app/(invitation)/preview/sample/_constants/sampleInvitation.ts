@@ -59,7 +59,6 @@ const sampleInvitation = {
   theme: "blossom",
 } satisfies MobileInvitationContent;
 
-const SAMPLE_FEATURES = ["GALLERY_LIGHTBOX"] as const;
 const SAMPLE_THEME = "blossom";
 
-export { sampleInvitation, SAMPLE_FEATURES, SAMPLE_THEME };
+export { sampleInvitation, SAMPLE_THEME };

@@ -6,7 +6,6 @@ const product = {
   title: "봄",
   category: "invitation" as const,
   subCategory: "mobile-wedding-invitation" as const,
-  isPremium: false,
   isFeatured: false,
   thumbnail: "/image.jpg",
   likesCount: 2,

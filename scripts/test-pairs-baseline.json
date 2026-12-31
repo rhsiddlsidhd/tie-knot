@@ -1,5 +1,1 @@
-[
-  "src/app/api/auth/me/route.ts",
-  "src/app/api/premium-features/route.ts",
-  "src/app/api/subway/route.ts"
-]
+["src/app/api/auth/me/route.ts", "src/app/api/subway/route.ts"]

@@ -1,30 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import type { ReviewListPage } from "@/domain/review";
 
-const {
-  getAuthMock,
-  listPremiumFeaturesByIdsMock,
-  listProductReviewsMock,
-  findProductMock,
-  notFoundMock,
-} = vi.hoisted(() => ({
-  getAuthMock: vi.fn(),
-  listPremiumFeaturesByIdsMock: vi.fn(),
-  listProductReviewsMock: vi.fn(),
-  findProductMock: vi.fn(),
-  notFoundMock: vi.fn(() => {
-    throw new Error("NEXT_NOT_FOUND");
-  }),
-}));
+const { getAuthMock, listProductReviewsMock, findProductMock, notFoundMock } =
+  vi.hoisted(() => ({
+    getAuthMock: vi.fn(),
+    listProductReviewsMock: vi.fn(),
+    findProductMock: vi.fn(),
+    notFoundMock: vi.fn(() => {
+      throw new Error("NEXT_NOT_FOUND");
+    }),
+  }));
 
 vi.mock("@/server/data/auth", () => ({
   getAuth: getAuthMock,
-}));
-vi.mock("@/server/data/premium-feature", () => ({
-  listPremiumFeaturesByIds: listPremiumFeaturesByIdsMock,
 }));
 vi.mock("@/server/data/review", () => ({
   listProductReviews: listProductReviewsMock,
@@ -57,10 +47,8 @@ vi.mock("./_components/ReviewsSection", () => ({
 }));
 
 vi.mock("./_components/ProductFeatures", () => ({
-  ProductFeatures: ({ options }: { options: { label: string }[] }) => (
-    <div data-count={options.length}>
-      {options.map((o) => o.label).join(",")}
-    </div>
+  ProductFeatures: ({ images }: { images: string[] }) => (
+    <div>상세 이미지 {images.length}장</div>
   ),
 }));
 
@@ -75,13 +63,12 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     price: 10000,
     category: "invitation",
     subCategory: "mobile-wedding-invitation",
-    isPremium: false,
     isFeatured: false,
     priority: 0,
     discount: { discountType: "rate", value: 0 },
     status: "active",
     likesCount: 0,
-    featureIds: ["feature-1"],
+    images: ["https://example.com/detail.jpg"],
     isLiked: false,
     discountedPrice: 10000,
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -102,11 +89,10 @@ describe("상품 상세 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getAuthMock.mockResolvedValue(null);
-    listPremiumFeaturesByIdsMock.mockResolvedValue([]);
     listProductReviewsMock.mockResolvedValue(emptyReviews);
   });
 
-  it("상품이 없으면 notFound를 호출하고 이후 옵션/리뷰 조회는 하지 않는다", async () => {
+  it("상품이 없으면 notFound를 호출하고 이후 리뷰 조회는 하지 않는다", async () => {
     findProductMock.mockResolvedValue(null);
 
     await expect(
@@ -116,14 +102,11 @@ describe("상품 상세 페이지", () => {
       }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
 
-    expect(listPremiumFeaturesByIdsMock).not.toHaveBeenCalled();
     expect(listProductReviewsMock).not.toHaveBeenCalled();
   });
 
-  it("상품을 조회한 뒤 그 featureIds로 프리미엄 옵션을 조회한다", async () => {
-    findProductMock.mockResolvedValue(
-      buildProduct({ featureIds: ["feature-1", "feature-2"] }),
-    );
+  it("로그인 세션이 없으면 사용자 id 없이 상품을 조회한다", async () => {
+    findProductMock.mockResolvedValue(buildProduct());
 
     await ProductDetailPage({
       params: buildParams(),
@@ -131,10 +114,6 @@ describe("상품 상세 페이지", () => {
     });
 
     expect(findProductMock).toHaveBeenCalledWith("product-1", undefined);
-    expect(listPremiumFeaturesByIdsMock).toHaveBeenCalledWith([
-      "feature-1",
-      "feature-2",
-    ]);
   });
 
   it("로그인 세션이 있으면 좋아요 여부를 알 수 있게 사용자 id로 상품을 조회한다", async () => {
@@ -216,19 +195,8 @@ describe("상품 상세 페이지", () => {
     );
   });
 
-  it("조회한 상품/옵션/리뷰/정렬을 각 구역에 전달한다", async () => {
+  it("조회한 상품/상세 이미지/리뷰/정렬을 각 구역에 전달한다", async () => {
     findProductMock.mockResolvedValue(buildProduct({ title: "봄맞이 청첩장" }));
-    listPremiumFeaturesByIdsMock.mockResolvedValue([
-      {
-        id: "feature-1",
-        code: "CUSTOM_FONT",
-        label: "나만의 폰트",
-        description: "",
-        additionalPrice: 0,
-        isActive: true,
-        createdAt: "2026-01-01T00:00:00.000Z",
-      },
-    ] as PremiumFeature[]);
     listProductReviewsMock.mockResolvedValue({
       items: [
         {
@@ -254,24 +222,10 @@ describe("상품 상세 페이지", () => {
     );
 
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
-    expect(screen.getByText("나만의 폰트")).toHaveAttribute("data-count", "1");
+    expect(screen.getByText("상세 이미지 1장")).toBeInTheDocument();
     expect(screen.getByText("리뷰 1개")).toHaveAttribute(
       "data-sort",
       "RATING_HIGH",
     );
-  });
-
-  it("상품 요약과 상세 옵션, 리뷰 섹션을 함께 렌더링한다", async () => {
-    findProductMock.mockResolvedValue(buildProduct());
-    listPremiumFeaturesByIdsMock.mockResolvedValue([{ label: "고급 테마" }]);
-    render(
-      await ProductDetailPage({
-        params: buildParams(),
-        searchParams: buildSearchParams(),
-      }),
-    );
-    expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
-    expect(screen.getByText("고급 테마")).toBeInTheDocument();
-    expect(screen.getByText("리뷰 0개")).toBeInTheDocument();
   });
 });

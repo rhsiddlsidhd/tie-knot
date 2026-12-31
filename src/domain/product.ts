@@ -59,8 +59,6 @@ interface ProductJson {
   productType: ProductType;
   category: ProductCategory;
   subCategory: SubCategory;
-  isPremium: boolean;
-  featureIds: string[];
   isFeatured: boolean;
   priority: number;
   likesCount: number;
@@ -123,7 +121,6 @@ interface AdminProductListItem {
   priority: number;
   category: ProductCategory;
   subCategory: SubCategory;
-  isPremium: boolean;
   isFeatured: boolean;
   status: ProductStatus;
   createdAt: string;
@@ -179,7 +176,6 @@ export {
   POPULAR_PRODUCTS_LIMIT,
   PRODUCT_STATUSES,
   EDITABLE_PRODUCT_STATUSES,
-  PRODUCT_STATUS_LABELS,
   EDITABLE_PRODUCT_STATUS_OPTIONS,
   DISCOUNT_TYPE,
   DISCOUNT_TYPES,

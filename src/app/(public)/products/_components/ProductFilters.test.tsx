@@ -3,7 +3,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { initialFilterState } from "@/client/context/product-filter/reducer";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import { ProductFilters } from "./ProductFilters";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
 
@@ -22,13 +21,11 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     price: 10000,
     category: INVITATION_CATEGORY,
     subCategory: "mobile-wedding-invitation",
-    isPremium: false,
     isFeatured: false,
     priority: 0,
     discount: { discountType: "rate", value: 0 },
     status: "active",
     likesCount: 0,
-    featureIds: [],
     isLiked: false,
     discountedPrice: 10000,
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -43,7 +40,6 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 const defaultProps = {
   category: "invitation" as const,
   subCategory: "all" as const,
-  premiumFeatures: [] as PremiumFeature[],
   state: initialFilterState,
   dispatch: vi.fn(),
 };
@@ -165,7 +161,6 @@ describe("ProductFilters", () => {
         data={[]}
         subCategory="all"
         availableCategories={["favor", "ceremony"]}
-        premiumFeatures={[]}
         state={initialFilterState}
         dispatch={vi.fn()}
       />,
@@ -249,7 +244,7 @@ describe("ProductFilters", () => {
     });
   });
 
-  it("상세 필터 버튼을 클릭하면 가격대/특별옵션 영역이 나타난다", async () => {
+  it("상세 필터 버튼을 클릭하면 가격대만 나타나고 특별 옵션은 보여주지 않는다", async () => {
     const user = userEvent.setup();
 
     render(<ProductFilters data={[buildProduct()]} {...defaultProps} />);
@@ -259,7 +254,7 @@ describe("ProductFilters", () => {
     await user.click(screen.getByText("상세 필터"));
 
     expect(screen.getByText("가격대")).toBeInTheDocument();
-    expect(screen.getByText("특별 옵션")).toBeInTheDocument();
+    expect(screen.queryByText("특별 옵션")).not.toBeInTheDocument();
   });
 
   it("가격대 배지를 클릭하면 dispatch로 SELECT_PRICE를 전달한다", async () => {
@@ -281,64 +276,6 @@ describe("ProductFilters", () => {
       type: "SELECT_PRICE",
       payload: "FREE",
     });
-  });
-
-  it("특별 옵션 배지를 클릭하면 dispatch로 SELECT_PREMIUM_FEAT를 전달한다", async () => {
-    const user = userEvent.setup();
-    const dispatch = vi.fn();
-
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        premiumFeatures={[
-          {
-            id: "feat-1",
-            code: "VIDEO",
-            label: "비디오",
-            description: "",
-            additionalPrice: 0,
-            isActive: true,
-            createdAt: "2026-01-01T00:00:00.000Z",
-          },
-        ]}
-        dispatch={dispatch}
-      />,
-    );
-
-    await user.click(screen.getByText("상세 필터"));
-    await user.click(screen.getByText("비디오"));
-
-    expect(dispatch).toHaveBeenCalledWith({
-      type: "SELECT_PREMIUM_FEAT",
-      payload: "feat-1",
-    });
-  });
-
-  it("배지 문구로 등록된 기능 이름을 그대로 쓴다", async () => {
-    const user = userEvent.setup();
-
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        premiumFeatures={[
-          {
-            id: "feat-2",
-            code: "UNKNOWN_CODE",
-            label: "커스텀 라벨",
-            description: "",
-            additionalPrice: 0,
-            isActive: true,
-            createdAt: "2026-01-01T00:00:00.000Z",
-          },
-        ]}
-      />,
-    );
-
-    await user.click(screen.getByText("상세 필터"));
-
-    expect(screen.getByText("커스텀 라벨")).toBeInTheDocument();
   });
 
   it("필터 초기화 버튼을 클릭하면 dispatch로 CLEAR_DETAIL_FILTER를 전달한다", async () => {

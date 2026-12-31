@@ -13,10 +13,8 @@ const buildOrder = (overrides?: Partial<CheckoutItem>): CheckoutItem => ({
   originalPrice: 10000,
   discountedPrice: 9000,
   discountAmount: 1000,
-  optionsTotalPrice: 0,
   finalPrice: 9000,
   quantity: 1,
-  selectedFeatures: [],
   ...overrides,
 });
 
@@ -91,6 +89,7 @@ describe("useCheckoutForm", () => {
     const [formData] = call;
     expect(formData.get("productId")).toBe("product-1");
     expect(formData.get("productCategory")).toBe(INVITATION_CATEGORY);
+    expect(formData.has("selectedFeatures")).toBe(false);
     expect(result.current.errors).toEqual({});
   });
 

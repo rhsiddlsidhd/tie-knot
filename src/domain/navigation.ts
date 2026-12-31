@@ -110,7 +110,7 @@ const isWithinHref = (pathname: string, href: string): boolean =>
   pathname === href ||
   (href !== ROUTES.admin.dashboard && pathname.startsWith(`${href}/`));
 
-// 하위 경로(/admin/products/new, /admin/premium-features/{id}/products)에서도 메뉴 하나가
+// 하위 경로(/admin/products/new, /admin/products/{id}/edit)에서도 메뉴 하나가
 // 활성으로 보이도록, 현재 경로를 포함하는 메뉴 경로 중 가장 긴 것을 고른다.
 const findActiveHref = (pathname: string, hrefs: string[]): string | null => {
   // 휴지통은 메뉴에 없고 상품 목록에서 들어간다.
@@ -143,7 +143,6 @@ const ADMIN_PAGE_TITLE_BY_HREF = {
   [ROUTES.admin.reviews]: "리뷰 관리",
   [ROUTES.admin.users]: "회원 관리",
   [ROUTES.admin.products.root]: "상품 목록",
-  [ROUTES.admin.premiumFeatures.root]: "프리미엄 기능 목록",
   [ROUTES.admin.deletedProducts]: "휴지통",
 } as const;
 
@@ -165,23 +164,6 @@ const adminNavigationGroups: NavigationGroup[] = [
       },
     ],
   },
-  {
-    id: "premium-features",
-    label: "프리미엄 기능 관리",
-    order: 2,
-    submenu: [
-      {
-        id: "premium-features-list",
-        label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.premiumFeatures.root],
-        href: ROUTES.admin.premiumFeatures.root,
-      },
-      {
-        id: "premium-features-new",
-        label: "프리미엄 기능 등록",
-        href: ROUTES.admin.premiumFeatures.new,
-      },
-    ],
-  },
 ];
 
 const adminNavigationLinks: NavigationItem[] = [
@@ -195,25 +177,25 @@ const adminNavigationLinks: NavigationItem[] = [
     id: "orders",
     label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.orders],
     href: ROUTES.admin.orders,
-    order: 3,
+    order: 2,
   },
   {
     id: "reviews",
     label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.reviews],
     href: ROUTES.admin.reviews,
-    order: 4,
+    order: 3,
   },
   {
     id: "users",
     label: ADMIN_PAGE_TITLE_BY_HREF[ROUTES.admin.users],
     href: ROUTES.admin.users,
-    order: 5,
+    order: 4,
   },
   {
     id: "settings",
     label: "설정",
     href: ROUTES.admin.settings,
-    order: 6,
+    order: 5,
   },
 ];
 

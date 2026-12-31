@@ -68,7 +68,7 @@ describe("HeaderNavigationMenu의 쇼핑 메뉴", () => {
 });
 
 describe("HeaderNavigationMenu의 관리자 메뉴", () => {
-  it("메뉴 7개를 정해진 순서로 보여준다", () => {
+  it("메뉴 6개를 정해진 순서로 보여준다", () => {
     renderMenu("ADMIN", "/admin");
 
     expect(
@@ -78,7 +78,6 @@ describe("HeaderNavigationMenu의 관리자 메뉴", () => {
     ).toEqual([
       "대시보드",
       "상품 관리",
-      "프리미엄 기능 관리",
       "주문 관리",
       "리뷰 관리",
       "회원 관리",
@@ -95,8 +94,6 @@ describe("HeaderNavigationMenu의 관리자 메뉴", () => {
   it.each([
     ["상품 관리", "상품 목록", "/admin/products"],
     ["상품 관리", "상품 등록", "/admin/products/new"],
-    ["프리미엄 기능 관리", "프리미엄 기능 목록", "/admin/premium-features"],
-    ["프리미엄 기능 관리", "프리미엄 기능 등록", "/admin/premium-features/new"],
   ])("%s를 누르면 %s 링크가 나타난다", async (group, name, href) => {
     const user = userEvent.setup();
     renderMenu("ADMIN", "/admin");
@@ -112,7 +109,6 @@ describe("HeaderNavigationMenu의 관리자 메뉴", () => {
     ["/admin/products/new", "상품 관리"],
     ["/admin/products/product-1/edit", "상품 관리"],
     ["/admin/deleted-products", "상품 관리"],
-    ["/admin/premium-features/feature-1/products", "프리미엄 기능 관리"],
   ])("%s에서는 %s만 현재 위치로 표시한다", (pathname, label) => {
     renderMenu("ADMIN", pathname);
 

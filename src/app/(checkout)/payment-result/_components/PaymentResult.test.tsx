@@ -23,8 +23,8 @@ import { PaymentResult } from "./PaymentResult";
 type CompletePaymentResult = Awaited<ReturnType<typeof completePaymentAction>>;
 
 const paid: CompletePaymentResult = { success: true, data: { status: "PAID" } };
-const selection = { productId: "product-1", quantity: 1, featureIds: [] };
-const otherSelection = { productId: "product-2", quantity: 3, featureIds: [] };
+const selection = { productId: "product-1", quantity: 1 };
+const otherSelection = { productId: "product-2", quantity: 3 };
 
 const createOrderedStore = () => {
   const store = createAppStore();
