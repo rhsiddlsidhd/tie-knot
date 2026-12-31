@@ -12,7 +12,10 @@ const { completePaymentMock, router } = vi.hoisted(() => ({
 vi.mock("@/server/actions/complete-payment-action", () => ({
   completePaymentAction: completePaymentMock,
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => router,
+  useSearchParams: () => new URLSearchParams(location.search),
+}));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 import { toast } from "sonner";
@@ -35,7 +38,7 @@ const createOrderedStore = () => {
 const renderResult = (store: ReturnType<typeof createAppStore>) =>
   render(
     <StoreProvider store={store}>
-      <PaymentResult paymentId="ORDER-1" />
+      <PaymentResult />
     </StoreProvider>,
   );
 
@@ -49,7 +52,7 @@ const ResultWithNavigation = () => {
       <button onClick={() => startTransition(() => setHasLeft(true))}>
         다른 화면으로
       </button>
-      {hasLeft ? <p>다른 화면</p> : <PaymentResult paymentId="ORDER-1" />}
+      {hasLeft ? <p>다른 화면</p> : <PaymentResult />}
     </>
   );
 };
@@ -87,7 +90,7 @@ const leaveDuringConfirmation = async (
 describe("PaymentResult", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    history.replaceState(null, "", "/payment-result?paymentId=ORDER-1");
+    history.replaceState(null, "", "/payment/result?paymentId=ORDER-1");
   });
 
   afterEach(() => {
@@ -95,7 +98,7 @@ describe("PaymentResult", () => {
     sessionStorage.clear();
   });
 
-  it("paymentId로 결제를 완료하고 성공 페이지로 이동한다", async () => {
+  it("주소의 paymentId로 결제를 완료하고 성공 페이지로 이동한다", async () => {
     completePaymentMock.mockResolvedValue(paid);
     const store = createOrderedStore();
 
@@ -122,7 +125,7 @@ describe("PaymentResult", () => {
     render(
       <StrictMode>
         <StoreProvider store={createOrderedStore()}>
-          <PaymentResult paymentId="ORDER-1" />
+          <PaymentResult />
         </StoreProvider>
       </StrictMode>,
     );
@@ -158,7 +161,8 @@ describe("PaymentResult", () => {
     expect(store.getState().order).toEqual(selection);
   });
 
-  it("paymentId가 없으면 결제 완료를 호출하지 않고 오류를 표시한다", () => {
+  it("주소에 paymentId가 없으면 결제 완료를 호출하지 않고 오류를 표시한다", () => {
+    history.replaceState(null, "", "/payment/result");
     render(
       <StoreProvider store={createAppStore()}>
         <PaymentResult />

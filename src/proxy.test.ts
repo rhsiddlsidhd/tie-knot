@@ -106,6 +106,46 @@ describe("proxy", () => {
 
       expect(res.headers.get("location")).toBe("http://localhost/login");
     });
+
+    // 로그인 쿠키가 sameSite: "strict"라 결제사에서 돌아오는 첫 요청에는 실리지 않는다.
+    it("token이 없어도 결제 결과 화면은 통과시킨다", async () => {
+      const res = await proxy(
+        buildRequest("/payment/result?paymentId=ORDER-1"),
+      );
+
+      expect(isNext(res)).toBe(true);
+    });
+
+    it("token이 유효해도 결제 결과 화면은 통과시킨다", async () => {
+      const token = await encrypt({
+        id: "user-1",
+        role: "USER",
+        type: "REFRESH",
+      });
+
+      const res = await proxy(
+        buildRequest("/payment/result?paymentId=ORDER-1", token),
+      );
+
+      expect(isNext(res)).toBe(true);
+    });
+
+    it("token 형식이 잘못됐어도 결제 결과 화면은 통과시킨다", async () => {
+      const res = await proxy(
+        buildRequest("/payment/result?paymentId=ORDER-1", "invalid-token"),
+      );
+
+      expect(isNext(res)).toBe(true);
+    });
+
+    it.each(["/payment/result/other", "/payment/results"])(
+      "token이 없으면 결제 결과 화면이 아닌 %s는 로그인으로 보낸다",
+      async (path) => {
+        const res = await proxy(buildRequest(path));
+
+        expect(redirectsTo(res, "/login")).toBe(true);
+      },
+    );
   });
 
   describe("/login", () => {

@@ -19,7 +19,7 @@ const ROUTES = {
     root: "/payment",
     checkout: (productId: string) =>
       `/payment?productId=${encodeURIComponent(productId)}`,
-    result: "/payment-result",
+    result: "/payment/result",
     success: "/payment/success",
   },
   myOrders: {
