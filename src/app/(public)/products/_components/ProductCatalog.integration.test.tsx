@@ -1,16 +1,26 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Suspense } from "react";
 import { renderToString } from "react-dom/server";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mswServer } from "@test/support/fake-servers/msw-server";
 import type { Product, PublicProductListPage } from "@/domain/product";
 
-vi.mock("next/navigation", async () => ({
-  useRouter: () => ({ push: vi.fn() }),
-  useSearchParams: (await import("@test/support/setup/use-url-search-params"))
-    .useUrlSearchParams,
-}));
+const prerender = vi.hoisted(() => ({ isActive: false }));
+
+vi.mock("next/navigation", async () => {
+  const { useUrlSearchParams } =
+    await import("@test/support/setup/use-url-search-params");
+  return {
+    useRouter: () => ({ push: vi.fn() }),
+    // 정적 생성 중에는 URL을 읽는 컴포넌트가 가까운 Suspense의 fallback으로 바뀐다.
+    useSearchParams: () => {
+      if (prerender.isActive) throw new Promise(() => {});
+      return useUrlSearchParams();
+    },
+  };
+});
 
 import { ProductCatalog } from "./ProductCatalog";
 
@@ -59,8 +69,20 @@ const openUrl = (url: string) => window.history.replaceState(null, "", url);
 const shownIds = () =>
   screen.queryAllByText(/^상품 \w+$/).map((element) => element.textContent);
 
+// 정적 HTML을 만들 때의 결과다. 바깥 Suspense는 목록이 스스로 fallback을 그리지
+// 못했을 때 예외 대신 빈 화면이 되게 한다.
+const prerenderCatalog = (element: React.ReactElement) => {
+  prerender.isActive = true;
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(
+    <Suspense fallback={null}>{element}</Suspense>,
+  );
+  return within(container);
+};
+
 describe("ProductCatalog", () => {
   beforeEach(() => {
+    prerender.isActive = false;
     openUrl("/products");
     vi.stubGlobal(
       "IntersectionObserver",
@@ -91,26 +113,86 @@ describe("ProductCatalog", () => {
     expect(requests).toEqual([]);
   });
 
-  it("서버가 그린 HTML에 첫 페이지의 상품이 있다", () => {
-    const html = renderToString(
+  it("정적 HTML에 주소의 조건과 상관없이 첫 상품의 이름과 상세 링크가 있다", () => {
+    openUrl("/products?sort=POPULAR&q=없는상품");
+
+    const view = prerenderCatalog(
       <ProductCatalog firstPage={buildPage(["a"])} />,
     );
 
-    expect(html).toContain("상품 a");
+    expect(view.queryByText("상품 a")).not.toBeNull();
+    const link = view.queryByRole("link", { name: /상품 a/ });
+    expect(link).toHaveAttribute("href", "/products/favor/a");
+    expect(link?.closest("[inert]")).toBeNull();
   });
 
-  it("조건이 있는 주소를 서버가 그리면 조건 없는 첫 페이지를 넣지 않는다", () => {
-    openUrl("/products?sort=POPULAR");
-
-    const html = renderToString(
-      <ProductCatalog firstPage={buildPage(["a"])} />,
+  it("정적 HTML의 소분류 버튼과 검색창은 입력을 받지 않는다", () => {
+    const view = prerenderCatalog(
+      <ProductCatalog
+        firstPage={buildPage(["a"])}
+        category="favor"
+        initialSubCategory="candle"
+      />,
     );
 
-    expect(html).toContain("불러오는 중");
-    expect(html).not.toContain("상품 a");
+    const subCategory = view.queryByRole("button", { name: "캔들" });
+    expect(subCategory).toHaveAttribute("aria-pressed", "true");
+    expect(subCategory?.closest("[inert]")).toBeTruthy();
+    expect(
+      view.getByRole("searchbox", { name: "상품 검색" }).closest("[inert]"),
+    ).not.toBeNull();
   });
 
-  it("조건이 있는 주소로 열면 기본 상품 없이 바로 그 조건으로 조회한다", async () => {
+  it("상품이 없는 분류의 정적 HTML에 빈 안내가 있다", () => {
+    const view = prerenderCatalog(
+      <ProductCatalog
+        firstPage={buildPage([])}
+        category="favor"
+        initialSubCategory="soap"
+      />,
+    );
+
+    expect(view.queryByText("비누 상품이 아직 없어요")).not.toBeNull();
+  });
+
+  it("다음 페이지가 있으면 정적 HTML에도 목록 끝 표시 자리가 있다", () => {
+    const view = prerenderCatalog(
+      <ProductCatalog firstPage={buildPage(["a"], "n")} />,
+    );
+
+    expect(view.queryByTestId("load-more-sentinel")).not.toBeNull();
+  });
+
+  it("브라우저에서 마운트하면 필터가 입력을 받는다", () => {
+    render(<ProductCatalog firstPage={buildPage(["a"])} category="favor" />);
+
+    expect(
+      screen.getByRole("searchbox", { name: "상품 검색" }).closest("[inert]"),
+    ).toBeNull();
+  });
+
+  it("검색어와 정렬을 바꾸면 주소에 쓰고 그 조건으로 조회한다", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests(() => buildPage(["found"]));
+    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "상품 검색" }),
+      "abc",
+    );
+    await waitFor(() => expect(window.location.search).toBe("?q=abc"));
+    await user.click(screen.getByRole("button", { name: "추천순" }));
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: "인기순" }),
+    );
+
+    expect(window.location.search).toBe("?q=abc&sort=POPULAR");
+    await waitFor(() =>
+      expect(requests).toEqual(["?q=abc", "?q=abc&sort=POPULAR"]),
+    );
+  });
+
+  it("화면 안에서 조건이 있는 주소로 이동해 열면 기본 상품 없이 바로 그 조건으로 조회한다", async () => {
     openUrl("/products/favor/sub/candle?q=캔들&price=UNDER-10k");
     const requests = recordRequests(() => buildPage(["found"]));
     render(

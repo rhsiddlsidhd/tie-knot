@@ -15,8 +15,10 @@ import {
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
-import { useProductListQuery } from "../_hooks/useProductListQuery";
-import { buildListHref } from "../_utils/product-list-query";
+import {
+  buildListHref,
+  type ProductListUrlQuery,
+} from "../_utils/product-list-query";
 
 import { useState } from "react";
 
@@ -38,7 +40,7 @@ import {
 } from "@/domain/product-category";
 
 /**
- * 모든 조건은 URL이 소유한다. 검색어, 정렬, 가격대는 history.replaceState로 바꿔
+ * 모든 조건은 URL이 소유한다. 검색어, 정렬, 가격대는 query로 받고 onQueryChange로 바꿔
  * 목록만 다시 조회하고, 서브카테고리는 router.push로 그 경로에 옮겨 가 Server Component가
  * 첫 페이지를 렌더한다. 선택에 따라 버튼이 생기거나 사라지지 않도록 상품이 없는
  * 서브카테고리도 항상 보여준다. 가격대를 고른 주소로 열면 상세 필터를 펼친 채 시작한다.
@@ -48,23 +50,27 @@ const ProductFilters = ({
   category,
   availableCategories = [],
   subCategory,
+  query,
+  onQueryChange,
 }: {
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
   subCategory: SubCategory | "all";
+  query: ProductListUrlQuery;
+  onQueryChange?: (query: Partial<ProductListUrlQuery>) => void;
 }) => {
   const router = useRouter();
-  const { query, setQuery } = useProductListQuery();
   const { q, sort, price } = query;
   const [showAdvanced, setShowAdvanced] = useState<boolean>(price !== "ALL");
 
   return (
-    <div className="mb-8 space-y-4">
+    // hydration 전에 입력한 검색어는 정적 HTML의 fallback이 교체될 때 사라져 입력을 막는다.
+    <div className="mb-8 space-y-4" inert={!onQueryChange}>
       <div className="max-w-md">
         <SearchInputBar
           label="상품 검색"
           query={q}
-          onSearch={(nextSearch) => setQuery({ q: nextSearch })}
+          onSearch={(nextSearch) => onQueryChange?.({ q: nextSearch })}
           placeholder="상품 이름이나 초성으로 검색"
           maxLength={SEARCH_TERM_MAX_LENGTH}
         />
@@ -121,7 +127,7 @@ const ProductFilters = ({
             <DropdownMenuRadioGroup
               value={sort}
               onValueChange={(value) =>
-                setQuery({ sort: value as ProductSortType })
+                onQueryChange?.({ sort: value as ProductSortType })
               }
             >
               {PRODUCT_SORT_KEYS.map((value) => (
@@ -155,7 +161,7 @@ const ProductFilters = ({
                   size="sm"
                   variant={price === value ? "default" : "outline"}
                   aria-pressed={price === value}
-                  onClick={() => setQuery({ price: value })}
+                  onClick={() => onQueryChange?.({ price: value })}
                 >
                   {PRODUCT_PRICE_OPTIONS[value]}
                 </Button>
@@ -168,7 +174,7 @@ const ProductFilters = ({
               className="cursor-pointer"
               variant="outline"
               size="sm"
-              onClick={() => setQuery({ price: "ALL" })}
+              onClick={() => onQueryChange?.({ price: "ALL" })}
             >
               필터 초기화
             </Button>

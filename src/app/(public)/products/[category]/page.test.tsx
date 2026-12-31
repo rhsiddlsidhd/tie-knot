@@ -53,7 +53,7 @@ vi.mock("../_components/ProductCatalog", () => ({
   ),
 }));
 
-import ProductsPage from "./page";
+import ProductsPage, * as pageModule from "./page";
 
 const emptyPage: PublicProductListPage = { items: [], nextCursor: null };
 
@@ -70,6 +70,36 @@ describe("상품 카테고리 목록 페이지", () => {
     vi.clearAllMocks();
     listAvailableSubCategoriesMock.mockResolvedValue([]);
     listPublicProductsMock.mockResolvedValue(emptyPage);
+  });
+
+  it("600초마다 다시 만든다", () => {
+    expect(pageModule).toHaveProperty("revalidate", 600);
+  });
+
+  it("동적 렌더링을 강제하지 않는다", () => {
+    expect(Object.keys(pageModule)).not.toContain("dynamic");
+  });
+
+  it("빌드 목록에 없는 주소도 요청을 받아 page가 판단한다", () => {
+    expect(Object.keys(pageModule)).not.toContain("dynamicParams");
+  });
+
+  it("대분류 5개의 화면을 빌드할 때 만든다", async () => {
+    const { generateStaticParams } = pageModule as {
+      generateStaticParams?: () =>
+        | { category: string }[]
+        | Promise<{ category: string }[]>;
+    };
+
+    const params = (await generateStaticParams?.()) ?? [];
+
+    expect(params.map(({ category }) => category).sort()).toEqual([
+      "accessory",
+      "ceremony",
+      "favor",
+      "guestbook",
+      "invitation",
+    ]);
   });
 
   it("유효하지 않은 카테고리 세그먼트면 notFound를 호출하고 상품을 조회하지 않는다", async () => {
