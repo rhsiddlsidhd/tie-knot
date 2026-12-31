@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
+import { LEGAL_DOCUMENTS } from "@/domain/legal-document";
 import { LegalDocument } from "@/ui/components/templates/LegalDocument";
-import {
-  PRIVACY_SECTIONS,
-  PRIVACY_EFFECTIVE_DATE,
-} from "./_constants/privacy-sections";
 
 const metadata: Metadata = { title: "개인정보 처리방침" };
 
@@ -11,9 +8,9 @@ const metadata: Metadata = { title: "개인정보 처리방침" };
 export default function PrivacyPage() {
   return (
     <LegalDocument
-      title="개인정보 처리방침"
-      effectiveDate={PRIVACY_EFFECTIVE_DATE}
-      sections={PRIVACY_SECTIONS}
+      title={LEGAL_DOCUMENTS.privacy.title}
+      effectiveDate={LEGAL_DOCUMENTS.privacy.effectiveDate}
+      sections={LEGAL_DOCUMENTS.privacy.sections}
     />
   );
 }

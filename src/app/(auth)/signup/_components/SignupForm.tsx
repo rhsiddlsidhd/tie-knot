@@ -12,6 +12,7 @@ import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 
 import { InputField } from "@/ui/components/molecules/InputField";
+import { LegalDocumentDialog } from "@/ui/components/organisms/LegalDocumentDialog";
 import { getFieldError } from "@/domain/error";
 import type { ApiResponse } from "@/domain/error";
 import { ROUTES } from "@/domain/route";
@@ -93,7 +94,10 @@ const SignupForm = ({ action, pending, state }: SignupFormProps) => {
         />
 
         <div className="space-y-3 pt-2">
-          <Field orientation="horizontal" className="gap-2">
+          <Field
+            orientation="horizontal"
+            className="flex-wrap gap-2 [&>[data-slot=field-label]]:basis-36"
+          >
             <Checkbox
               id="terms"
               checked={agreedToTerms}
@@ -103,21 +107,22 @@ const SignupForm = ({ action, pending, state }: SignupFormProps) => {
             />
             <FieldLabel
               htmlFor="terms"
-              className="cursor-pointer text-sm font-normal"
+              className="cursor-pointer text-sm font-normal break-keep"
             >
-              <Link
-                href={ROUTES.terms}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                이용약관
-              </Link>
-              에 동의합니다 (필수)
+              이용약관에 동의합니다 (필수)
             </FieldLabel>
+            <LegalDocumentDialog
+              kind="terms"
+              triggerClassName="text-primary ml-auto cursor-pointer text-xs hover:underline"
+            >
+              이용약관 보기
+            </LegalDocumentDialog>
           </Field>
 
-          <Field orientation="horizontal" className="gap-2">
+          <Field
+            orientation="horizontal"
+            className="flex-wrap gap-2 [&>[data-slot=field-label]]:basis-36"
+          >
             <Checkbox
               id="privacy"
               checked={agreedToPrivacy}
@@ -127,18 +132,16 @@ const SignupForm = ({ action, pending, state }: SignupFormProps) => {
             />
             <FieldLabel
               htmlFor="privacy"
-              className="cursor-pointer text-sm font-normal"
+              className="cursor-pointer text-sm font-normal break-keep"
             >
-              <Link
-                href={ROUTES.privacy}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                개인정보 처리방침
-              </Link>
-              에 동의합니다 (필수)
+              개인정보 처리방침에 동의합니다 (필수)
             </FieldLabel>
+            <LegalDocumentDialog
+              kind="privacy"
+              triggerClassName="text-primary ml-auto cursor-pointer text-xs hover:underline"
+            >
+              개인정보 처리방침 보기
+            </LegalDocumentDialog>
           </Field>
         </div>
 

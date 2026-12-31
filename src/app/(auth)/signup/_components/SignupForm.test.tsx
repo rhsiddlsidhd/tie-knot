@@ -57,17 +57,76 @@ describe("SignupForm", () => {
     ).toBeInTheDocument();
   });
 
-  it("이용약관/개인정보 처리방침 링크가 실제 문서 경로로 연결된다", () => {
-    render(<SignupForm action={vi.fn()} pending={false} state={null} />);
+  const documents = [
+    {
+      title: "이용약관",
+      checkboxName: "이용약관에 동의합니다 (필수)",
+    },
+    {
+      title: "개인정보 처리방침",
+      checkboxName: "개인정보 처리방침에 동의합니다 (필수)",
+    },
+  ];
 
-    expect(screen.getByRole("link", { name: "이용약관" })).toHaveAttribute(
-      "href",
-      "/terms",
-    );
-    expect(
-      screen.getByRole("link", { name: "개인정보 처리방침" }),
-    ).toHaveAttribute("href", "/privacy");
-  });
+  // 필수 입력을 모두 채워 두어야 열기 버튼이 폼을 제출할 때 action 호출로 드러난다.
+  const fillForm = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(screen.getByLabelText("이름"), "홍길동");
+    await user.type(screen.getByLabelText("이메일"), "a@b.com");
+    await user.type(screen.getByLabelText("전화번호"), "010-1234-5678");
+    await user.type(screen.getByLabelText("비밀번호"), "password1234");
+    await user.type(screen.getByLabelText("비밀번호 확인"), "password1234");
+  };
+
+  const openAndCloseDocument = async (
+    user: ReturnType<typeof userEvent.setup>,
+    title: string,
+  ) => {
+    await user.click(screen.getByRole("button", { name: `${title} 보기` }));
+    expect(screen.getByRole("dialog", { name: title })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  };
+
+  it.each(documents)(
+    "$title 문서를 열고 닫아도 입력값과 미동의 상태가 유지되고 제출되지 않는다",
+    async ({ title, checkboxName }) => {
+      const action = vi.fn();
+      const user = userEvent.setup();
+      render(<SignupForm action={action} pending={false} state={null} />);
+      await fillForm(user);
+
+      await openAndCloseDocument(user, title);
+
+      expect(screen.getByLabelText("이메일")).toHaveValue("a@b.com");
+      expect(
+        screen.getByRole("checkbox", { name: checkboxName }),
+      ).not.toBeChecked();
+      expect(action).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(documents)(
+    "동의한 뒤 $title 문서를 열고 닫아도 입력값과 동의 상태가 유지되고 제출되지 않는다",
+    async ({ title }) => {
+      const action = vi.fn();
+      const user = userEvent.setup();
+      render(<SignupForm action={action} pending={false} state={null} />);
+      await fillForm(user);
+      for (const { checkboxName } of documents) {
+        await user.click(screen.getByRole("checkbox", { name: checkboxName }));
+      }
+
+      await openAndCloseDocument(user, title);
+
+      expect(screen.getByLabelText("이메일")).toHaveValue("a@b.com");
+      for (const { checkboxName } of documents) {
+        expect(
+          screen.getByRole("checkbox", { name: checkboxName }),
+        ).toBeChecked();
+      }
+      expect(action).not.toHaveBeenCalled();
+    },
+  );
 
   it('빈 앵커(href="#") 링크가 더 이상 남아있지 않다', () => {
     const { container } = render(
