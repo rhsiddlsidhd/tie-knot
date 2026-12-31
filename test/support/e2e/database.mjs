@@ -58,7 +58,6 @@ async function seedDatabase() {
       productType: "physical",
       category: "favor",
       subCategory: "candle",
-      isPremium: false,
       images: [
         "https://res.cloudinary.com/e2e/image/upload/existing-detail.png",
       ],
@@ -74,7 +73,6 @@ async function seedDatabase() {
       productType: "digital",
       category: "invitation",
       subCategory: "mobile-wedding-invitation",
-      isPremium: false,
     }),
     // 관리자 목록이 두 페이지가 되게 한다. 비활성 상품이라 공개 화면에는 나오지 않는다.
     ...Array.from({ length: 10 }, (_, index) => {
@@ -91,7 +89,6 @@ async function seedDatabase() {
         productType: "physical",
         category: "favor",
         subCategory: "candle",
-        isPremium: false,
         status: "inactive",
       });
     }),

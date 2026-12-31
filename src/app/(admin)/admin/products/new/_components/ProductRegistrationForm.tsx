@@ -5,17 +5,12 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { createProductAction } from "@/server/actions/create-product-action";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import { ProductRegistrationFormView } from "./ProductRegistrationFormView";
 import { ROUTES } from "@/domain/route";
 import { clearListCache } from "../../../_utils/clear-list-cache";
 import { ADMIN_PRODUCTS_ENDPOINT } from "../../_constants/admin-products-endpoint";
 
-const ProductRegistrationForm = ({
-  premiumFeatures,
-}: {
-  premiumFeatures: PremiumFeature[];
-}) => {
+const ProductRegistrationForm = () => {
   const router = useRouter();
   const [state, action, pending] = useActionState(createProductAction, null);
 
@@ -36,7 +31,6 @@ const ProductRegistrationForm = ({
 
   return (
     <ProductRegistrationFormView
-      premiumFeatures={premiumFeatures}
       action={action}
       pending={pending}
       state={state}

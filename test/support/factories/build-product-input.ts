@@ -29,7 +29,6 @@ const buildProductInput = (
       ? "digital"
       : "physical",
   price: 9900,
-  isPremium: false,
   isFeatured: false,
   priority: 0,
   thumbnail: "https://example.com/thumbnail.jpg",

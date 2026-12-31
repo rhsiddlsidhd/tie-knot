@@ -9,9 +9,7 @@ const fieldsWith = (
   category: INVITATION_CATEGORY,
   subCategory: "",
   theme: "default",
-  isPremium: false,
   isFeature: false,
-  featureIds: [],
   minQuantity: 1,
   isUnlimitedMax: true,
   ...overrides,
@@ -28,57 +26,6 @@ describe("productFormFieldsReducer", () => {
 
     expect(next.category).toBe(INVITATION_CATEGORY);
     expect(next.subCategory).toBe("");
-  });
-
-  it("옵션을 체크하면 추가하고 해제하면 제거한다", () => {
-    const added = productFormFieldsReducer(fieldsWith(), {
-      type: "TOGGLE_PREMIUM_FEATURE",
-      payload: { id: "feature-1", checked: true },
-    });
-    expect(added.featureIds).toEqual(["feature-1"]);
-
-    const removed = productFormFieldsReducer(added, {
-      type: "TOGGLE_PREMIUM_FEATURE",
-      payload: { id: "feature-1", checked: false },
-    });
-    expect(removed.featureIds).toEqual([]);
-  });
-
-  it("같은 옵션을 다시 체크해도 중복으로 쌓지 않는다", () => {
-    const added = productFormFieldsReducer(fieldsWith(), {
-      type: "TOGGLE_PREMIUM_FEATURE",
-      payload: { id: "feature-1", checked: true },
-    });
-
-    const again = productFormFieldsReducer(added, {
-      type: "TOGGLE_PREMIUM_FEATURE",
-      payload: { id: "feature-1", checked: true },
-    });
-
-    expect(again.featureIds).toEqual(["feature-1"]);
-  });
-
-  it("프리미엄을 끄면 선택한 옵션을 비운다", () => {
-    const fields = fieldsWith({ isPremium: true, featureIds: ["feature-1"] });
-
-    const next = productFormFieldsReducer(fields, {
-      type: "TOGGLE_PREMIUM",
-      payload: false,
-    });
-
-    expect(next.isPremium).toBe(false);
-    expect(next.featureIds).toEqual([]);
-  });
-
-  it("프리미엄을 켜면 이미 고른 옵션은 유지한다", () => {
-    const fields = fieldsWith({ featureIds: ["feature-1"] });
-
-    const next = productFormFieldsReducer(fields, {
-      type: "TOGGLE_PREMIUM",
-      payload: true,
-    });
-
-    expect(next.featureIds).toEqual(["feature-1"]);
   });
 
   it("나머지 속성은 해당 필드만 바꾼다", () => {
@@ -120,7 +67,7 @@ describe("productFormFieldsReducer", () => {
     const state = { ...fieldsWith(), activeStep: "pricing" as const };
 
     const next = productFormFieldsReducer(state, {
-      type: "TOGGLE_PREMIUM",
+      type: "TOGGLE_FEATURED",
       payload: true,
     });
 
@@ -131,11 +78,11 @@ describe("productFormFieldsReducer", () => {
     const fields = fieldsWith();
 
     const next = productFormFieldsReducer(fields, {
-      type: "TOGGLE_PREMIUM",
+      type: "TOGGLE_FEATURED",
       payload: true,
     });
 
     expect(next).not.toBe(fields);
-    expect(fields.isPremium).toBe(false);
+    expect(fields.isFeature).toBe(false);
   });
 });

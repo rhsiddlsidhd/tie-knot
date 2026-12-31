@@ -37,8 +37,6 @@ type ProductFormAction =
 interface StepValidationInput {
   subCategory: string;
   productType: ProductType | "";
-  isPremium: boolean;
-  featureIds: string[];
   priceError: string | null;
   thumbnailCount: number;
   imageCount: number;

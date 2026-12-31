@@ -52,16 +52,13 @@ const PRODUCT_TABLE_COLUMNS = [
     cell: { type: "currency" },
   },
   {
-    key: "isPremium",
+    key: "isFeatured",
     label: "타입",
     sort: null,
     width: 88,
     cell: {
       type: "badges",
-      items: [
-        { key: "isPremium", label: "프리미엄" },
-        { key: "isFeatured", label: "추천" },
-      ],
+      items: [{ key: "isFeatured", label: "추천" }],
     },
   },
   {

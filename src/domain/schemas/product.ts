@@ -30,8 +30,6 @@ const productSchema = z
       .number()
       .int("가격은 원 단위 정수로 입력해주세요.")
       .min(0, "가격은 0 이상이어야 합니다."),
-    isPremium: z.boolean(),
-    featureIds: z.array(z.string()).optional(),
     isFeatured: z.boolean(),
     priority: z.number(),
     discount: z
@@ -62,21 +60,6 @@ const productSchema = z
       .min(0, "최대 구매 수량은 0 이상이어야 합니다.") // 0 = 무제한
       .default(0),
   })
-  .refine(
-    (data) => {
-      if (
-        data.isPremium &&
-        (!data.featureIds || data.featureIds.length === 0)
-      ) {
-        return false;
-      }
-      return true;
-    },
-    {
-      message: "옵션을 선택해주세요.",
-      path: ["featureIds"],
-    },
-  )
   .refine(
     (data) => {
       // 카테고리가 5종으로 늘면서 SUB_CATEGORY_MAP 인덱싱 결과가 카테고리별로 다른
@@ -141,8 +124,6 @@ const productResponseSchema = z.object({
   productType: z.enum(PRODUCT_TYPES),
   category: z.enum(PRODUCT_CATEGORIES),
   subCategory: z.string(),
-  isPremium: z.boolean(),
-  featureIds: z.array(z.string()),
   isFeatured: z.boolean(),
   priority: z.number(),
   likesCount: z.number(),

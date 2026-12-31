@@ -5,7 +5,6 @@ import { useActionState, useEffect, useReducer } from "react";
 import { updateProductAction } from "@/server/actions/update-product-action";
 import type { Product } from "@/domain/product";
 import { EDITABLE_PRODUCT_STATUS_OPTIONS } from "@/domain/product";
-import { Spinner } from "@/ui/components/ui/spinner";
 import { DiscountField } from "@/ui/components/molecules/DiscountField";
 import { CloudinaryWidget } from "@/client/integrations/cloudinary/CloudinaryWidget";
 import { ImageField } from "@/ui/components/molecules/ImageField";
@@ -19,9 +18,7 @@ import { Input } from "@/ui/components/ui/input";
 import { Button } from "@/ui/components/ui/button";
 import { Checkbox } from "@/ui/components/ui/checkbox";
 import { Field, FieldLabel, FieldError } from "@/ui/components/ui/field";
-import { TypographyH4 } from "@/ui/components/atoms/TypographyH4";
 
-import { usePremiumFeature } from "@/client/hooks/usePremiumFeature";
 import { useImageList } from "@/client/hooks/useImageList";
 
 import {
@@ -57,7 +54,6 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
     null,
   );
   const router = useRouter();
-  const { premiumFeatures, loading } = usePremiumFeature();
   const [form, dispatch] = useReducer(
     productEditFormReducer,
     product,
@@ -94,25 +90,8 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
     }
   }, [state, router]);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Spinner />
-      </div>
-    );
-  }
-
   return (
     <form action={action} className="space-y-6">
-      {form.featureIds.map((featureId) => (
-        <input
-          key={featureId}
-          type="hidden"
-          name="featureIds"
-          value={featureId}
-        />
-      ))}
-
       <FormSectionCard title="썸네일 이미지" required>
         <ImageField
           UploadWidget={CloudinaryWidget}
@@ -271,55 +250,6 @@ const ProductEditForm = ({ product }: ProductEditFormProps) => {
             error={getFieldError(state, "discount")}
           />
         </div>
-
-        <input
-          type="hidden"
-          name="isPremium"
-          value={form.isPremium ? "true" : "false"}
-        />
-        <SwitchField
-          id="edit-isPremium"
-          label="프리미엄 상품"
-          description="추가 유료 옵션을 제공하는 상품입니다."
-          checked={form.isPremium}
-          onCheckedChange={(checked) =>
-            dispatch({ type: "TOGGLE_PREMIUM", payload: checked })
-          }
-        />
-
-        {form.isPremium && (
-          <div className="space-y-4 rounded-lg border border-dashed p-4">
-            <TypographyH4 className="font-medium">
-              프리미엄 기능 선택
-            </TypographyH4>
-            <div className="grid grid-cols-2 gap-3">
-              {premiumFeatures.map((feature) => (
-                <Field
-                  key={feature.code}
-                  orientation="horizontal"
-                  className="gap-2"
-                >
-                  <Checkbox
-                    id={`edit-feature-${feature.code}`}
-                    checked={form.featureIds.includes(feature.id)}
-                    onCheckedChange={(checked) =>
-                      dispatch({
-                        type: "TOGGLE_PREMIUM_FEATURE",
-                        payload: { id: feature.id, checked: !!checked },
-                      })
-                    }
-                  />
-                  <FieldLabel
-                    htmlFor={`edit-feature-${feature.code}`}
-                    className="cursor-pointer text-sm leading-none font-medium"
-                  >
-                    {feature.label}
-                  </FieldLabel>
-                </Field>
-              ))}
-            </div>
-          </div>
-        )}
       </FormSectionCard>
 
       <FormSectionCard title="노출 설정" contentClassName="space-y-6">

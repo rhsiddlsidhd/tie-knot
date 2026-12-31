@@ -4,10 +4,8 @@ import userEvent from "@testing-library/user-event";
 import useSWR from "swr";
 import { cache } from "swr/_internal";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 
-const { usePremiumFeatureMock, routerPushMock } = vi.hoisted(() => ({
-  usePremiumFeatureMock: vi.fn(),
+const { routerPushMock } = vi.hoisted(() => ({
   routerPushMock: vi.fn(),
 }));
 
@@ -16,9 +14,6 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/server/actions/update-product-action", () => ({
   updateProductAction: vi.fn(),
-}));
-vi.mock("@/client/hooks/usePremiumFeature", () => ({
-  usePremiumFeature: usePremiumFeatureMock,
 }));
 vi.mock("sonner", () => ({
   toast: { message: vi.fn(), error: vi.fn() },
@@ -46,17 +41,6 @@ import { updateProductAction } from "@/server/actions/update-product-action";
 import { toast } from "sonner";
 import { ProductEditForm } from "./ProductEditForm";
 
-const buildFeature = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
-  id: "feature-1",
-  code: "GUESTBOOK",
-  label: "방명록",
-  description: "방명록 기능",
-  additionalPrice: 3000,
-  isActive: true,
-  createdAt: new Date("2026-08-01T00:00:00.000Z").toISOString(),
-  ...overrides,
-});
-
 const buildProduct = (overrides?: Partial<Product>): Product => ({
   id: "product-1",
   title: "봄맞이 청첩장",
@@ -66,8 +50,6 @@ const buildProduct = (overrides?: Partial<Product>): Product => ({
   productType: "digital",
   category: "invitation",
   subCategory: "mobile-wedding-invitation",
-  isPremium: false,
-  featureIds: [],
   isFeatured: false,
   priority: 0,
   likesCount: 0,
@@ -95,24 +77,9 @@ const renderForm = (product: Product) =>
 describe("ProductEditForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    usePremiumFeatureMock.mockReturnValue({
-      premiumFeatures: [],
-      loading: false,
-    });
   });
 
-  it("프리미엄 기능 목록을 불러오는 중이면 폼 대신 스피너를 렌더링한다", () => {
-    usePremiumFeatureMock.mockReturnValue({
-      premiumFeatures: [],
-      loading: true,
-    });
-
-    renderForm(buildProduct());
-
-    expect(screen.queryByLabelText(/상품명/)).not.toBeInTheDocument();
-  });
-
-  it("로딩이 끝나면 상품 값을 각 필드의 기본값으로 렌더링한다", () => {
+  it("상품 값을 각 필드의 기본값으로 렌더링한다", () => {
     const { container } = renderForm(buildProduct());
 
     expect(screen.getByLabelText(/상품명/)).toHaveValue("봄맞이 청첩장");
@@ -196,28 +163,15 @@ describe("ProductEditForm", () => {
     );
   });
 
-  it("프리미엄 스위치를 켜면 기능 체크박스가 나타나고, 선택하면 featureIds hidden input이 추가된다", async () => {
-    usePremiumFeatureMock.mockReturnValue({
-      premiumFeatures: [buildFeature()],
-      loading: false,
-    });
-    const user = userEvent.setup();
+  it("프리미엄 설정을 보여주지 않고 제출하지도 않는다", () => {
     const { container } = renderForm(buildProduct());
 
-    await user.click(screen.getByRole("switch", { name: /프리미엄 상품/ }));
-    expect(screen.getByText("프리미엄 기능 선택")).toBeInTheDocument();
-
-    await user.click(screen.getByLabelText("방명록"));
-
+    expect(screen.getByLabelText(/기본 가격/)).toBeInTheDocument();
     expect(
-      container.querySelector('input[name="featureIds"][value="feature-1"]'),
-    ).not.toBeNull();
-
-    await user.click(screen.getByLabelText("방명록"));
-
-    expect(
-      container.querySelector('input[name="featureIds"][value="feature-1"]'),
-    ).toBeNull();
+      screen.queryByRole("switch", { name: /프리미엄/ }),
+    ).not.toBeInTheDocument();
+    expect(container.querySelector('[name="isPremium"]')).toBeNull();
+    expect(container.querySelector('[name="featureIds"]')).toBeNull();
   });
 
   it("무제한 체크박스를 켜면 최대 수량 입력이 비활성 표시로 바뀌고 hidden 값이 0이 된다", async () => {

@@ -46,14 +46,11 @@ describe("ProductCard", () => {
     expect(screen.getByText("추천")).toBeInTheDocument();
   });
 
-  it("추천 상품이 아니면 프리미엄 상품이어도 배지를 렌더링하지 않는다", () => {
+  it("추천 상품이 아니면 추천 배지를 렌더링하지 않는다", () => {
     render(
-      <ProductCard
-        product={buildProductCardInput({ isPremium: true, isFeatured: false })}
-      />,
+      <ProductCard product={buildProductCardInput({ isFeatured: false })} />,
     );
 
-    expect(screen.queryByText("Premium")).not.toBeInTheDocument();
     expect(screen.queryByText("추천")).not.toBeInTheDocument();
   });
 
