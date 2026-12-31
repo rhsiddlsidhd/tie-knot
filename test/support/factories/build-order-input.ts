@@ -1,4 +1,5 @@
 import type { CreateOrderInput } from "@/domain/schemas/order";
+import type { OrderJson } from "@/domain/order";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
 import type { ProductType } from "@/domain/product-type";
 import { nextObjectId } from "../setup/input-sequence";
@@ -7,7 +8,11 @@ interface OrderInput extends CreateOrderInput {
   userId: string;
   // 주문 요청에는 없고 서버가 상품에서 정한다. insertOrder처럼 주문 문서를 직접 만드는
   // 테스트가 쓴다.
-  product: CreateOrderInput["product"] & { productType: ProductType };
+  product: CreateOrderInput["product"] & {
+    productType: ProductType;
+    // 옵션을 팔던 때의 지난 주문을 만들 때만 넣는다.
+    selectedFeatures?: OrderJson["product"]["selectedFeatures"];
+  };
 }
 
 const buildOrderInput = (overrides?: Partial<OrderInput>): OrderInput => ({
@@ -28,7 +33,6 @@ const buildOrderInput = (overrides?: Partial<OrderInput>): OrderInput => ({
     category: INVITATION_CATEGORY,
     pricing: { originalPrice: 9900, discountedPrice: 9900 },
     quantity: 1,
-    selectedFeatures: [],
   },
   ...overrides,
 });

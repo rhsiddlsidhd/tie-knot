@@ -34,7 +34,6 @@ import {
   ORDER_STATUSES,
   resolveOrderSubCategory,
 } from "@/domain/order";
-import { listPremiumFeaturesByIds } from "./premium-feature";
 import { findProductOrderTerms } from "./product";
 import { requireAdmin, requireAuth } from "./auth";
 
@@ -42,42 +41,6 @@ const assertObjectIdLike = (id: string, label: string): void => {
   if (!mongoose.isObjectIdOrHexString(id)) {
     throw new AppError("VALIDATION", `${label} 형식이 올바르지 않습니다.`);
   }
-};
-
-/**
- * 요청에 담긴 옵션을 DB의 실제 옵션 정보로 바꾼다. 상품에 연결되지 않은 옵션이나
- * 화면에서 본 것과 가격이 달라진 옵션은 거부한다.
- */
-const resolveSelectedFeatures = async (
-  requested: CreateOrderInput["product"]["selectedFeatures"],
-  allowedFeatureIds: string[],
-): Promise<CreateOrderInput["product"]["selectedFeatures"]> => {
-  const features = await listPremiumFeaturesByIds(
-    requested.map((f) => f.featureId),
-  );
-  const featuresById = new Map(features.map((f) => [f.id, f]));
-
-  return requested.map(({ featureId, price }) => {
-    const feature = featuresById.get(featureId);
-    if (!feature || !allowedFeatureIds.includes(featureId)) {
-      throw new AppError(
-        "VALIDATION",
-        "선택할 수 없는 옵션입니다. 상품 페이지에서 다시 주문해주세요.",
-      );
-    }
-    if (price !== feature.additionalPrice) {
-      throw new AppError(
-        "VALIDATION",
-        "옵션 가격이 변경되었습니다. 상품 페이지에서 다시 주문해주세요.",
-      );
-    }
-    return {
-      featureId,
-      code: feature.code,
-      label: feature.label,
-      price: feature.additionalPrice,
-    };
-  });
 };
 
 const createOrder = async (
@@ -88,9 +51,6 @@ const createOrder = async (
 
   assertObjectIdLike(userId, "사용자 ID");
   assertObjectIdLike(data.product.productId, "상품 ID");
-  data.product.selectedFeatures.forEach((f) =>
-    assertObjectIdLike(f.featureId, "옵션 ID"),
-  );
 
   // REQ-5: 클라이언트가 보낸 수량을 신뢰하지 않고 DB에서 minQuantity/maxQuantity를
   // 다시 읽어 범위를 검증한다(요청 본문에는 이 두 값이 애초에 실리지 않는다).
@@ -138,17 +98,11 @@ const createOrder = async (
       "상품 가격이 변경되었습니다. 상품 페이지에서 다시 주문해주세요.",
     );
   }
-  const selectedFeatures = await resolveSelectedFeatures(
-    data.product.selectedFeatures,
-    terms.featureIds,
-  );
 
   const merchantUid = generateUid("ORDER");
 
-  // 최종 결제가 계산: 상품가*수량 + 옵션 합산 → 할인율 적용 → 고정 할인 차감 → 음수 방지
-  const productTotal = terms.discountedPrice * quantity;
-  const optionsTotal = selectedFeatures.reduce((acc, f) => acc + f.price, 0);
-  const subTotal = productTotal + optionsTotal;
+  // 최종 결제가 계산: 상품가*수량 → 할인율 적용 → 고정 할인 차감 → 음수 방지
+  const subTotal = terms.discountedPrice * quantity;
   const discounted =
     subTotal * (1 - (data.discountRate || 0)) - (data.discountAmount || 0);
   // 10000 * (1 - 0.8)은 1999.9999…가 되므로, 소수 계산 오차를 먼저 없앤 뒤 내림한다.
@@ -172,10 +126,6 @@ const createOrder = async (
         discountedPrice: terms.discountedPrice,
       },
       productId: new mongoose.Types.ObjectId(data.product.productId),
-      selectedFeatures: selectedFeatures.map((f) => ({
-        ...f,
-        featureId: new mongoose.Types.ObjectId(f.featureId),
-      })),
     },
   };
 

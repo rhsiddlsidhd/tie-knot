@@ -30,7 +30,6 @@ const buildFormData = (overrides: Record<string, string> = {}): FormData => {
     originalPrice: "10000",
     discountedPrice: "9000",
     productQuantity: "1",
-    selectedFeatures: "[]",
   };
   const formData = new FormData();
   Object.entries({ ...defaults, ...overrides }).forEach(([key, value]) => {
@@ -129,7 +128,6 @@ describe("createOrderAction", () => {
           productId: "507f1f77bcf86cd799439011",
           category: "invitation",
           quantity: 1,
-          selectedFeatures: [],
         }),
       }),
     );
@@ -185,6 +183,56 @@ describe("createOrderAction", () => {
       }),
     );
   });
+
+  it.each([
+    {
+      label: "옵션이 담긴",
+      selectedFeatures: JSON.stringify([
+        { featureId: "f-1", code: "GUESTBOOK", label: "방명록", price: 5000 },
+      ]),
+    },
+    { label: "JSON이 아닌 값이 담긴", selectedFeatures: "feature-1" },
+    { label: "빈 문자열이 담긴", selectedFeatures: "" },
+  ])(
+    "$label 이전 화면의 요청이면 다시 주문하라고 안내하고 주문을 생성하지 않는다",
+    async ({ selectedFeatures }) => {
+      const result = await createOrderAction(
+        null,
+        buildFormData({ selectedFeatures }),
+      );
+
+      expect(result).toEqual({
+        success: false,
+        error: {
+          status: 400,
+          message:
+            "선택할 수 없는 옵션입니다. 상품 페이지에서 다시 주문해주세요.",
+        },
+      });
+      expect(createOrder).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    { label: "옵션 필드가 없는", fields: {} },
+    { label: "옵션이 빈 배열인", fields: { selectedFeatures: "[]" } },
+  ])(
+    "$label 요청이면 옵션 없이 주문을 생성한다",
+    async ({ fields }: { fields: Record<string, string> }) => {
+      vi.mocked(createOrder).mockResolvedValue(buildOrder());
+
+      const result = await createOrderAction(null, buildFormData(fields));
+
+      expect(result.success).toBe(true);
+      expect(createOrder).toHaveBeenCalledWith(
+        expect.objectContaining({
+          product: expect.not.objectContaining({
+            selectedFeatures: expect.anything(),
+          }),
+        }),
+      );
+    },
+  );
 
   it("정상 입력이면 서비스 결과를 반환 계약으로 변환한다", async () => {
     vi.mocked(createOrder).mockResolvedValue(buildOrder());

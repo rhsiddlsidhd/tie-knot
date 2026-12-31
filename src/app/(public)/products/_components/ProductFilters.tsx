@@ -27,7 +27,6 @@ import type {
   ProductFilterAction,
 } from "@/client/context/product-filter/type";
 import type { Product, ProductSortType } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 
 import { ROUTES } from "@/domain/route";
 
@@ -55,7 +54,6 @@ const ProductFilters = ({
   category,
   availableCategories = [],
   subCategory,
-  premiumFeatures,
   state,
   dispatch,
 }: {
@@ -63,7 +61,6 @@ const ProductFilters = ({
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
   subCategory: SubCategory | "all";
-  premiumFeatures: PremiumFeature[];
   state: ProductFilterState;
   dispatch: Dispatch<ProductFilterAction>;
 }) => {
@@ -192,29 +189,6 @@ const ProductFilters = ({
                   className="cursor-pointer"
                 >
                   {PRODUCT_PRICE_OPTIONS[value]}
-                </Badge>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <TypographySmall className="font-medium">특별 옵션</TypographySmall>
-            <div className="flex flex-wrap gap-2">
-              {premiumFeatures.map((value) => (
-                <Badge
-                  variant={
-                    state.premiumFeat.includes(value.id) ? "default" : "outline"
-                  }
-                  className="cursor-pointer"
-                  key={value.id}
-                  onClick={() =>
-                    dispatch({
-                      type: "SELECT_PREMIUM_FEAT",
-                      payload: value.id,
-                    })
-                  }
-                >
-                  {value.label}
                 </Badge>
               ))}
             </div>

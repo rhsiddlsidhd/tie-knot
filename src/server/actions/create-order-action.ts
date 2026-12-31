@@ -30,8 +30,17 @@ const createOrderAction = async (
     );
   }
 
-  // FormData에서 주문 정보 추출
-  const selectedOptionsRaw = formData.get("selectedFeatures") as string;
+  // 옵션을 팔던 때에 연 결제 화면은 옵션을 담아 보낸다. 옵션을 빼고 주문하면 화면에서 본
+  // 금액과 달라지므로 거부한다.
+  const selectedFeatures = formData.get("selectedFeatures");
+  if (selectedFeatures !== null && selectedFeatures !== "[]") {
+    return actionError(
+      new AppError(
+        "VALIDATION",
+        "선택할 수 없는 옵션입니다. 상품 페이지에서 다시 주문해주세요.",
+      ),
+    );
+  }
 
   // 디지털 상품 주문은 ShippingInfoCard 자체가 폼에 없어 이 필드들이 애초에 안
   // 실려있다 — 칸이 있었는지만 보고, 있는데 값이 비었으면 아래 zod
@@ -52,7 +61,6 @@ const createOrderAction = async (
         discountedPrice: Number(formData.get("discountedPrice")),
       },
       quantity: Number(formData.get("productQuantity")),
-      selectedFeatures: JSON.parse(selectedOptionsRaw) ?? [],
     },
     shipping: formData.has("shippingReceiver")
       ? {

@@ -3,27 +3,22 @@ import { render, screen } from "@testing-library/react";
 import type { SWRInfiniteKeyLoader } from "swr/infinite";
 import type { Product, PublicProductListPage } from "@/domain/product";
 
-const { useSWRInfiniteMock, usePremiumFeatureMock } = vi.hoisted(() => ({
+const { useSWRInfiniteMock } = vi.hoisted(() => ({
   useSWRInfiniteMock:
     vi.fn<
       (
         getKey: SWRInfiniteKeyLoader<PublicProductListPage, string | null>,
       ) => unknown
     >(),
-  usePremiumFeatureMock: vi.fn(),
 }));
 
 vi.mock("swr/infinite", () => ({ default: useSWRInfiniteMock }));
 vi.mock("@/client/fetcher", () => ({ fetcher: vi.fn() }));
-vi.mock("@/client/hooks/usePremiumFeature", () => ({
-  usePremiumFeature: usePremiumFeatureMock,
-}));
 
 vi.mock("./ProductCatalogView", () => ({
   ProductCatalogView: ({
     products,
     category,
-    premiumFeatures,
     availableSubCategories,
     subCategory,
     hasMore,
@@ -31,7 +26,6 @@ vi.mock("./ProductCatalogView", () => ({
   }: {
     products: { title: string }[];
     category: string;
-    premiumFeatures: { label: string }[];
     availableSubCategories: string[];
     subCategory: string;
     hasMore: boolean;
@@ -43,7 +37,6 @@ vi.mock("./ProductCatalogView", () => ({
       <span data-testid="available-sub-categories">
         {availableSubCategories.join(",")}
       </span>
-      <span data-testid="premium-count">{premiumFeatures.length}</span>
       <span data-testid="has-more">{String(hasMore)}</span>
       <span data-testid="is-loading-more">{String(isLoadingMore)}</span>
       {products.map((p) => (
@@ -70,7 +63,6 @@ const buildPage = (
 describe("ProductCatalog", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    usePremiumFeatureMock.mockReturnValue({ premiumFeatures: [] });
   });
 
   it("firstPage를 fallbackData로 useSWRInfinite에 넘기고, 누적된 모든 페이지의 items를 View에 전달한다", () => {

@@ -574,7 +574,7 @@ test("고른 값 없이 주문 폼을 열면 상품 상세로 보낸다", async 
   await expect(
     page
       .getByRole("region", { name: /^Notifications/ })
-      .getByText("수량과 옵션을 다시 선택해주세요.")
+      .getByText("수량을 다시 선택해주세요.")
       .first(),
   ).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${checkoutProductPath}$`));
@@ -610,14 +610,13 @@ test("저장된 값을 바꿔도 배송지 폼과 가격은 DB의 상품을 따�
           order: {
             productId,
             quantity: 1,
-            featureIds: [],
             productType: "digital",
             discountedPrice: 1,
             finalPrice: 1,
           },
           resumePayment: null,
         },
-        version: 5,
+        version: 6,
       }),
     );
   }, candleProductId);

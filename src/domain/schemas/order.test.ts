@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 
 import { createOrderSchema } from "./order";
 
-it("주문 수량과 추가 기능, 할인 정보를 생략하면 기본값을 채운다", () => {
+it("주문 수량과 할인 정보를 생략하면 기본값을 채운다", () => {
   const order = createOrderSchema.parse({
     buyerName: "홍길동",
     buyerEmail: "user@example.org",
@@ -16,8 +16,9 @@ it("주문 수량과 추가 기능, 할인 정보를 생략하면 기본값을 �
       pricing: { originalPrice: 1000, discountedPrice: 1000 },
     },
   });
+  expect(order.product).not.toHaveProperty("selectedFeatures");
   expect(order).toMatchObject({
-    product: { quantity: 1, selectedFeatures: [] },
+    product: { quantity: 1 },
     discountRate: 0,
     discountAmount: 0,
   });

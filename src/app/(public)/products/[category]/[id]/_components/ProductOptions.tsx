@@ -1,19 +1,14 @@
 "use client";
 import React, { useCallback, useMemo, useState } from "react";
-import { ShoppingCart, X } from "lucide-react";
-import { toast } from "sonner";
+import { ShoppingCart } from "lucide-react";
 
-import { Badge } from "@/ui/components/ui/badge";
 import { Button } from "@/ui/components/ui/button";
 
-import { BaseSelect } from "@/ui/components/atoms/BaseSelect";
 import { QuantityStepper } from "./QuantityStepper";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 
 import type { CheckoutSelection } from "@/domain/checkout";
 import { calculatePrice, formatPriceWithComma } from "@/domain/price";
-import { cn } from "@/lib/cn";
 
 // 무제한(maxQuantity===0) 모드의 stepper 상한 — DB/서버 제약이 아니라 순수 UI 편의 상한이다.
 // 서버(createOrder)는 maxQuantity===0이면 상한 검증 자체를 스킵한다(진짜 무제한).
@@ -34,15 +29,11 @@ const deriveQuantityMode = (
 
 const ProductOptions = ({
   product,
-  options,
   onPurchase,
 }: {
   product: Product;
-  options: PremiumFeature[];
   onPurchase: (selection: CheckoutSelection) => void;
 }) => {
-  const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
-
   const mode = useMemo(
     () => deriveQuantityMode(product.minQuantity, product.maxQuantity),
     [product.minQuantity, product.maxQuantity],
@@ -53,108 +44,24 @@ const ProductOptions = ({
 
   const upperBound = mode === "open" ? UNLIMITED_SOFT_MAX : product.maxQuantity;
 
-  const optionsMap = useMemo(() => {
-    const map = new Map<string, PremiumFeature>();
-    options.forEach((option) => map.set(option.id, option));
-    return map;
-  }, [options]);
-
   const discountedPrice = useMemo(() => {
     return calculatePrice(product.price, product.discount);
   }, [product.price, product.discount]);
 
-  const handleSelectOption = useCallback((value: string) => {
-    setSelectedOptionIds((prev) => {
-      if (prev.includes(value)) {
-        toast.warning("이미 선택한 옵션입니다.");
-        return prev;
-      }
-      return [...prev, value];
-    });
-  }, []);
-
-  const _options = useMemo(() => {
-    return options.map((option) => ({
-      label: `${option.label} (+${formatPriceWithComma(
-        option.additionalPrice,
-      )}원)`,
-      value: option.id,
-      originalFeature: option,
-    }));
-  }, [options]);
-
-  const handleDeselectOption = useCallback((value: string) => {
-    setSelectedOptionIds((prev) => prev.filter((id) => id !== value));
-  }, []);
-
-  const totalPrice = useMemo(() => {
-    const selectedOptionPrice = selectedOptionIds.reduce(
-      (total, id) => total + (optionsMap.get(id)?.additionalPrice ?? 0),
-      0,
-    );
-
-    // 수량을 곱하지 않던 기존 버그 수정 — 화면 "총 상품 금액"이 /payment의
-    // finalPrice(discountedPrice * quantity + optionsTotalPrice)와 어긋나면 안 된다.
-    return discountedPrice * quantity + selectedOptionPrice;
-  }, [selectedOptionIds, optionsMap, discountedPrice, quantity]);
+  // 화면의 "총 상품 금액"이 /payment의 finalPrice(discountedPrice * quantity)와 어긋나면 안 된다.
+  const totalPrice = discountedPrice * quantity;
 
   const handlePurchase = useCallback(() => {
     onPurchase({
       productId: product.id,
       quantity,
-      featureIds: selectedOptionIds,
     });
-  }, [product.id, selectedOptionIds, onPurchase, quantity]);
+  }, [product.id, onPurchase, quantity]);
 
   return (
     <div>
-      {options.length > 0 && (
-        <div className="col-span-2 w-full space-y-4">
-          <BaseSelect
-            value=""
-            onValueChange={handleSelectOption}
-            disabled={selectedOptionIds.length === options.length}
-            options={_options}
-            placeholder="프리미엄 옵션 선택"
-          />
-          {selectedOptionIds.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {selectedOptionIds.map((id) => {
-                const option = optionsMap.get(id); // optionsMap 사용
-                if (!option) return null;
-                return (
-                  <Badge
-                    key={id}
-                    variant="outline"
-                    className="flex items-center gap-1"
-                  >
-                    {option.label}
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => handleDeselectOption(id)}
-                      className="hover:bg-background/20 h-auto rounded-full p-0.5"
-                      aria-label={`${option.label} 옵션 제거`}
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </Badge>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Quantity — 위 옵션 선택 블록이 없으면(options.length===0) 바로 위 가격 블록이
-          이미 자기 border-y로 구분선을 그려놨어서, 여기서 또 border-t를 그리면
-          같은 자리에 선 두 개가 space-y-6 간격을 사이에 두고 겹쳐 보인다. */}
-      <div
-        className={cn(
-          "flex items-center justify-between py-4",
-          options.length > 0 && "border-t",
-        )}
-      >
+      {/* Quantity */}
+      <div className="flex items-center justify-between py-4">
         <span className="text-md font-medium">수량</span>
         {mode === "fixed" ? (
           <span

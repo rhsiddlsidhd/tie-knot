@@ -14,7 +14,7 @@ import { logoutUserAction } from "@/server/actions/logout-user-action";
 import { toast } from "sonner";
 import { useLogout } from "./useLogout";
 
-const order = { productId: "product-1", quantity: 2, featureIds: ["f-1"] };
+const order = { productId: "product-1", quantity: 2 };
 const resumePayment: ResumePayment = {
   merchantUid: "ORDER-1",
   finalPrice: 12000,

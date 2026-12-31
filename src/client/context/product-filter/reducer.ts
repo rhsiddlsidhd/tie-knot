@@ -7,7 +7,6 @@ const initialFilterState: ProductFilterState = {
   isOpen: false,
   sortBy: "ALL",
   price: "ALL",
-  premiumFeat: [],
 };
 
 const filterReducer = (
@@ -42,19 +41,10 @@ const filterReducer = (
         price: action.payload,
       };
 
-    case "SELECT_PREMIUM_FEAT":
-      return {
-        ...state,
-        premiumFeat: state.premiumFeat.includes(action.payload)
-          ? state.premiumFeat.filter((item) => item !== action.payload)
-          : [...state.premiumFeat, action.payload],
-      };
-
     case "CLEAR_DETAIL_FILTER":
       return {
         ...state,
         price: "ALL",
-        premiumFeat: [],
       };
 
     case "RESET_ALL":

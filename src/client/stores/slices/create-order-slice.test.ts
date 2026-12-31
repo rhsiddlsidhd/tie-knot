@@ -29,7 +29,7 @@ it("새 주문을 담으면 이전 결제 상태와 재결제 정보를 초기�
   const state = store.getState();
   state.setResumePayment(previousPayment);
   state.setPaymentStatus("FAILED");
-  state.setOrder({ productId: "new", quantity: 1, featureIds: [] });
+  state.setOrder({ productId: "new", quantity: 1 });
   expect(store.getState()).toMatchObject({
     order: { productId: "new" },
     paymentStatus: "IDLE",
@@ -40,7 +40,7 @@ it("새 주문을 담으면 이전 결제 상태와 재결제 정보를 초기�
 it("재결제를 시작하면 담아 둔 새 주문과 이전 결제 상태를 초기화한다", () => {
   const store = createAppStore();
   const state = store.getState();
-  state.setOrder({ productId: "new", quantity: 1, featureIds: [] });
+  state.setOrder({ productId: "new", quantity: 1 });
   state.setPaymentStatus("FAILED");
   state.setResumePayment(previousPayment);
   expect(store.getState()).toMatchObject({

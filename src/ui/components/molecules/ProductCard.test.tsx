@@ -38,28 +38,18 @@ describe("ProductCard", () => {
     expect(screen.getByText("무료")).toBeInTheDocument();
   });
 
-  it("isPremium이면 Premium 배지를 렌더링한다", () => {
-    render(
-      <ProductCard product={buildProductCardInput({ isPremium: true })} />,
-    );
-
-    expect(screen.getByText("Premium")).toBeInTheDocument();
-    expect(screen.queryByText("추천")).not.toBeInTheDocument();
-  });
-
-  it("isFeatured면 추천 배지를 렌더링한다", () => {
+  it("추천 상품이면 추천 배지를 렌더링한다", () => {
     render(
       <ProductCard product={buildProductCardInput({ isFeatured: true })} />,
     );
 
     expect(screen.getByText("추천")).toBeInTheDocument();
-    expect(screen.queryByText("Premium")).not.toBeInTheDocument();
   });
 
-  it("isPremium/isFeatured 둘 다 아니면 배지를 렌더링하지 않는다", () => {
+  it("추천 상품이 아니면 프리미엄 상품이어도 배지를 렌더링하지 않는다", () => {
     render(
       <ProductCard
-        product={buildProductCardInput({ isPremium: false, isFeatured: false })}
+        product={buildProductCardInput({ isPremium: true, isFeatured: false })}
       />,
     );
 
