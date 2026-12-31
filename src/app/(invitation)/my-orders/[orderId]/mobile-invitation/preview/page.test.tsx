@@ -33,17 +33,15 @@ vi.mock("../../../../../_components/MobileInvitation", () => ({
   MobileInvitation: ({
     publicKey,
     theme,
-    features,
     canEditGuestbook,
   }: {
     publicKey: string;
     theme: string;
-    features: string[];
     canEditGuestbook: boolean;
   }) => (
     <div>
       <p>
-        초대장:publicKey={publicKey}:theme={theme}:features={features.length}
+        초대장:publicKey={publicKey}:theme={theme}
       </p>
       <p>
         {canEditGuestbook === false ? "방명록 보기 전용" : "방명록 쓰기 가능"}
@@ -67,7 +65,6 @@ describe("모바일 청첩장 미리보기 페이지", () => {
       productId: "prod-1",
       publicKey: "pub-1",
       content: {},
-      features: [],
     });
     findProductMock.mockResolvedValue(null);
 
@@ -105,7 +102,6 @@ describe("모바일 청첩장 미리보기 페이지", () => {
       productId: "prod-1",
       publicKey: "pub-1",
       content: {},
-      features: ["GUESTBOOK"],
     });
     findProductMock.mockResolvedValue({ theme: "floral" });
 
@@ -113,7 +109,7 @@ describe("모바일 청첩장 미리보기 페이지", () => {
 
     expect(findProductMock).toHaveBeenCalledWith("prod-1");
     expect(
-      screen.getByText("초대장:publicKey=pub-1:theme=floral:features=1"),
+      screen.getByText("초대장:publicKey=pub-1:theme=floral"),
     ).toBeInTheDocument();
   });
 
@@ -122,14 +118,13 @@ describe("모바일 청첩장 미리보기 페이지", () => {
       productId: "prod-1",
       publicKey: "pub-1",
       content: {},
-      features: [],
     });
     findProductMock.mockResolvedValue(null);
 
     render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
 
     expect(
-      screen.getByText("초대장:publicKey=pub-1:theme=default:features=0"),
+      screen.getByText("초대장:publicKey=pub-1:theme=default"),
     ).toBeInTheDocument();
   });
 
@@ -138,7 +133,6 @@ describe("모바일 청첩장 미리보기 페이지", () => {
       productId: "prod-1",
       publicKey: "pub-1",
       content: {},
-      features: [],
     });
     findProductMock.mockResolvedValue(null);
 

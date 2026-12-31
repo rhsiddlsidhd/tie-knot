@@ -8,11 +8,7 @@ vi.mock("next/cache", () => ({
     JSON.parse(JSON.stringify(await read())),
 }));
 vi.mock("@/server/db/connect", () => ({ dbConnect: async () => {} }));
-vi.mock("@/server/db/order", () => ({
-  OrderModel: {
-    findById: () => ({ select: () => ({ lean: async () => null }) }),
-  },
-}));
+vi.mock("@/server/db/order", () => ({ OrderModel: {} }));
 vi.mock("@/server/db/mobile-invitation", () => ({
   MobileInvitationModel: {
     findOne: () => ({
@@ -41,4 +37,10 @@ it("캐시에서 읽은 공개 청첩장의 예식일을 Date로 돌려준다", 
     "content.weddingDate",
     new Date("2027-03-20T04:00:00.000Z"),
   );
+});
+
+it("공개 청첩장은 주문을 조회하지 않고 구매한 옵션을 돌려주지 않는다", async () => {
+  const result = await findPublishedMobileInvitationByPublicKey("public");
+  expect(result).toHaveProperty("status", "published");
+  expect(result).not.toHaveProperty("features");
 });

@@ -176,7 +176,6 @@ const findOwnedMobileInvitationPreviewByOrder = async (
   content: MobileInvitationContent;
   publicKey: string;
   productId: string;
-  features: string[];
 } | null> => {
   await dbConnect();
   const order = await requireOwnedEligibleOrder(orderId, userId);
@@ -188,7 +187,6 @@ const findOwnedMobileInvitationPreviewByOrder = async (
     content: toContent(invitation),
     publicKey: invitation.publicKey,
     productId: invitation.productId.toString(),
-    features: order.product.selectedFeatures.map((feature) => feature.code),
   };
 };
 
@@ -200,7 +198,6 @@ const queryPublishedMobileInvitation = async (
       status: "published";
       content: MobileInvitationContent;
       productId: string;
-      features: string[];
     }
   | null
 > => {
@@ -208,15 +205,10 @@ const queryPublishedMobileInvitation = async (
   const invitation = await MobileInvitationModel.findOne({ publicKey }).lean();
   if (!invitation) return null;
   if (invitation.status === "draft") return { status: "draft" };
-  const order = await OrderModel.findById(invitation.orderId)
-    .select("product.selectedFeatures.code")
-    .lean();
   return {
     status: "published",
     content: toContent(invitation),
     productId: invitation.productId.toString(),
-    features:
-      order?.product.selectedFeatures.map((feature) => feature.code) ?? [],
   };
 };
 
