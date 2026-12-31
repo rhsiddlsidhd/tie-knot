@@ -232,7 +232,7 @@ describe("ProductFilters", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: /모두/ }));
+    await user.click(screen.getByRole("button", { name: /추천순/ }));
     await user.click(
       await screen.findByRole("menuitemradio", { name: "인기순" }),
     );
@@ -269,11 +269,11 @@ describe("ProductFilters", () => {
     );
 
     await user.click(screen.getByText("상세 필터"));
-    await user.click(screen.getByText("무료"));
+    await user.click(screen.getByText("5만원 이상"));
 
     expect(dispatch).toHaveBeenCalledWith({
       type: "SELECT_PRICE",
-      payload: "FREE",
+      payload: "OVER-50k",
     });
   });
 

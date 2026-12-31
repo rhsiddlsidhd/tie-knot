@@ -38,7 +38,7 @@ describe("filterReducer", () => {
   });
 
   it("SELECT_SORT_BY는 sortBy를 갱신한다", () => {
-    const state = buildState({ sortBy: "ALL" });
+    const state = buildState({ sortBy: "RECOMMENDED" });
 
     const result = filterReducer(state, {
       type: "SELECT_SORT_BY",

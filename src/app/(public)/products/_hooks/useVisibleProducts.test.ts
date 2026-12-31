@@ -42,17 +42,19 @@ it("검색어를 초기화하면 원래 목록 순서로 돌아온다", () => {
 });
 
 it.each([
-  { price: "FREE", expected: [0] },
-  { price: "UNDER-10k", expected: [9999] },
-  { price: "10k-30k", expected: [10000, 30000] },
-  { price: "OVER-30k", expected: [30001] },
+  { price: "UNDER-10k", expected: [0, 9999] },
+  { price: "10k-30k", expected: [10000, 29999] },
+  { price: "30k-50k", expected: [30000, 49999] },
+  { price: "OVER-50k", expected: [50000] },
 ] as const)(
   "가격대 $price를 고르면 그 범위의 상품만 보여준다",
   ({ price, expected }) => {
-    const pricedProducts = [0, 9999, 10000, 30000, 30001].map((value) => ({
-      title: `${value}원 상품`,
-      price: value,
-    })) as Product[];
+    const pricedProducts = [0, 9999, 10000, 29999, 30000, 49999, 50000].map(
+      (value) => ({
+        title: `${value}원 상품`,
+        price: value,
+      }),
+    ) as Product[];
     const { result } = renderHook(() =>
       useVisibleProducts({
         state: { ...initialFilterState, price },
