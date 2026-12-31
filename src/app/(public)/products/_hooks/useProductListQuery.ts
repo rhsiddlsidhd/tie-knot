@@ -16,9 +16,13 @@ const setQuery = (nextQuery: Partial<ProductListUrlQuery>) => {
 
 const resetQuery = () => setQuery(DEFAULT_QUERY);
 
-/** 상품 목록의 검색어, 정렬, 가격대를 주소에서 읽고 바꾼다. */
-const useProductListQuery = () => {
-  const query = parseQuery(useSearchParams());
+/**
+ * 상품 목록의 검색어, 정렬, 가격대를 주소에서 읽고 바꾼다.
+ * isSearchable이 false면 주소의 검색어를 무시한다.
+ */
+const useProductListQuery = ({ isSearchable = true } = {}) => {
+  const urlQuery = parseQuery(useSearchParams());
+  const query = isSearchable ? urlQuery : { ...urlQuery, q: DEFAULT_QUERY.q };
   const { q, price } = query;
 
   return {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense } from "react";
 import { SWRConfig } from "swr";
 import { useProductList } from "../_hooks/useProductList";
 import { useProductListQuery } from "../_hooks/useProductListQuery";
@@ -18,39 +18,19 @@ interface ProductCatalogProps {
   initialSubCategory?: SubCategory | "all";
 }
 
-/**
- * 더보기는 버튼이 아니라 목록 하단 sentinel의 IntersectionObserver로
- * 트리거한다(LiveGuestbookSection.tsx 패턴).
- */
 const ProductCatalogBody = ({
   subCategory,
   ...categoryProps
 }: Omit<ProductCatalogProps, "firstPage" | "initialSubCategory"> & {
   subCategory: SubCategory | undefined;
+  isSearchable: boolean;
 }) => {
-  const { query, isFiltered, setQuery, resetQuery } = useProductListQuery();
-  const { products, hasMore, isLoading, hasError, loadMore, retry } =
-    useProductList({ category: categoryProps.category, subCategory });
-  const canLoadMore = hasMore && !isLoading && !hasError;
-
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const loadMoreRef = useRef(loadMore);
-  useEffect(() => {
-    loadMoreRef.current = loadMore;
+  const { category, isSearchable } = categoryProps;
+  const { query, isFiltered, setQuery, resetQuery } = useProductListQuery({
+    isSearchable,
   });
-
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!canLoadMore || !el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) loadMoreRef.current();
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [canLoadMore]);
+  const { products, hasMore, isLoading, hasError, retry, sentinelRef } =
+    useProductList({ category, subCategory }, query);
 
   return (
     <ProductCatalogView
@@ -78,6 +58,8 @@ const ProductCatalog = ({
   ...props
 }: ProductCatalogProps) => {
   const { category } = props;
+  // 전체 상품에서는 검색 화면으로 보내고, 분류 화면에서는 그 안에서 검색한다.
+  const isSearchable = category !== undefined;
   const subCategory =
     initialSubCategory === "all" ? undefined : initialSubCategory;
   return (
@@ -94,6 +76,7 @@ const ProductCatalog = ({
         fallback={
           <ProductCatalogView
             {...props}
+            isSearchable={isSearchable}
             products={firstPage.items}
             subCategory={initialSubCategory}
             query={DEFAULT_QUERY}
@@ -104,7 +87,11 @@ const ProductCatalog = ({
           />
         }
       >
-        <ProductCatalogBody {...props} subCategory={subCategory} />
+        <ProductCatalogBody
+          {...props}
+          isSearchable={isSearchable}
+          subCategory={subCategory}
+        />
       </Suspense>
     </SWRConfig>
   );

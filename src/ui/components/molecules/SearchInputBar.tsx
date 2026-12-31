@@ -14,6 +14,7 @@ interface SearchInputBarProps {
   onSearch: (query: string) => void;
   placeholder?: string;
   maxLength?: number;
+  autoFocus?: boolean;
   options?: {
     trigger: SearchInputTrigger;
   };
@@ -26,6 +27,7 @@ const SearchInputBar = ({
   onSearch,
   placeholder,
   maxLength,
+  autoFocus,
   label,
   options = { trigger: "onChange" },
 }: SearchInputBarProps) => {
@@ -51,6 +53,7 @@ const SearchInputBar = ({
         value={inputValue}
         placeholder={placeholder}
         maxLength={maxLength}
+        autoFocus={autoFocus}
         onChange={(event) => {
           const nextValue = event.currentTarget.value;
           setInputValue(nextValue);

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar";
@@ -45,6 +45,7 @@ import {
  * 첫 페이지를 렌더한다. 선택에 따라 버튼이 생기거나 사라지지 않도록 상품이 없는
  * 서브카테고리도 항상 보여준다. 가격대를 고른 주소로 열면 상세 필터를 펼친 채 시작한다.
  * category가 없는 전체 상품 화면에서는 카테고리 목록으로 가는 링크를 대신 보여준다.
+ * isSearchable이 false면 검색창 대신 상품 검색 화면으로 가는 링크를 보여준다.
  */
 const ProductFilters = ({
   category,
@@ -52,35 +53,56 @@ const ProductFilters = ({
   subCategory,
   query,
   onQueryChange,
+  isSearchable = true,
+  autoFocus = false,
 }: {
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
   subCategory: SubCategory | "all";
   query: ProductListUrlQuery;
   onQueryChange?: (query: Partial<ProductListUrlQuery>) => void;
+  isSearchable?: boolean;
+  /** 처음 열 때 검색창에 포커스를 둘지 */
+  autoFocus?: boolean;
 }) => {
   const router = useRouter();
   const { q, sort, price } = query;
   const [showAdvanced, setShowAdvanced] = useState<boolean>(price !== "ALL");
 
+  // hydration 전에 입력한 검색어는 정적 HTML의 fallback이 교체될 때 사라져 입력을 막는다.
+  // 링크는 그때도 동작하므로 막지 않는다.
+  const isInert = !onQueryChange;
+
   return (
-    // hydration 전에 입력한 검색어는 정적 HTML의 fallback이 교체될 때 사라져 입력을 막는다.
-    <div className="mb-8 space-y-4" inert={!onQueryChange}>
-      <div className="max-w-md">
-        <SearchInputBar
-          label="상품 검색"
-          query={q}
-          onSearch={(nextSearch) => onQueryChange?.({ q: nextSearch })}
-          placeholder="상품 이름이나 초성으로 검색"
-          maxLength={SEARCH_TERM_MAX_LENGTH}
-        />
-      </div>
+    <div className="mb-8 space-y-4">
+      {isSearchable ? (
+        <div className="max-w-md" inert={isInert}>
+          <SearchInputBar
+            label="상품 검색"
+            query={q}
+            onSearch={(nextSearch) => onQueryChange?.({ q: nextSearch })}
+            placeholder="상품 이름이나 초성으로 검색"
+            maxLength={SEARCH_TERM_MAX_LENGTH}
+            autoFocus={autoFocus}
+          />
+        </div>
+      ) : (
+        <Button variant="outline" asChild>
+          <Link href={ROUTES.products.search}>
+            <Search className="h-4 w-4" />
+            상품 검색
+          </Link>
+        </Button>
+      )}
 
       <TypographyMuted className="mt-1">
         원하는 스타일과 기준을 선택해보세요
       </TypographyMuted>
 
-      <div className="flex flex-wrap gap-2">
+      <div
+        className="flex flex-wrap gap-2 empty:hidden"
+        inert={isInert && category !== undefined}
+      >
         {category
           ? getSubCategoryOptions(category, true).map((option) => (
               <Button
@@ -110,7 +132,7 @@ const ProductFilters = ({
             ))}
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2" inert={isInert}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -150,7 +172,10 @@ const ProductFilters = ({
       </div>
 
       {showAdvanced && (
-        <div className="border-border bg-muted/30 space-y-4 rounded-lg border p-4">
+        <div
+          className="border-border bg-muted/30 space-y-4 rounded-lg border p-4"
+          inert={isInert}
+        >
           <div className="space-y-2">
             <TypographySmall className="font-medium">가격대</TypographySmall>
             <div className="flex flex-wrap gap-2">

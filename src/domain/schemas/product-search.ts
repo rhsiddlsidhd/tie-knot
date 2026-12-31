@@ -12,10 +12,4 @@ const searchTermSchema = z
   .transform((value) => (value.length === 0 ? undefined : value))
   .optional();
 
-const productSearchQuerySchema = z.object({
-  q: searchTermSchema,
-});
-
-type ProductSearchQuery = z.infer<typeof productSearchQuerySchema>;
-
-export { searchTermSchema, productSearchQuerySchema, type ProductSearchQuery };
+export { searchTermSchema };

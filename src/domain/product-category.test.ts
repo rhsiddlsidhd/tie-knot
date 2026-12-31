@@ -185,7 +185,7 @@ describe("findProductCategoriesByTerm", () => {
     expect(findProductCategoriesByTerm("웨딩드레스")).toEqual([]);
   });
 
-  it("신규 카테고리 라벨도 역조회된다 (REQ-1, /api/products/search 접점)", () => {
+  it("신규 카테고리 라벨도 역조회된다 (REQ-1, /api/products 접점)", () => {
     expect(findProductCategoriesByTerm("답례")).toEqual(["favor"]);
     expect(findProductCategoriesByTerm("ceremony")).toEqual(["ceremony"]);
   });

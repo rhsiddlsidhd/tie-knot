@@ -65,6 +65,12 @@ module.exports = () => {
           destination: `/products/${category}/sub/:subCategory`,
           permanent: false,
         })),
+        // 상품 검색을 /products 아래로 옮기기 전의 주소다. 공유한 링크와 북마크를 위해 남긴다.
+        {
+          source: "/search",
+          destination: "/products/search",
+          permanent: false,
+        },
         // 결제 결과 화면을 /payment 아래로 옮기기 전의 주소다. 배포 전에 결제를 시작한 사람이 이 주소로
         // 돌아오므로 남긴다. paymentId는 Next.js가 도착 주소에 그대로 넘긴다.
         {

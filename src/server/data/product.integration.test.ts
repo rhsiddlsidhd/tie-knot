@@ -43,7 +43,6 @@ import {
   listAvailableSubCategories,
   listPopularProducts,
   listNewProducts,
-  searchProducts,
   findProductOrderTerms,
   createProduct,
   updateProduct,
@@ -1488,6 +1487,139 @@ describe("product", () => {
       });
     });
 
+    describe("분류 이름 검색", () => {
+      const listTitles = async (
+        query: Parameters<typeof listPublicProducts>[0],
+      ) => (await listPublicProducts(query)).items.map(({ title }) => title);
+
+      const insertNamed = (
+        title: string,
+        overrides?: Parameters<typeof buildProductInput>[0],
+      ) => insertProduct(buildProductInput({ title, ...overrides }));
+
+      const favor = (subCategory: "candle" | "soap") =>
+        ({ category: "favor", subCategory }) as const;
+
+      it("상품명에 없는 대분류 이름으로 그 분류의 상품을 찾는다", async () => {
+        await insertNamed("무관한 제목");
+        await insertNamed("다른 분류", favor("soap"));
+
+        expect(await listTitles({ q: "초대" })).toEqual(["무관한 제목"]);
+      });
+
+      it("상품명에 없는 소분류 이름으로 그 소분류의 상품을 찾는다", async () => {
+        await insertNamed("무관한 제목1", {
+          category: "ceremony",
+          subCategory: "reception-supplies",
+        });
+        await insertNamed("무관한 제목2");
+
+        expect(await listTitles({ q: "접수" })).toEqual(["무관한 제목1"]);
+      });
+
+      it("한 글자 검색어는 분류 이름으로 찾지 않는다", async () => {
+        await insertNamed("가을맞이 카드");
+
+        expect(await listTitles({ q: "장" })).toEqual([]);
+      });
+
+      it("상품명은 대소문자를 구분하지 않고 찾는다", async () => {
+        await insertNamed("Spring Wedding Card", favor("candle"));
+        await insertNamed("Autumn Card", favor("candle"));
+
+        expect(await listTitles({ q: "wedding" })).toEqual([
+          "Spring Wedding Card",
+        ]);
+      });
+
+      it("분류 이름으로 찾아도 삭제, 비활성, 품절 상품은 제외한다", async () => {
+        await insertNamed("공개");
+        await insertNamed("비활성", { status: "inactive" });
+        await insertNamed("품절", { status: "soldOut" });
+        await insertNamed("삭제");
+        const deleted = await ProductModel.findOne({ title: "삭제" })
+          .lean()
+          .orFail();
+        await softDeleteProduct(deleted._id.toString());
+
+        expect(await listTitles({ q: "초대장" })).toEqual(["공개"]);
+      });
+
+      it("category가 있으면 분류 이름이 같은 다른 대분류의 상품은 찾지 않는다", async () => {
+        await insertNamed("범위 안", favor("candle"));
+        await insertNamed("범위 밖", {
+          category: "ceremony",
+          subCategory: "candle-holder",
+        });
+        await insertNamed("검색과 무관", favor("soap"));
+
+        expect(await listTitles({ q: "캔들", category: "favor" })).toEqual([
+          "범위 안",
+        ]);
+      });
+
+      it("subCategory가 있으면 대분류 이름이 일치해도 그 소분류 안에서만 찾는다", async () => {
+        await insertNamed("범위 안", favor("soap"));
+        await insertNamed("범위 밖", favor("candle"));
+
+        expect(
+          await listTitles({
+            q: "답례품",
+            category: "favor",
+            subCategory: "soap",
+          }),
+        ).toEqual(["범위 안"]);
+      });
+
+      it.each(["RECOMMENDED", "PRICE_LOW"] as const)(
+        "%s 정렬의 다음 페이지에도 상품명이나 분류 이름이 맞는 상품만 빠짐없이 한 번씩 나온다",
+        async (sort) => {
+          // priority가 높을수록 가격이 낮아 두 정렬의 순서가 같다.
+          const rows = [
+            ["무관 A", 90, {}],
+            ["캔들 받침", 80, {}],
+            ["무관 B", 70, {}],
+            ["분류 일치 1", 60, favor("candle")],
+            ["무관 C", 50, {}],
+            [
+              "분류 일치 2",
+              40,
+              { category: "ceremony", subCategory: "candle-holder" },
+            ],
+            ["캔들 트레이", 30, {}],
+            ["무관 D", 20, {}],
+          ] as const;
+          for (const [title, priority, scope] of rows) {
+            await insertNamed(title, {
+              ...scope,
+              priority,
+              price: 10000 - priority * 100,
+            });
+          }
+
+          const titles: string[] = [];
+          let cursor: string | undefined;
+          do {
+            const page = await listPublicProducts({
+              q: "캔들",
+              sort,
+              limit: 2,
+              ...(cursor ? { cursor } : {}),
+            });
+            titles.push(...page.items.map(({ title }) => title));
+            cursor = page.nextCursor ?? undefined;
+          } while (cursor && titles.length < 20);
+
+          expect(titles).toEqual([
+            "캔들 받침",
+            "분류 일치 1",
+            "분류 일치 2",
+            "캔들 트레이",
+          ]);
+        },
+      );
+    });
+
     describe("정렬", () => {
       const early = new Date("2026-08-01T00:00:00.000Z");
       const late = new Date("2026-08-02T00:00:00.000Z");
@@ -2373,145 +2505,6 @@ describe("product", () => {
       expect(await ProductModel.findById(saved._id).lean()).not.toBeNull();
     });
   });
-
-  describe("searchProducts", () => {
-    it("q가 undefined면 DB를 치지 않고 빈 배열을 리턴한다", async () => {
-      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
-
-      const result = await searchProducts(undefined);
-
-      expect(result).toEqual([]);
-    });
-
-    it("q가 공백뿐이면 빈 배열을 리턴한다", async () => {
-      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
-
-      const result = await searchProducts("   ");
-
-      expect(result).toEqual([]);
-    });
-
-    it("title에 부분일치(대소문자 무시)하는 상품을 리턴한다", async () => {
-      await insertProduct(
-        buildProductInput({
-          title: "Spring Wedding Card",
-          category: "favor",
-          subCategory: "candle",
-        }),
-      );
-      await insertProduct(
-        buildProductInput({
-          title: "가을 청첩장",
-          category: "favor",
-          subCategory: "candle",
-        }),
-      );
-
-      const result = await searchProducts("wedding");
-
-      expect(result).toMatchObject([{ title: "Spring Wedding Card" }]);
-    });
-
-    it("regex 메타문자가 포함된 검색어도 리터럴로 취급해 에러 없이 처리한다", async () => {
-      await insertProduct(buildProductInput({ title: "a.b(c)" }));
-      await insertProduct(buildProductInput({ title: "axbc" }));
-
-      const result = await searchProducts("a.b(c)");
-
-      expect(result).toMatchObject([{ title: "a.b(c)" }]);
-    });
-
-    it("카테고리 라벨 부분일치로 역조회해 매칭한다 ('초대' -> '초대장' -> invitation)", async () => {
-      await insertProduct(
-        buildProductInput({
-          title: "무관한 제목",
-          category: INVITATION_CATEGORY,
-        }),
-      );
-
-      const result = await searchProducts("초대");
-
-      expect(result).toHaveLength(1);
-    });
-
-    it("서브카테고리 라벨 부분일치로 역조회해 매칭한다 ('접수' -> '접수대 용품' -> reception-supplies)", async () => {
-      await insertProduct(
-        buildProductInput({
-          title: "무관한 제목1",
-          category: "ceremony",
-          subCategory: "reception-supplies",
-        }),
-      );
-      await insertProduct(
-        buildProductInput({
-          title: "무관한 제목2",
-          subCategory: "mobile-wedding-invitation",
-        }),
-      );
-
-      const result = await searchProducts("접수");
-
-      expect(result).toMatchObject([{ subCategory: "reception-supplies" }]);
-    });
-
-    it("검색어 1글자는 title regex만 적용하고 라벨 역조회는 건너뛴다", async () => {
-      await insertProduct(
-        // title에 "장"이 없어야 한다 — 기존 "가을맞이 청첩장"은 title에도 "장"이 있어 교체 필수
-        buildProductInput({
-          title: "가을맞이 카드",
-          subCategory: "mobile-wedding-invitation",
-        }),
-      );
-
-      const result = await searchProducts("장");
-
-      // "장"은 SUB_CATEGORY_LABELS["mobile-wedding-invitation"] === "모바일 청첩장"과 PRODUCT_CATEGORY_LABELS.invitation === "초대장"에
-      // 모두 포함되지만, 2글자 미만이라 라벨 역조회가 스킵된다.
-      // title("가을맞이 카드")에도 "장"이 없으므로 빈 배열이어야 한다.
-      expect(result).toEqual([]);
-    });
-
-    it("어떤 라벨과도 안 겹치는 검색어는 title 조건만으로 정상 조회된다 (에러 아님)", async () => {
-      await insertProduct(buildProductInput({ title: "웨딩드레스 특가" }));
-
-      const result = await searchProducts("웨딩드레스");
-
-      expect(result).toHaveLength(1);
-    });
-
-    it("삭제된 상품(deletedAt 존재)은 결과에서 제외한다", async () => {
-      await insertProduct(buildProductInput({ title: "청첩장 매칭 대상" }));
-      const saved = await ProductModel.findOne({
-        title: "청첩장 매칭 대상",
-      })
-        .lean()
-        .orFail();
-      await softDeleteProduct(saved._id.toString());
-
-      const result = await searchProducts("청첩장");
-
-      expect(result).toEqual([]);
-    });
-
-    it("inactive와 soldOut 상품은 결과에서 제외한다", async () => {
-      await insertProduct(
-        buildProductInput({ title: "비활성 청첩장", status: "inactive" }),
-      );
-      await insertProduct(
-        buildProductInput({ title: "품절 청첩장", status: "soldOut" }),
-      );
-
-      expect(await searchProducts("청첩장")).toEqual([]);
-    });
-
-    it("매칭되는 상품이 없으면 빈 배열을 리턴한다 (에러 아님)", async () => {
-      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
-
-      const result = await searchProducts("전혀다른검색어XYZ");
-
-      expect(result).toEqual([]);
-    });
-  });
 });
 
 const signIn = async (role: "ADMIN" | "USER") => {
@@ -2569,10 +2562,6 @@ describe("DB에 옛 프리미엄 필드가 남은 상품", () => {
       read: async () => (await listPublicProducts({})).items[0],
     },
     {
-      name: "searchProducts",
-      read: async () => (await searchProducts("옛 필드"))[0],
-    },
-    {
       name: "listAdminProducts",
       read: async () => (await listAdminProducts({})).items[0],
     },
@@ -2614,10 +2603,6 @@ describe("DB에 옛 프리미엄 필드가 남은 상품", () => {
     {
       name: "listPublicProducts",
       read: async () => (await listPublicProducts({})).items[0],
-    },
-    {
-      name: "searchProducts",
-      read: async () => (await searchProducts("옛 필드"))[0],
     },
   ])("$name은 나머지 상품 필드를 모두 내보낸다", async ({ read }) => {
     const productId = await insertLegacyProduct({

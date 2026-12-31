@@ -50,8 +50,8 @@ const ProductGrid = ({ data, onReset }: ProductGridProps) => {
             조건에 맞는 상품이 없어요
           </TypographyP>
           <TypographyMuted className="mb-4 max-w-[280px] text-base leading-relaxed">
-            다른 카테고리나 정렬 조건으로 <br />
-            다시 검색해보세요.
+            다른 검색어나 가격대로 <br />
+            다시 찾아보세요.
           </TypographyMuted>
           <Button variant="outline" onClick={onReset}>
             필터 초기화

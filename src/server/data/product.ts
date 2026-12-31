@@ -572,7 +572,11 @@ const listPublicProducts = async ({
 
   const term = q?.trim();
   if (term) {
-    filter.title = { $regex: buildChosungPattern(term), $options: "i" };
+    filter.$or = [
+      { title: { $regex: buildChosungPattern(term), $options: "i" } },
+      { category: { $in: findProductCategoriesByTerm(term) } },
+      { subCategory: { $in: findSubCategoriesByTerm(term) } },
+    ];
   }
 
   // 계산한 값으로 정렬하면 인덱스를 쓰지 못하므로 필요한 조회에만 계산 단계를 넣는다.
@@ -605,7 +609,8 @@ const listPublicProducts = async ({
           { $addFields: computedFields },
           { $match: pageFilter },
         ]
-      : [{ $match: { ...filter, ...pageFilter } }]),
+      : // 검색어와 커서가 모두 $or를 쓰므로 한 객체로 펼치지 않는다.
+        [{ $match: { $and: [filter, pageFilter] } }]),
     { $sort: PUBLIC_PRODUCT_SORT_SPEC[sort] },
     { $limit: limit + 1 },
   ]).catch((err) => {
@@ -677,40 +682,6 @@ const listAvailableSubCategories = cache(
     );
   },
 );
-
-// 상품 검색 — title 부분일치(대소문자 무시) OR 카테고리/서브카테고리 라벨 부분일치(역조회 후 $in).
-// q가 없거나 공백뿐이면 DB를 치지 않고 즉시 빈 배열을 리턴한다 — 빈 $or는 MongoDB가 reject한다.
-const searchProducts = async (q?: string): Promise<ProductJson[]> => {
-  const term = q?.trim();
-
-  if (!term) return [];
-
-  const or: Record<string, unknown>[] = [
-    { title: { $regex: escapeRegExp(term), $options: "i" } },
-  ];
-
-  const categoryKeys = findProductCategoriesByTerm(term);
-  if (categoryKeys.length > 0) {
-    or.push({ category: { $in: categoryKeys } });
-  }
-
-  const subCategoryKeys = findSubCategoriesByTerm(term);
-  if (subCategoryKeys.length > 0) {
-    or.push({ subCategory: { $in: subCategoryKeys } });
-  }
-
-  await dbConnect();
-
-  const products = await ProductModel.find({
-    deletedAt: null,
-    status: "active",
-    $or: or,
-  })
-    .sort({ isFeatured: -1, priority: -1, createdAt: -1 })
-    .lean();
-
-  return products.map(transformProduct);
-};
 
 type LeanProductCard = Pick<
   ProductDb,
@@ -1056,7 +1027,6 @@ export {
   listPublicProducts,
   listPopularProducts,
   listNewProducts,
-  searchProducts,
   listAvailableSubCategories,
   listAdminProducts,
   listAdminDeletedProducts,
