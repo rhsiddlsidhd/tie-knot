@@ -2,12 +2,10 @@
 
 import { getProductCardData } from "@/domain/get-product-card-data";
 import type { RefObject } from "react";
-import { initialFilterState } from "@/client/context/product-filter/reducer";
-import { ProductFilterProvider } from "@/client/context/product-filter/ProductFilterProvider";
-import { useProductFilter } from "@/client/context/product-filter/useProductFilter";
-import { useVisibleProducts } from "../_hooks/useVisibleProducts";
 import { ProductGrid } from "@/ui/components/organisms/ProductGrid";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
+import { Button } from "@/ui/components/ui/button";
+import { Empty, EmptyDescription } from "@/ui/components/ui/empty";
 import { ProductCatalogEmptyState } from "./ProductCatalogEmptyState";
 import { ProductFilters } from "./ProductFilters";
 import type { Product } from "@/domain/product";
@@ -20,48 +18,49 @@ interface ProductCatalogViewProps {
   availableCategories?: ProductCategory[];
   availableSubCategories: SubCategory[];
   subCategory: SubCategory | "all";
+  /** 검색어나 가격대가 기본값이 아닌지 */
+  isFiltered: boolean;
+  onReset: () => void;
   hasMore: boolean;
-  isLoadingMore: boolean;
+  isLoading: boolean;
+  hasError: boolean;
+  onRetry: () => void;
   sentinelRef: RefObject<HTMLDivElement | null>;
 }
 
-const ProductCatalogViewBody = ({
+const ProductCatalogView = ({
   products,
   availableSubCategories,
   subCategory,
+  isFiltered,
+  onReset,
   hasMore,
-  isLoadingMore,
+  isLoading,
+  hasError,
+  onRetry,
   sentinelRef,
   ...categoryProps
 }: ProductCatalogViewProps) => {
-  const [state, dispatch] = useProductFilter();
-  const { visibleProducts } = useVisibleProducts({ state, data: products });
   const { category } = categoryProps;
+  const isEmpty = products.length === 0 && !isLoading && !hasError;
 
   return (
     <>
-      {/* Filters */}
-      <ProductFilters
-        data={products}
-        {...categoryProps}
-        subCategory={subCategory}
-        state={state}
-        dispatch={dispatch}
-      />
-      {/* Product Grid */}
-      {category && products.length === 0 ? (
+      <ProductFilters {...categoryProps} subCategory={subCategory} />
+
+      {isEmpty && category && !isFiltered ? (
         <ProductCatalogEmptyState
           category={category}
           subCategory={subCategory}
           hasCategoryProducts={availableSubCategories.length > 0}
         />
       ) : (
-        <ProductGrid
-          data={visibleProducts.map(getProductCardData)}
-          {...(products.length
-            ? { onReset: () => dispatch({ type: "RESET_ALL" }) }
-            : {})}
-        />
+        (isEmpty || products.length > 0) && (
+          <ProductGrid
+            data={products.map(getProductCardData)}
+            {...(isFiltered ? { onReset } : {})}
+          />
+        )
       )}
 
       {/* 더보기 자동 로드 트리거 — 목록 하단에 닿으면 IntersectionObserver가 다음
@@ -74,20 +73,24 @@ const ProductCatalogViewBody = ({
           aria-hidden="true"
         />
       )}
-      {isLoadingMore && (
-        <TypographyMuted className="py-4 text-center">
-          불러오는 중...
-        </TypographyMuted>
+      {isLoading && (
+        <div role="status">
+          <TypographyMuted className="py-4 text-center">
+            불러오는 중...
+          </TypographyMuted>
+        </div>
+      )}
+      {hasError && (
+        <Empty role="alert">
+          <EmptyDescription>
+            상품을 불러오지 못했어요. 잠시 후 다시 시도해주세요.
+          </EmptyDescription>
+          <Button type="button" variant="outline" onClick={onRetry}>
+            다시 시도
+          </Button>
+        </Empty>
       )}
     </>
-  );
-};
-
-const ProductCatalogView = (props: ProductCatalogViewProps) => {
-  return (
-    <ProductFilterProvider initialValue={initialFilterState}>
-      <ProductCatalogViewBody {...props} />
-    </ProductFilterProvider>
   );
 };
 
