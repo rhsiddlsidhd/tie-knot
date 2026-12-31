@@ -339,27 +339,37 @@ describe("DataTable", () => {
     });
     const refresh = vi.fn();
     render(
-      <DataTable<{ id: string; attached: boolean }, never>
+      <DataTable<{ id: string; status: string }, never>
         tableState={{
-          ...buildStaticTableState([{ id: "p-1", attached: false }]),
+          ...buildStaticTableState([{ id: "p-1", status: "active" }]),
           refresh,
         }}
         columns={[
           {
-            key: "attached",
-            label: "연결",
+            key: "status",
+            label: "판매 상태",
             sort: null,
             width: 100,
-            cell: { type: "toggle", label: "연결 여부", action },
+            cell: {
+              type: "select",
+              options: [
+                { value: "active", label: "판매중" },
+                { value: "inactive", label: "비활성" },
+              ],
+              action,
+            },
           },
         ]}
       />,
     );
 
-    await userEvent.click(screen.getByRole("checkbox", { name: "연결 여부" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "판매 상태" }));
+    await userEvent.click(
+      await screen.findByRole("option", { name: "비활성" }),
+    );
 
     await waitFor(() => expect(refresh).toHaveBeenCalledOnce());
-    expect(action).toHaveBeenCalledExactlyOnceWith("p-1", true);
+    expect(action).toHaveBeenCalledExactlyOnceWith("p-1", "inactive");
   });
 });
 
