@@ -111,7 +111,7 @@ describe("ProductCatalog", () => {
   });
 
   it("조건이 있는 주소로 열면 기본 상품 없이 바로 그 조건으로 조회한다", async () => {
-    openUrl("/products/favor?subCategory=candle&q=캔들&price=UNDER-10k");
+    openUrl("/products/favor/sub/candle?q=캔들&price=UNDER-10k");
     const requests = recordRequests(() => buildPage(["found"]));
     render(
       <ProductCatalog
@@ -172,7 +172,7 @@ describe("ProductCatalog", () => {
   });
 
   it("더 불러오거나 다시 시도할 때 서버가 준 첫 페이지를 다시 요청하지 않는다", async () => {
-    openUrl("/products/favor?subCategory=candle");
+    openUrl("/products/favor/sub/candle");
     let isBroken = true;
     const requests = recordRequests((params) =>
       params.get("cursor") && !isBroken ? buildPage(["b"]) : null,
@@ -317,7 +317,7 @@ describe("ProductCatalog", () => {
   });
 
   it("조건에 맞는 상품이 없으면 초기화 버튼을, 소분류에 상품이 없으면 전체 보기 링크를 보여준다", async () => {
-    openUrl("/products/favor?subCategory=candle&q=없는상품");
+    openUrl("/products/favor/sub/candle?utm=x&q=없는상품");
     recordRequests(() => buildPage([]));
     render(
       <ProductCatalog
@@ -342,11 +342,11 @@ describe("ProductCatalog", () => {
     expect(screen.getByRole("searchbox", { name: "상품 검색" })).toHaveValue(
       "",
     );
-    expect(window.location.search).toBe("?subCategory=candle");
+    expect(window.location.search).toBe("?utm=x");
   });
 
   it("상품이 없는 소분류에서 정렬만 바꾸면 필터 초기화 대신 소분류 안내를 보여준다", async () => {
-    openUrl("/products/favor?subCategory=soap&sort=POPULAR");
+    openUrl("/products/favor/sub/soap?sort=POPULAR");
     const requests = recordRequests(() => buildPage([]));
     render(
       <ProductCatalog

@@ -30,7 +30,6 @@ describe("ProductFilters", () => {
     expect(
       screen.getByRole("button", { name: "낮은 가격순" }),
     ).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "상세 필터" }));
     expect(
       screen.getByRole("button", { name: "1만원 이상 3만원 미만" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -59,9 +58,7 @@ describe("ProductFilters", () => {
     );
     await user.click(screen.getByRole("button", { name: "비누" }));
 
-    expect(pushMock).toHaveBeenCalledWith(
-      "/products/favor?subCategory=soap&q=abc",
-    );
+    expect(pushMock).toHaveBeenCalledWith("/products/favor/sub/soap?q=abc");
   });
 
   it("정렬 메뉴에는 '모두'가 없고 고른 정렬을 주소에 쓴다", async () => {
@@ -98,17 +95,38 @@ describe("ProductFilters", () => {
     expect(window.location.search).toBe("?q=a");
   });
 
+  it("가격대를 골라 둔 주소로 열면 상세 필터를 펼친 채 시작한다", () => {
+    openUrl("/products/favor/sub/soap?price=UNDER-10k");
+    render(<ProductFilters category="favor" subCategory="soap" />);
+
+    expect(
+      screen.getByRole("button", { name: "필터 초기화" }),
+    ).toBeInTheDocument();
+  });
+
+  it.each(["", "?price=ALL", "?q=a&sort=LATEST"])(
+    "가격대를 고르지 않은 주소(%j)로 열면 상세 필터를 접은 채 시작한다",
+    (search) => {
+      openUrl(`/products/favor${search}`);
+      render(<ProductFilters category="favor" subCategory="all" />);
+
+      expect(
+        screen.queryByRole("button", { name: "필터 초기화" }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
   it.each([
     {
       name: "비누",
-      href: "/products/favor?subCategory=soap&q=a&sort=LATEST&price=UNDER-10k",
+      href: "/products/favor/sub/soap?q=a&sort=LATEST&price=UNDER-10k",
     },
     { name: "전체", href: "/products/favor?q=a&sort=LATEST&price=UNDER-10k" },
   ])(
     "$name 소분류로 옮길 때 검색어, 정렬, 가격대만 가져간다",
     async ({ name, href }) => {
       openUrl(
-        "/products/favor?subCategory=candle&q=a&sort=LATEST&price=UNDER-10k&utm=x",
+        "/products/favor/sub/candle?subCategory=candle&q=a&sort=LATEST&price=UNDER-10k&utm=x",
       );
       render(<ProductFilters category="favor" subCategory="candle" />);
 

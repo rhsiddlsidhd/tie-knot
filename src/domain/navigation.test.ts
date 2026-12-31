@@ -7,7 +7,6 @@ import {
   findActiveHref,
   isActiveNavigationGroup,
   NAVIGATION_BY_TYPE,
-  resolveActiveNavigationHref,
 } from "./navigation";
 
 describe("buildCategoryNavigationItems", () => {
@@ -18,10 +17,18 @@ describe("buildCategoryNavigationItems", () => {
 
     expect(buildCategoryNavigationItems(available)).toMatchObject([
       {
-        submenu: [
-          { label: "스탬프", href: "/products/guestbook?subCategory=stamp" },
-        ],
+        submenu: [{ label: "스탬프", href: "/products/guestbook/sub/stamp" }],
       },
+    ]);
+  });
+
+  it("그룹에는 대분류 화면 주소를 담는다", () => {
+    const available: AvailableSubCategory[] = [
+      { category: "guestbook", subCategory: "stamp" },
+    ];
+
+    expect(buildCategoryNavigationItems(available)).toMatchObject([
+      { href: "/products/guestbook" },
     ]);
   });
 
@@ -77,39 +84,45 @@ describe("buildUserNavigationItems", () => {
 });
 
 describe("isActiveNavigationGroup", () => {
-  const group = {
+  const submenu = [
+    { id: "stamp", label: "스탬프", href: "/products/guestbook/sub/stamp" },
+  ];
+  const categoryGroup = {
     id: "guestbook",
     label: "방명록 굿즈",
-    submenu: [
-      {
-        id: "stamp",
-        label: "스탬프",
-        href: "/products/guestbook?subCategory=stamp",
-      },
-    ],
+    href: "/products/guestbook",
+    submenu,
   };
+  const plainGroup = { id: "guestbook", label: "방명록 굿즈", submenu };
 
-  it("하위 링크와 경로가 같으면 쿼리와 무관하게 활성이다", () => {
-    expect(isActiveNavigationGroup(group, "/products/guestbook")).toBe(true);
+  it.each([
+    "/products/guestbook",
+    "/products/guestbook/sub/stamp",
+    "/products/guestbook/sub/paper-guestbook",
+    "/products/guestbook/product-1",
+  ])("그룹 주소가 있으면 %s에서 활성이다", (pathname) => {
+    expect(isActiveNavigationGroup(categoryGroup, pathname)).toBe(true);
   });
 
-  it("다른 카테고리 경로에서는 활성이 아니다", () => {
-    expect(isActiveNavigationGroup(group, "/products/favor")).toBe(false);
-  });
-});
+  it.each(["/products", "/products/favor", "/products/guestbookx"])(
+    "그룹 주소가 있어도 %s에서는 활성이 아니다",
+    (pathname) => {
+      expect(isActiveNavigationGroup(categoryGroup, pathname)).toBe(false);
+    },
+  );
 
-describe("resolveActiveNavigationHref", () => {
-  it("subCategory가 없으면 pathname을 그대로 쓴다", () => {
-    expect(resolveActiveNavigationHref("/products/guestbook", null)).toBe(
-      "/products/guestbook",
-    );
+  it("그룹 주소가 없으면 하위 링크와 경로가 같을 때 활성이다", () => {
+    expect(
+      isActiveNavigationGroup(plainGroup, "/products/guestbook/sub/stamp"),
+    ).toBe(true);
   });
 
-  it("subCategory가 있으면 쿼리를 붙인 href로 만든다", () => {
-    expect(resolveActiveNavigationHref("/products/guestbook", "stamp")).toBe(
-      "/products/guestbook?subCategory=stamp",
-    );
-  });
+  it.each(["/products/guestbook", "/products/guestbook/sub/stamp/extra"])(
+    "그룹 주소가 없으면 하위 링크와 경로가 다른 %s에서는 활성이 아니다",
+    (pathname) => {
+      expect(isActiveNavigationGroup(plainGroup, pathname)).toBe(false);
+    },
+  );
 });
 
 describe("buildSortedEntries", () => {
@@ -131,7 +144,15 @@ describe("buildSortedEntries", () => {
     const { groups, links } = NAVIGATION_BY_TYPE.MAIN;
 
     expect(buildSortedEntries(groups, links).map(({ label }) => label)).toEqual(
-      ["초대장", "답례품", "웨딩소품", "방명록 굿즈", "예식 용품", "고객 센터"],
+      [
+        "초대장",
+        "답례품",
+        "웨딩소품",
+        "방명록 굿즈",
+        "예식 용품",
+        "전체 상품",
+        "고객 센터",
+      ],
     );
   });
 });

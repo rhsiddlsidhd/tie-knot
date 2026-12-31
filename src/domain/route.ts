@@ -35,7 +35,7 @@ const ROUTES = {
     root: "/products",
     byCategory: (category: ProductCategory) => `/products/${category}`,
     bySubCategory: (category: ProductCategory, subCategory: SubCategory) =>
-      `/products/${category}?subCategory=${subCategory}`,
+      `/products/${category}/sub/${subCategory}`,
     detail: (category: ProductCategory, id: string) =>
       `/products/${category}/${id}`,
   },

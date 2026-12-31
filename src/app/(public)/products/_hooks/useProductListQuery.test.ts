@@ -57,15 +57,15 @@ describe("useProductListQuery", () => {
     });
   });
 
-  it("바꾼 조건만 주소에 쓰고 subCategory는 남긴다", () => {
-    openUrl("/products/favor?subCategory=candle");
+  it("바꾼 조건만 주소에 쓰고 세 조건이 아닌 쿼리는 남긴다", () => {
+    openUrl("/products/favor/sub/candle?utm=x");
     const { result } = renderHook(() => useProductListQuery());
 
     act(() => result.current.setQuery({ sort: "POPULAR" }));
     act(() => result.current.setQuery({ price: "30k-50k" }));
 
     expect(currentUrl()).toBe(
-      "/products/favor?subCategory=candle&sort=POPULAR&price=30k-50k",
+      "/products/favor/sub/candle?utm=x&sort=POPULAR&price=30k-50k",
     );
     expect(result.current).toMatchObject({
       query: { sort: "POPULAR", price: "30k-50k" },
@@ -83,15 +83,13 @@ describe("useProductListQuery", () => {
     expect(currentUrl()).toBe("/products");
   });
 
-  it("초기화하면 세 조건만 지운다", () => {
-    openUrl(
-      "/products/favor?subCategory=candle&q=a&sort=POPULAR&price=10k-30k",
-    );
+  it("초기화하면 세 조건만 지우고 다른 쿼리는 남긴다", () => {
+    openUrl("/products/favor/sub/candle?utm=x&q=a&sort=POPULAR&price=10k-30k");
     const { result } = renderHook(() => useProductListQuery());
 
     act(() => result.current.resetQuery());
 
-    expect(currentUrl()).toBe("/products/favor?subCategory=candle");
+    expect(currentUrl()).toBe("/products/favor/sub/candle?utm=x");
     expect(result.current.isFiltered).toBe(false);
   });
 });

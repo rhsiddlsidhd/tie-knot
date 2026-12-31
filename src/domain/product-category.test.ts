@@ -7,6 +7,7 @@ import {
   findProductCategoriesByTerm,
   findSubCategoriesByTerm,
   getAvailableSubCategories,
+  isSubCategoryOf,
   INVITATION_CATEGORY,
 } from "./product-category";
 
@@ -237,5 +238,20 @@ describe("findSubCategoriesByTerm", () => {
       "candle",
       "candle-holder",
     ]);
+  });
+});
+
+describe("isSubCategoryOf", () => {
+  it("대분류에 속한 소분류면 true다", () => {
+    expect(isSubCategoryOf("favor", "candle")).toBe(true);
+  });
+
+  it.each([
+    { description: "다른 대분류의 소분류", value: "stamp" },
+    { description: "모르는 값", value: "unknown" },
+    { description: "앞부분만 같은 값", value: "candlex" },
+    { description: "소분류의 앞부분", value: "cand" },
+  ])("$description($value)이면 false다", ({ value }) => {
+    expect(isSubCategoryOf("favor", value)).toBe(false);
   });
 });
