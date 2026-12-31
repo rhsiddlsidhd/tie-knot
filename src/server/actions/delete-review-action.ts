@@ -14,6 +14,8 @@ const deleteReviewAction = async (
     await deleteReview(reviewId);
 
     revalidatePath(ROUTES.myOrders.root);
+    // 라우트 그룹 (public)을 빼면 오류 없이 아무것도 재검증되지 않는다.
+    revalidatePath("/(public)/products/[category]/[id]", "page");
 
     return { success: true, data: { message: "리뷰가 삭제되었습니다." } };
   } catch (e) {

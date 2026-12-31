@@ -38,12 +38,14 @@ vi.mock("./_components/ProductSummarySection", () => ({
 
 vi.mock("./_components/ReviewsSection", () => ({
   ReviewsSection: ({
-    reviews,
-    sort,
+    productId,
+    firstReviews,
   }: {
-    reviews: ReviewListPage;
-    sort: string;
-  }) => <div data-sort={sort}>리뷰 {reviews.items.length}개</div>,
+    productId?: string;
+    firstReviews?: ReviewListPage;
+  }) => (
+    <div data-product-id={productId}>리뷰 {firstReviews?.items.length}개</div>
+  ),
 }));
 
 vi.mock("./_components/ProductFeatures", () => ({
@@ -52,7 +54,7 @@ vi.mock("./_components/ProductFeatures", () => ({
   ),
 }));
 
-import ProductDetailPage from "./page";
+import ProductDetailPage, * as pageModule from "./page";
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
@@ -78,113 +80,59 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 
 const emptyReviews: ReviewListPage = { items: [], nextCursor: null };
 
-const buildParams = () =>
-  Promise.resolve({ category: "invitation", id: "product-1" });
-const buildSearchParams = (
-  value: Record<string, string | string[] | undefined> = {},
-) => Promise.resolve(value);
+// 페이지는 params만 받는다. 주소의 조건이 넘어와도 읽지 않는지 확인하려고 함께 넣는다.
+const renderPage = () => {
+  const props = {
+    params: Promise.resolve({ category: "invitation", id: "product-1" }),
+    searchParams: Promise.resolve({
+      sort: "RATING_HIGH",
+      reviewCursor: "cursor-abc",
+    }),
+  };
+  return ProductDetailPage(props);
+};
 
 describe("상품 상세 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    getAuthMock.mockResolvedValue(null);
+    getAuthMock.mockResolvedValue({
+      role: "USER",
+      email: "a@x.com",
+      userId: "user-1",
+    });
     listProductReviewsMock.mockResolvedValue(emptyReviews);
+    findProductMock.mockResolvedValue(buildProduct());
   });
 
   it("상품이 없으면 notFound를 호출하고 이후 리뷰 조회는 하지 않는다", async () => {
     findProductMock.mockResolvedValue(null);
 
-    await expect(
-      ProductDetailPage({
-        params: buildParams(),
-        searchParams: buildSearchParams(),
-      }),
-    ).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(renderPage()).rejects.toThrow("NEXT_NOT_FOUND");
 
     expect(listProductReviewsMock).not.toHaveBeenCalled();
   });
 
-  it("로그인 세션이 있어도 상품은 회원 정보 없이 조회한다", async () => {
-    findProductMock.mockResolvedValue(buildProduct());
-    getAuthMock.mockResolvedValue({
-      role: "USER",
-      email: "a@x.com",
-      userId: "user-1",
-    });
-
-    await ProductDetailPage({
-      params: buildParams(),
-      searchParams: buildSearchParams(),
-    });
+  it("상품은 회원 정보 없이 조회한다", async () => {
+    await renderPage();
 
     expect(findProductMock.mock.calls).toStrictEqual([["product-1"]]);
   });
 
-  it("로그인 세션이 있으면 viewerUserId를 포함해 리뷰를 조회한다", async () => {
-    findProductMock.mockResolvedValue(buildProduct());
-    getAuthMock.mockResolvedValue({
-      role: "USER",
-      email: "a@x.com",
-      userId: "user-1",
-    });
+  it("로그인 세션을 읽지 않는다", async () => {
+    await renderPage();
 
-    await ProductDetailPage({
-      params: buildParams(),
-      searchParams: buildSearchParams(),
-    });
-
-    expect(listProductReviewsMock.mock.calls[0]?.[0]).toStrictEqual({
-      productId: "product-1",
-      sort: "LATEST",
-      viewerUserId: "user-1",
-    });
+    expect(getAuthMock).not.toHaveBeenCalled();
   });
 
-  it("세션이 없으면 viewerUserId 없이 리뷰를 조회한다", async () => {
-    findProductMock.mockResolvedValue(buildProduct());
+  it("주소의 조건과 회원 정보 없이 상품의 첫 리뷰를 조회한다", async () => {
+    await renderPage();
 
-    await ProductDetailPage({
-      params: buildParams(),
-      searchParams: buildSearchParams(),
-    });
-
-    expect(listProductReviewsMock.mock.calls[0]?.[0]).toStrictEqual({
-      productId: "product-1",
-      sort: "LATEST",
-    });
+    expect(listProductReviewsMock.mock.calls).toStrictEqual([
+      [{ productId: "product-1" }],
+    ]);
   });
 
-  it("searchParams의 sort/reviewCursor를 검증해 리뷰 조회에 그대로 전달한다", async () => {
-    findProductMock.mockResolvedValue(buildProduct());
-
-    await ProductDetailPage({
-      params: buildParams(),
-      searchParams: buildSearchParams({
-        sort: "RATING_HIGH",
-        reviewCursor: "cursor-abc",
-      }),
-    });
-
-    expect(listProductReviewsMock).toHaveBeenCalledWith(
-      expect.objectContaining({ sort: "RATING_HIGH", cursor: "cursor-abc" }),
-    );
-  });
-
-  it("sort가 없으면 LATEST를 기본값으로 사용한다", async () => {
-    findProductMock.mockResolvedValue(buildProduct());
-
-    await ProductDetailPage({
-      params: buildParams(),
-      searchParams: buildSearchParams(),
-    });
-
-    expect(listProductReviewsMock).toHaveBeenCalledWith(
-      expect.objectContaining({ sort: "LATEST" }),
-    );
-  });
-
-  it("조회한 상품/상세 이미지/리뷰/정렬을 각 구역에 전달한다", async () => {
-    findProductMock.mockResolvedValue(buildProduct({ title: "봄맞이 청첩장" }));
+  it("조회한 상품과 상세 이미지, 첫 리뷰를 각 구역에 전달한다", async () => {
     listProductReviewsMock.mockResolvedValue({
       items: [
         {
@@ -194,7 +142,6 @@ describe("상품 상세 페이지", () => {
           rating: 5,
           content: "좋아요",
           images: [],
-          isOwner: false,
           createdAt: new Date("2026-08-20T00:00:00.000Z"),
           updatedAt: new Date("2026-08-20T00:00:00.000Z"),
         },
@@ -202,18 +149,29 @@ describe("상품 상세 페이지", () => {
       nextCursor: null,
     } satisfies ReviewListPage);
 
-    render(
-      await ProductDetailPage({
-        params: buildParams(),
-        searchParams: buildSearchParams({ sort: "RATING_HIGH" }),
-      }),
-    );
+    render(await renderPage());
 
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
     expect(screen.getByText("상세 이미지 1장")).toBeInTheDocument();
     expect(screen.getByText("리뷰 1개")).toHaveAttribute(
-      "data-sort",
-      "RATING_HIGH",
+      "data-product-id",
+      "product-1",
     );
+  });
+
+  it("600초마다 다시 만든다", () => {
+    expect(pageModule).toHaveProperty("revalidate", 600);
+  });
+
+  it("빌드할 때는 상품 화면을 만들지 않는다", async () => {
+    const { generateStaticParams } = pageModule as {
+      generateStaticParams?: () => unknown;
+    };
+
+    expect(await generateStaticParams?.()).toEqual([]);
+  });
+
+  it("동적 렌더링을 강제하지 않는다", () => {
+    expect(Object.keys(pageModule)).not.toContain("dynamic");
   });
 });

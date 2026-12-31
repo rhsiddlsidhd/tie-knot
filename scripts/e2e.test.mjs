@@ -10,6 +10,7 @@ function captureInserts(t) {
     products: [],
     orders: [],
     mobileinvitations: [],
+    reviews: [],
   };
   for (const [name, documents] of Object.entries(inserted)) {
     t.mock.method(
@@ -66,6 +67,26 @@ test("초기 청첩장은 구매자의 청첩장 주문을 가리키는 초안�
   assert.equal(invitation.status, "draft");
   assert.equal(String(invitation.userId), String(buyer._id));
   assert.equal(String(invitation.orderId), String(orders[0]._id));
+});
+
+test("저장한 상품의 리뷰 두 건은 최신순과 평점 높은순의 순서가 다르다", async (t) => {
+  const { users, products, reviews } = captureInserts(t);
+  await seedDatabase();
+  const buyer = users.find((user) => user.role === "USER");
+  const product = products.find(
+    (product) => String(product._id) === "64b000000000000000000002",
+  );
+  assert.equal(reviews.length, 2);
+  for (const review of reviews) {
+    assert.equal(String(review.productId), String(product._id));
+    assert.equal(String(review.userId), String(buyer._id));
+  }
+  const contentsBy = (key) =>
+    reviews.toSorted((a, b) => b[key] - a[key]).map((review) => review.content);
+  assert.deepEqual(contentsBy("createdAt"), ["E2E 리뷰 최신", "E2E 리뷰 만점"]);
+  assert.deepEqual(contentsBy("rating"), ["E2E 리뷰 만점", "E2E 리뷰 최신"]);
+  assert.equal(product.ratingCount, 2);
+  assert.equal(product.ratingAverage, 3.5);
 });
 
 test("모델 검증이 실패하면 잘못된 상품을 저장하지 않는다", async (t) => {
