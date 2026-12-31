@@ -23,6 +23,33 @@ describe("useDebounce", () => {
     expect(last).toHaveBeenCalledOnce();
   });
 
+  it("flush는 예약한 콜백을 바로 한 번 실행하고 예약이 없으면 아무것도 하지 않는다", () => {
+    vi.useFakeTimers();
+    const callback = vi.fn();
+    const { result } = renderHook(() => useDebounce(100));
+
+    act(() => result.current.flush());
+    act(() => result.current.schedule(callback));
+    act(() => result.current.flush());
+    expect(callback).toHaveBeenCalledOnce();
+
+    act(() => vi.advanceTimersByTime(100));
+    act(() => result.current.flush());
+    expect(callback).toHaveBeenCalledOnce();
+  });
+
+  it("취소한 예약은 flush해도 실행하지 않는다", () => {
+    vi.useFakeTimers();
+    const callback = vi.fn();
+    const { result } = renderHook(() => useDebounce(100));
+
+    act(() => result.current.schedule(callback));
+    act(() => result.current.cancel());
+    act(() => result.current.flush());
+
+    expect(callback).not.toHaveBeenCalled();
+  });
+
   it("취소하거나 언마운트하면 예약을 실행하지 않는다", () => {
     vi.useFakeTimers();
     const callback = vi.fn();

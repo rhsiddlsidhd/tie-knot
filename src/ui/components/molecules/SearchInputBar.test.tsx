@@ -39,6 +39,39 @@ describe("SearchInputBar", () => {
     expect(onSearch).toHaveBeenCalledWith("카드");
   });
 
+  it("입력창을 벗어나면 기다리지 않고 한 번만 검색한다", () => {
+    vi.useFakeTimers();
+    const onSearch = vi.fn();
+    render(<SearchInputBar query="" label="상품 검색" onSearch={onSearch} />);
+
+    const input = screen.getByRole("searchbox", { name: "상품 검색" });
+    fireEvent.change(input, { target: { value: "카드" } });
+    fireEvent.blur(input);
+    expect(onSearch).toHaveBeenCalledExactlyOnceWith("카드");
+
+    act(() => vi.advanceTimersByTime(300));
+    fireEvent.blur(input);
+    expect(onSearch).toHaveBeenCalledOnce();
+  });
+
+  it("enter 방식은 입력창을 벗어나도 검색하지 않는다", () => {
+    const onSearch = vi.fn();
+    render(
+      <SearchInputBar
+        query=""
+        label="상품 검색"
+        onSearch={onSearch}
+        options={{ trigger: "enter" }}
+      />,
+    );
+
+    const input = screen.getByRole("searchbox", { name: "상품 검색" });
+    fireEvent.change(input, { target: { value: "카드" } });
+    fireEvent.blur(input);
+
+    expect(onSearch).not.toHaveBeenCalled();
+  });
+
   it("trim한 값이 현재 query와 같으면 검색하지 않는다", () => {
     vi.useFakeTimers();
     const onSearch = vi.fn();
