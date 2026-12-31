@@ -2,7 +2,12 @@ import { resolve } from "node:path";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { createJiti } from "jiti";
-import { admin, buyer, checkoutProductId } from "./environment.mjs";
+import {
+  admin,
+  buyer,
+  buyerPasswordResetTokenId,
+  checkoutProductId,
+} from "./environment.mjs";
 
 // Next.js 밖에서 TypeScript 모델을 읽을 때도 앱 별칭과 Vitest의 server-only 대체 모듈을 사용한다.
 const load = createJiti(import.meta.url, {
@@ -46,6 +51,7 @@ async function seedDatabase() {
       phone: "01012345679",
       role: "USER",
       deletedAt: null,
+      passwordResetTokenId: buyerPasswordResetTokenId,
     }),
   ];
   const products = [

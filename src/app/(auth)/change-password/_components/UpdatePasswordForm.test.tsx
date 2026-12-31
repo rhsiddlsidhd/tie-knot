@@ -7,14 +7,7 @@ describe("UpdatePasswordForm", () => {
   it("제출 시 action이 호출된다", async () => {
     const action = vi.fn();
     const user = userEvent.setup();
-    render(
-      <UpdatePasswordForm
-        action={action}
-        pending={false}
-        state={null}
-        token="token-1"
-      />,
-    );
+    render(<UpdatePasswordForm action={action} pending={false} state={null} />);
 
     await user.type(screen.getByLabelText("비밀번호"), "password1234!A");
     await user.type(screen.getByLabelText("비밀번호 확인"), "password1234!A");
@@ -25,12 +18,7 @@ describe("UpdatePasswordForm", () => {
 
   it("로그인으로 돌아가는 링크를 보여준다", () => {
     render(
-      <UpdatePasswordForm
-        action={vi.fn()}
-        pending={false}
-        state={null}
-        token="token-1"
-      />,
+      <UpdatePasswordForm action={vi.fn()} pending={false} state={null} />,
     );
 
     expect(
