@@ -121,7 +121,6 @@ describe("buildSortedEntries", () => {
     ).toEqual([
       ["link", "대시보드"],
       ["group", "상품 관리"],
-      ["group", "프리미엄 기능 관리"],
       ["link", "주문 관리"],
       ["link", "리뷰 관리"],
       ["link", "회원 관리"],
@@ -143,7 +142,6 @@ describe("findActiveHref", () => {
     "/admin",
     "/admin/products",
     "/admin/products/new",
-    "/admin/premium-features",
     "/admin/orders",
   ];
 
@@ -152,7 +150,6 @@ describe("findActiveHref", () => {
     ["/admin/products", "/admin/products"],
     ["/admin/products/new", "/admin/products/new"],
     ["/admin/products/product-1/edit", "/admin/products"],
-    ["/admin/premium-features/feature-1/products", "/admin/premium-features"],
   ])("%s에서는 가장 길게 일치하는 %s를 고른다", (pathname, href) => {
     expect(findActiveHref(pathname, hrefs)).toBe(href);
   });
