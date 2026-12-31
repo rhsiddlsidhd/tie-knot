@@ -10,8 +10,6 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     category: "invitation",
     subCategory: "mobile-wedding-invitation",
     theme: "default",
-    isPremium: false,
-    featureIds: [],
     isFeatured: false,
     minQuantity: 1,
     maxQuantity: 100,
@@ -25,8 +23,6 @@ describe("createProductEditFormState", () => {
       buildProduct({
         category: "favor",
         subCategory: "soap",
-        isPremium: true,
-        featureIds: ["feature-1"],
         isFeatured: true,
         minQuantity: 2,
         maxQuantity: 50,
@@ -38,9 +34,7 @@ describe("createProductEditFormState", () => {
       category: "favor",
       subCategory: "soap",
       theme: "default",
-      isPremium: true,
       isFeature: true,
-      featureIds: ["feature-1"],
       minQuantity: 2,
       isUnlimitedMax: false,
       status: "soldOut",
@@ -109,16 +103,14 @@ describe("product-edit-form-reducer", () => {
   });
 
   it("공용 속성 전이는 공유 reducer에 위임한다", () => {
-    const state = createProductEditFormState(
-      buildProduct({ isPremium: true, featureIds: ["feature-1"] }),
-    );
+    const state = createProductEditFormState(buildProduct());
 
     const next = productEditFormReducer(state, {
-      type: "TOGGLE_PREMIUM",
-      payload: false,
+      type: "TOGGLE_FEATURED",
+      payload: true,
     });
 
-    expect(next.featureIds).toEqual([]);
+    expect(next.isFeature).toBe(true);
     expect(next.status).toBe("active");
   });
 });

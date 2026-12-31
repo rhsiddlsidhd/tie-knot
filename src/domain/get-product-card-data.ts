@@ -9,7 +9,6 @@ type CardSource = Pick<
   | "thumbnail"
   | "category"
   | "subCategory"
-  | "isPremium"
   | "isFeatured"
   | "price"
   | "discount"
@@ -26,7 +25,6 @@ const getProductCardData = (product: CardSource) => {
     title: product.title,
     thumbnail: product.thumbnail,
     category: product.category,
-    isPremium: product.isPremium,
     isFeatured: product.isFeatured,
     subCategoryLabel:
       SUB_CATEGORY_LABELS[product.subCategory] ?? product.subCategory,

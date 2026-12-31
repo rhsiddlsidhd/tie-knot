@@ -29,13 +29,11 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     productType: "digital",
     category: INVITATION_CATEGORY,
     subCategory: "mobile-wedding-invitation",
-    isPremium: false,
     isFeatured: false,
     priority: 0,
     discount: { discountType: "rate", value: 0 },
     status: "active",
     likesCount: 0,
-    featureIds: [],
     isLiked: false,
     discountedPrice: 10000,
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -58,16 +56,15 @@ describe("ProductSummary (상품 상세)", () => {
     ).toBeInTheDocument();
   });
 
-  it("추천 상품이면 추천 배지만 보여주고 프리미엄 배지는 보여주지 않는다", () => {
+  it("추천 상품이면 추천 배지를 보여준다", () => {
     render(
       <ProductSummary
-        product={buildProduct({ isFeatured: true, isPremium: true })}
+        product={buildProduct({ isFeatured: true })}
         onPurchase={vi.fn()}
       />,
     );
 
     expect(screen.getByText("추천")).toBeInTheDocument();
-    expect(screen.queryByText("프리미엄")).not.toBeInTheDocument();
   });
 
   it("모바일 청첩장이면 상품 테마의 미리보기로 연결한다", () => {

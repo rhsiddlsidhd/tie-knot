@@ -43,8 +43,8 @@ describe("SwitchField", () => {
 
     render(
       <SwitchField
-        id="premium"
-        label="프리미엄 상품"
+        id="featured"
+        label="추천 상품"
         checked
         onCheckedChange={onCheckedChange}
       />,

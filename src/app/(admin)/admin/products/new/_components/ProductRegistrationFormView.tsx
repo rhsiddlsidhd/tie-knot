@@ -1,6 +1,5 @@
 "use client";
 
-import type { PremiumFeature } from "@/domain/premium-feature";
 import type { ApiResponse } from "@/domain/error";
 import { Button } from "@/ui/components/ui/button";
 import {
@@ -18,7 +17,6 @@ import { ThumbnailSlide } from "./ThumbnailSlide";
 import { VisibilitySlide } from "./VisibilitySlide";
 
 interface ProductRegistrationFormViewProps {
-  premiumFeatures: PremiumFeature[];
   action: (formData: FormData) => void;
   pending: boolean;
   state: ApiResponse<{ message: string }> | null;
@@ -28,7 +26,6 @@ interface ProductRegistrationFormViewProps {
 }
 
 const ProductRegistrationFormView = ({
-  premiumFeatures,
   action,
   pending,
   state,
@@ -66,16 +63,11 @@ const ProductRegistrationFormView = ({
       className="space-y-6"
       onInvalid={handleInvalid}
     >
-      {/* featureIds — 선택된 것만 전송 */}
-      {form.featureIds.map((id) => (
-        <input key={id} type="hidden" name="featureIds" value={id} />
-      ))}
       <input
         type="hidden"
         name="isFeatured"
         value={form.isFeature.toString()}
       />
-      <input type="hidden" name="isPremium" value={form.isPremium.toString()} />
 
       <div className="flex items-center justify-between">
         <p className="text-muted-foreground text-sm">
@@ -110,11 +102,7 @@ const ProductRegistrationFormView = ({
           <CarouselItem {...slideProps("pricing", "2단계: 가격 정보")}>
             <PricingSlide
               state={state}
-              premiumFeatures={premiumFeatures}
-              isPremium={form.isPremium}
-              featureIds={form.featureIds}
               priceInputError={form.priceError}
-              stepError={form.stepErrors.pricing}
               dispatch={dispatch}
               {...slideHandlers.pricing}
             />

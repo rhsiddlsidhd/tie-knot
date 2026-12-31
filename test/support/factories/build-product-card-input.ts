@@ -8,7 +8,6 @@ const buildProductCardInput = (
   thumbnail: "https://example.com/thumb.jpg",
   category: "invitation",
   subCategoryLabel: "모바일 청첩장",
-  isPremium: false,
   isFeatured: false,
   likeCount: 0,
   originalPriceLabel: null,

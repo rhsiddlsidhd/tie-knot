@@ -5,8 +5,6 @@ import { getStepErrorMessage } from "./productFormValidation";
 const validInput: StepValidationInput = {
   subCategory: "mobile-wedding-invitation",
   productType: "digital",
-  isPremium: false,
-  featureIds: [],
   priceError: null,
   thumbnailCount: 1,
   imageCount: 1,
@@ -58,24 +56,6 @@ describe("getStepErrorMessage", () => {
         inputWith({ priceError: "할인가가 정가보다 클 수 없습니다." }),
       ),
     ).toBe("할인가가 정가보다 클 수 없습니다.");
-  });
-
-  it("프리미엄 상품인데 옵션을 고르지 않으면 가격 스텝을 막는다", () => {
-    expect(
-      getStepErrorMessage(
-        "pricing",
-        inputWith({ isPremium: true, featureIds: [] }),
-      ),
-    ).toBe("옵션을 선택해주세요.");
-  });
-
-  it("프리미엄 상품이라도 옵션을 골랐으면 통과시킨다", () => {
-    expect(
-      getStepErrorMessage(
-        "pricing",
-        inputWith({ isPremium: true, featureIds: ["feature-1"] }),
-      ),
-    ).toBeUndefined();
   });
 
   it("썸네일이 없으면 썸네일 스텝을 막는다", () => {

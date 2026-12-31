@@ -32,8 +32,6 @@ const updateProductAction = async (
     description: formData.get("description"),
     isFeatured: formData.get("isFeatured") === "true",
     price: Number(formData.get("price")),
-    isPremium: formData.get("isPremium") === "true",
-    featureIds: formData.getAll("featureIds") as string[],
     priority: Number(formData.get("priority")),
     discount: {
       discountType: formData.get("discount.discountType") as string,

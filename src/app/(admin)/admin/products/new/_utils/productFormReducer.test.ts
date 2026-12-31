@@ -69,37 +69,6 @@ describe("productFormReducer", () => {
     expect(next.stepErrors.basic).toBeUndefined();
   });
 
-  it("프리미엄을 끄면 선택한 옵션과 가격 스텝 오류를 비운다", () => {
-    const state = stateWith({
-      isPremium: true,
-      featureIds: ["feature-1"],
-      stepErrors: { pricing: "옵션을 선택해주세요." },
-    });
-
-    const next = productFormReducer(state, {
-      type: "TOGGLE_PREMIUM",
-      payload: false,
-    });
-
-    expect(next.isPremium).toBe(false);
-    expect(next.featureIds).toEqual([]);
-    expect(next.stepErrors.pricing).toBeUndefined();
-  });
-
-  it("옵션을 바꾸면 가격 스텝 오류를 지운다", () => {
-    const state = stateWith({
-      isPremium: true,
-      stepErrors: { pricing: "옵션을 선택해주세요." },
-    });
-
-    const next = productFormReducer(state, {
-      type: "TOGGLE_PREMIUM_FEATURE",
-      payload: { id: "feature-1", checked: true },
-    });
-
-    expect(next.stepErrors.pricing).toBeUndefined();
-  });
-
   it("스텝을 열면 활성 스텝만 바꾼다", () => {
     const state = stateWith({ stepErrors: { basic: "메시지" } });
 
@@ -152,9 +121,7 @@ describe("productFormReducer", () => {
       subCategory: "gift",
       productType: "physical",
       theme: "spring",
-      isPremium: true,
       isFeature: true,
-      featureIds: ["feature-1"],
       priceError: "할인가가 정가보다 큽니다.",
       minQuantity: 5,
       isUnlimitedMax: false,
@@ -169,9 +136,7 @@ describe("productFormReducer", () => {
       subCategory: "gift",
       productType: "",
       theme: "spring",
-      isPremium: false,
       isFeature: false,
-      featureIds: [],
       priceError: null,
       minQuantity: 1,
       isUnlimitedMax: true,

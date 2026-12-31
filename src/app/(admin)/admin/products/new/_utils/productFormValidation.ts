@@ -24,12 +24,7 @@ const getStepErrorMessage = (
     }
   }
 
-  if (step === "pricing") {
-    if (input.priceError) return input.priceError;
-    if (input.isPremium && input.featureIds.length === 0) {
-      return "옵션을 선택해주세요.";
-    }
-  }
+  if (step === "pricing" && input.priceError) return input.priceError;
 
   if (step === "thumbnail" && input.thumbnailCount === 0) {
     return "썸네일 이미지를 등록해주세요.";

@@ -98,8 +98,6 @@ const useProductForm = ({
   }, [
     carouselApi,
     form.activeStep,
-    form.featureIds.length,
-    form.isPremium,
     form.isUnlimitedMax,
     images.items.length,
     preview.items.length,
@@ -138,8 +136,6 @@ const useProductForm = ({
     const message = getStepErrorMessage(step, {
       subCategory: form.subCategory,
       productType: form.productType,
-      isPremium: form.isPremium,
-      featureIds: form.featureIds,
       priceError: form.priceError,
       thumbnailCount: thumbnail.items.length,
       imageCount: images.items.length,

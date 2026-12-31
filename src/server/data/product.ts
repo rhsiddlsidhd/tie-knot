@@ -9,10 +9,6 @@ import type {
   AdminProductList,
   PublicProductListPage,
 } from "@/domain/product";
-import type { FeatureProductBindingList } from "@/domain/premium-feature";
-import { FEATURE_PRODUCT_BINDING_SORT_KEYS } from "@/domain/premium-feature";
-import type { FeatureProductBindingListQuery } from "@/domain/schemas/feature-product-binding-list";
-import { FeatureModel } from "@/server/db/feature";
 import {
   ProductModel,
   MobileInvitationProductModel,
@@ -29,6 +25,7 @@ import {
   isValidPageLimit,
   DEFAULT_PAGE_SIZE,
 } from "@/domain/cursor";
+import { definedFields } from "@/lib/defined-fields";
 import { escapeRegExp } from "@/lib/escape-reg-exp";
 import {
   findProductCategoriesByTerm,
@@ -78,7 +75,6 @@ type LeanProduct = ProductDb & {
   updatedAt: Date;
   previewUrl?: string;
   theme?: MobileInvitationTheme;
-  __v?: number;
 };
 
 // previewUrl은 digital 상품 discriminator 전용 필드라 base ProductModel로
@@ -92,38 +88,44 @@ const getWritableProductModel = (
     ? (MobileInvitationProductModel as Model<ProductDocument>)
     : ProductModel;
 
+// lean() 문서에는 스키마에 없는 옛 필드도 남아 있으므로 내보낼 필드를 직접 나열한다.
+// 좋아요한 사용자 목록과 등록한 관리자의 식별자도 내보내지 않는다.
 const transformProduct = (
   product: LeanProduct,
   userId?: string,
-): ProductJson => {
-  const {
-    deletedAt,
-    _id,
-    featureIds,
-    likes,
-    createdAt,
-    updatedAt,
-    // 등록한 관리자의 식별자는 화면에서 쓰지 않으므로 응답에서 제외한다.
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    authorId: _authorId,
-    ...rest
-  } = product;
-
-  return {
-    ...rest,
-    id: _id.toString(),
-    // 좋아요한 사용자 목록은 내보내지 않고 개수와 요청자의 좋아요 여부만 내보낸다.
-    likesCount: likes?.length ?? 0,
-    featureIds: featureIds?.map((id) => id.toString()) || [],
-    isLiked: userId
-      ? (likes || []).some((id) => id.toString() === userId)
-      : false,
-    discountedPrice: calculatePrice(product.price, product.discount),
-    createdAt: createdAt.toISOString(),
-    updatedAt: updatedAt.toISOString(),
-    deletedAt: deletedAt ? deletedAt.toISOString() : null,
-  };
-};
+): ProductJson => ({
+  id: product._id.toString(),
+  title: product.title,
+  description: product.description,
+  thumbnail: product.thumbnail,
+  price: product.price,
+  productType: product.productType,
+  category: product.category,
+  subCategory: product.subCategory,
+  isFeatured: product.isFeatured,
+  priority: product.priority,
+  likesCount: product.likes?.length ?? 0,
+  views: product.views,
+  salesCount: product.salesCount,
+  discount: product.discount,
+  status: product.status,
+  images: product.images,
+  minQuantity: product.minQuantity,
+  maxQuantity: product.maxQuantity,
+  ratingAverage: product.ratingAverage,
+  ratingCount: product.ratingCount,
+  ...definedFields({
+    previewUrl: product.previewUrl,
+    theme: product.theme,
+  }),
+  isLiked: userId
+    ? (product.likes || []).some((id) => id.toString() === userId)
+    : false,
+  discountedPrice: calculatePrice(product.price, product.discount),
+  createdAt: product.createdAt.toISOString(),
+  updatedAt: product.updatedAt.toISOString(),
+  deletedAt: product.deletedAt ? product.deletedAt.toISOString() : null,
+});
 
 interface ProductOrderTerms {
   minQuantity: number;
@@ -194,10 +196,6 @@ const createProduct = async (
     ...(isMobileInvitation && previewUrl !== undefined ? { previewUrl } : {}),
     authorId: userId,
     status: data.status || "active",
-    featureIds:
-      data.isPremium && data.featureIds
-        ? data.featureIds.map((value) => new mongoose.Types.ObjectId(value))
-        : [],
   })
     .save()
     .catch((err) => {
@@ -267,7 +265,6 @@ interface LeanAdminProductListItem {
   priority: number;
   category: ProductCategory;
   subCategory: SubCategory;
-  isPremium: boolean;
   isFeatured: boolean;
   status: ProductStatus;
   createdAt: Date;
@@ -292,7 +289,6 @@ const toAdminProductListItem = ({
   priority: rest.priority,
   category: rest.category,
   subCategory: rest.subCategory,
-  isPremium: rest.isPremium,
   isFeatured: rest.isFeatured,
   status: rest.status,
   createdAt: createdAt.toISOString(),
@@ -343,7 +339,7 @@ const listAdminProductPage = async (
   const [products, total] = await Promise.all([
     ProductModel.find(filter)
       .select(
-        "title description thumbnail price views likes salesCount priority category subCategory isPremium isFeatured status createdAt deletedAt",
+        "title description thumbnail price views likes salesCount priority category subCategory isFeatured status createdAt deletedAt",
       )
       .sort({ [sort]: sortDirection, _id: sortDirection })
       .skip((page - 1) * limit)
@@ -416,176 +412,6 @@ const findAdminProduct = async (
 ): Promise<ProductJson | null> => {
   await requireAdmin();
   return findProduct(productId);
-};
-
-interface LeanBindableProduct {
-  _id: mongoose.Types.ObjectId;
-  title: string;
-  price: number;
-  status: ProductStatus;
-  featureIds?: mongoose.Types.ObjectId[];
-  createdAt: Date;
-}
-
-/**
- * 기능 하나를 붙일 상품 후보의 offset 페이지.
- *
- * `isPremium: true`, `deletedAt: null`만 후보다. 프리미엄이 아닌 상품은 create/update
- * 서비스가 featureIds를 강제로 비우므로 붙여도 조용히 사라지고, 휴지통 상품에 붙이는
- * 것은 복구 시점에 결정할 일이다.
- */
-const listAdminFeatureProductBindings = async (
-  featureId: string,
-  {
-    attached,
-    q,
-    page = 1,
-    limit = DEFAULT_PAGE_SIZE,
-    sort = "createdAt",
-    direction = "desc",
-  }: FeatureProductBindingListQuery,
-): Promise<FeatureProductBindingList> => {
-  await requireAdmin();
-
-  if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
-    throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
-  }
-  if (!FEATURE_PRODUCT_BINDING_SORT_KEYS.includes(sort)) {
-    throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
-  }
-  if (direction !== "asc" && direction !== "desc") {
-    throw new AppError("VALIDATION", "잘못된 정렬 방향입니다.");
-  }
-
-  await dbConnect();
-
-  const filter: mongoose.FilterQuery<ProductDocument> = {
-    isPremium: true,
-    deletedAt: null,
-  };
-
-  if (attached === "attached") {
-    filter.featureIds = new mongoose.Types.ObjectId(featureId);
-  } else if (attached === "unattached") {
-    filter.featureIds = { $ne: new mongoose.Types.ObjectId(featureId) };
-  }
-
-  const term = q?.trim();
-  if (term) {
-    // 관리자가 입력한 문자열이 그대로 정규식이 되면 쿼리가 깨지거나 의도치 않게
-    // 매칭된다 — 반드시 이스케이프한다(#309 규약).
-    filter.title = { $regex: escapeRegExp(term), $options: "i" };
-  }
-
-  const sortDirection = direction === "asc" ? 1 : -1;
-  const [products, total] = await Promise.all([
-    ProductModel.find(filter)
-      .select("title price status featureIds createdAt")
-      .sort({ [sort]: sortDirection, _id: sortDirection })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean<LeanBindableProduct[]>(),
-    ProductModel.countDocuments(filter),
-  ]).catch((err) => {
-    throw new AppError(
-      "INTERNAL",
-      err instanceof Error ? err.message : "상품 목록 조회에 실패했습니다.",
-    );
-  });
-
-  return {
-    items: products.map((product) => ({
-      id: product._id.toString(),
-      title: product.title,
-      price: product.price,
-      status: product.status,
-      attached: (product.featureIds ?? []).some(
-        (id) => id.toString() === featureId,
-      ),
-    })),
-    total,
-    page,
-    limit,
-    totalPages: Math.ceil(total / limit),
-  };
-};
-
-// 연결과 해제는 상품 문서 하나만 갱신하므로 MongoDB의 문서 단위 원자성으로 충분하다.
-const findBindableProduct = async (productId: string) => {
-  if (!mongoose.isObjectIdOrHexString(productId)) {
-    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
-  }
-
-  const product = await ProductModel.findOne({
-    _id: productId,
-    deletedAt: null,
-  }).lean<LeanBindableProduct & { isPremium: boolean }>();
-
-  if (!product) {
-    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
-  }
-
-  return product;
-};
-
-const attachPremiumFeatureToProduct = async (
-  productId: string,
-  featureId: string,
-): Promise<void> => {
-  await requireAdmin();
-  await dbConnect();
-
-  if (!mongoose.isObjectIdOrHexString(featureId)) {
-    throw new AppError("NOT_FOUND", "프리미엄 기능을 찾을 수 없습니다.");
-  }
-  if (!(await FeatureModel.exists({ _id: featureId }))) {
-    throw new AppError("NOT_FOUND", "프리미엄 기능을 찾을 수 없습니다.");
-  }
-
-  const product = await findBindableProduct(productId);
-
-  // 프리미엄이 아닌 상품은 create/update 서비스가 featureIds를 비운다 — 붙여도
-  // 조용히 사라지므로 성공으로 처리하지 않는다.
-  if (!product.isPremium) {
-    throw new AppError(
-      "VALIDATION",
-      `"${product.title}"은(는) 프리미엄 상품이 아니라 기능을 붙일 수 없습니다.`,
-    );
-  }
-
-  await ProductModel.updateOne(
-    { _id: productId },
-    { $addToSet: { featureIds: new mongoose.Types.ObjectId(featureId) } },
-    { runValidators: true },
-  );
-};
-
-const detachPremiumFeatureFromProduct = async (
-  productId: string,
-  featureId: string,
-): Promise<void> => {
-  await requireAdmin();
-  await dbConnect();
-
-  const product = await findBindableProduct(productId);
-  const featureIds = (product.featureIds ?? []).map(String);
-
-  if (!featureIds.includes(featureId)) return;
-
-  // 마지막 기능을 빼면 isPremium인데 featureIds가 비어 product.schema의 refine을
-  // 통과하지 못해 그 상품은 이후 수정 저장이 전부 막힌다.
-  if (product.isPremium && featureIds.length === 1) {
-    throw new AppError(
-      "VALIDATION",
-      `"${product.title}"의 마지막 프리미엄 기능이라 뗄 수 없습니다. 상품을 일반 상품으로 바꾸거나 다른 기능을 먼저 붙이세요.`,
-    );
-  }
-
-  await ProductModel.updateOne(
-    { _id: productId },
-    { $pull: { featureIds: new mongoose.Types.ObjectId(featureId) } },
-    { runValidators: true },
-  );
 };
 
 const PUBLIC_PRODUCT_SORT_SPEC = {
@@ -782,7 +608,6 @@ type LeanProductCard = Pick<
   | "thumbnail"
   | "category"
   | "subCategory"
-  | "isPremium"
   | "isFeatured"
   | "price"
   | "discount"
@@ -807,7 +632,7 @@ const listHomeProductCards = async (
     status: "active",
   })
     .select(
-      "title thumbnail category subCategory isPremium isFeatured price discount likesCount",
+      "title thumbnail category subCategory isFeatured price discount likesCount",
     )
     .sort(sort)
     .limit(take)
@@ -853,8 +678,6 @@ const updateProductDocument = async (
     thumbnail?: string;
     images?: string[];
     previewUrl?: string;
-    isPremium?: boolean;
-    featureIds?: string[];
   },
 ): Promise<ProductJson> => {
   await dbConnect();
@@ -862,21 +685,6 @@ const updateProductDocument = async (
   if (!mongoose.isObjectIdOrHexString(productId)) {
     throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
   }
-
-  // 프리미엄 여부를 함께 보낸 수정에서만 연결된 기능을 바꾼다. 상태만 바꾸는
-  // 수정에서 featureIds를 비우면 연결된 기능이 사라진다.
-  const { featureIds, ...fields } = data;
-  const updateData = {
-    ...fields,
-    ...(data.isPremium !== undefined
-      ? {
-          featureIds:
-            data.isPremium && featureIds
-              ? featureIds.map((value) => new mongoose.Types.ObjectId(value))
-              : [],
-        }
-      : {}),
-  };
 
   let WritableProductModel: Model<ProductDocument> = ProductModel;
   if (data.category) {
@@ -901,7 +709,7 @@ const updateProductDocument = async (
 
   const updatedProduct = await WritableProductModel.findOneAndUpdate(
     { _id: productId, deletedAt: null },
-    updateData,
+    data,
     { new: true, lean: true, runValidators: true },
   ).catch((err) => {
     throw new AppError(
@@ -1078,7 +886,6 @@ const updateProduct = async (
 ): Promise<ProductJson> => {
   await requireAdmin();
   const {
-    featureIds,
     currentPreviewUrl,
     previewUrl = currentPreviewUrl,
     theme,
@@ -1089,7 +896,6 @@ const updateProduct = async (
     data.subCategory === MOBILE_WEDDING_INVITATION_SUB_CATEGORY;
   return updateProductDocument(productId, {
     ...fields,
-    ...(featureIds !== undefined ? { featureIds } : {}),
     ...(isMobileInvitation && theme !== undefined ? { theme } : {}),
     ...(isMobileInvitation && previewUrl !== undefined ? { previewUrl } : {}),
   });
@@ -1122,7 +928,4 @@ export {
   listAvailableSubCategories,
   listAdminProducts,
   listAdminDeletedProducts,
-  listAdminFeatureProductBindings,
-  attachPremiumFeatureToProduct,
-  detachPremiumFeatureFromProduct,
 };

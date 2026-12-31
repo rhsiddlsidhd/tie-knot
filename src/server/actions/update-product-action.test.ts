@@ -21,7 +21,6 @@ const buildFormData = (overrides?: Record<string, string>): FormData => {
     subCategory: "mobile-wedding-invitation",
     status: "inactive",
     price: "9900",
-    isPremium: "false",
     isFeatured: "false",
     priority: "0",
     thumbnail: "https://example.com/thumbnail.jpg",
@@ -74,6 +73,19 @@ describe("updateProductAction", () => {
       ROUTES.products.detail("invitation", "product-1"),
     );
     expect(result.success).toBe(true);
+  });
+
+  it("옛 화면이 보낸 프리미엄 값은 서비스에 전달하지 않는다", async () => {
+    await updateProductAction(
+      "product-1",
+      null,
+      buildFormData({ isPremium: "true", featureIds: "feature-1" }),
+    );
+
+    expect(updateProduct).toHaveBeenCalledOnce();
+    const input = vi.mocked(updateProduct).mock.calls[0]?.[1];
+    expect(input).not.toHaveProperty("isPremium");
+    expect(input).not.toHaveProperty("featureIds");
   });
 
   it("검증 실패면 서비스 호출과 재검증 없이 필드 에러를 반환한다", async () => {

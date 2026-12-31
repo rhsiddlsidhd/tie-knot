@@ -5,9 +5,7 @@ interface ProductFormFields {
   category: ProductCategory;
   subCategory: string;
   theme: string;
-  isPremium: boolean;
   isFeature: boolean;
-  featureIds: string[];
   minQuantity: number;
   isUnlimitedMax: boolean;
 }
@@ -16,12 +14,7 @@ type ProductFormFieldsAction =
   | { type: "CHANGE_CATEGORY"; payload: ProductCategory }
   | { type: "CHANGE_SUB_CATEGORY"; payload: string }
   | { type: "CHANGE_THEME"; payload: string }
-  | { type: "TOGGLE_PREMIUM"; payload: boolean }
   | { type: "TOGGLE_FEATURED"; payload: boolean }
-  | {
-      type: "TOGGLE_PREMIUM_FEATURE";
-      payload: { id: string; checked: boolean };
-    }
   | { type: "CHANGE_MIN_QUANTITY"; payload: number }
   | { type: "TOGGLE_UNLIMITED_MAX"; payload: boolean };
 
@@ -44,27 +37,8 @@ const productFormFieldsReducer = <T extends ProductFormFields>(
     case "CHANGE_THEME":
       return { ...state, theme: action.payload };
 
-    // 프리미엄을 끄면 선택한 옵션도 의미가 없어지므로 함께 비운다.
-    case "TOGGLE_PREMIUM":
-      return {
-        ...state,
-        isPremium: action.payload,
-        featureIds: action.payload ? state.featureIds : [],
-      };
-
     case "TOGGLE_FEATURED":
       return { ...state, isFeature: action.payload };
-
-    case "TOGGLE_PREMIUM_FEATURE": {
-      const { id, checked } = action.payload;
-      const featureIds = checked
-        ? state.featureIds.includes(id)
-          ? state.featureIds
-          : [...state.featureIds, id]
-        : state.featureIds.filter((featureId) => featureId !== id);
-
-      return { ...state, featureIds };
-    }
 
     case "CHANGE_MIN_QUANTITY":
       return { ...state, minQuantity: action.payload };

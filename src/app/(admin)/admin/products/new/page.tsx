@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 
-import { listSelectablePremiumFeatures } from "@/server/data/premium-feature";
 import { verifySession } from "@/server/data/auth";
 import { AdminPageHeader } from "../../_components/AdminPageHeader";
 import { PRODUCT_FORM_PAGE_LINKS } from "../_constants/page-links";
@@ -8,8 +7,6 @@ import { ProductRegistrationForm } from "./_components/ProductRegistrationForm";
 
 export default async function NewProductPage() {
   await verifySession("ADMIN");
-
-  const premiumFeatures = await listSelectablePremiumFeatures();
 
   return (
     <div className="space-y-6">
@@ -19,7 +16,7 @@ export default async function NewProductPage() {
         links={PRODUCT_FORM_PAGE_LINKS}
       />
 
-      <ProductRegistrationForm premiumFeatures={premiumFeatures} />
+      <ProductRegistrationForm />
     </div>
   );
 }

@@ -35,8 +35,6 @@ const candle: Product = {
   productType: "physical",
   category: "favor",
   subCategory: "candle",
-  isPremium: false,
-  featureIds: [],
   isFeatured: false,
   priority: 0,
   likesCount: 0,

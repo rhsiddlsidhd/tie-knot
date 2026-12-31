@@ -19,12 +19,6 @@ vi.mock("@/server/actions/create-product-action", () => ({
   createProductAction: vi.fn(),
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
-vi.mock("@/client/hooks/usePremiumFeature", () => ({
-  usePremiumFeature: () => ({
-    premiumFeatures: [] as unknown[],
-    loading: false,
-  }),
-}));
 vi.mock("@/client/hooks/useImageList", () => ({
   useImageList: () => ({
     items: [] as unknown[],
@@ -44,7 +38,7 @@ describe("ProductRegistrationForm", () => {
 
   it("취소 버튼 클릭 시 /admin/products로 이동한다", async () => {
     const user = userEvent.setup();
-    render(<ProductRegistrationForm premiumFeatures={[]} />);
+    render(<ProductRegistrationForm />);
 
     await user.click(screen.getByRole("button", { name: "취소" }));
 
@@ -65,9 +59,7 @@ describe("ProductRegistrationForm", () => {
       success: true,
       data: { message: "상품이 등록되었습니다." },
     });
-    const { container } = render(
-      <ProductRegistrationForm premiumFeatures={[]} />,
-    );
+    const { container } = render(<ProductRegistrationForm />);
 
     fireEvent.submit(container.querySelector("form") as HTMLFormElement);
 

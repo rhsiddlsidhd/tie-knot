@@ -19,8 +19,7 @@ const row = {
   rating: 4,
   status: "active",
   isActive: false,
-  isPremium: true,
-  isFeatured: false,
+  isFeatured: true,
   memo: null,
 };
 type Row = typeof row;
@@ -194,19 +193,19 @@ describe("DataTableCell", () => {
   it("badges는 값이 true인 불리언 필드의 라벨만 표시한다", () => {
     render(
       buildCell({
-        fieldKey: "isPremium",
+        fieldKey: "isFeatured",
         cell: {
           type: "badges",
           items: [
-            { key: "isPremium", label: "프리미엄" },
             { key: "isFeatured", label: "추천" },
+            { key: "isActive", label: "활성" },
           ],
         },
       }),
     );
 
-    expect(screen.getByText("프리미엄")).toBeVisible();
-    expect(screen.queryByText("추천")).not.toBeInTheDocument();
+    expect(screen.getByText("추천")).toBeVisible();
+    expect(screen.queryByText("활성")).not.toBeInTheDocument();
   });
 
   describe("값을 바로 바꾸는 셀", () => {

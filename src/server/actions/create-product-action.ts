@@ -29,8 +29,6 @@ const createProductAction = async (
     productType: formData.get("productType"),
     theme: (formData.get("theme") as string) || undefined,
     price: Number(formData.get("price")),
-    isPremium: formData.get("isPremium") === "true",
-    featureIds: formData.getAll("featureIds") as string[],
     isFeatured: formData.get("isFeatured") === "true",
     priority: Number(formData.get("priority")),
     discount: {

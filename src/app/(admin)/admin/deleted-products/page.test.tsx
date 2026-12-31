@@ -78,7 +78,6 @@ const product = {
   priority: 3,
   category: "invitation",
   subCategory: "mobile-wedding-invitation",
-  isPremium: true,
   isFeatured: false,
   status: "deleted",
   createdAt: "2026-09-01T00:00:00.000Z",
