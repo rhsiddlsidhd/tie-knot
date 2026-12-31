@@ -1,18 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { completePaymentAction } from "@/server/actions/complete-payment-action";
 import { ROUTES } from "@/domain/route";
 import { useAppStoreApi } from "@/client/stores/useAppStoreApi";
 import { PaymentVerificationStatus } from "./PaymentVerificationStatus";
 
-interface PaymentResultProps {
-  paymentId?: string;
-}
-
-const PaymentResult = ({ paymentId }: PaymentResultProps) => {
+const PaymentResult = () => {
+  const paymentId = useSearchParams().get("paymentId");
   const router = useRouter();
   const storeApi = useAppStoreApi();
   const started = useRef(false);

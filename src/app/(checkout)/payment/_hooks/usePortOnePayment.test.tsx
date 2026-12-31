@@ -77,7 +77,7 @@ describe("usePortOnePayment", () => {
     expect(completePaymentAction).toHaveBeenCalledWith("merchant-1");
     expect(requestPaymentMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        redirectUrl: `${location.origin}/payment-result`,
+        redirectUrl: `${location.origin}/payment/result`,
       }),
     );
     await waitFor(() => {

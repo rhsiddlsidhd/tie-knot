@@ -49,6 +49,13 @@ module.exports = () => {
           destination: "/products/ceremony?subCategory=document-case",
           permanent: false,
         },
+        // 결제 결과 화면을 /payment 아래로 옮기기 전의 주소다. 배포 전에 결제를 시작한 사람이 이 주소로
+        // 돌아오므로 남긴다. paymentId는 Next.js가 도착 주소에 그대로 넘긴다.
+        {
+          source: "/payment-result",
+          destination: "/payment/result",
+          permanent: false,
+        },
         // 발행된 초대장을 /invitations로 옮기기 전의 주소다. 하객이 이미 받은 링크라 기한 없이 남긴다.
         // 샘플(/preview/sample)은 옮기지 않는다.
         {

@@ -16,7 +16,7 @@ const PUBLIC_ROUTES = [
   "/find-id",
   "/find-password",
   "/change-password?t=route-smoke",
-  "/payment-result",
+  "/payment/result",
   "/preview/sample",
   "/preview/sample/blossom",
   "/invitations/sample-public-key",
@@ -117,6 +117,27 @@ test.describe("옛 초대장 주소", () => {
       expect(response.status()).toBe(200);
     });
   }
+});
+
+test.describe("옛 결제 결과 주소", () => {
+  test("/payment-result 요청을 paymentId를 유지한 채 /payment/result로 임시 이동시킨다", async ({
+    request,
+  }) => {
+    const response = await request.get("/payment-result?paymentId=x", {
+      maxRedirects: 0,
+    });
+
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toBe("/payment/result?paymentId=x");
+  });
+
+  test("새 주소는 로그인하지 않아도 이동 없이 열린다", async ({ request }) => {
+    const response = await request.get("/payment/result?paymentId=x", {
+      maxRedirects: 0,
+    });
+
+    expect(response.status()).toBe(200);
+  });
 });
 
 test("전체 상품 화면에서 카테고리 버튼을 누르면 카테고리 목록으로 이동한다", async ({

@@ -485,7 +485,7 @@ async function fillBuyerInfo(page: Page) {
 
 async function approvePaymentOnReturn(page: Page) {
   // 브라우저 SDK 대역이 복귀 URL을 열 때 실제 주문 번호로 결제를 승인한다.
-  await page.route("**/payment-result?*", async (route) => {
+  await page.route("**/payment/result?*", async (route) => {
     const paymentId = new URL(route.request().url()).searchParams.get(
       "paymentId",
     );
@@ -516,7 +516,7 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {
     timeout: 30_000,
   });
-  expect(navigatedPaths).toContain("/payment-result");
+  expect(navigatedPaths).toContain("/payment/result");
   await expect(
     page.getByRole("heading", { name: "결제가 완료되었습니다!" }),
   ).toBeVisible();

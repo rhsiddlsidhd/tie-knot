@@ -23,6 +23,7 @@
 ## 권한 경계
 
 [Proxy](../../src/proxy.ts)는 토큰 발급 후의 사용자 삭제나 역할 변경을 알 수 없다. 보호된 페이지는 [인증 DAL](../../src/server/data/auth.ts)을 통해 DB의 현재 사용자와 역할을 확인한다.
+Proxy는 결제 결과 화면(`/payment/result`)만 로그인 확인 없이 통과시킨다. 로그인 쿠키가 `sameSite: "strict"`라 결제사에서 돌아오는 첫 요청에는 실리지 않기 때문이다. 이 화면은 사용자 데이터 없이 정적으로 만들고, 로그인과 주문 소유권은 [결제 확인 Action](../../src/server/actions/complete-payment-action.ts)이 호출하는 [결제 DAL](../../src/server/data/payment.ts)에서 확인한다.
 API와 Server Action은 페이지를 거치지 않고 호출할 수 있으므로 각 요청에서 독립적으로 권한을 확인해야 한다. 데이터 접근 계층(DAL)에서는 호출 경로와 관계없이 해당 데이터에 대한 권한을 확인해야 한다.
 예를 들어 관리자 주문 페이지가 `verifySession("ADMIN")`으로 표를 표시해도 표가 따로 호출하는 [주문 목록 API](../../src/app/api/admin/orders/route.ts)는 `requireAdmin()`으로 다시 검사한다.
 
