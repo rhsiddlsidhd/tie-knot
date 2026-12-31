@@ -56,6 +56,18 @@ module.exports = () => {
           destination: "/payment/result",
           permanent: false,
         },
+        // 청첩장 편집과 미리보기를 주문 주소에서 분리하기 전의 주소다. 기존 북마크를 위해 남긴다.
+        {
+          source: "/my-orders/:orderId/mobile-invitation/:path*",
+          destination: "/my-invitations/:orderId/:path*",
+          permanent: false,
+        },
+        // 청첩장만 모은 목록 화면은 없으므로 주문 목록으로 보낸다.
+        {
+          source: "/my-invitations",
+          destination: "/my-orders",
+          permanent: false,
+        },
         // 발행된 초대장을 /invitations로 옮기기 전의 주소다. 하객이 이미 받은 링크라 기한 없이 남긴다.
         // 샘플(/preview/sample)은 옮기지 않는다.
         {

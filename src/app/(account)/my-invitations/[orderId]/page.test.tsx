@@ -29,7 +29,9 @@ vi.mock("./_components/MobileInvitationStatusControls", () => ({
   ),
 }));
 vi.mock("./_components/MobileInvitationForm", () => ({
-  MobileInvitationForm: () => <div>MobileInvitationForm</div>,
+  MobileInvitationForm: ({ invitation }: { invitation: unknown }) => (
+    <div>MobileInvitationForm:{JSON.stringify(invitation)}</div>
+  ),
 }));
 
 import Page from "./page";
@@ -83,10 +85,20 @@ describe("모바일 청첩장 편집 페이지", () => {
     ).toBeInTheDocument();
   });
 
-  it("MobileInvitationForm을 항상 렌더한다", async () => {
+  it("조회한 청첩장을 폼에 넘긴다", async () => {
+    findOwnedMobileInvitationByOrderMock.mockResolvedValue({ status: "draft" });
+
     render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
 
-    expect(screen.getByText("MobileInvitationForm")).toBeInTheDocument();
+    expect(
+      screen.getByText('MobileInvitationForm:{"status":"draft"}'),
+    ).toBeInTheDocument();
+  });
+
+  it("저장된 청첩장이 없으면 폼에 null을 넘긴다", async () => {
+    render(await Page({ params: Promise.resolve({ orderId: "order-1" }) }));
+
+    expect(screen.getByText("MobileInvitationForm:null")).toBeInTheDocument();
   });
 
   it("레이아웃이 이미 그리는 본문 영역을 다시 만들지 않는다", async () => {

@@ -540,17 +540,56 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   await expect(page.getByText(orderId, { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "주문 내역 확인" }).click();
   await expect(page.getByText("E2E 결제 상품")).toBeVisible();
-  await expect(page.getByText("정보입력 대기", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "정보 입력하기" }).click();
-  await expect(page).toHaveURL(
-    /\/my-orders\/[0-9a-f]{24}\/mobile-invitation$/,
-    { timeout: 20_000 },
-  );
+  // 기본 데이터의 청첩장 주문도 같은 상태라 방금 결제한 주문의 카드로 좁힌다.
+  const orderCard = page
+    .locator('[data-slot="card"]')
+    .filter({ hasText: "E2E 결제 상품" });
+  await expect(
+    orderCard.getByText("정보입력 대기", { exact: true }),
+  ).toBeVisible();
+  await orderCard.getByRole("link", { name: "청첩장 만들기" }).click();
+  await expect(page).toHaveURL(/\/my-invitations\/[0-9a-f]{24}$/, {
+    timeout: 20_000,
+  });
   await expect(
     page.getByText(
       "청첩장을 저장하면 미리보기와 발행 기능을 사용할 수 있습니다.",
     ),
   ).toBeVisible();
+});
+
+test("저장한 청첩장은 채워진 폼으로 열리고 고쳐 저장한 내용이 다시 열어도 보인다", async ({
+  page,
+}) => {
+  await loginAsUser(page);
+  await page.goto("/my-orders");
+  await page.getByRole("link", { name: "청첩장 수정하기" }).click();
+  await expect(page).toHaveURL(/\/my-invitations\/[0-9a-f]{24}$/, {
+    timeout: 20_000,
+  });
+  await expect(page.getByLabel("예식장명")).toHaveValue("E2E 웨딩홀");
+  await expect(page.getByLabel("결혼식 시간")).toHaveValue("14:30");
+
+  // 서버가 그린 HTML에 이미 저장한 값이 있다.
+  const response = await page.request.get(page.url());
+  expect(await response.text()).toContain('value="E2E 웨딩홀"');
+
+  await page.getByLabel("예식장명").fill("바꾼 웨딩홀");
+  // 저장 버튼은 폼 끝이 화면에 들어와야 나타난다.
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await page.getByRole("button", { name: "저장하기" }).click();
+  await expect(page).toHaveURL(/\/my-orders$/, { timeout: 20_000 });
+
+  // 뒤로 돌아온 화면에도 저장 전 값이 남지 않는다.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/my-invitations\/[0-9a-f]{24}$/);
+  await expect(page.getByLabel("예식장명")).toHaveValue("바꾼 웨딩홀");
+
+  await page.getByRole("link", { name: "주문 목록으로" }).click();
+  await page.getByRole("link", { name: "청첩장 수정하기" }).click();
+  await expect(page.getByLabel("예식장명")).toHaveValue("바꾼 웨딩홀");
 });
 
 test("로그인하지 않고 구매하면 로그인한 뒤 고른 상품의 주문 폼으로 돌아온다", async ({

@@ -34,7 +34,7 @@ const isShippingRequired = (productType: ProductType | undefined): boolean =>
 const CUSTOMER_INPUT_ROUTES: Partial<
   Record<SubCategory, (orderId: string) => string>
 > = {
-  [MOBILE_WEDDING_INVITATION_SUB_CATEGORY]: ROUTES.myOrders.mobileInvitation,
+  [MOBILE_WEDDING_INVITATION_SUB_CATEGORY]: ROUTES.myInvitations.edit,
 };
 
 // 상품 상세와 주문 요약이 함께 보여 주는 안내 문구다.

@@ -174,10 +174,25 @@ describe("OrderCard", () => {
     render(<OrderCard order={buildOrder({ orderStatus: "CONFIRMED" })} />);
 
     expect(screen.getByText("정보입력 대기")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "정보 입력하기" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "청첩장 만들기" })).toHaveAttribute(
       "href",
-      "/my-orders/order-1/mobile-invitation",
+      "/my-invitations/order-1",
     );
+  });
+
+  it("저장한 청첩장이 있는 주문은 청첩장 수정 화면으로 연결한다", () => {
+    render(
+      <OrderCard
+        order={buildOrder({
+          orderStatus: "CONFIRMED",
+          mobileInvitationStatus: "draft",
+        })}
+      />,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "청첩장 수정하기" }),
+    ).toHaveAttribute("href", "/my-invitations/order-1");
   });
 
   it("모바일 청첩장이 아닌 디지털 주문은 초대장 입력 안내 없이 중립 상태를 보여준다", () => {
@@ -195,7 +210,7 @@ describe("OrderCard", () => {
     );
 
     expect(screen.getByText("결제완료")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "정보 입력하기" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "청첩장 만들기" })).toBeNull();
     expect(screen.queryByText(/청첩장 정보가 아직/)).toBeNull();
   });
 

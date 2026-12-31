@@ -21,10 +21,10 @@ const PendingCoupleInfoBanner = ({ orderId }: PendingCoupleInfoBannerProps) => {
       <LinkButton
         size="lg"
         variant="outline"
-        href={ROUTES.myOrders.mobileInvitation(orderId)}
+        href={ROUTES.myInvitations.edit(orderId)}
       >
         <Edit className="mr-1 h-4 w-4" />
-        정보 입력하기
+        청첩장 만들기
       </LinkButton>
     </div>
   );

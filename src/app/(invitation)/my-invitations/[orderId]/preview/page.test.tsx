@@ -29,7 +29,7 @@ vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
 }));
 
-vi.mock("../../../../../_components/MobileInvitation", () => ({
+vi.mock("../../../../_components/MobileInvitation", () => ({
   MobileInvitation: ({
     publicKey,
     theme,
@@ -141,6 +141,6 @@ describe("모바일 청첩장 미리보기 페이지", () => {
     expect(screen.getByText("방명록 보기 전용")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "편집으로 돌아가기" }),
-    ).toHaveAttribute("href", "/my-orders/order-1/mobile-invitation");
+    ).toHaveAttribute("href", "/my-invitations/order-1");
   });
 });

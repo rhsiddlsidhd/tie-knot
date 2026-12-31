@@ -24,6 +24,15 @@ describe("proxy", () => {
       expect(redirectsTo(res, "/login")).toBe(true);
     });
 
+    it.each(["/my-invitations/order-1", "/my-invitations/order-1/preview"])(
+      "token 쿠키가 없으면 %s를 열지 않고 /login으로 리다이렉트한다",
+      async (path) => {
+        const res = await proxy(buildRequest(path));
+
+        expect(redirectsTo(res, "/login")).toBe(true);
+      },
+    );
+
     it("token이 유효하면 통과시킨다", async () => {
       const token = await encrypt({
         id: "user-1",

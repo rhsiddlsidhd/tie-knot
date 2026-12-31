@@ -34,7 +34,7 @@ const buildImageList = () => ({
 });
 
 const baseProps = {
-  data: undefined as MobileInvitationEditor | undefined,
+  data: null as MobileInvitationEditor | null,
   banks: [] as BanksResponse,
   subwayStations: [] as SubwayStationsResponse,
   thumbnail: buildImageList(),
@@ -48,23 +48,8 @@ const baseProps = {
 };
 
 describe("MobileInvitationFormView", () => {
-  it("edit 모드에서 로딩 중이면 폼 대신 skeleton을 보여준다", () => {
-    render(<MobileInvitationFormView type="edit" isLoading {...baseProps} />);
-
-    expect(screen.queryByText("기본 정보")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /저장하기/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("create 모드면 isLoading이어도 폼을 보여준다", () => {
-    render(
-      <MobileInvitationFormView
-        type="create"
-        isLoading={false}
-        {...baseProps}
-      />,
-    );
+  it("저장된 데이터가 없어도 폼을 보여준다", () => {
+    render(<MobileInvitationFormView {...baseProps} />);
 
     expect(screen.getByText("기본 정보")).toBeInTheDocument();
     expect(
@@ -91,14 +76,7 @@ describe("MobileInvitationFormView", () => {
   it("data가 있으면 각 Section에 값을 전달해 필드에 반영한다", () => {
     const data = fullData;
 
-    render(
-      <MobileInvitationFormView
-        type="edit"
-        isLoading={false}
-        {...baseProps}
-        data={data}
-      />,
-    );
+    render(<MobileInvitationFormView {...baseProps} data={data} />);
 
     // BasicInfoSection에 전달된 값
     expect(screen.getByDisplayValue("더 컨벤션 웨딩홀")).toBeInTheDocument();
@@ -108,12 +86,7 @@ describe("MobileInvitationFormView", () => {
 
   it("orderId가 있으면 hidden input으로 폼에 포함한다", () => {
     const { container } = render(
-      <MobileInvitationFormView
-        type="create"
-        isLoading={false}
-        {...baseProps}
-        orderId="order-42"
-      />,
+      <MobileInvitationFormView {...baseProps} orderId="order-42" />,
     );
 
     const hiddenInput = container.querySelector(
@@ -131,8 +104,6 @@ describe("MobileInvitationFormView", () => {
     });
     render(
       <MobileInvitationFormView
-        type="edit"
-        isLoading={false}
         {...baseProps}
         data={fullData}
         handleSubmit={handleSubmit}
@@ -145,14 +116,7 @@ describe("MobileInvitationFormView", () => {
   });
 
   it("업로드 중이 아니면 진행률 Progress를 보여주지 않는다", () => {
-    render(
-      <MobileInvitationFormView
-        type="create"
-        isLoading={false}
-        {...baseProps}
-        isUploading={false}
-      />,
-    );
+    render(<MobileInvitationFormView {...baseProps} isUploading={false} />);
 
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
@@ -160,8 +124,6 @@ describe("MobileInvitationFormView", () => {
   it("업로드 중이면 진행률 Progress를 보여준다", () => {
     render(
       <MobileInvitationFormView
-        type="create"
-        isLoading={false}
         {...baseProps}
         isUploading
         uploadProgress={42}

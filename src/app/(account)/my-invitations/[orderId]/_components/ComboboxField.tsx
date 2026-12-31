@@ -36,18 +36,20 @@ const ComboboxField = ({
 }: ComboboxFieldProps) => {
   const defaultLabel =
     options.find((o) => o.value === defaultValue)?.label ?? "";
-  const [inputValue, setInputValue] = useState(defaultLabel);
-  const [selectedValue, setSelectedValue] = useState<string | undefined>(
-    defaultValue,
-  );
+  // undefined는 입력 전 상태다. 이때는 표시값과 제출 값 모두 현재 defaultValue를 따른다.
+  const [inputValue, setInputValue] = useState<string>();
+  const displayValue = inputValue ?? defaultLabel;
+  const [selectedValue, setSelectedValue] = useState<string>();
+  const submittedValue =
+    inputValue === undefined ? defaultValue : selectedValue;
   const [isOpen, setIsOpen] = useState(false);
 
   const suggestions = useMemo(() => {
-    if (!inputValue) return [];
+    if (!displayValue) return [];
     return options
-      .filter((option) => option.label.includes(inputValue))
+      .filter((option) => option.label.includes(displayValue))
       .slice(0, 8);
-  }, [inputValue, options]);
+  }, [displayValue, options]);
 
   const handleSelect = (label: string) => {
     const matched = options.find((option) => option.label === label);
@@ -63,7 +65,7 @@ const ComboboxField = ({
       <input
         type="hidden"
         name={name}
-        value={selectedValue ?? ""}
+        value={submittedValue ?? ""}
         required={required}
       />
       <Command
@@ -72,7 +74,7 @@ const ComboboxField = ({
       >
         <CommandInput
           id={id}
-          value={inputValue}
+          value={displayValue}
           placeholder={placeholder}
           onValueChange={(value) => {
             setInputValue(value);

@@ -8,22 +8,21 @@ import { saveMobileInvitationAction } from "@/server/actions/save-mobile-invitat
 
 import { useImageUpload } from "./useImageUpload";
 import { useImageList } from "@/client/hooks/useImageList";
-import { useFetchMobileInvitation } from "./useFetchMobileInvitation";
 import { useBanks } from "@/client/hooks/useBanks";
 import { useSubwayStations } from "./useSubwayStations";
 import { ROUTES } from "@/domain/route";
+import type { MobileInvitationEditor } from "@/domain/mobile-invitation";
 
-const useMobileInvitationForm = () => {
+const useMobileInvitationForm = (invitation: MobileInvitationEditor | null) => {
   const router = useRouter();
   const { orderId } = useParams<{ orderId: string }>();
 
   const [state, action] = useActionState(saveMobileInvitationAction, null);
 
-  const { data, isLoading } = useFetchMobileInvitation(orderId);
   const { banks } = useBanks();
   const { subwayStations } = useSubwayStations();
-  const thumbnail = useImageList(data?.thumbnailImages);
-  const gallery = useImageList(data?.galleryImages);
+  const thumbnail = useImageList(invitation?.thumbnailImages);
+  const gallery = useImageList(invitation?.galleryImages);
 
   const { upload, uploadProgress, isUploading } = useImageUpload();
 
@@ -56,8 +55,7 @@ const useMobileInvitationForm = () => {
   }, [state, router]);
 
   return {
-    data,
-    isLoading,
+    data: invitation,
     banks,
     subwayStations,
     thumbnail,
