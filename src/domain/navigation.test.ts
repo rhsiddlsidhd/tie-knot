@@ -124,7 +124,6 @@ describe("buildSortedEntries", () => {
       ["link", "주문 관리"],
       ["link", "리뷰 관리"],
       ["link", "회원 관리"],
-      ["link", "설정"],
     ]);
   });
 

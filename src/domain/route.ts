@@ -51,7 +51,6 @@ const ROUTES = {
     orders: "/admin/orders",
     reviews: "/admin/reviews",
     users: "/admin/users",
-    settings: "/admin/settings",
     products: {
       root: "/admin/products",
       new: "/admin/products/new",

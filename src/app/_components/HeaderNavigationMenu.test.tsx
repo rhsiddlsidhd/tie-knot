@@ -68,21 +68,14 @@ describe("HeaderNavigationMenu의 쇼핑 메뉴", () => {
 });
 
 describe("HeaderNavigationMenu의 관리자 메뉴", () => {
-  it("메뉴 6개를 정해진 순서로 보여준다", () => {
+  it("메뉴 5개를 정해진 순서로 보여준다", () => {
     renderMenu("ADMIN", "/admin");
 
     expect(
       within(screen.getByRole("list", { name: "관리자 메뉴" }))
         .getAllByRole("listitem")
         .map((item) => item.textContent?.trim()),
-    ).toEqual([
-      "대시보드",
-      "상품 관리",
-      "주문 관리",
-      "리뷰 관리",
-      "회원 관리",
-      "설정",
-    ]);
+    ).toEqual(["대시보드", "상품 관리", "주문 관리", "리뷰 관리", "회원 관리"]);
   });
 
   it("화면 너비에 따라 메뉴를 숨기지 않는다", () => {

@@ -40,6 +40,16 @@ test("이전 대시보드 주소에 접속하면 관리자 홈으로 이동한�
   ).toBeVisible();
 });
 
+test("없앤 관리자 설정 주소는 관리자에게도 404로 응답한다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+
+  const response = await page.goto("/admin/settings");
+
+  expect(response?.status()).toBe(404);
+});
+
 async function loginAsUser(page: Page) {
   await page.goto("/login");
   await page.getByLabel("이메일").fill(buyer.email);
