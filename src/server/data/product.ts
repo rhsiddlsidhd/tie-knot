@@ -5,6 +5,7 @@ import type {
   EditableProductStatus,
   AdminProductListItem,
   ProductJson,
+  ProductLike,
   ProductStatus,
   AdminProductList,
   PublicProductListPage,
@@ -90,10 +91,7 @@ const getWritableProductModel = (
 
 // lean() 문서에는 스키마에 없는 옛 필드도 남아 있으므로 내보낼 필드를 직접 나열한다.
 // 좋아요한 사용자 목록과 등록한 관리자의 식별자도 내보내지 않는다.
-const transformProduct = (
-  product: LeanProduct,
-  userId?: string,
-): ProductJson => ({
+const transformProduct = (product: LeanProduct): ProductJson => ({
   id: product._id.toString(),
   title: product.title,
   description: product.description,
@@ -118,9 +116,6 @@ const transformProduct = (
     previewUrl: product.previewUrl,
     theme: product.theme,
   }),
-  isLiked: userId
-    ? (product.likes || []).some((id) => id.toString() === userId)
-    : false,
   discountedPrice: calculatePrice(product.price, product.discount),
   createdAt: product.createdAt.toISOString(),
   updatedAt: product.updatedAt.toISOString(),
@@ -207,7 +202,6 @@ const createProduct = async (
 };
 
 // cache()로 감싸 상세 page와 generateMetadata가 같은 상품을 두 번 조회하지 않게 한다.
-// 사용자마다 달라지는 값은 넣지 않아 userId 전달 여부와 관계없이 조회를 공유한다.
 const findProductDocument = cache(async (productId: string) => {
   await dbConnect();
 
@@ -219,12 +213,9 @@ const findProductDocument = cache(async (productId: string) => {
 });
 
 // 단일 상품 조회
-const findProduct = async (
-  productId: string,
-  userId?: string,
-): Promise<ProductJson | null> => {
+const findProduct = async (productId: string): Promise<ProductJson | null> => {
   const product = await findProductDocument(productId);
-  return product ? transformProduct(product, userId) : null;
+  return product ? transformProduct(product) : null;
 };
 
 // 상품 상세페이지 방문 시 조회수 증가 — findProduct에는 안 넣는다.
@@ -456,7 +447,6 @@ interface PublicProductListQuery {
   theme?: MobileInvitationTheme;
   cursor?: string;
   limit?: number;
-  userId?: string;
 }
 
 // 공개 상품 목록 한 페이지 — 관리자용 listAdminProducts와 달리 판매 가능한
@@ -469,7 +459,6 @@ const listPublicProducts = async ({
   theme,
   cursor,
   limit = DEFAULT_PAGE_SIZE,
-  userId,
 }: PublicProductListQuery): Promise<PublicProductListPage> => {
   await dbConnect();
 
@@ -506,7 +495,7 @@ const listPublicProducts = async ({
   const lastProduct = products.at(-1);
 
   return {
-    items: products.map((product) => transformProduct(product, userId)),
+    items: products.map(transformProduct),
     nextCursor:
       hasMore && lastProduct
         ? encodeCursor({
@@ -567,10 +556,7 @@ const listAvailableSubCategories = cache(
 
 // 상품 검색 — title 부분일치(대소문자 무시) OR 카테고리/서브카테고리 라벨 부분일치(역조회 후 $in).
 // q가 없거나 공백뿐이면 DB를 치지 않고 즉시 빈 배열을 리턴한다 — 빈 $or는 MongoDB가 reject한다.
-const searchProducts = async (
-  q?: string,
-  userId?: string,
-): Promise<ProductJson[]> => {
+const searchProducts = async (q?: string): Promise<ProductJson[]> => {
   const term = q?.trim();
 
   if (!term) return [];
@@ -599,7 +585,7 @@ const searchProducts = async (
     .sort({ isFeatured: -1, priority: -1, createdAt: -1 })
     .lean();
 
-  return products.map((p) => transformProduct(p, userId));
+  return products.map(transformProduct);
 };
 
 type LeanProductCard = Pick<
@@ -825,6 +811,27 @@ const forceDeleteProduct = async (productId: string): Promise<void> => {
   }
 };
 
+// 로그인한 사용자가 상품에 좋아요를 눌렀는지 조회한다.
+const getProductLike = async (productId: string): Promise<ProductLike> => {
+  const { userId } = await requireAuth();
+  await dbConnect();
+
+  if (!mongoose.isObjectIdOrHexString(productId)) {
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
+  }
+
+  const product = await ProductModel.findOne({
+    _id: productId,
+    deletedAt: null,
+  }).select("likes");
+
+  if (!product) {
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
+  }
+
+  return { isLiked: product.likes.some((id) => id.equals(userId)) };
+};
+
 // 상품 좋아요 토글
 const toggleProductLike = async (productId: string): Promise<void> => {
   const { userId } = await requireAuth();
@@ -916,6 +923,7 @@ export {
   deleteProduct,
   restoreProduct,
   forceDeleteProduct,
+  getProductLike,
   toggleProductLike,
   incrementProductViews,
   findProduct,

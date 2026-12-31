@@ -5,6 +5,8 @@
 서버 렌더링에 필요한 데이터는 Server Component에서 DAL을 직접 호출해 얻는다. 관리자 목록 페이지는 `searchParams`를 [resolveOffsetListRequest](../../src/lib/offset-list-query.ts)로 해석해 SWR 키와 조회 조건을 함께 만들고, 조회한 목록을 그 키의 `SWRConfig` `fallback`으로 넘긴다. 브라우저도 같은 함수로 키를 만들므로 조건이 있는 주소도 서버가 목록까지 그린다. 키가 어긋나면 서버 렌더링에서 `suspense` 조회가 오류를 던진다. 조회할 수 없는 조건이면 조건 없는 목록으로 보낸다. 같은 키의 SWR 캐시가 이미 있으면 그 값이 먼저 보이고, 어느 쪽이든 마운트 후 재조회로 바로잡힌다.
 표 안에서 페이지를 이동하거나 검색·정렬을 바꾸면 [useOffsetListQuery](../../src/client/hooks/useOffsetListQuery.ts)가 URL을 갱신하고 새 SWR 키를 만든다. 서버 페이지는 다시 실행되지 않고 [useOffsetTableList](../../src/client/hooks/useOffsetTableList.ts)가 [fetcher](../../src/client/fetcher.ts)로 목록 API를 호출한다. 응답이 올 때까지는 이전 행과 페이지 버튼을 유지하고 행의 조작을 막는다. Next.js는 바뀐 URL을 microtask에서 반영해 호출한 쪽의 transition에 포함하지 않으므로, 이전 행은 transition이 아니라 SWR의 `keepPreviousData`로 유지한다. 오류 뒤 다시 시도할 때처럼 보여줄 목록이 없는 조회만 Suspense fallback을 표시한다. 필터와 검색창은 Suspense와 Error Boundary 바깥에 있어 표가 로딩이나 오류 상태여도 유지된다.
 
+상품의 좋아요 여부처럼 회원마다 다른 값은 상품 조회에 넣지 않는다. [ProductLikeBadge](<../../src/app/(public)/products/[category]/[id]/_components/ProductLikeBadge.tsx>)가 로그인을 확인한 뒤 [좋아요 여부 API](../../src/app/api/products/[id]/like/route.ts)를 브라우저에서 호출한다. SWR 키에 회원 ID를 넣어 이전 회원의 값이 보이지 않게 하고, 상태를 알 수 없는 동안에는 버튼을 막는다.
+
 ## DB와 외부 연동
 
 [DB 연결](../../src/server/db/connect.ts)과 [주문 모델](../../src/server/db/order.ts) 등 저장 모델은 `src/server/db/`에 둔다.
@@ -16,6 +18,7 @@
 서버 렌더링 결과와 브라우저 목록이 모두 바뀌면 Server Action은 관련 경로를 재검증하고 목록은 성공 후 현재 SWR 키의 `mutate()`를 호출한다. 서버 재검증만으로는 SWR 캐시가 갱신되지 않는다. SWR 캐시가 채워진 뒤에는 `fallback`이 바뀌어도 화면에 반영되지 않으므로 목록 갱신에 `router.refresh()`를 쓰지 않는다.
 관리자 등록·수정 화면처럼 저장한 뒤 목록 화면으로 이동하면 현재 SWR 키가 없으므로 [clearListCache](<../../src/app/(admin)/admin/_utils/clear-list-cache.ts>)로 그 목록의 캐시를 모두 비운다. SWR은 2초 안의 같은 요청을 다시 보내지 않아, 마운트 후 재조회만으로는 저장하기 전 목록이 남을 수 있다.
 [공개 초대장 조회](../../src/server/data/mobile-invitation.ts)는 공개 키별로 캐시하므로 [저장](../../src/server/actions/save-mobile-invitation-action.ts)과 [발행 상태 변경](../../src/server/actions/set-mobile-invitation-status-action.ts) 양쪽에서 해당 키의 태그를 만료시킨다.
+[좋아요 변경](../../src/server/actions/toggle-product-like-action.ts)은 경로를 재검증하지 않는다. 버튼은 SWR의 `mutate()`로 갱신하고, 상품 목록의 좋아요 수는 목록을 다시 렌더링할 때 반영된다.
 
 ## 권한 경계
 

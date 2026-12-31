@@ -19,7 +19,6 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     discount: { discountType: "rate", value: 0 },
     status: "active",
     likesCount: 0,
-    isLiked: false,
     discountedPrice: 10000,
     images: [],
     minQuantity: 1,

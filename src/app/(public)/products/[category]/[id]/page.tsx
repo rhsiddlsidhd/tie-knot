@@ -71,7 +71,7 @@ export default async function ProductDetailPage({
   const { id } = await params;
 
   const session = await getAuth();
-  const product = await findProduct(id, session?.userId);
+  const product = await findProduct(id);
 
   if (!product) notFound();
 

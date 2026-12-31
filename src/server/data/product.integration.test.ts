@@ -47,6 +47,7 @@ import {
   updateProduct,
   updateProductStatus,
   deleteProduct,
+  getProductLike,
   toggleProductLike,
 } from "@/server/data/product";
 
@@ -222,7 +223,7 @@ describe("product", () => {
       expect(result).toBeNull();
     });
 
-    it("userId가 좋아요 목록에 있으면 isLiked를 true로 리턴한다", async () => {
+    it("좋아요한 상품이어도 회원마다 다른 값 없이 개수만 리턴한다", async () => {
       const input = buildProductInput();
       await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
@@ -231,9 +232,9 @@ describe("product", () => {
       const userId = new mongoose.Types.ObjectId().toString();
       await addProductLike(saved._id.toString(), userId);
 
-      const result = await findProduct(saved._id.toString(), userId);
+      const result = await findProduct(saved._id.toString());
 
-      expect(result?.isLiked).toBe(true);
+      expect(result).not.toHaveProperty("isLiked");
       expect(result?.likesCount).toBe(1);
       // 좋아요한 사용자와 등록한 관리자는 응답에 내보내지 않는다.
       expect(result).not.toHaveProperty("likes");
@@ -363,6 +364,57 @@ describe("product", () => {
       await forceDeleteProduct(productId);
 
       expect(await ProductModel.findById(productId).lean()).toBeNull();
+    });
+  });
+
+  describe("getProductLike", () => {
+    const createLikedProduct = async (userId: string) => {
+      await insertProduct(buildProductInput());
+      const { _id } = await ProductModel.findOne().lean().orFail();
+      await addProductLike(_id.toString(), userId);
+      return _id.toString();
+    };
+
+    it("좋아요를 누른 회원이면 true를 리턴한다", async () => {
+      const productId = await createLikedProduct(await signIn("USER"));
+
+      expect(await getProductLike(productId)).toStrictEqual({ isLiked: true });
+    });
+
+    it("다른 회원만 좋아요를 눌렀으면 false를 리턴한다", async () => {
+      const productId = await createLikedProduct("64b000000000000000000001");
+      await signIn("USER");
+
+      expect(await getProductLike(productId)).toStrictEqual({ isLiked: false });
+    });
+
+    it("세션이 없으면 UNAUTHENTICATED로 거절한다", async () => {
+      const productId = await createLikedProduct("64b000000000000000000001");
+      vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(getProductLike(productId)).rejects.toMatchObject({
+        code: "UNAUTHENTICATED",
+      });
+    });
+
+    it.each([
+      { condition: "존재하지 않는 id", productId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
+      await signIn("USER");
+
+      await expect(getProductLike(productId)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
+    });
+
+    it("휴지통으로 옮긴 상품이면 NOT_FOUND로 거절한다", async () => {
+      const productId = await createLikedProduct(await signIn("USER"));
+      await softDeleteProduct(productId);
+
+      await expect(getProductLike(productId)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
     });
   });
 
@@ -2219,21 +2271,6 @@ describe("product", () => {
 
       expect(result).toEqual([]);
     });
-
-    it("userId를 넘기면 좋아요 여부(isLiked)를 반영한다", async () => {
-      await insertProduct(buildProductInput({ title: "좋아요 테스트 청첩장" }));
-      const saved = await ProductModel.findOne({
-        title: "좋아요 테스트 청첩장",
-      })
-        .lean()
-        .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
-      await addProductLike(saved._id.toString(), userId);
-
-      const result = await searchProducts("청첩장", userId);
-
-      expect(result).toMatchObject([{ isLiked: true }]);
-    });
   });
 });
 
@@ -2378,7 +2415,6 @@ describe("DB에 옛 프리미엄 필드가 남은 상품", () => {
       ratingCount: 2,
       previewUrl: "https://example.com/preview.jpg",
       theme: "blossom",
-      isLiked: false,
       discountedPrice: 9000,
       createdAt: "2026-08-01T00:00:00.000Z",
       updatedAt: "2026-08-02T00:00:00.000Z",

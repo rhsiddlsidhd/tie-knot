@@ -47,7 +47,6 @@ const candle: Product = {
   maxQuantity: 5,
   ratingAverage: 0,
   ratingCount: 0,
-  isLiked: false,
   discountedPrice: 10000,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",

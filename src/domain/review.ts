@@ -26,7 +26,7 @@ interface ReviewJson {
   rating: number;
   content: string;
   images: string[];
-  // 현재 로그인 유저가 작성자인지 — ProductJson.isLiked와 같은 패턴(요청자 기준으로 서비스가 계산).
+  // 현재 로그인 유저가 작성자인지. 요청자 기준으로 서비스가 계산한다.
   isOwner: boolean;
   createdAt: Date;
   updatedAt: Date;

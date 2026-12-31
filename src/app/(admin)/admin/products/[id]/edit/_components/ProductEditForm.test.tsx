@@ -63,7 +63,6 @@ const buildProduct = (overrides?: Partial<Product>): Product => ({
   ratingAverage: 0,
   ratingCount: 0,
   theme: "default",
-  isLiked: false,
   discountedPrice: 29000,
   createdAt: new Date("2026-08-01T00:00:00.000Z").toISOString(),
   updatedAt: new Date("2026-08-01T00:00:00.000Z").toISOString(),
