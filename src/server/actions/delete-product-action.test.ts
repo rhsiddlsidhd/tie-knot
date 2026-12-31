@@ -8,7 +8,6 @@ vi.mock("@/server/data/product", () => ({
 
 import { revalidatePath } from "next/cache";
 import { deleteProduct } from "@/server/data/product";
-import { ROUTES } from "@/domain/route";
 import { deleteProductAction } from "./delete-product-action";
 
 describe("deleteProductAction", () => {
@@ -17,15 +16,20 @@ describe("deleteProductAction", () => {
     vi.mocked(deleteProduct).mockResolvedValue(undefined);
   });
 
-  it("삭제 성공 시 관리자 상품·휴지통·공개 목록과 홈을 재검증한다", async () => {
+  it("삭제 성공 시 관리자 상품·휴지통과 /products 아래 전체, 홈을 재검증한다", async () => {
     const result = await deleteProductAction("product-1");
 
     expect(deleteProduct).toHaveBeenCalledWith("product-1");
     // 홈의 인기 상품과 신상품에서 삭제한 상품이 바로 빠져야 한다.
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.admin.products.root);
-    expect(revalidatePath).toHaveBeenCalledWith("/admin/deleted-products");
+    expect(vi.mocked(revalidatePath).mock.calls).toHaveLength(4);
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+      expect.arrayContaining([
+        ["/admin/products"],
+        ["/admin/deleted-products"],
+        ["/(public)/products", "layout"],
+        ["/"],
+      ]),
+    );
     expect(result).toEqual({
       success: true,
       data: { message: "상품을 휴지통으로 옮겼습니다." },

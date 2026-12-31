@@ -8,7 +8,6 @@ vi.mock("@/server/data/product", () => ({
 
 import { revalidatePath } from "next/cache";
 import { restoreProduct } from "@/server/data/product";
-import { ROUTES } from "@/domain/route";
 import { restoreProductAction } from "./restore-product-action";
 
 describe("restoreProductAction", () => {
@@ -17,15 +16,20 @@ describe("restoreProductAction", () => {
     vi.mocked(restoreProduct).mockResolvedValue(undefined);
   });
 
-  it("복구 성공 시 관리자 상품·휴지통·공개 목록과 홈을 재검증한다", async () => {
+  it("복구 성공 시 관리자 상품·휴지통과 /products 아래 전체, 홈을 재검증한다", async () => {
     const result = await restoreProductAction("product-1");
 
     expect(restoreProduct).toHaveBeenCalledWith("product-1");
     // 복구로 서브카테고리가 다시 가용해지면 홈에 링크가 나타나야 한다.
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.admin.products.root);
-    expect(revalidatePath).toHaveBeenCalledWith("/admin/deleted-products");
+    expect(vi.mocked(revalidatePath).mock.calls).toHaveLength(4);
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+      expect.arrayContaining([
+        ["/admin/products"],
+        ["/admin/deleted-products"],
+        ["/(public)/products", "layout"],
+        ["/"],
+      ]),
+    );
     expect(result.success).toBe(true);
   });
 

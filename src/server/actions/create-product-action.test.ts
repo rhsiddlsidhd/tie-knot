@@ -8,7 +8,6 @@ vi.mock("@/server/data/product", () => ({
 
 import { revalidatePath } from "next/cache";
 import { createProduct } from "@/server/data/product";
-import { ROUTES } from "@/domain/route";
 import { DISCOUNT_TYPE } from "@/domain/product";
 import { createProductAction } from "./create-product-action";
 
@@ -42,7 +41,7 @@ describe("createProductAction", () => {
     vi.mocked(createProduct).mockResolvedValue(undefined);
   });
 
-  it("등록 성공 시 관리자·공개 목록과 홈을 재검증한다", async () => {
+  it("등록 성공 시 관리자 목록과 /products 아래 전체, 홈을 재검증한다", async () => {
     const result = await createProductAction(null, buildFormData());
 
     expect(createProduct).toHaveBeenCalledOnce();
@@ -50,9 +49,14 @@ describe("createProductAction", () => {
       "previewUrl",
     );
     // 홈의 신상품이 ISR 주기를 기다리지 않고 바로 반영되어야 한다.
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.admin.products.root);
+    expect(vi.mocked(revalidatePath).mock.calls).toHaveLength(3);
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+      expect.arrayContaining([
+        ["/admin/products"],
+        ["/(public)/products", "layout"],
+        ["/"],
+      ]),
+    );
     expect(result.success).toBe(true);
   });
 
@@ -109,5 +113,14 @@ describe("createProductAction", () => {
         errors: { description: expect.any(Array) },
       },
     });
+  });
+
+  it("서비스가 실패하면 재검증하지 않는다", async () => {
+    vi.mocked(createProduct).mockRejectedValueOnce(new Error("boom"));
+
+    const result = await createProductAction(null, buildFormData());
+
+    expect(result.success).toBe(false);
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

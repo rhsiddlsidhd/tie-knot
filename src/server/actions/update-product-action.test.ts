@@ -8,7 +8,6 @@ vi.mock("@/server/data/product", () => ({
 
 import { revalidatePath } from "next/cache";
 import { updateProduct } from "@/server/data/product";
-import { ROUTES } from "@/domain/route";
 import { DISCOUNT_TYPE } from "@/domain/product";
 import { updateProductAction } from "./update-product-action";
 
@@ -58,7 +57,7 @@ describe("updateProductAction", () => {
     );
   });
 
-  it("수정 성공 시 상세·목록과 홈을 재검증한다", async () => {
+  it("수정 성공 시 관리자 목록과 /products 아래 전체, 홈을 재검증한다", async () => {
     const result = await updateProductAction(
       "product-1",
       null,
@@ -67,10 +66,13 @@ describe("updateProductAction", () => {
 
     expect(updateProduct).toHaveBeenCalledOnce();
     // status·category·subCategory 수정은 가용 서브카테고리 집합을 바꾼다.
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.products.root);
-    expect(revalidatePath).toHaveBeenCalledWith(
-      ROUTES.products.detail("invitation", "product-1"),
+    expect(vi.mocked(revalidatePath).mock.calls).toHaveLength(3);
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+      expect.arrayContaining([
+        ["/admin/products"],
+        ["/(public)/products", "layout"],
+        ["/"],
+      ]),
     );
     expect(result.success).toBe(true);
   });
@@ -104,5 +106,18 @@ describe("updateProductAction", () => {
         errors: { subCategory: expect.any(Array) },
       },
     });
+  });
+
+  it("서비스가 실패하면 재검증하지 않는다", async () => {
+    vi.mocked(updateProduct).mockRejectedValueOnce(new Error("boom"));
+
+    const result = await updateProductAction(
+      "product-1",
+      null,
+      buildFormData(),
+    );
+
+    expect(result.success).toBe(false);
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });
