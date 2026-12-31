@@ -1,4 +1,4 @@
-import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
+import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { TypographyP } from "@/ui/components/atoms/TypographyP";
 import type { LegalDocumentSection } from "@/domain/legal-document";
 
@@ -11,9 +11,9 @@ const LegalDocumentSections = ({ sections }: LegalDocumentSectionsProps) => {
     <div className="space-y-8">
       {sections.map((section) => (
         <div key={section.heading} className="space-y-3">
-          <TypographyH2 className="border-none text-xl font-bold">
+          <TypographyH3 className="pb-2 text-xl font-bold">
             {section.heading}
-          </TypographyH2>
+          </TypographyH3>
           {section.paragraphs?.map((paragraph, index) => (
             <TypographyP
               key={index}

@@ -12,8 +12,6 @@ const ROUTES = {
   changePw: "/change-password",
   profile: "/my-profile",
   support: "/support",
-  terms: "/terms",
-  privacy: "/privacy",
   payment: {
     root: "/payment",
     checkout: (productId: string) =>

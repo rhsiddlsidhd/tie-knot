@@ -3,8 +3,6 @@ import { expect, test } from "@test/support/playwright/fixtures";
 
 const PUBLIC_ROUTES = [
   "/",
-  "/privacy",
-  "/terms",
   "/support",
   "/products/search",
   "/products",
@@ -133,12 +131,14 @@ test.describe("소분류를 쿼리로 가리키던 주소", () => {
 });
 
 // 목록이 정적 화면이어도 틀린 주소는 상태 코드까지 404여야 한다.
-test.describe("없는 상품 주소", () => {
+test.describe("없는 주소", () => {
   for (const path of [
     "/products/unknown",
     "/products/invitation/sub/candle",
     "/products/favor/sub",
     "/products/favor/64b0000000000000000fffff",
+    "/terms",
+    "/privacy",
   ]) {
     test(`${path} 요청은 404로 응답한다`, async ({ request }) => {
       const response = await request.get(path, { maxRedirects: 0 });
