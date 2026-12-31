@@ -1,10 +1,9 @@
 "use client";
 
-import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AutoCompleteList } from "@/ui/components/atoms/AutoCompleteList";
-import { Command, CommandInput } from "@/ui/components/ui/command";
+import { SearchInputBar } from "@/ui/components/molecules/SearchInputBar";
 import { Button } from "@/ui/components/ui/button";
 import {
   DropdownMenu,
@@ -13,21 +12,17 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/ui/components/ui/dropdown-menu";
-import { Badge } from "@/ui/components/ui/badge";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 
-import { useSuggestProducts } from "../_hooks/useSuggestProducts";
+import { useProductListQuery } from "../_hooks/useProductListQuery";
+import { buildListHref } from "../_utils/product-list-query";
 
-import type { Dispatch } from "react";
 import { useState } from "react";
 
-import type {
-  ProductFilterState,
-  ProductFilterAction,
-} from "@/client/context/product-filter/type";
-import type { Product, ProductSortType } from "@/domain/product";
+import type { ProductSortType } from "@/domain/product";
 
+import { SEARCH_TERM_MAX_LENGTH } from "@/domain/search";
 import { ROUTES } from "@/domain/route";
 
 import type { SubCategory, ProductCategory } from "@/domain/product-category";
@@ -43,63 +38,37 @@ import {
 } from "@/domain/product-category";
 
 /**
- * subCategory 필터는 URL searchParams가 소유한다(OrderFilters.tsx와 동일 패턴) —
- * 탭 클릭 시 dispatch가 아니라 router.push로 URL을 갱신해 Server Component가 1페이지를
- * 다시 렌더하고, 목록의 더보기 누적분도 함께 리셋된다. 선택에 따라 버튼이 생기거나
- * 사라지지 않도록 상품이 없는 서브카테고리도 항상 보여준다.
+ * 모든 조건은 URL이 소유한다. 검색어, 정렬, 가격대는 history.replaceState로 바꿔
+ * 목록만 다시 조회하고, subCategory는 router.push로 바꿔 Server Component가 첫 페이지를
+ * 다시 렌더한다. 선택에 따라 버튼이 생기거나 사라지지 않도록 상품이 없는 서브카테고리도
+ * 항상 보여준다.
  * category가 없는 전체 상품 화면에서는 카테고리 목록으로 가는 링크를 대신 보여준다.
  */
 const ProductFilters = ({
-  data,
   category,
   availableCategories = [],
   subCategory,
-  state,
-  dispatch,
 }: {
-  data: Product[];
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
   subCategory: SubCategory | "all";
-  state: ProductFilterState;
-  dispatch: Dispatch<ProductFilterAction>;
 }) => {
   const router = useRouter();
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
-  const { suggestions } = useSuggestProducts({
-    data,
-    keyword: state.keyword.trim(),
-  });
-
-  const prices = PRODUCT_PRICE_KEYS;
-  const sortBy = PRODUCT_SORT_KEYS;
+  const { query, setQuery } = useProductListQuery();
+  const { q, sort, price } = query;
 
   return (
     <div className="mb-8 space-y-4">
-      <Command
-        shouldFilter={false}
-        className="relative max-w-md overflow-visible rounded-lg border shadow-md"
-      >
-        <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-
-        <CommandInput
-          value={state.keyword}
-          placeholder="상품 검색..."
-          onValueChange={(value) => {
-            dispatch({ type: "CHANGE_KEYWORD", payload: value });
-            dispatch({ type: "OPEN_SUGGESTIONS" });
-          }}
+      <div className="max-w-md">
+        <SearchInputBar
+          label="상품 검색"
+          query={q}
+          onSearch={(nextSearch) => setQuery({ q: nextSearch })}
+          placeholder="상품 이름이나 초성으로 검색"
+          maxLength={SEARCH_TERM_MAX_LENGTH}
         />
-
-        <AutoCompleteList
-          suggestions={suggestions}
-          isOpen={state.isOpen}
-          onSelect={(name) => {
-            dispatch({ type: "CHANGE_KEYWORD", payload: name });
-            dispatch({ type: "CLOSE_SUGGESTIONS" });
-          }}
-        />
-      </Command>
+      </div>
 
       <TypographyMuted className="mt-1">
         원하는 스타일과 기준을 선택해보세요
@@ -114,9 +83,11 @@ const ProductFilters = ({
                 aria-pressed={subCategory === option.value}
                 onClick={() =>
                   router.push(
-                    option.value === "all"
-                      ? ROUTES.products.byCategory(category)
-                      : ROUTES.products.bySubCategory(category, option.value),
+                    buildListHref(
+                      option.value === "all"
+                        ? ROUTES.products.byCategory(category)
+                        : ROUTES.products.bySubCategory(category, option.value),
+                    ),
                   )
                 }
                 size="sm"
@@ -141,21 +112,19 @@ const ProductFilters = ({
               className="min-w-35 justify-between bg-transparent"
             >
               <span className="flex items-center gap-2">
-                {PRODUCT_SORT_OPTIONS[state.sortBy]}
+                {PRODUCT_SORT_OPTIONS[sort]}
               </span>
               <ChevronDown className="h-4 w-4 opacity-50" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-40">
             <DropdownMenuRadioGroup
+              value={sort}
               onValueChange={(value) =>
-                dispatch({
-                  type: "SELECT_SORT_BY",
-                  payload: value as ProductSortType,
-                })
+                setQuery({ sort: value as ProductSortType })
               }
             >
-              {sortBy.map((value) => (
+              {PRODUCT_SORT_KEYS.map((value) => (
                 <DropdownMenuRadioItem value={value} key={value}>
                   {PRODUCT_SORT_OPTIONS[value]}
                 </DropdownMenuRadioItem>
@@ -179,17 +148,17 @@ const ProductFilters = ({
           <div className="space-y-2">
             <TypographySmall className="font-medium">가격대</TypographySmall>
             <div className="flex flex-wrap gap-2">
-              {prices.map((value) => (
-                <Badge
-                  variant={state.price === value ? "default" : "outline"}
+              {PRODUCT_PRICE_KEYS.map((value) => (
+                <Button
                   key={value}
-                  onClick={() =>
-                    dispatch({ type: "SELECT_PRICE", payload: value })
-                  }
-                  className="cursor-pointer"
+                  type="button"
+                  size="sm"
+                  variant={price === value ? "default" : "outline"}
+                  aria-pressed={price === value}
+                  onClick={() => setQuery({ price: value })}
                 >
                   {PRODUCT_PRICE_OPTIONS[value]}
-                </Badge>
+                </Button>
               ))}
             </div>
           </div>
@@ -199,9 +168,7 @@ const ProductFilters = ({
               className="cursor-pointer"
               variant="outline"
               size="sm"
-              onClick={() =>
-                dispatch({ type: "CLEAR_DETAIL_FILTER", payload: null })
-              }
+              onClick={() => setQuery({ price: "ALL" })}
             >
               필터 초기화
             </Button>

@@ -31,7 +31,7 @@ const SearchInputBar = ({
 }: SearchInputBarProps) => {
   const inputId = useId();
   const { trigger } = options;
-  const { schedule, cancel } = useDebounce(SEARCH_DEBOUNCE_MS);
+  const { schedule, cancel, flush } = useDebounce(SEARCH_DEBOUNCE_MS);
   const { inputValue, setInputValue, submitSearch } = useSearchInput({
     query,
     onSearch,
@@ -58,6 +58,8 @@ const SearchInputBar = ({
             schedule(() => submitSearch(nextValue));
           }
         }}
+        // 입력 직후 링크를 눌러 이동해도 검색어가 먼저 반영되게 한다.
+        onBlur={flush}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
 

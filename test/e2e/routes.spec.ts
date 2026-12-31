@@ -218,6 +218,37 @@ test("상품이 없는 서브카테고리는 이동하지 않고 안내하며 �
   ).toHaveAttribute("aria-pressed", "false");
 });
 
+test("상품 목록의 검색어와 정렬은 새로고침하고 소분류를 옮겨도 남는다", async ({
+  page,
+}) => {
+  await page.goto("/products/favor");
+  const search = page.getByRole("searchbox", { name: "상품 검색" });
+  const product = page.getByText("E2E 기존 이미지 상품");
+  await expect(product).toBeVisible();
+
+  // 서버가 그린 화면이 입력을 받을 준비를 마치기 전이면 입력이 무시된다.
+  await expect(async () => {
+    await search.fill("");
+    await search.fill("없는 상품");
+    await expect(page).toHaveURL(/\?q=/, { timeout: 1_000 });
+  }).toPass();
+  await expect(page.getByText("조건에 맞는 상품이 없어요")).toBeVisible();
+  await search.fill("ㄱㅈ");
+  await expect(product).toBeVisible();
+  await page.getByRole("button", { name: "추천순" }).click();
+  await page.getByRole("menuitemradio", { name: "낮은 가격순" }).click();
+  await expect(page).toHaveURL(/sort=PRICE_LOW/);
+
+  await page.reload();
+  await expect(search).toHaveValue("ㄱㅈ");
+  await expect(page.getByRole("button", { name: "낮은 가격순" })).toBeVisible();
+  await expect(product).toBeVisible();
+
+  await page.getByRole("button", { name: "비누", exact: true }).click();
+  await expect(page).toHaveURL(/subCategory=soap&q=[^&]+&sort=PRICE_LOW$/);
+  await expect(search).toHaveValue("ㄱㅈ");
+});
+
 test.describe("라우트 그룹 스모크", () => {
   for (const path of PUBLIC_ROUTES) {
     test(`공개 라우트 ${path}가 서버 오류 없이 응답한다`, async ({ page }) => {

@@ -7,11 +7,9 @@ import type { SubCategory } from "@/domain/product-category";
 import { ProductCatalogView } from "./ProductCatalogView";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
 
-// ProductCatalogView는 내부적으로 ProductFilters를 렌더링하고, ProductFilters는
-// subCategory 탭 클릭 시 router.push를 쓴다(useRouter) — app router 없이 렌더링하는
-// 이 component test에서는 next/navigation을 mock한다.
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
@@ -43,13 +41,16 @@ const defaultProps = {
   availableSubCategories: [] as SubCategory[],
   subCategory: "all" as const,
   hasMore: false,
-  isLoadingMore: false,
+  isFiltered: false,
+  onReset: () => {},
+  isLoading: false,
+  hasError: false,
+  onRetry: () => {},
   sentinelRef: { current: null } as RefObject<HTMLDivElement | null>,
 };
 
 describe("ProductCatalogView", () => {
-  it("검색 결과가 없을 때 필터를 초기화하면 할인된 상품이 다시 표시된다", async () => {
-    const user = userEvent.setup();
+  it("할인된 상품은 할인가와 할인율을 보여준다", () => {
     render(
       <ProductCatalogView
         products={[
@@ -58,13 +59,41 @@ describe("ProductCatalogView", () => {
         {...defaultProps}
       />,
     );
-    const input = screen.getByPlaceholderText("상품 검색...");
-    await user.type(input, "겨울");
-    expect(screen.queryByText("봄맞이 청첩장")).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "필터 초기화" }));
-    expect(input).toHaveValue("");
+
     expect(screen.getByText("7,000원")).toBeInTheDocument();
     expect(screen.getByText("30% OFF")).toBeInTheDocument();
+  });
+
+  it("조건에 맞는 상품이 없을 때 초기화 버튼을 누르면 onReset을 부른다", async () => {
+    const onReset = vi.fn();
+    render(
+      <ProductCatalogView
+        products={[]}
+        {...defaultProps}
+        isFiltered={true}
+        onReset={onReset}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "필터 초기화" }));
+
+    expect(onReset).toHaveBeenCalledOnce();
+  });
+
+  it("처음 불러오는 동안에는 상품이 없다는 안내를 보여주지 않는다", () => {
+    render(
+      <ProductCatalogView
+        products={[]}
+        {...defaultProps}
+        isFiltered={true}
+        isLoading={true}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("불러오는 중...");
+    expect(
+      screen.queryByText("조건에 맞는 상품이 없어요"),
+    ).not.toBeInTheDocument();
   });
 
   it("검색창과 상품 카드를 함께 렌더링한다", () => {
@@ -72,7 +101,9 @@ describe("ProductCatalogView", () => {
       <ProductCatalogView products={[buildProduct()]} {...defaultProps} />,
     );
 
-    expect(screen.getByPlaceholderText("상품 검색...")).toBeInTheDocument();
+    expect(
+      screen.getByRole("searchbox", { name: "상품 검색" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
   });
 
@@ -141,13 +172,13 @@ describe("ProductCatalogView", () => {
     expect(screen.queryByTestId("load-more-sentinel")).not.toBeInTheDocument();
   });
 
-  it("isLoadingMore가 true면 불러오는 중 안내 문구를 렌더링한다", () => {
+  it("isLoading가 true면 불러오는 중 안내 문구를 렌더링한다", () => {
     render(
       <ProductCatalogView
         products={[buildProduct()]}
         {...defaultProps}
         hasMore={true}
-        isLoadingMore={true}
+        isLoading={true}
       />,
     );
 
