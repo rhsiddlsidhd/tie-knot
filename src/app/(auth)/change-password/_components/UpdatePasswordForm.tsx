@@ -12,14 +12,12 @@ interface UpdatePasswordFormProps {
   action: (formData: FormData) => void;
   pending: boolean;
   state: ApiResponse<{ message: string }> | null;
-  token: string;
 }
 
 const UpdatePasswordForm = ({
   action,
   pending,
   state,
-  token,
 }: UpdatePasswordFormProps) => {
   const passwordError = getFieldError(state, "password");
   const confirmPasswordError = getFieldError(state, "confirmPassword");
@@ -34,8 +32,6 @@ const UpdatePasswordForm = ({
       </div>
 
       <form action={action} className="space-y-4">
-        <input name="token" defaultValue={token} hidden />
-
         <InputField
           id="password"
           name="password"

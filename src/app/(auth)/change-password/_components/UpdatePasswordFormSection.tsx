@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { updateUserPasswordAction } from "@/server/actions/update-user-password-action";
@@ -12,9 +12,13 @@ import { ROUTES } from "@/domain/route";
 
 const UpdatePasswordFormSection = () => {
   const router = useRouter();
-  const token = useSearchParams().get("t") ?? "";
   const [state, action, pending] = useActionState(
-    updateUserPasswordAction,
+    (previousState: unknown, formData: FormData) => {
+      // 주소를 렌더링할 때 읽으면 폼이 정적 HTML에서 빠지므로 제출할 때 읽는다.
+      const token = new URLSearchParams(window.location.search).get("t") ?? "";
+      formData.set("token", token);
+      return updateUserPasswordAction(previousState, formData);
+    },
     null,
   );
 
@@ -39,14 +43,7 @@ const UpdatePasswordFormSection = () => {
     };
   }, []);
 
-  return (
-    <UpdatePasswordForm
-      action={action}
-      pending={pending}
-      state={state}
-      token={token}
-    />
-  );
+  return <UpdatePasswordForm action={action} pending={pending} state={state} />;
 };
 
 export { UpdatePasswordFormSection };

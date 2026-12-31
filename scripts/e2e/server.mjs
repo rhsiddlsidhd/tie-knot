@@ -8,6 +8,7 @@ import {
   APP_PORT,
   PORTONE_PORT,
   CONTROL_PORT,
+  entryJwtSecret,
 } from "../../test/support/e2e/environment.mjs";
 import {
   seedDatabase,
@@ -69,7 +70,7 @@ const app = spawn(
       ...process.env,
       MONGO_TEST_URI: mongoUri,
       JWT_SECRET: "e2e-jwt-secret-at-least-thirty-two-characters",
-      ENTRY_JWT_SECRET: "e2e-entry-secret-at-least-thirty-two-chars",
+      ENTRY_JWT_SECRET: entryJwtSecret,
       CLOUDINARY_CLOUD_NAME: "e2e-cloud",
       CLOUDINARY_API_KEY: "e2e-key",
       CLOUDINARY_API_SECRET: "e2e-secret",

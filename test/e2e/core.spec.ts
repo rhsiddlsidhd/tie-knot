@@ -1,9 +1,12 @@
 import type { Page } from "@playwright/test";
+import { SignJWT } from "jose";
 
 import {
   admin,
   buyer,
+  buyerPasswordResetTokenId,
   checkoutProductId,
+  entryJwtSecret,
   PORTONE_PORT,
 } from "@test/support/e2e/environment.mjs";
 import { expect, test } from "@test/support/playwright/fixtures";
@@ -99,6 +102,54 @@ test("로그인 페이지의 실제 브라우저 계약", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /로그인/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /로그인/ })).toBeVisible();
 });
+
+// 비밀번호 찾기 메일의 링크와 같은 형식의 토큰을 메일을 보내지 않고 만든다.
+function signPasswordResetToken(email: string) {
+  return new SignJWT({ id: email })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("10m")
+    .setJti(buyerPasswordResetTokenId)
+    .sign(new TextEncoder().encode(entryJwtSecret));
+}
+
+test("메일 링크에서 비밀번호를 바꾸면 새 비밀번호로 로그인된다", async ({
+  page,
+}) => {
+  const newPassword = "New-e2e2!";
+  const token = await signPasswordResetToken(buyer.email);
+
+  await page.goto(`/change-password?t=${encodeURIComponent(token)}`);
+  await page.getByLabel("비밀번호", { exact: true }).fill(newPassword);
+  await page.getByLabel("비밀번호 확인").fill(newPassword);
+  await page.getByRole("button", { name: /비밀번호 변경/ }).click();
+  await expect(page).toHaveURL(/\/login$/, { timeout: 20_000 });
+
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill(newPassword);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
+});
+
+for (const { path, inputNames } of [
+  { path: "/login", inputNames: ["password"] },
+  {
+    path: "/change-password?t=x",
+    inputNames: ["password", "confirmPassword"],
+  },
+]) {
+  test(`${path}의 HTML에는 JavaScript 없이도 비밀번호 입력이 있다`, async ({
+    request,
+  }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    for (const name of inputNames) {
+      expect(html).toMatch(new RegExp(`<input[^>]*name="${name}"`));
+    }
+  });
+}
 
 test("틀린 비밀번호로 로그인하면 오류 토스트가 보인다", async ({ page }) => {
   await page.goto("/login");
