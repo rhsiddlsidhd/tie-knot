@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
+import { ChevronDownIcon } from "lucide-react";
 import { Card, CardContent } from "@/ui/components/ui/card";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from "@/ui/components/ui/accordion";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyH2 } from "@/ui/components/atoms/TypographyH2";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
@@ -32,18 +27,24 @@ export default function SupportPage() {
           <TypographyH2 className="border-none text-xl font-bold">
             자주 묻는 질문
           </TypographyH2>
-          <Accordion type="single" collapsible className="space-y-2">
+          <div className="space-y-2">
             {MOCK_FAQS.map((faq) => (
-              <AccordionItem key={faq.question} value={faq.question} asChild>
-                <Card className="gap-0 px-4 py-0">
-                  <AccordionTrigger>{faq.question}</AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground border-t pt-3 leading-relaxed">
+              <Card
+                key={faq.question}
+                className="gap-0 px-4 py-0 last:border-b-0"
+              >
+                <details name="faq" className="group">
+                  <summary className="focus-visible:ring-ring/50 flex cursor-default list-none items-start justify-between gap-4 rounded-md py-4 text-sm font-medium transition-shadow outline-none hover:underline focus-visible:ring-[3px] [&::-webkit-details-marker]:hidden">
+                    <h3>{faq.question}</h3>
+                    <ChevronDownIcon className="text-muted-foreground pointer-events-none size-4 shrink-0 translate-y-0.5 group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200" />
+                  </summary>
+                  <p className="text-muted-foreground border-t pt-3 pb-4 text-sm leading-relaxed">
                     {faq.answer}
-                  </AccordionContent>
-                </Card>
-              </AccordionItem>
+                  </p>
+                </details>
+              </Card>
             ))}
-          </Accordion>
+          </div>
         </div>
 
         <div className="space-y-4">
