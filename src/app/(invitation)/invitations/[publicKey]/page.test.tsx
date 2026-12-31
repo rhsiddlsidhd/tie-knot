@@ -28,11 +28,15 @@ vi.mock("../../../_components/MobileInvitation", () => ({
   ),
 }));
 
-import Page from "./page";
+import Page, { generateStaticParams } from "./page";
 
 describe("공개 청첩장 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("빌드할 때는 청첩장을 미리 만들지 않고 첫 방문 때 만든다", () => {
+    expect(generateStaticParams()).toEqual([]);
   });
 
   it("존재하지 않는 공개 키면 준비 중 안내를 렌더링한다", async () => {
