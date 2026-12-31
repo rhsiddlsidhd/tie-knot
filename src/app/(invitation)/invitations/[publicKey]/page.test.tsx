@@ -56,7 +56,6 @@ describe("공개 청첩장 페이지", () => {
     getPublishedMobileInvitationMock.mockResolvedValue({
       status: "published",
       productId: "product-1",
-      features: [],
       content: { weddingDate: new Date("2020-01-01"), theme: "default" },
     });
 
@@ -71,7 +70,6 @@ describe("공개 청첩장 페이지", () => {
     getPublishedMobileInvitationMock.mockResolvedValue({
       status: "published",
       productId: "product-1",
-      features: [],
       content: { weddingDate: new Date("2099-01-01"), theme: "blossom" },
     });
 
@@ -88,7 +86,6 @@ describe("공개 청첩장 페이지", () => {
     getPublishedMobileInvitationMock.mockResolvedValue({
       status: "published",
       productId: "product-1",
-      features: [],
       content: { weddingDate: new Date("2099-01-01"), theme: "blossom" },
     });
 

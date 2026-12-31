@@ -21,7 +21,7 @@ export default async function Page({
     session.userId,
   );
   if (!preview) notFound();
-  const { content, publicKey, productId, features } = preview;
+  const { content, publicKey, productId } = preview;
   const product = await findProduct(productId);
   return (
     <>
@@ -40,7 +40,6 @@ export default async function Page({
         content={content}
         publicKey={publicKey}
         canEditGuestbook={false}
-        features={features}
         theme={product?.theme ?? "default"}
       />
     </>

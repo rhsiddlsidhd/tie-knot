@@ -20,7 +20,6 @@ interface MobileInvitationProps {
    * 않도록 기본값 없이 필수로 받는다.
    */
   canEditGuestbook: boolean;
-  features: string[];
   theme: string;
 }
 
@@ -28,7 +27,6 @@ const MobileInvitation = ({
   content,
   publicKey,
   canEditGuestbook,
-  features,
   theme,
 }: MobileInvitationProps) => {
   const [cover = "", divider = "", footer = ""] = content.thumbnailImages;
@@ -52,12 +50,7 @@ const MobileInvitation = ({
         />
       }
       calendar={<WeddingMonthCalendar date={content.weddingDate} />}
-      gallery={
-        <WeddingGallerySection
-          images={content.galleryImages}
-          lightboxEnabled={features.includes("GALLERY_LIGHTBOX")}
-        />
-      }
+      gallery={<WeddingGallerySection images={content.galleryImages} />}
       location={
         <LocationSection
           venueName={content.venue}

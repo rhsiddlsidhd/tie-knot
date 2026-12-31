@@ -292,11 +292,11 @@ describe("invitation", () => {
     });
     for (const field of ["_id", "userId", "orderId", "subwayStation"])
       expect(invitation).not.toHaveProperty(field);
+    expect(preview).not.toHaveProperty("features");
     expect(preview).toMatchObject({
       publicKey,
       productId: order.product.productId.toString(),
       content: { venue: "그랜드 웨딩홀" },
-      features: [],
     });
   });
 

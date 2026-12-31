@@ -34,16 +34,8 @@ vi.mock("@/ui/components/organisms/InvitationFooter", () => ({
   ),
 }));
 vi.mock("@/ui/components/organisms/WeddingGallerySection", () => ({
-  WeddingGallerySection: (props: {
-    images: string[];
-    lightboxEnabled: boolean;
-  }) => (
-    <div
-      data-testid="gallery-section"
-      data-lightbox={String(props.lightboxEnabled)}
-    >
-      {props.images.join(",")}
-    </div>
+  WeddingGallerySection: (props: { images: string[] }) => (
+    <div data-testid="gallery-section">{props.images.join(",")}</div>
   ),
 }));
 vi.mock("./GuestbookSection", () => ({
@@ -115,7 +107,6 @@ describe("MobileInvitation", () => {
         content={baseContent}
         publicKey="public-key-1"
         canEditGuestbook
-        features={[]}
         theme="botanical"
       />,
     );
@@ -141,7 +132,6 @@ describe("MobileInvitation", () => {
         content={baseContent}
         publicKey="public-key-1"
         canEditGuestbook
-        features={[]}
         theme="botanical"
       />,
     );
@@ -167,7 +157,6 @@ describe("MobileInvitation", () => {
         content={{ ...baseContent, guestbookEnabled: true }}
         publicKey="public-key-1"
         canEditGuestbook
-        features={[]}
         theme="default"
       />,
     );
@@ -181,7 +170,6 @@ describe("MobileInvitation", () => {
         content={{ ...baseContent, guestbookEnabled: false }}
         publicKey="public-key-1"
         canEditGuestbook
-        features={[]}
         theme="default"
       />,
     );
@@ -197,7 +185,6 @@ describe("MobileInvitation", () => {
           content={baseContent}
           publicKey="public-key-1"
           canEditGuestbook={canEditGuestbook}
-          features={[]}
           theme="default"
         />,
       );
@@ -209,47 +196,12 @@ describe("MobileInvitation", () => {
     },
   );
 
-  it("features에 GALLERY_LIGHTBOX가 포함되면 갤러리 라이트박스를 활성화한다", () => {
-    render(
-      <MobileInvitation
-        content={baseContent}
-        publicKey="public-key-1"
-        canEditGuestbook
-        features={["GALLERY_LIGHTBOX"]}
-        theme="default"
-      />,
-    );
-
-    expect(screen.getByTestId("gallery-section")).toHaveAttribute(
-      "data-lightbox",
-      "true",
-    );
-  });
-
-  it("features에 GALLERY_LIGHTBOX가 없으면 갤러리 라이트박스를 비활성화한다", () => {
-    render(
-      <MobileInvitation
-        content={baseContent}
-        publicKey="public-key-1"
-        canEditGuestbook
-        features={[]}
-        theme="default"
-      />,
-    );
-
-    expect(screen.getByTestId("gallery-section")).toHaveAttribute(
-      "data-lightbox",
-      "false",
-    );
-  });
-
   it("구분 이미지와 footer 썸네일 이미지를 실제로 렌더링한다", () => {
     const { container } = render(
       <MobileInvitation
         content={baseContent}
         publicKey="public-key-1"
         canEditGuestbook
-        features={[]}
         theme="default"
       />,
     );
