@@ -15,7 +15,7 @@ const REVIEW_SORT_OPTIONS: Record<ReviewSortType, string> = {
   RATING_LOW: "평점 낮은순",
 };
 
-// 상품 상세의 리뷰 목록 한 페이지 크기 — RSC 첫 페이지와 더보기(searchParams)가 같은 값을 쓴다.
+// 상품 상세의 리뷰 목록 한 페이지 크기 — 서버가 그리는 첫 페이지와 더보기 API가 같은 값을 쓴다.
 const REVIEW_PAGE_SIZE = DEFAULT_PAGE_SIZE;
 
 interface ReviewJson {
@@ -26,8 +26,6 @@ interface ReviewJson {
   rating: number;
   content: string;
   images: string[];
-  // 현재 로그인 유저가 작성자인지. 요청자 기준으로 서비스가 계산한다.
-  isOwner: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

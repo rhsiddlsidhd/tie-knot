@@ -9,7 +9,7 @@ import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { AppError } from "@/domain/error";
 import type { ReviewListPage } from "@/domain/review";
 
-// 누구에게나 같은 응답을 준다. 세션을 읽지 않으므로 isOwner는 항상 false다.
+// 세션을 읽지 않고 누구에게나 같은 응답을 준다.
 const GET = async (
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

@@ -283,6 +283,25 @@ test("조건이 있는 상품 목록 주소를 새로고침하면 오류 없이 
   expect(pageErrors).toEqual([]);
 });
 
+test("고른 리뷰 정렬은 새로고침한 뒤에도 남는다", async ({ page }) => {
+  const reviews = page.getByRole("listitem").filter({ hasText: /E2E 리뷰/ });
+  const highRatingButton = page.getByRole("button", { name: "평점 높은순" });
+  const session = waitForSession(page);
+  await page.goto("/products/favor/64b000000000000000000002");
+  await session;
+  await expect(reviews).toHaveText([/E2E 리뷰 최신/, /E2E 리뷰 만점/]);
+
+  await highRatingButton.click();
+
+  await expect(page).toHaveURL(/\?sort=RATING_HIGH$/);
+  await expect(reviews).toHaveText([/E2E 리뷰 만점/, /E2E 리뷰 최신/]);
+
+  await page.reload();
+
+  await expect(highRatingButton).toHaveAttribute("aria-pressed", "true");
+  await expect(reviews).toHaveText([/E2E 리뷰 만점/, /E2E 리뷰 최신/]);
+});
+
 test("필터를 바꿔 목록을 기다리는 동안에도 이전 행과 페이지 버튼, 표의 높이와 열 제목이 그대로다", async ({
   page,
 }) => {

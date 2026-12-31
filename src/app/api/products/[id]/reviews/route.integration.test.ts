@@ -68,9 +68,10 @@ describe("GET /api/products/[id]/reviews", () => {
 
     expect(status).toBe(200);
     expect(body.data.items).toMatchObject([
-      { content: "좋아요", authorName: "김*준", isOwner: false },
+      { content: "좋아요", authorName: "김*준" },
     ]);
     expect(body.data.items[0]).not.toHaveProperty("_id");
+    expect(body.data.items[0]).not.toHaveProperty("isOwner");
     expect(JSON.stringify(body)).not.toContain(authorId);
     expect(JSON.stringify(body)).not.toContain("김민준");
   });

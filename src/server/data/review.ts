@@ -80,7 +80,6 @@ const buildReviewCursorOr = (
 interface ReviewCore {
   _id: mongoose.Types.ObjectId | string;
   productId: mongoose.Types.ObjectId | string;
-  userId: mongoose.Types.ObjectId | string;
   rating: number;
   content: string;
   images: string[];
@@ -90,19 +89,13 @@ interface ReviewCore {
 
 // authorName은 이미 표시용으로 확정된 문자열을 받는다 — 마스킹 여부(사용자용 마스킹 vs
 // 어드민용 실명)는 호출자가 맥락에 맞게 결정해서 넘긴다.
-const toReviewJSON = (
-  review: ReviewCore,
-  authorName: string,
-  viewerUserId?: string,
-): ReviewJson => ({
+const toReviewJSON = (review: ReviewCore, authorName: string): ReviewJson => ({
   id: review._id.toString(),
   productId: review.productId.toString(),
   authorName,
   rating: review.rating,
   content: review.content,
   images: review.images,
-  isOwner:
-    viewerUserId !== undefined && review.userId.toString() === viewerUserId,
   createdAt: review.createdAt,
   updatedAt: review.updatedAt,
 });
@@ -149,7 +142,6 @@ interface ProductReviewsQuery {
   sort?: ReviewSortType;
   cursor?: string;
   limit?: number;
-  viewerUserId?: string;
 }
 
 const listProductReviews = async ({
@@ -157,7 +149,6 @@ const listProductReviews = async ({
   sort = "LATEST",
   cursor,
   limit = REVIEW_PAGE_SIZE,
-  viewerUserId,
 }: ProductReviewsQuery): Promise<ReviewListPage> => {
   await dbConnect();
 
@@ -199,12 +190,11 @@ const listProductReviews = async ({
   return {
     items: reviews.map((review) =>
       toReviewJSON(
-        { ...review, userId: review.userId?._id ?? "" },
+        review,
         resolveReviewAuthorName({
           snapshot: review.authorName,
           name: review.userId?.name,
         }),
-        viewerUserId,
       ),
     ),
     nextCursor:
@@ -286,7 +276,6 @@ const createReview = async ({
   return toReviewJSON(
     review,
     resolveReviewAuthorName({ snapshot: authorName }),
-    userId,
   );
 };
 
@@ -350,7 +339,6 @@ const updateReview = async ({
       snapshot: updated.authorName,
       name: author?.name,
     }),
-    userId,
   );
 };
 

@@ -91,7 +91,7 @@ describe("review", () => {
       });
 
       expect(review.rating).toBe(5);
-      expect(review.isOwner).toBe(true);
+      expect(review).not.toHaveProperty("isOwner");
 
       const product = await ProductModel.findById(productId).lean().orFail();
       expect(product.ratingAverage).toBe(5);
@@ -291,7 +291,7 @@ describe("review", () => {
   });
 
   describe("listProductReviews", () => {
-    it("작성자 이름을 마스킹하고 조회자 기준 isOwner를 계산한다", async () => {
+    it("작성자 이름을 마스킹하고 작성자로 로그인해도 본인 여부를 담지 않는다", async () => {
       const author = await UserModel.create(
         buildUserDocumentInput({ name: "김민준" }),
       );
@@ -303,14 +303,10 @@ describe("review", () => {
         images: [],
       });
 
-      const page = await listProductReviews({
-        productId,
-        viewerUserId: author._id.toString(),
-      });
+      const page = await listProductReviews({ productId });
 
-      expect(page.items).toMatchObject([
-        { authorName: "김*준", isOwner: true },
-      ]);
+      expect(page.items).toMatchObject([{ authorName: "김*준" }]);
+      expect(page.items[0]).not.toHaveProperty("isOwner");
     });
 
     it("RATING_HIGH 정렬은 평점 높은 순으로 반환한다", async () => {
