@@ -9,6 +9,7 @@ import { Empty, EmptyDescription } from "@/ui/components/ui/empty";
 import { ProductCatalogEmptyState } from "./ProductCatalogEmptyState";
 import { ProductFilters } from "./ProductFilters";
 import type { Product } from "@/domain/product";
+import type { ProductListUrlQuery } from "../_utils/product-list-query";
 
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
 
@@ -16,21 +17,23 @@ interface ProductCatalogViewProps {
   products: Product[];
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
-  availableSubCategories: SubCategory[];
+  availableSubCategories?: SubCategory[];
   subCategory: SubCategory | "all";
+  query: ProductListUrlQuery;
+  onQueryChange?: (query: Partial<ProductListUrlQuery>) => void;
   /** 검색어나 가격대가 기본값이 아닌지 */
   isFiltered: boolean;
-  onReset: () => void;
+  onReset?: () => void;
   hasMore: boolean;
   isLoading: boolean;
   hasError: boolean;
-  onRetry: () => void;
-  sentinelRef: RefObject<HTMLDivElement | null>;
+  onRetry?: () => void;
+  sentinelRef?: RefObject<HTMLDivElement | null>;
 }
 
 const ProductCatalogView = ({
   products,
-  availableSubCategories,
+  availableSubCategories = [],
   subCategory,
   isFiltered,
   onReset,
@@ -39,14 +42,14 @@ const ProductCatalogView = ({
   hasError,
   onRetry,
   sentinelRef,
-  ...categoryProps
+  ...filterProps
 }: ProductCatalogViewProps) => {
-  const { category } = categoryProps;
+  const { category } = filterProps;
   const isEmpty = products.length === 0 && !isLoading && !hasError;
 
   return (
     <>
-      <ProductFilters {...categoryProps} subCategory={subCategory} />
+      <ProductFilters {...filterProps} subCategory={subCategory} />
 
       {isEmpty && category && !isFiltered ? (
         <ProductCatalogEmptyState
@@ -58,7 +61,7 @@ const ProductCatalogView = ({
         (isEmpty || products.length > 0) && (
           <ProductGrid
             data={products.map(getProductCardData)}
-            {...(isFiltered ? { onReset } : {})}
+            {...(isFiltered && onReset ? { onReset } : {})}
           />
         )
       )}

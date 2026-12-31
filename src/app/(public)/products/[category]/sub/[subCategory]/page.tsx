@@ -1,5 +1,3 @@
-export const dynamic = "force-dynamic";
-
 import type { Metadata } from "next";
 import { CategoryProductCatalog } from "../../_components/CategoryProductCatalog";
 import {
@@ -9,9 +7,21 @@ import {
 import {
   isProductCategory,
   isSubCategoryOf,
+  PRODUCT_CATEGORIES,
   SUB_CATEGORY_LABELS,
+  SUB_CATEGORY_MAP,
 } from "@/domain/product-category";
 import { notFound } from "next/navigation";
+
+export const revalidate = 600;
+
+const generateStaticParams = () =>
+  PRODUCT_CATEGORIES.flatMap((category) =>
+    SUB_CATEGORY_MAP[category].map((subCategory) => ({
+      category,
+      subCategory,
+    })),
+  );
 
 const generateMetadata = async ({
   params,
@@ -62,4 +72,4 @@ export default async function SubCategoryProductsPage({
   );
 }
 
-export { generateMetadata };
+export { generateMetadata, generateStaticParams };

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { SWRConfig } from "swr";
 import { useProductList } from "../_hooks/useProductList";
 import { useProductListQuery } from "../_hooks/useProductListQuery";
 import { createProductListCache } from "../_utils/create-product-list-cache";
+import { DEFAULT_QUERY } from "../_utils/product-list-query";
 import { ProductCatalogView } from "./ProductCatalogView";
 import type { PublicProductListPage } from "@/domain/product";
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
@@ -22,13 +23,12 @@ interface ProductCatalogProps {
  * 트리거한다(LiveGuestbookSection.tsx 패턴).
  */
 const ProductCatalogBody = ({
-  availableSubCategories = [],
   subCategory,
   ...categoryProps
 }: Omit<ProductCatalogProps, "firstPage" | "initialSubCategory"> & {
   subCategory: SubCategory | undefined;
 }) => {
-  const { isFiltered, resetQuery } = useProductListQuery();
+  const { query, isFiltered, setQuery, resetQuery } = useProductListQuery();
   const { products, hasMore, isLoading, hasError, loadMore, retry } =
     useProductList({ category: categoryProps.category, subCategory });
   const canLoadMore = hasMore && !isLoading && !hasError;
@@ -56,8 +56,9 @@ const ProductCatalogBody = ({
     <ProductCatalogView
       products={products}
       {...categoryProps}
-      availableSubCategories={availableSubCategories}
       subCategory={subCategory ?? "all"}
+      query={query}
+      onQueryChange={setQuery}
       isFiltered={isFiltered}
       onReset={resetQuery}
       hasMore={hasMore}
@@ -88,7 +89,23 @@ const ProductCatalog = ({
           createProductListCache({ category, subCategory }, firstPage),
       }}
     >
-      <ProductCatalogBody {...props} subCategory={subCategory} />
+      {/* 정적 HTML을 만들 때는 주소의 조건을 알 수 없어 조건 없는 첫 페이지를 넣는다. */}
+      <Suspense
+        fallback={
+          <ProductCatalogView
+            {...props}
+            products={firstPage.items}
+            subCategory={initialSubCategory}
+            query={DEFAULT_QUERY}
+            isFiltered={false}
+            hasMore={firstPage.nextCursor !== null}
+            isLoading={false}
+            hasError={false}
+          />
+        }
+      >
+        <ProductCatalogBody {...props} subCategory={subCategory} />
+      </Suspense>
     </SWRConfig>
   );
 };

@@ -30,7 +30,7 @@ vi.mock("./_components/ProductCatalog", () => ({
   ),
 }));
 
-import AllProductsPage from "./page";
+import AllProductsPage, * as pageModule from "./page";
 
 describe("전체 상품 페이지", () => {
   beforeEach(() => {
@@ -44,6 +44,14 @@ describe("전체 상품 페이지", () => {
       items: [{ id: "product-1", title: "답례 캔들" }],
       nextCursor: null,
     });
+  });
+
+  it("600초마다 다시 만든다", () => {
+    expect(pageModule).toHaveProperty("revalidate", 600);
+  });
+
+  it("동적 렌더링을 강제하지 않는다", () => {
+    expect(Object.keys(pageModule)).not.toContain("dynamic");
   });
 
   it("카테고리 조건 없이 상품을 조회하고 공개 상품이 있는 카테고리를 한 번씩 넘긴다", async () => {

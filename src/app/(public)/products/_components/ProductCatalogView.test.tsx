@@ -6,6 +6,7 @@ import type { Product } from "@/domain/product";
 import type { SubCategory } from "@/domain/product-category";
 import { ProductCatalogView } from "./ProductCatalogView";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
+import { DEFAULT_QUERY } from "../_utils/product-list-query";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -40,6 +41,8 @@ const defaultProps = {
   category: "invitation" as const,
   availableSubCategories: [] as SubCategory[],
   subCategory: "all" as const,
+  query: DEFAULT_QUERY,
+  onQueryChange: () => {},
   hasMore: false,
   isFiltered: false,
   onReset: () => {},
@@ -62,6 +65,29 @@ describe("ProductCatalogView", () => {
 
     expect(screen.getByText("7,000원")).toBeInTheDocument();
     expect(screen.getByText("30% OFF")).toBeInTheDocument();
+  });
+
+  it("onQueryChange가 없으면 필터는 입력을 받지 않고 상품 링크는 누를 수 있다", () => {
+    render(
+      <ProductCatalogView
+        products={[buildProduct()]}
+        category="invitation"
+        availableSubCategories={[]}
+        subCategory="all"
+        query={DEFAULT_QUERY}
+        isFiltered={false}
+        hasMore={false}
+        isLoading={false}
+        hasError={false}
+      />,
+    );
+
+    expect(
+      screen.getByRole("searchbox", { name: "상품 검색" }).closest("[inert]"),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("link", { name: /봄맞이 청첩장/ }).closest("[inert]"),
+    ).toBeNull();
   });
 
   it("조건에 맞는 상품이 없을 때 초기화 버튼을 누르면 onReset을 부른다", async () => {
