@@ -434,7 +434,6 @@ const buildValidProduct = (overrides?: Record<string, unknown>) => ({
   salesCount: 0,
   discount: { discountType: "rate", value: 0 },
   status: "active",
-  isLiked: false,
   discountedPrice: 9900,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",

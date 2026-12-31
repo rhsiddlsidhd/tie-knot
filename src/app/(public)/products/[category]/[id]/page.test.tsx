@@ -69,7 +69,6 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     status: "active",
     likesCount: 0,
     images: ["https://example.com/detail.jpg"],
-    isLiked: false,
     discountedPrice: 10000,
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
@@ -105,18 +104,7 @@ describe("상품 상세 페이지", () => {
     expect(listProductReviewsMock).not.toHaveBeenCalled();
   });
 
-  it("로그인 세션이 없으면 사용자 id 없이 상품을 조회한다", async () => {
-    findProductMock.mockResolvedValue(buildProduct());
-
-    await ProductDetailPage({
-      params: buildParams(),
-      searchParams: buildSearchParams(),
-    });
-
-    expect(findProductMock).toHaveBeenCalledWith("product-1", undefined);
-  });
-
-  it("로그인 세션이 있으면 좋아요 여부를 알 수 있게 사용자 id로 상품을 조회한다", async () => {
+  it("로그인 세션이 있어도 상품은 회원 정보 없이 조회한다", async () => {
     findProductMock.mockResolvedValue(buildProduct());
     getAuthMock.mockResolvedValue({
       role: "USER",
@@ -129,7 +117,7 @@ describe("상품 상세 페이지", () => {
       searchParams: buildSearchParams(),
     });
 
-    expect(findProductMock).toHaveBeenCalledWith("product-1", "user-1");
+    expect(findProductMock.mock.calls).toStrictEqual([["product-1"]]);
   });
 
   it("로그인 세션이 있으면 viewerUserId를 포함해 리뷰를 조회한다", async () => {

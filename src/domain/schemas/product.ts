@@ -134,7 +134,6 @@ const productResponseSchema = z.object({
     value: z.number(),
   }),
   status: z.enum(PRODUCT_STATUSES),
-  isLiked: z.boolean(),
   discountedPrice: z.number(),
   createdAt: isoDateStringSchema,
   updatedAt: isoDateStringSchema,

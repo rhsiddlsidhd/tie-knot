@@ -74,7 +74,6 @@ interface ProductJson {
   ratingCount: number;
   previewUrl?: string;
   theme?: MobileInvitationTheme;
-  isLiked: boolean;
   discountedPrice: number;
   createdAt: string;
   updatedAt: string;
@@ -82,6 +81,11 @@ interface ProductJson {
 }
 
 type Product = ProductJson;
+
+// 로그인한 사용자마다 다른 값이라 상품 조회 결과와 나눠 내린다.
+interface ProductLike {
+  isLiked: boolean;
+}
 
 const ADMIN_PRODUCT_SORT_KEYS = [
   "createdAt",
@@ -191,6 +195,7 @@ export {
   type EditableProductStatus,
   type ProductJson,
   type Product,
+  type ProductLike,
   type AdminProductList,
   type AdminProductSortKey,
   type AdminDeletedProductSortKey,
