@@ -108,6 +108,13 @@ const isSubCategory = (value: string): value is SubCategory => {
   return Object.keys(SUB_CATEGORY_LABELS).includes(value);
 };
 
+// 서브카테고리가 그 카테고리에 속하는지까지 확인한다.
+const isSubCategoryOf = (
+  category: ProductCategory,
+  value: string,
+): value is SubCategory =>
+  (SUB_CATEGORY_MAP[category] as readonly string[]).includes(value);
+
 const getCategoryOptions = (includeAll = false) => {
   const allOption = includeAll
     ? [{ value: "all" as const, label: "전체" }]
@@ -196,6 +203,7 @@ export {
   type AvailableSubCategory,
   isProductCategory,
   isSubCategory,
+  isSubCategoryOf,
   getCategoryOptions,
   getSubCategoryOptions,
   getAvailableSubCategories,

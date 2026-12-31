@@ -2,10 +2,10 @@ import { expect, it } from "vitest";
 
 import { ROUTES } from "./route";
 
-it("서브카테고리 경로에만 쿼리를 붙인다", () => {
+it("서브카테고리 주소는 카테고리 아래 sub 경로로 만든다", () => {
   expect(ROUTES.products.byCategory("favor")).toBe("/products/favor");
   expect(ROUTES.products.bySubCategory("favor", "soap")).toBe(
-    "/products/favor?subCategory=soap",
+    "/products/favor/sub/soap",
   );
 });
 

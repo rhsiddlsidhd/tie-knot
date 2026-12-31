@@ -56,9 +56,8 @@ const buildHref = (
  * 렌더링되지 않았을 수 있어 지금 주소를 읽는다. 이벤트 처리 함수에서만 부른다.
  */
 const buildListHref = (href: string) => {
-  const [pathname = "", search] = href.split("?");
   const query = parseQuery(new URLSearchParams(window.location.search));
-  return buildHref(pathname, search, query);
+  return buildHref(href, undefined, query);
 };
 
 export { DEFAULT_QUERY, buildHref, buildListHref, parseQuery };

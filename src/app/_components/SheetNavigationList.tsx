@@ -1,12 +1,9 @@
 "use client";
 import type { NavigationSection } from "@/domain/navigation";
-import {
-  isActiveNavigationGroup,
-  resolveActiveNavigationHref,
-} from "@/domain/navigation";
+import { isActiveNavigationGroup } from "@/domain/navigation";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   Accordion,
   AccordionContent,
@@ -17,18 +14,12 @@ import { SheetClose } from "@/ui/components/ui/sheet";
 
 const SheetNavigationList = ({ groups, links }: NavigationSection) => {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const activeHref = resolveActiveNavigationHref(
-    pathname,
-    searchParams.get("subCategory"),
-  );
 
   return (
     <nav className="flex flex-1 flex-col gap-1 px-4 pt-4">
       <Accordion type="multiple">
         {groups.map((item, index) => {
-          // 그룹 자체는 링크가 아니라 열림/닫힘 트리거라, 현재 경로가 그 그룹의
-          // 하위 항목 중 하나일 때를 활성으로 본다(데스크톱 nav와 같은 기준).
+          // 그룹 자체는 링크가 아니라 열림/닫힘 트리거다. 활성 기준은 데스크톱 nav와 같다.
           const isGroupActive = isActiveNavigationGroup(item, pathname);
 
           return (
@@ -61,11 +52,11 @@ const SheetNavigationList = ({ groups, links }: NavigationSection) => {
                       <Link
                         href={subItem.href}
                         aria-current={
-                          activeHref === subItem.href ? "page" : undefined
+                          pathname === subItem.href ? "page" : undefined
                         }
                         className={cn(
                           "text-muted-foreground hover:text-foreground rounded-md px-3 py-2 text-sm transition-colors",
-                          activeHref === subItem.href &&
+                          pathname === subItem.href &&
                             "text-foreground bg-muted/50 font-medium",
                         )}
                       >
@@ -85,16 +76,16 @@ const SheetNavigationList = ({ groups, links }: NavigationSection) => {
         <SheetClose key={item.id} asChild>
           <Link
             href={item.href}
-            aria-current={activeHref === item.href ? "page" : undefined}
+            aria-current={pathname === item.href ? "page" : undefined}
             className={cn(
               "group text-muted-foreground hover:text-foreground hover:bg-muted/50 relative flex items-center gap-3 rounded-lg px-3 py-3.5 transition-all duration-200",
-              activeHref === item.href && "text-foreground bg-muted/50",
+              pathname === item.href && "text-foreground bg-muted/50",
             )}
           >
             <span
               className={cn(
                 "bg-foreground/80 absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-full transition-all duration-200",
-                activeHref === item.href
+                pathname === item.href
                   ? "opacity-100"
                   : "opacity-0 group-hover:opacity-100",
               )}

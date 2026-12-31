@@ -39,9 +39,9 @@ import {
 
 /**
  * 모든 조건은 URL이 소유한다. 검색어, 정렬, 가격대는 history.replaceState로 바꿔
- * 목록만 다시 조회하고, subCategory는 router.push로 바꿔 Server Component가 첫 페이지를
- * 다시 렌더한다. 선택에 따라 버튼이 생기거나 사라지지 않도록 상품이 없는 서브카테고리도
- * 항상 보여준다.
+ * 목록만 다시 조회하고, 서브카테고리는 router.push로 그 경로에 옮겨 가 Server Component가
+ * 첫 페이지를 렌더한다. 선택에 따라 버튼이 생기거나 사라지지 않도록 상품이 없는
+ * 서브카테고리도 항상 보여준다. 가격대를 고른 주소로 열면 상세 필터를 펼친 채 시작한다.
  * category가 없는 전체 상품 화면에서는 카테고리 목록으로 가는 링크를 대신 보여준다.
  */
 const ProductFilters = ({
@@ -54,9 +54,9 @@ const ProductFilters = ({
   subCategory: SubCategory | "all";
 }) => {
   const router = useRouter();
-  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
   const { query, setQuery } = useProductListQuery();
   const { q, sort, price } = query;
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(price !== "ALL");
 
   return (
     <div className="mb-8 space-y-4">

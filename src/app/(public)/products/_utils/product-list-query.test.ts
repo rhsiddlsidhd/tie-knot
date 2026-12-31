@@ -45,16 +45,13 @@ describe("buildListHref", () => {
     vi.unstubAllGlobals();
   });
 
-  it("지금 주소의 세 조건만 다른 주소로 옮긴다", () => {
+  it("지금 주소의 세 조건만 다른 주소로 옮기고 subCategory 쿼리는 가져가지 않는다", () => {
     vi.stubGlobal("window", {
       location: { search: "?subCategory=candle&q=a&sort=POPULAR&utm=x" },
     });
 
-    expect(buildListHref("/products/favor?subCategory=soap")).toBe(
-      "/products/favor?subCategory=soap&q=a&sort=POPULAR",
-    );
-    expect(buildListHref("/products/favor")).toBe(
-      "/products/favor?q=a&sort=POPULAR",
+    expect(buildListHref("/products/favor/sub/soap")).toBe(
+      "/products/favor/sub/soap?q=a&sort=POPULAR",
     );
   });
 });

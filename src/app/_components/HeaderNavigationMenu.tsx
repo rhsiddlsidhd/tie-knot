@@ -28,7 +28,8 @@ const HeaderNavigationMenu = ({ type }: HeaderNavigationMenuProps) => {
   const pathname = usePathname();
   const { groups, links } = NAVIGATION_BY_TYPE[type];
   const entries = buildSortedEntries(groups, links);
-  // 쇼핑 메뉴는 경로가 같을 때만, 관리자 메뉴는 하위 화면에서도 현재 위치로 표시한다.
+  // 쇼핑 메뉴의 링크는 경로가 같을 때만 현재 위치다(대분류 그룹은 하위 경로도 포함).
+  // 관리자 메뉴는 하위 화면에서도 현재 위치로 표시한다.
   const activeHref =
     type === "ADMIN"
       ? findActiveHref(

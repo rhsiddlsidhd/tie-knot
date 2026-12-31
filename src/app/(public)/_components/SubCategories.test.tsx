@@ -4,14 +4,11 @@ import { SubCategories } from "./SubCategories";
 
 describe("SubCategories", () => {
   it.each([
-    [
-      "모바일 청첩장",
-      "/products/invitation?subCategory=mobile-wedding-invitation",
-    ],
-    ["캔들", "/products/favor?subCategory=candle"],
-    ["링필로우", "/products/accessory?subCategory=ring-pillow"],
-    ["종이 방명록", "/products/guestbook?subCategory=paper-guestbook"],
-    ["예식 문서 케이스", "/products/ceremony?subCategory=document-case"],
+    ["모바일 청첩장", "/products/invitation/sub/mobile-wedding-invitation"],
+    ["캔들", "/products/favor/sub/candle"],
+    ["링필로우", "/products/accessory/sub/ring-pillow"],
+    ["종이 방명록", "/products/guestbook/sub/paper-guestbook"],
+    ["예식 문서 케이스", "/products/ceremony/sub/document-case"],
   ])("%s 링크는 자기 카테고리의 목록으로 이동한다", (name, href) => {
     render(<SubCategories />);
 

@@ -38,11 +38,11 @@ const PROTECTED_ROUTES = [
   "/admin/users",
 ] as const;
 
-// 카테고리 값을 바꾸기 전의 주소와 옮겨 갈 주소다.
+// 카테고리 값을 바꾸기 전의 주소와 옮겨 갈 주소다. 원래 쿼리는 도착 주소에 남는다.
 const OLD_CATEGORY_REDIRECTS = [
   [
     "/products/mobile-invitation?subCategory=wedding",
-    "/products/invitation?subCategory=mobile-wedding-invitation",
+    "/products/invitation/sub/mobile-wedding-invitation?subCategory=wedding",
   ],
   ["/products/mobile-invitation", "/products/invitation"],
   [
@@ -55,15 +55,44 @@ const OLD_CATEGORY_REDIRECTS = [
   ],
   [
     "/products/guestbook?subCategory=book",
-    "/products/guestbook?subCategory=paper-guestbook",
+    "/products/guestbook/sub/paper-guestbook?subCategory=book",
   ],
   [
     "/products/ceremony?subCategory=envelope-set",
-    "/products/ceremony?subCategory=reception-supplies",
+    "/products/ceremony/sub/reception-supplies?subCategory=envelope-set",
   ],
   [
     "/products/ceremony?subCategory=vow-book",
-    "/products/ceremony?subCategory=document-case",
+    "/products/ceremony/sub/document-case?subCategory=vow-book",
+  ],
+] as const;
+
+// 소분류를 쿼리로 가리키던 주소다. 원래 쿼리는 도착 주소에 남는다.
+const QUERY_SUB_CATEGORY_REDIRECTS = [
+  [
+    "/products/invitation?subCategory=mobile-wedding-invitation",
+    "/products/invitation/sub/mobile-wedding-invitation?subCategory=mobile-wedding-invitation",
+  ],
+  [
+    "/products/favor?subCategory=candle&q=1",
+    "/products/favor/sub/candle?subCategory=candle&q=1",
+  ],
+  [
+    "/products/accessory?subCategory=ring-pillow",
+    "/products/accessory/sub/ring-pillow?subCategory=ring-pillow",
+  ],
+  [
+    "/products/guestbook?subCategory=stamp",
+    "/products/guestbook/sub/stamp?subCategory=stamp",
+  ],
+  [
+    "/products/ceremony?subCategory=candle-holder",
+    "/products/ceremony/sub/candle-holder?subCategory=candle-holder",
+  ],
+  // 같은 키가 두 번 오면 마지막 값으로 판단한다.
+  [
+    "/products/favor?subCategory=candle&subCategory=soap",
+    "/products/favor/sub/soap?subCategory=candle&subCategory=soap",
   ],
 ] as const;
 
@@ -76,17 +105,31 @@ test.describe("옛 카테고리 주소", () => {
       expect(response.headers().location).toBe(to);
     });
   }
+});
 
-  test("새 카테고리와 서브카테고리 주소는 이동 없이 열린다", async ({
-    request,
-  }) => {
-    const response = await request.get(
-      "/products/invitation?subCategory=mobile-wedding-invitation",
-      { maxRedirects: 0 },
-    );
+test.describe("소분류를 쿼리로 가리키던 주소", () => {
+  for (const [from, to] of QUERY_SUB_CATEGORY_REDIRECTS) {
+    test(`${from} 요청을 ${to}로 임시 이동시킨다`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
 
-    expect(response.status()).toBe(200);
-  });
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toBe(to);
+    });
+  }
+
+  for (const path of [
+    "/products/favor?subCategory=unknown",
+    "/products/invitation?subCategory=candle",
+    "/products/favor?subCategory=candlex",
+    "/products/favor?subCategory=candle&subCategory=unknown",
+    "/products/invitation/sub/mobile-wedding-invitation",
+  ]) {
+    test(`${path} 주소는 이동 없이 열린다`, async ({ request }) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(200);
+    });
+  }
 });
 
 test.describe("옛 초대장 주소", () => {
@@ -201,10 +244,10 @@ test.describe("본문 영역", () => {
 test("상품이 없는 서브카테고리는 이동하지 않고 안내하며 링크로 카테고리 목록을 연다", async ({
   page,
 }) => {
-  await page.goto("/products/favor?subCategory=soap");
+  await page.goto("/products/favor/sub/soap");
 
   await expect(page.getByText("비누 상품이 아직 없어요")).toBeVisible();
-  await expect(page).toHaveURL(/\/products\/favor\?subCategory=soap$/);
+  await expect(page).toHaveURL(/\/products\/favor\/sub\/soap$/);
   await expect(
     page.getByRole("button", { name: "비누", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -245,7 +288,9 @@ test("상품 목록의 검색어와 정렬은 새로고침하고 소분류를 �
   await expect(product).toBeVisible();
 
   await page.getByRole("button", { name: "비누", exact: true }).click();
-  await expect(page).toHaveURL(/subCategory=soap&q=[^&]+&sort=PRICE_LOW$/);
+  await expect(page).toHaveURL(
+    /\/products\/favor\/sub\/soap\?q=[^&]+&sort=PRICE_LOW$/,
+  );
   await expect(search).toHaveValue("ㄱㅈ");
 });
 
