@@ -20,19 +20,45 @@ describe("고객센터 페이지", () => {
     render(<Page />);
 
     for (const faq of MOCK_FAQS) {
-      expect(screen.getByText(faq.question)).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { level: 3, name: faq.question }),
+      ).toBeInTheDocument();
     }
   });
 
-  it("FAQ 질문을 클릭하면 답변을 펼쳐 보여준다", async () => {
+  it("펼치기 전에도 모든 답변이 문서에 있고 보이지 않는다", () => {
+    render(<Page />);
+
+    for (const faq of MOCK_FAQS) {
+      const answer = screen.getByText(faq.answer);
+      expect(answer).toBeInTheDocument();
+      expect(answer).not.toBeVisible();
+    }
+  });
+
+  it("FAQ 질문을 누르면 답변이 보이고 다시 누르면 보이지 않는다", async () => {
     const user = userEvent.setup();
     const [firstFaq] = MOCK_FAQS;
     render(<Page />);
+    const question = screen.getByText(firstFaq.question);
+    const answer = screen.getByText(firstFaq.answer);
 
-    expect(screen.queryByText(firstFaq.answer)).not.toBeInTheDocument();
+    await user.click(question);
+    expect(answer).toBeVisible();
 
-    await user.click(screen.getByText(firstFaq.question));
+    await user.click(question);
+    expect(answer).not.toBeVisible();
+  });
 
-    expect(await screen.findByText(firstFaq.answer)).toBeInTheDocument();
+  // jsdom은 name 묶음의 배타 열림을 구현하지 않아 속성 공유로 확인한다.
+  it("하나만 열리도록 모든 FAQ 항목이 같은 name을 공유한다", () => {
+    render(<Page />);
+
+    const names = MOCK_FAQS.map((faq) =>
+      screen.getByText(faq.answer).closest("details")?.getAttribute("name"),
+    );
+
+    expect(names[0]).toBeTruthy();
+    expect(new Set(names).size).toBe(1);
   });
 });
