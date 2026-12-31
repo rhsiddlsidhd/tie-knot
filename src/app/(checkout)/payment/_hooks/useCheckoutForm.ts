@@ -65,7 +65,6 @@ const useCheckoutForm = ({ order, action }: UseCheckoutFormOptions) => {
       originalPrice,
       discountedPrice,
       quantity,
-      selectedFeatures,
       thumbnail,
       title,
     } = order;
@@ -76,7 +75,6 @@ const useCheckoutForm = ({ order, action }: UseCheckoutFormOptions) => {
     formData.append("productQuantity", String(quantity));
     formData.append("originalPrice", String(originalPrice));
     formData.append("discountedPrice", String(discountedPrice));
-    formData.append("selectedFeatures", JSON.stringify(selectedFeatures));
     startTransition(() => action(formData));
   };
 

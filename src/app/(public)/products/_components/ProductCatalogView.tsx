@@ -11,7 +11,6 @@ import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ProductCatalogEmptyState } from "./ProductCatalogEmptyState";
 import { ProductFilters } from "./ProductFilters";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
 
@@ -19,7 +18,6 @@ interface ProductCatalogViewProps {
   products: Product[];
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
-  premiumFeatures: PremiumFeature[];
   availableSubCategories: SubCategory[];
   subCategory: SubCategory | "all";
   hasMore: boolean;
@@ -29,7 +27,6 @@ interface ProductCatalogViewProps {
 
 const ProductCatalogViewBody = ({
   products,
-  premiumFeatures,
   availableSubCategories,
   subCategory,
   hasMore,
@@ -48,7 +45,6 @@ const ProductCatalogViewBody = ({
         data={products}
         {...categoryProps}
         subCategory={subCategory}
-        premiumFeatures={premiumFeatures}
         state={state}
         dispatch={dispatch}
       />

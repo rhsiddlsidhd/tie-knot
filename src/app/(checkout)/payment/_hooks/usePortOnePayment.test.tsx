@@ -228,14 +228,10 @@ describe("usePortOnePayment", () => {
     "확인 중 다른 상품을 고르면 $name 결과가 새 주문의 결제 상태를 바꾸지 않는다",
     async ({ status }) => {
       const store = createAppStore();
-      store
-        .getState()
-        .setOrder({ productId: "product-1", quantity: 1, featureIds: [] });
+      store.getState().setOrder({ productId: "product-1", quantity: 1 });
       requestPaymentMock.mockResolvedValue({ paymentId: "merchant-1" });
       vi.mocked(completePaymentAction).mockImplementation(async () => {
-        store
-          .getState()
-          .setOrder({ productId: "product-2", quantity: 1, featureIds: [] });
+        store.getState().setOrder({ productId: "product-2", quantity: 1 });
         return { success: true, data: { status } };
       });
       const { result } = renderPayment({ onSuccess: vi.fn() }, store);

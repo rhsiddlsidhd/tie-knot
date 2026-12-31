@@ -14,7 +14,6 @@ import {
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import {
   isProductCategory,
   MOBILE_WEDDING_INVITATION_SUB_CATEGORY,
@@ -32,11 +31,9 @@ import { REVIEW_RATING_MAX } from "@/domain/review";
 import { RatingStars } from "@/ui/components/molecules/RatingStars";
 const ProductSummary = ({
   product,
-  options,
   onPurchase,
 }: {
   product: Product;
-  options: PremiumFeature[];
   onPurchase: (selection: CheckoutSelection) => void;
 }) => {
   const discountedPrice = useMemo(() => {
@@ -77,18 +74,9 @@ const ProductSummary = ({
                 </Badge>
               )}
             </div>
-            {(product.isFeatured || product.isPremium) && (
-              <CardAction className="flex gap-2">
-                {product.isFeatured && (
-                  <Badge className="bg-accent text-accent-foreground">
-                    추천
-                  </Badge>
-                )}
-                {product.isPremium && (
-                  <Badge className="bg-accent text-accent-foreground">
-                    프리미엄
-                  </Badge>
-                )}
+            {product.isFeatured && (
+              <CardAction>
+                <Badge className="bg-accent text-accent-foreground">추천</Badge>
               </CardAction>
             )}
           </CardHeader>
@@ -170,12 +158,8 @@ const ProductSummary = ({
             )}
           </div>
 
-          {/* Options */}
-          <ProductOptions
-            product={product}
-            options={options}
-            onPurchase={onPurchase}
-          />
+          {/* 수량과 구매 */}
+          <ProductOptions product={product} onPurchase={onPurchase} />
 
           {/* Additional Info */}
           <div className="bg-muted space-y-3 rounded-xl p-6">

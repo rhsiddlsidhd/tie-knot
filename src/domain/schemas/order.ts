@@ -22,13 +22,6 @@ const buyerInfoSchema = z.object({
   }),
 });
 
-const selectedFeatureSchema = z.object({
-  featureId: z.string().min(1, "옵션 ID가 필요합니다."),
-  label: z.string().min(1, "옵션 이름이 필요합니다."),
-  price: z.number().min(0, "가격은 0 이상이어야 합니다."),
-  code: z.string().min(1, "옵션 코드가 필요합니다."),
-});
-
 const productSnapshotSchema = z.object({
   productId: z.string().min(1, "상품 ID가 필요합니다."),
   title: z.string().min(1, "상품명은 필수입니다."),
@@ -39,7 +32,6 @@ const productSnapshotSchema = z.object({
     discountedPrice: z.number().min(0),
   }),
   quantity: z.number().min(1).default(1),
-  selectedFeatures: z.array(selectedFeatureSchema).default([]),
 });
 
 const createOrderSchema = buyerInfoSchema.extend({
@@ -63,7 +55,6 @@ const createOrderSchema = buyerInfoSchema.extend({
   shipping: shippingInfoSchema.optional(),
 });
 
-type SelectedFeatureInput = z.infer<typeof selectedFeatureSchema>;
 type BuyerInfo = z.infer<typeof buyerInfoSchema>;
 type ShippingInfo = z.infer<typeof shippingInfoSchema>;
 type CreateOrderInput = z.infer<typeof createOrderSchema>;
@@ -72,7 +63,6 @@ export {
   shippingInfoSchema,
   buyerInfoSchema,
   createOrderSchema,
-  type SelectedFeatureInput,
   type BuyerInfo,
   type ShippingInfo,
   type CreateOrderInput,

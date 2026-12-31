@@ -62,30 +62,39 @@ it("가격과 상품 정보가 함께 담긴 버전 4의 주문과 재결제 정
   expect(store.getState().resumePayment).toBeNull();
 });
 
-it("고른 상품 ID, 수량, 옵션 ID를 저장하고 새로고침하면 복구한다", () => {
-  createAppStore()
-    .getState()
-    .setOrder({
-      productId: "product-1",
-      quantity: 2,
-      featureIds: ["feature-1"],
-    });
+it("옵션이 담긴 버전 5의 주문과 재결제 정보를 폐기한다", () => {
+  sessionStorage.setItem(
+    "order-storage",
+    JSON.stringify({
+      version: 5,
+      state: {
+        order: {
+          productId: "legacy",
+          quantity: 1,
+          featureIds: ["feature-1"],
+        },
+        resumePayment: { merchantUid: "legacy" },
+      },
+    }),
+  );
+  const store = createAppStore();
+  expect(store.getState().order).toBeNull();
+  expect(store.getState().resumePayment).toBeNull();
+});
+
+it("고른 상품 ID와 수량을 저장하고 새로고침하면 복구한다", () => {
+  createAppStore().getState().setOrder({ productId: "product-1", quantity: 2 });
 
   const stored = JSON.parse(sessionStorage.getItem("order-storage") ?? "null");
   expect(stored).toEqual({
-    version: 5,
+    version: 6,
     state: {
-      order: {
-        productId: "product-1",
-        quantity: 2,
-        featureIds: ["feature-1"],
-      },
+      order: { productId: "product-1", quantity: 2 },
       resumePayment: null,
     },
   });
   expect(createAppStore().getState().order).toEqual({
     productId: "product-1",
     quantity: 2,
-    featureIds: ["feature-1"],
   });
 });

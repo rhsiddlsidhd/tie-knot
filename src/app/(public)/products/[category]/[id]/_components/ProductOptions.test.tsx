@@ -2,20 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import { ProductOptions } from "./ProductOptions";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
-
-const buildOption = (overrides?: Partial<PremiumFeature>): PremiumFeature => ({
-  id: "feature-1",
-  code: "GUEST_BOOK",
-  label: "방명록",
-  description: "모바일 방명록",
-  additionalPrice: 5000,
-  isActive: true,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  ...overrides,
-});
 
 const buildProduct = (overrides?: Partial<Product>): Product =>
   ({
@@ -49,7 +37,6 @@ describe("ProductOptions (상품 상세) — 수량 모드 파생(REQ-4)", () =>
     render(
       <ProductOptions
         product={buildProduct({ minQuantity: 1, maxQuantity: 1 })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -62,7 +49,6 @@ describe("ProductOptions (상품 상세) — 수량 모드 파생(REQ-4)", () =>
     render(
       <ProductOptions
         product={buildProduct({ minQuantity: 1, maxQuantity: 0 })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -76,7 +62,6 @@ describe("ProductOptions (상품 상세) — 수량 모드 파생(REQ-4)", () =>
     render(
       <ProductOptions
         product={buildProduct({ minQuantity: 2, maxQuantity: 5 })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -93,7 +78,6 @@ describe("ProductOptions — 총 상품 금액/구매 (수량 반영, 회귀 방
     render(
       <ProductOptions
         product={buildProduct({ minQuantity: 3, maxQuantity: 10 })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -101,26 +85,26 @@ describe("ProductOptions — 총 상품 금액/구매 (수량 반영, 회귀 방
     expect(screen.getByLabelText("수량")).toHaveValue(3);
   });
 
-  it("수량을 늘리면 총 상품 금액이 수량만큼 곱해진다", async () => {
+  it("총 상품 금액은 할인가에 수량을 곱한 값이다", async () => {
     const user = userEvent.setup();
     render(
       <ProductOptions
         product={buildProduct({
           price: 10000,
-          discountedPrice: 10000,
+          discount: { discountType: "amount", value: 1000 },
+          discountedPrice: 9000,
           minQuantity: 1,
           maxQuantity: 5,
         })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
 
-    expect(screen.getByText("10,000원")).toBeInTheDocument();
+    expect(screen.getByText("9,000원")).toBeInTheDocument();
 
     await user.click(screen.getByLabelText("수량 증가"));
 
-    expect(screen.getByText("20,000원")).toBeInTheDocument();
+    expect(screen.getByText("18,000원")).toBeInTheDocument();
   });
 
   it("구매하기 클릭 시 변경한 수량과 상품 ID만 전달한다(stale quantity 회귀 방지)", async () => {
@@ -134,7 +118,6 @@ describe("ProductOptions — 총 상품 금액/구매 (수량 반영, 회귀 방
           minQuantity: 1,
           maxQuantity: 5,
         })}
-        options={[]}
         onPurchase={onPurchase}
       />,
     );
@@ -146,7 +129,6 @@ describe("ProductOptions — 총 상품 금액/구매 (수량 반영, 회귀 방
     expect(onPurchase).toHaveBeenCalledWith({
       productId: "product-1",
       quantity: 3,
-      featureIds: [],
     });
   });
 });
@@ -161,7 +143,6 @@ describe("ProductOptions — 판매 상태", () => {
       render(
         <ProductOptions
           product={buildProduct({ status })}
-          options={[]}
           onPurchase={vi.fn()}
         />,
       );
@@ -177,109 +158,10 @@ describe("ProductOptions — 판매 상태", () => {
     render(
       <ProductOptions
         product={buildProduct({ status: "active" })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
 
     expect(screen.getByRole("button", { name: "구매하기" })).toBeEnabled();
-  });
-});
-
-describe("ProductOptions — 프리미엄 옵션 선택/해제", () => {
-  it("옵션을 선택하면 배지로 표시되고 총 상품 금액에 옵션가가 더해진다(수량 미곱)", async () => {
-    const user = userEvent.setup();
-    render(
-      <ProductOptions
-        product={buildProduct({
-          price: 10000,
-          discountedPrice: 10000,
-          minQuantity: 1,
-          maxQuantity: 1,
-        })}
-        options={[buildOption()]}
-        onPurchase={vi.fn()}
-      />,
-    );
-
-    await user.click(screen.getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: /방명록/ }));
-
-    expect(screen.getByText("방명록")).toBeInTheDocument();
-    expect(screen.getByText("15,000원")).toBeInTheDocument();
-  });
-
-  it("이미 선택한 옵션을 다시 선택하면 경고만 뜨고 중복 추가되지 않는다", async () => {
-    const user = userEvent.setup();
-    render(
-      <ProductOptions
-        product={buildProduct({ minQuantity: 1, maxQuantity: 1 })}
-        options={[
-          buildOption(),
-          buildOption({ id: "feature-2", code: "PHOTO", label: "포토북" }),
-        ]}
-        onPurchase={vi.fn()}
-      />,
-    );
-
-    await user.click(screen.getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: /방명록/ }));
-    // 아직 1개(포토북)가 남아있어 콤보박스가 비활성화되지 않는다 — 같은 옵션을 다시 클릭.
-    await user.click(screen.getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: /방명록/ }));
-
-    // 배지는 여전히 1개뿐 — 중복 추가되지 않았다.
-    expect(screen.getAllByText("방명록")).toHaveLength(1);
-  });
-
-  it("배지의 제거 버튼을 클릭하면 옵션이 해제되고 금액이 원복된다", async () => {
-    const user = userEvent.setup();
-    render(
-      <ProductOptions
-        product={buildProduct({
-          price: 10000,
-          discountedPrice: 10000,
-          minQuantity: 1,
-          maxQuantity: 1,
-        })}
-        options={[buildOption()]}
-        onPurchase={vi.fn()}
-      />,
-    );
-
-    await user.click(screen.getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: /방명록/ }));
-    expect(screen.getByText("15,000원")).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "방명록 옵션 제거" }));
-
-    expect(screen.getByText("10,000원")).toBeInTheDocument();
-  });
-
-  it("구매하기 클릭 시 선택된 옵션의 ID가 전달된다", async () => {
-    const user = userEvent.setup();
-    const onPurchase = vi.fn();
-    render(
-      <ProductOptions
-        product={buildProduct({
-          price: 10000,
-          discountedPrice: 10000,
-          minQuantity: 1,
-          maxQuantity: 1,
-        })}
-        options={[buildOption()]}
-        onPurchase={onPurchase}
-      />,
-    );
-
-    await user.click(screen.getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: /방명록/ }));
-    await user.click(screen.getByRole("button", { name: /구매하기/ }));
-
-    expect(onPurchase).toHaveBeenCalledWith({
-      productId: "product-1",
-      quantity: 1,
-      featureIds: ["feature-1"],
-    });
   });
 });

@@ -10,7 +10,7 @@ import { TypographyH3 } from "@/ui/components/atoms/TypographyH3";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { TypographySmall } from "@/ui/components/atoms/TypographySmall";
 import { DELIVERY_FEE, formatPriceWithComma } from "@/domain/price";
-import type { CheckoutSummary } from "@/domain/checkout";
+import type { CheckoutSummary, ResumePayment } from "@/domain/checkout";
 import { MOBILE_WEDDING_INVITATION_SUB_CATEGORY } from "@/domain/product-category";
 import { resolveProductNotices, type ProductType } from "@/domain/product-type";
 
@@ -19,7 +19,13 @@ const PRODUCT_TYPE_DESCRIPTIONS: Record<ProductType, string> = {
   physical: "배송 상품",
 };
 
-const OrderSummary = ({ order }: { order: CheckoutSummary }) => {
+interface OrderSummaryProps {
+  // 옵션은 옵션을 팔던 때의 미결제 주문을 다시 결제할 때만 있다.
+  order: CheckoutSummary &
+    Partial<Pick<ResumePayment, "optionsTotalPrice" | "selectedFeatures">>;
+}
+
+const OrderSummary = ({ order }: OrderSummaryProps) => {
   const {
     productType,
     subCategory,
@@ -28,9 +34,9 @@ const OrderSummary = ({ order }: { order: CheckoutSummary }) => {
     originalPrice,
     discountedPrice,
     discountAmount,
-    optionsTotalPrice,
+    optionsTotalPrice = 0,
     finalPrice,
-    selectedFeatures,
+    selectedFeatures = [],
     quantity,
   } = order;
 

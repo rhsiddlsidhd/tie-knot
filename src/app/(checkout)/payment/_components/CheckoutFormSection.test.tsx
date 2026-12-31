@@ -41,10 +41,8 @@ const digitalOrder: CheckoutItem = {
   originalPrice: 10000,
   discountedPrice: 9000,
   discountAmount: 1000,
-  optionsTotalPrice: 0,
   finalPrice: 9000,
   quantity: 1,
-  selectedFeatures: [],
 };
 
 const submitBuyerInfo = async () => {

@@ -12,26 +12,47 @@ const order: CheckoutSummary = {
   originalPrice: 12000,
   discountedPrice: 10000,
   discountAmount: 2000,
-  optionsTotalPrice: 5000,
-  finalPrice: 15000,
+  finalPrice: 10000,
   quantity: 1,
-  selectedFeatures: [
-    {
-      featureId: "feature-1",
-      code: "GUESTBOOK",
-      label: "방명록",
-      price: 5000,
-    },
-  ],
 };
 
 describe("OrderSummary", () => {
-  it("주문 내역과 총 결제금액을 렌더링한다", () => {
+  it("주문 내역과 총 결제금액을 보여주고, 옵션이 없으면 옵션 구역은 보여주지 않는다", () => {
     render(<OrderSummary order={order} />);
 
     expect(screen.getByText("봄날의 청첩장")).toBeInTheDocument();
-    expect(screen.getByText(/방명록/)).toBeInTheDocument();
-    expect(screen.getByText(/15,000/)).toBeInTheDocument();
+    expect(screen.getByText("총 결제금액").parentElement).toHaveTextContent(
+      "10,000원",
+    );
+    expect(screen.queryByText(/옵션/)).not.toBeInTheDocument();
+  });
+
+  it("옵션이 있는 지난 주문이면 옵션과 옵션 총액을 보여준다", () => {
+    render(
+      <OrderSummary
+        order={{
+          ...order,
+          finalPrice: 15000,
+          optionsTotalPrice: 5000,
+          selectedFeatures: [
+            {
+              featureId: "feature-1",
+              code: "GUESTBOOK",
+              label: "방명록",
+              price: 5000,
+            },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText("- 방명록")).toBeInTheDocument();
+    expect(screen.getByText("옵션 총액").parentElement).toHaveTextContent(
+      "+5,000원",
+    );
+    expect(screen.getByText("총 결제금액").parentElement).toHaveTextContent(
+      "15,000원",
+    );
   });
 
   it("모바일 청첩장이면 발행·열람 기한·환불 불가를 안내한다", () => {

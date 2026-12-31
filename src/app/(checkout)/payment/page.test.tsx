@@ -1,14 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import type { Product, ProductStatus } from "@/domain/product";
 
-const { getAuthMock, findProductMock, listPremiumFeaturesByIdsMock } =
-  vi.hoisted(() => ({
-    getAuthMock: vi.fn(),
-    findProductMock: vi.fn(),
-    listPremiumFeaturesByIdsMock: vi.fn(),
-  }));
+const { getAuthMock, findProductMock } = vi.hoisted(() => ({
+  getAuthMock: vi.fn(),
+  findProductMock: vi.fn(),
+}));
 
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((path: string) => {
@@ -17,20 +14,9 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/server/data/auth", () => ({ getAuth: getAuthMock }));
 vi.mock("@/server/data/product", () => ({ findProduct: findProductMock }));
-vi.mock("@/server/data/premium-feature", () => ({
-  listPremiumFeaturesByIds: listPremiumFeaturesByIdsMock,
-}));
 vi.mock("./_components/ProductCheckout", () => ({
-  ProductCheckout: ({
-    product,
-    options,
-  }: {
-    product: Product;
-    options: PremiumFeature[];
-  }) => (
-    <p>
-      주문 폼 {product.title} {options.map(({ label }) => label).join()}
-    </p>
+  ProductCheckout: ({ product }: { product: Product }) => (
+    <p>주문 폼 {product.title}</p>
   ),
 }));
 vi.mock("./_components/RetryCheckout", () => ({
@@ -46,7 +32,6 @@ const buildProduct = (status: ProductStatus) =>
     id: productId,
     title: "답례품 캔들",
     status,
-    featureIds: ["feature-1"],
   }) as Product;
 
 const openPage = (searchParams: { productId?: string | string[] }) =>
@@ -60,19 +45,15 @@ describe("결제 페이지", () => {
       email: "buyer@example.com",
       userId: "user-1",
     });
-    listPremiumFeaturesByIdsMock.mockResolvedValue([{ label: "선물 포장" }]);
   });
 
-  it("판매 중인 상품이면 조회한 상품과 옵션으로 주문 폼을 보여준다", async () => {
+  it("판매 중인 상품이면 조회한 상품으로 주문 폼을 보여준다", async () => {
     findProductMock.mockResolvedValue(buildProduct("active"));
 
     render(await openPage({ productId }));
 
     expect(findProductMock).toHaveBeenCalledWith("64b000000000000000000001");
-    expect(listPremiumFeaturesByIdsMock).toHaveBeenCalledWith(["feature-1"]);
-    expect(
-      screen.getByText("주문 폼 답례품 캔들 선물 포장"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("주문 폼 답례품 캔들")).toBeInTheDocument();
   });
 
   it.each(["soldOut", "inactive"] as const)(

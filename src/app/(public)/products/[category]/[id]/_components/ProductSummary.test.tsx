@@ -50,13 +50,7 @@ describe("ProductSummary (상품 상세)", () => {
   });
 
   it("상품 제목/설명/카테고리 라벨을 렌더링한다", () => {
-    render(
-      <ProductSummary
-        product={buildProduct()}
-        options={[]}
-        onPurchase={vi.fn()}
-      />,
-    );
+    render(<ProductSummary product={buildProduct()} onPurchase={vi.fn()} />);
 
     expect(screen.getByText("봄맞이 청첩장")).toBeInTheDocument();
     expect(
@@ -64,11 +58,22 @@ describe("ProductSummary (상품 상세)", () => {
     ).toBeInTheDocument();
   });
 
+  it("추천 상품이면 추천 배지만 보여주고 프리미엄 배지는 보여주지 않는다", () => {
+    render(
+      <ProductSummary
+        product={buildProduct({ isFeatured: true, isPremium: true })}
+        onPurchase={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("추천")).toBeInTheDocument();
+    expect(screen.queryByText("프리미엄")).not.toBeInTheDocument();
+  });
+
   it("모바일 청첩장이면 상품 테마의 미리보기로 연결한다", () => {
     const { container } = render(
       <ProductSummary
         product={buildProduct({ theme: "blossom" })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -86,7 +91,6 @@ describe("ProductSummary (상품 상세)", () => {
           category: "ceremony",
           subCategory: "program-book",
         })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -98,13 +102,7 @@ describe("ProductSummary (상품 상세)", () => {
   });
 
   it("디지털 상품이면 발행·열람 기한·환불 불가를 안내한다", () => {
-    render(
-      <ProductSummary
-        product={buildProduct()}
-        options={[]}
-        onPurchase={vi.fn()}
-      />,
-    );
+    render(<ProductSummary product={buildProduct()} onPurchase={vi.fn()} />);
 
     expect(
       screen.getByText(
@@ -131,7 +129,6 @@ describe("ProductSummary (상품 상세)", () => {
           category: "ceremony",
           subCategory: "program-book",
         })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );
@@ -155,7 +152,6 @@ describe("ProductSummary (상품 상세)", () => {
           category: "favor",
           subCategory: "candle",
         })}
-        options={[]}
         onPurchase={vi.fn()}
       />,
     );

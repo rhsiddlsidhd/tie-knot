@@ -1,4 +1,3 @@
-import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { ROUTES } from "@/domain/route";
 import type { ProductCardData } from "@/domain/get-product-card-data";
@@ -47,14 +46,6 @@ const ProductCard = ({
                   <TypographyMuted className="text-background text-[9px] font-bold sm:text-[10px]">
                     <span aria-hidden="true">{rank}</span>
                     <span className="sr-only">인기 {rank}위</span>
-                  </TypographyMuted>
-                </Badge>
-              )}
-              {product.isPremium && (
-                <Badge className="bg-primary border-transparent tracking-widest uppercase shadow-sm backdrop-blur-sm">
-                  <Sparkles className="text-primary-foreground h-2.5 w-2.5" />
-                  <TypographyMuted className="text-primary-foreground text-[9px] font-bold sm:text-[10px]">
-                    Premium
                   </TypographyMuted>
                 </Badge>
               )}

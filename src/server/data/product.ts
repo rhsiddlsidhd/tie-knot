@@ -134,10 +134,9 @@ interface ProductOrderTerms {
   subCategory: SubCategory;
   originalPrice: number;
   discountedPrice: number;
-  featureIds: string[];
 }
 
-// 주문 생성 전용 — 클라이언트가 보낸 수량 범위·가격·카테고리·옵션을 신뢰하지 않고
+// 주문 생성 전용 — 클라이언트가 보낸 수량 범위·가격·카테고리를 신뢰하지 않고
 // order.service가 이 함수로 DB를 재조회한다.
 const findProductOrderTerms = async (
   productId: string,
@@ -153,7 +152,7 @@ const findProductOrderTerms = async (
     deletedAt: null,
   })
     .select(
-      "minQuantity maxQuantity status productType category subCategory price discount featureIds",
+      "minQuantity maxQuantity status productType category subCategory price discount",
     )
     .lean();
 
@@ -168,7 +167,6 @@ const findProductOrderTerms = async (
     subCategory: product.subCategory,
     originalPrice: product.price,
     discountedPrice: calculatePrice(product.price, product.discount),
-    featureIds: (product.featureIds ?? []).map((id) => id.toString()),
   };
 };
 

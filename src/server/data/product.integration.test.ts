@@ -460,15 +460,12 @@ describe("product", () => {
   });
 
   describe("findProductOrderTerms", () => {
-    it("저장된 수량 범위·카테고리·서브카테고리·옵션과 할인을 적용한 가격을 리턴한다", async () => {
-      const featureId = new mongoose.Types.ObjectId().toString();
+    it("저장된 수량 범위·카테고리·서브카테고리와 할인을 적용한 가격을 리턴한다", async () => {
       const input = buildProductInput({
         minQuantity: 2,
         maxQuantity: 5,
         price: 10000,
         discount: { discountType: "amount", value: 3000 },
-        isPremium: true,
-        featureIds: [featureId],
       });
       await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
@@ -486,7 +483,6 @@ describe("product", () => {
         subCategory: "mobile-wedding-invitation",
         originalPrice: 10000,
         discountedPrice: 7000,
-        featureIds: [featureId],
       });
     });
 

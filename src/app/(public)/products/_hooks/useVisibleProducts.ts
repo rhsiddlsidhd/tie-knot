@@ -51,19 +51,7 @@ const useVisibleProducts = ({
         }
       })();
 
-      // Premium Feature filter
-      const premiumFeatMatch = (() => {
-        if (state.premiumFeat.length === 0) {
-          return true;
-        }
-        return (
-          item.isPremium &&
-          item.featureIds &&
-          state.premiumFeat.every((featId) => item.featureIds.includes(featId))
-        );
-      })();
-
-      return keywordMatch && priceMatch && premiumFeatMatch;
+      return keywordMatch && priceMatch;
     });
 
     // 2. Sort
@@ -91,14 +79,7 @@ const useVisibleProducts = ({
     });
 
     return sorted;
-  }, [
-    state.keyword,
-    state.price,
-    state.premiumFeat,
-    state.sortBy,
-    keywordChosung,
-    data,
-  ]);
+  }, [state.keyword, state.price, state.sortBy, keywordChosung, data]);
 
   return { visibleProducts };
 };

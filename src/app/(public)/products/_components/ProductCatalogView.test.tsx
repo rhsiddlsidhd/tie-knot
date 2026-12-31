@@ -3,7 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import type { RefObject } from "react";
 import type { Product } from "@/domain/product";
-import type { PremiumFeature } from "@/domain/premium-feature";
 import type { SubCategory } from "@/domain/product-category";
 import { ProductCatalogView } from "./ProductCatalogView";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
@@ -44,7 +43,6 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
 // 상수 참조 대신 리터럴에 직접 as const를 건다.
 const defaultProps = {
   category: "invitation" as const,
-  premiumFeatures: [] as PremiumFeature[],
   availableSubCategories: [] as SubCategory[],
   subCategory: "all" as const,
   hasMore: false,
