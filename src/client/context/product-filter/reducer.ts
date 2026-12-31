@@ -5,7 +5,7 @@ import type { ProductFilterAction, ProductFilterState } from "./type";
 const initialFilterState: ProductFilterState = {
   keyword: "",
   isOpen: false,
-  sortBy: "ALL",
+  sortBy: "RECOMMENDED",
   price: "ALL",
 };
 

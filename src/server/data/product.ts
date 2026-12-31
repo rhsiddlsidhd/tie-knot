@@ -8,6 +8,8 @@ import type {
   ProductLike,
   ProductStatus,
   AdminProductList,
+  ProductPriceType,
+  ProductSortType,
   PublicProductListPage,
 } from "@/domain/product";
 import {
@@ -28,6 +30,7 @@ import {
 } from "@/domain/cursor";
 import { definedFields } from "@/lib/defined-fields";
 import { escapeRegExp } from "@/lib/escape-reg-exp";
+import { buildChosungPattern } from "@/lib/hangul";
 import {
   findProductCategoriesByTerm,
   findSubCategoriesByTerm,
@@ -52,8 +55,10 @@ import type { MobileInvitationTheme } from "@/domain/theme";
 import {
   ADMIN_PRODUCT_SORT_KEYS,
   ADMIN_DELETED_PRODUCT_SORT_KEYS,
+  DISCOUNT_TYPE,
   NEW_PRODUCTS_LIMIT,
   POPULAR_PRODUCTS_LIMIT,
+  PRODUCT_PRICE_RANGES,
 } from "@/domain/product";
 import {
   getProductCardData,
@@ -405,12 +410,53 @@ const findAdminProduct = async (
   return findProduct(productId);
 };
 
-const PUBLIC_PRODUCT_SORT_SPEC = {
-  isFeatured: -1,
-  priority: -1,
-  createdAt: -1,
-  _id: -1,
-} as const;
+const PUBLIC_PRODUCT_SORT_SPEC: Record<
+  ProductSortType,
+  Record<string, 1 | -1>
+> = {
+  RECOMMENDED: { isFeatured: -1, priority: -1, createdAt: -1, _id: -1 },
+  POPULAR: { popularity: -1, createdAt: -1, _id: -1 },
+  LATEST: { createdAt: -1, _id: -1 },
+  PRICE_LOW: { discountedPrice: 1, createdAt: -1, _id: -1 },
+  PRICE_HIGH: { discountedPrice: -1, createdAt: -1, _id: -1 },
+};
+
+// likesCount가 없는 이전 상품은 $lt 비교에 걸리지 않아 다음 페이지에서 빠진다.
+const POPULARITY_EXPRESSION = { $ifNull: ["$likesCount", 0] };
+
+// calculatePrice(domain/price.ts)와 같은 계산이다. 한쪽을 바꾸면 다른 쪽도 바꾼다.
+const DISCOUNTED_PRICE_EXPRESSION = {
+  $switch: {
+    branches: [
+      {
+        case: { $lte: [{ $ifNull: ["$discount.value", 0] }, 0] },
+        then: "$price",
+      },
+      {
+        case: { $eq: ["$discount.discountType", DISCOUNT_TYPE.RATE] },
+        then: {
+          $floor: {
+            $round: [
+              { $multiply: ["$price", { $subtract: [1, "$discount.value"] }] },
+              6,
+            ],
+          },
+        },
+      },
+      {
+        case: { $eq: ["$discount.discountType", DISCOUNT_TYPE.AMOUNT] },
+        then: { $max: [0, { $subtract: ["$price", "$discount.value"] }] },
+      },
+    ],
+    default: "$price",
+  },
+};
+
+// 정렬과 필터에만 쓰는 값이라 응답에는 넣지 않는다(transformProduct가 거른다).
+interface ComputedProductFields {
+  popularity?: number;
+  discountedPrice?: number;
+}
 
 interface DecodedPublicProductCursor {
   createdAt: Date;
@@ -419,44 +465,97 @@ interface DecodedPublicProductCursor {
   tertiary?: number;
 }
 
-// 공개 목록은 (isFeatured, priority, createdAt, _id) 4단 정렬이라 admin/review보다
-// 튜플이 한 단 더 길다 — secondary=isFeatured(0|1), tertiary=priority에 태워
-// $or를 4갈래로 펼친다(admin의 2단, review RATING 정렬의 3단과 같은 방식의 확장).
+// 정렬 키를 앞에서부터 비교하도록 $or로 펼친다. 마지막 두 키는 모든 정렬이
+// (createdAt, _id) 내림차순으로 같다. 추천순은 secondary=isFeatured(0|1),
+// tertiary=priority를, 인기순과 가격순은 secondary에 각각 좋아요 수와 할인가를 담는다.
 const buildPublicProductCursorOr = (
-  decoded: DecodedPublicProductCursor,
+  sort: ProductSortType,
+  { createdAt, id, secondary, tertiary }: DecodedPublicProductCursor,
 ): Record<string, unknown>[] => {
-  if (decoded.secondary === undefined || decoded.tertiary === undefined) {
+  const buildTail = (equalKeys: Record<string, unknown>) => [
+    { ...equalKeys, createdAt: { $lt: createdAt } },
+    {
+      ...equalKeys,
+      createdAt,
+      _id: { $lt: new mongoose.Types.ObjectId(id) },
+    },
+  ];
+
+  if (sort === "LATEST") return buildTail({});
+
+  if (secondary === undefined) {
     throw new AppError("VALIDATION", "잘못된 페이지 커서입니다.");
   }
 
-  const isFeatured = decoded.secondary === 1;
-  const priority = decoded.tertiary;
-  const idLt = { _id: { $lt: new mongoose.Types.ObjectId(decoded.id) } };
+  if (sort === "RECOMMENDED") {
+    if (tertiary === undefined) {
+      throw new AppError("VALIDATION", "잘못된 페이지 커서입니다.");
+    }
+    const isFeatured = secondary === 1;
+    return [
+      { isFeatured: { $lt: isFeatured } },
+      { isFeatured, priority: { $lt: tertiary } },
+      ...buildTail({ isFeatured, priority: tertiary }),
+    ];
+  }
+
+  if (sort === "POPULAR") {
+    return [
+      { popularity: { $lt: secondary } },
+      ...buildTail({ popularity: secondary }),
+    ];
+  }
 
   return [
-    { isFeatured: { $lt: isFeatured } },
-    { isFeatured, priority: { $lt: priority } },
-    { isFeatured, priority, createdAt: { $lt: decoded.createdAt } },
-    { isFeatured, priority, createdAt: decoded.createdAt, ...idLt },
+    {
+      discountedPrice:
+        sort === "PRICE_LOW" ? { $gt: secondary } : { $lt: secondary },
+    },
+    ...buildTail({ discountedPrice: secondary }),
   ];
+};
+
+const resolvePublicProductCursorKeys = (
+  sort: ProductSortType,
+  product: LeanProduct & ComputedProductFields,
+): Pick<DecodedPublicProductCursor, "secondary" | "tertiary"> => {
+  switch (sort) {
+    case "RECOMMENDED":
+      return {
+        secondary: product.isFeatured ? 1 : 0,
+        tertiary: product.priority,
+      };
+    case "POPULAR":
+      return definedFields({ secondary: product.popularity });
+    case "PRICE_LOW":
+    case "PRICE_HIGH":
+      return definedFields({ secondary: product.discountedPrice });
+    case "LATEST":
+      return {};
+  }
 };
 
 interface PublicProductListQuery {
   category?: string;
   subCategory?: string;
   theme?: MobileInvitationTheme;
+  q?: string;
+  sort?: ProductSortType;
+  price?: ProductPriceType;
   cursor?: string;
   limit?: number;
 }
 
 // 공개 상품 목록 한 페이지 — 관리자용 listAdminProducts와 달리 판매 가능한
-// active 상품만 노출하고, isFeatured/priority 우선순위 정렬(공개 노출 우선순위 의미)을
-// 유지한 채 cursor 페이징한다. limit+1 조회로 다음 페이지 존재 여부를 판정하는 계약은
-// admin/review와 동일하다.
+// active 상품만 노출하고 cursor로 페이징한다. limit+1 조회로 다음 페이지 존재
+// 여부를 판정하는 계약은 admin/review와 동일하다.
 const listPublicProducts = async ({
   category,
   subCategory,
   theme,
+  q,
+  sort = "RECOMMENDED",
+  price = "ALL",
   cursor,
   limit = DEFAULT_PAGE_SIZE,
 }: PublicProductListQuery): Promise<PublicProductListPage> => {
@@ -471,24 +570,50 @@ const listPublicProducts = async ({
   if (subCategory) filter.subCategory = subCategory;
   if (theme) filter.theme = theme;
 
+  const term = q?.trim();
+  if (term) {
+    filter.title = { $regex: buildChosungPattern(term), $options: "i" };
+  }
+
+  // 계산한 값으로 정렬하면 인덱스를 쓰지 못하므로 필요한 조회에만 계산 단계를 넣는다.
+  const computedFields = {
+    ...(sort === "POPULAR" ? { popularity: POPULARITY_EXPRESSION } : {}),
+    ...(price !== "ALL" || sort === "PRICE_LOW" || sort === "PRICE_HIGH"
+      ? { discountedPrice: DISCOUNTED_PRICE_EXPRESSION }
+      : {}),
+  };
+
+  const pageFilter: Record<string, unknown> = {};
+  if (price !== "ALL") {
+    const { min, max } = PRODUCT_PRICE_RANGES[price];
+    pageFilter.discountedPrice = definedFields({ $gte: min, $lt: max });
+  }
   if (cursor) {
     const decoded = decodeCursor(cursor);
     if (!decoded) {
       throw new AppError("VALIDATION", "잘못된 페이지 커서입니다.");
     }
-    filter.$or = buildPublicProductCursorOr(decoded);
+    pageFilter.$or = buildPublicProductCursorOr(sort, decoded);
   }
 
-  const found = await ProductModel.find(filter)
-    .sort(PUBLIC_PRODUCT_SORT_SPEC)
-    .limit(limit + 1)
-    .lean<LeanProduct[]>()
-    .catch((err) => {
-      throw new AppError(
-        "INTERNAL",
-        err instanceof Error ? err.message : "공개 상품 조회에 실패했습니다.",
-      );
-    });
+  const found = await ProductModel.aggregate<
+    LeanProduct & ComputedProductFields
+  >([
+    ...(Object.keys(computedFields).length > 0
+      ? [
+          { $match: filter },
+          { $addFields: computedFields },
+          { $match: pageFilter },
+        ]
+      : [{ $match: { ...filter, ...pageFilter } }]),
+    { $sort: PUBLIC_PRODUCT_SORT_SPEC[sort] },
+    { $limit: limit + 1 },
+  ]).catch((err) => {
+    throw new AppError(
+      "INTERNAL",
+      err instanceof Error ? err.message : "공개 상품 조회에 실패했습니다.",
+    );
+  });
 
   const hasMore = found.length > limit;
   const products = hasMore ? found.slice(0, limit) : found;
@@ -501,8 +626,7 @@ const listPublicProducts = async ({
         ? encodeCursor({
             createdAt: lastProduct.createdAt,
             id: lastProduct._id.toString(),
-            secondary: lastProduct.isFeatured ? 1 : 0,
-            tertiary: lastProduct.priority,
+            ...resolvePublicProductCursorKeys(sort, lastProduct),
           })
         : null,
   };

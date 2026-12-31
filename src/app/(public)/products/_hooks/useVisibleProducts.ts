@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import type { Product } from "@/domain/product";
 import type { ProductFilterState } from "@/client/context/product-filter/type";
+import { PRODUCT_PRICE_RANGES } from "@/domain/product";
 import { getChosung } from "@/lib/hangul";
 
 const useVisibleProducts = ({
@@ -34,22 +35,8 @@ const useVisibleProducts = ({
       })();
 
       // Price filter
-      const priceMatch = (() => {
-        switch (state.price) {
-          case "ALL":
-            return true;
-          case "FREE":
-            return item.price === 0;
-          case "UNDER-10k":
-            return item.price > 0 && item.price < 10000;
-          case "10k-30k":
-            return item.price >= 10000 && item.price <= 30000;
-          case "OVER-30k":
-            return item.price > 30000;
-          default:
-            return true;
-        }
-      })();
+      const { min = 0, max = Infinity } = PRODUCT_PRICE_RANGES[state.price];
+      const priceMatch = item.price >= min && item.price < max;
 
       return keywordMatch && priceMatch;
     });
@@ -59,7 +46,7 @@ const useVisibleProducts = ({
       switch (state.sortBy) {
         case "POPULAR":
           return b.likesCount - a.likesCount;
-        case "RECOMENDED":
+        case "RECOMMENDED":
           if (a.isFeatured !== b.isFeatured) {
             return b.isFeatured ? 1 : -1;
           }
@@ -72,7 +59,6 @@ const useVisibleProducts = ({
           return (
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
           );
-        case "ALL":
         default:
           return 0;
       }

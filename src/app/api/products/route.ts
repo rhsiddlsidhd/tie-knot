@@ -9,7 +9,7 @@ import { AppError } from "@/domain/error";
 import type { PublicProductListPage } from "@/domain/product";
 
 /**
- * 상품 목록의 "더보기" 전용.
+ * 상품 목록의 검색, 정렬, 가격대와 "더보기" 조회.
  */
 const GET = async (
   request: NextRequest,
@@ -19,6 +19,9 @@ const GET = async (
     const parsed = validateAndFlatten(productListQuerySchema, {
       category: searchParams.get("category"),
       subCategory: searchParams.get("subCategory"),
+      q: searchParams.get("q"),
+      sort: searchParams.get("sort"),
+      price: searchParams.get("price"),
       cursor: searchParams.get("cursor"),
     });
 

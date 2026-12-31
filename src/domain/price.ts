@@ -10,6 +10,8 @@ const formatPriceWithComma = (value: number): string => {
   return value.toLocaleString();
 };
 
+// 상품 목록의 가격 정렬과 가격대도 같은 계산을 DB 식으로 한다(server/data/product.ts의
+// DISCOUNTED_PRICE_EXPRESSION). 한쪽을 바꾸면 다른 쪽도 바꾼다.
 const calculatePrice = (price: number, discount: Discount) => {
   // Stryker disable next-line EqualityOperator: value===0일 때 rate/amount 어느 분기를 타도 결과가 price로 동일해 <=/< 차이가 관측 안 되는 equivalent mutant
   if (!discount || discount.value <= 0) return price;
