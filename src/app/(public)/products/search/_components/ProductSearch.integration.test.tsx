@@ -5,7 +5,7 @@ import { renderToString } from "react-dom/server";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mswServer } from "@test/support/fake-servers/msw-server";
-import type { Product, PublicProductListPage } from "@/domain/product";
+import type { Product, PublicProductList } from "@/domain/product";
 
 const prerender = vi.hoisted(() => ({ isActive: false }));
 
@@ -37,13 +37,13 @@ const buildProduct = (id: string): Product =>
     likesCount: 0,
   }) as Product;
 
-const buildPage = (
+const buildList = (
   ids: string[],
   nextCursor: string | null = null,
-): PublicProductListPage => ({ items: ids.map(buildProduct), nextCursor });
+): PublicProductList => ({ items: ids.map(buildProduct), nextCursor });
 
 const recordRequests = (
-  respond: (params: URLSearchParams) => PublicProductListPage | null,
+  respond: (params: URLSearchParams) => PublicProductList | null,
 ) => {
   const requests: string[] = [];
   mswServer.use(
@@ -93,8 +93,8 @@ const holdFirstResponse = (heldQuery: string) => {
         const cursor = url.searchParams.get("cursor");
         requests.push(decodeURIComponent(url.search));
         const data = cursor
-          ? buildPage([`${q}2`])
-          : buildPage([`${q}1`], "next");
+          ? buildList([`${q}2`])
+          : buildList([`${q}1`], "next");
         if (q === heldQuery && !isHeld) {
           isHeld = true;
           await gate;
@@ -145,7 +145,7 @@ describe("ProductSearch", () => {
     "검색어가 없는 주소(%j)는 요청하지 않고 검색어 입력 안내를 보여준다",
     async (search) => {
       openUrl(`/products/search${search}`);
-      const requests = recordRequests(() => buildPage(["x"]));
+      const requests = recordRequests(() => buildList(["x"]));
       render(<ProductSearch />);
 
       expect(screen.getByText("검색어를 입력해주세요")).toBeInTheDocument();
@@ -177,7 +177,7 @@ describe("ProductSearch", () => {
 
   it("검색어가 있는 주소로 열면 검색창으로 포커스를 옮기지 않는다", async () => {
     openUrl("/products/search?q=캔들");
-    recordRequests(() => buildPage(["found"]));
+    recordRequests(() => buildList(["found"]));
     render(<ProductSearch />);
 
     expect(await screen.findByText("상품 found")).toBeInTheDocument();
@@ -186,7 +186,7 @@ describe("ProductSearch", () => {
 
   it("주소의 검색어, 정렬, 가격대로 분류 없이 조회해 결과를 보여준다", async () => {
     openUrl("/products/search?q=캔들&sort=POPULAR&price=UNDER-10k");
-    const requests = recordRequests(() => buildPage(["found"]));
+    const requests = recordRequests(() => buildList(["found"]));
     render(<ProductSearch />);
 
     expect(await screen.findByText("상품 found")).toBeInTheDocument();
@@ -198,7 +198,7 @@ describe("ProductSearch", () => {
     openUrl(
       "/products/search?q=캔들&sort=RECOMMENDED&price=ALL&category=favor",
     );
-    const requests = recordRequests(() => buildPage(["found"]));
+    const requests = recordRequests(() => buildList(["found"]));
     render(<ProductSearch />);
 
     expect(await screen.findByText("상품 found")).toBeInTheDocument();
@@ -206,7 +206,7 @@ describe("ProductSearch", () => {
   });
 
   it("검색어를 입력하면 주소에 쓰고 그 검색어로 조회한다", async () => {
-    const requests = recordRequests(() => buildPage(["found"]));
+    const requests = recordRequests(() => buildList(["found"]));
     render(<ProductSearch />);
 
     await userEvent.type(searchbox(), "abc");
@@ -218,7 +218,7 @@ describe("ProductSearch", () => {
 
   it("검색어를 지우면 이전 결과 대신 검색어 입력 안내를 보여준다", async () => {
     openUrl("/products/search?q=a");
-    recordRequests(() => buildPage(["found"]));
+    recordRequests(() => buildList(["found"]));
     render(<ProductSearch />);
     await screen.findByText("상품 found");
 
@@ -233,7 +233,7 @@ describe("ProductSearch", () => {
   it("목록 끝에 닿으면 같은 검색어로 다음 페이지를 이어 읽는다", async () => {
     openUrl("/products/search?q=a");
     const requests = recordRequests((params) =>
-      params.get("cursor") ? buildPage(["p2"]) : buildPage(["p1"], "next"),
+      params.get("cursor") ? buildList(["p2"]) : buildList(["p1"], "next"),
     );
     render(<ProductSearch />);
     await screen.findByText("상품 p1");
@@ -254,7 +254,7 @@ describe("ProductSearch", () => {
     mswServer.use(
       http.get("http://localhost/api/products", async () => {
         await response;
-        return HttpResponse.json({ success: true, data: buildPage(["found"]) });
+        return HttpResponse.json({ success: true, data: buildList(["found"]) });
       }),
     );
     render(<ProductSearch />);
@@ -311,7 +311,7 @@ describe("ProductSearch", () => {
     "가격대를 고르지 않은 주소(%j)의 결과가 없으면 검색 결과 없음 안내를 보여준다",
     async (search) => {
       openUrl(`/products/search${search}`);
-      recordRequests(() => buildPage([]));
+      recordRequests(() => buildList([]));
       render(<ProductSearch />);
 
       expect(
@@ -329,7 +329,7 @@ describe("ProductSearch", () => {
   it("가격대를 고른 결과가 없으면 필터 초기화가 가격대만 지우고 검색어와 정렬을 남긴다", async () => {
     openUrl("/products/search?q=a&sort=POPULAR&price=OVER-50k");
     recordRequests((params) =>
-      params.get("price") ? buildPage([]) : buildPage(["found"]),
+      params.get("price") ? buildList([]) : buildList(["found"]),
     );
     render(<ProductSearch />);
 
@@ -349,7 +349,7 @@ describe("ProductSearch", () => {
   it("조회에 실패하면 고정 문구를 보여주고 다시 시도하면 결과를 보여준다", async () => {
     openUrl("/products/search?q=a");
     let isBroken = true;
-    recordRequests(() => (isBroken ? null : buildPage(["found"])));
+    recordRequests(() => (isBroken ? null : buildList(["found"])));
     render(<ProductSearch />);
 
     const retry = await screen.findByRole("button", { name: "다시 시도" });
@@ -366,7 +366,7 @@ describe("ProductSearch", () => {
   it("화면을 다시 열면 이전에 불러온 결과를 쓰지 않고 새로 조회한다", async () => {
     openUrl("/products/search?q=a");
     let id = "old";
-    recordRequests(() => buildPage([id]));
+    recordRequests(() => buildList([id]));
     const { unmount } = render(<ProductSearch />);
     await screen.findByText("상품 old");
     unmount();

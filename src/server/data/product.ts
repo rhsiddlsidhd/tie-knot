@@ -10,7 +10,7 @@ import type {
   AdminProductList,
   ProductPriceType,
   ProductSortType,
-  PublicProductListPage,
+  PublicProductList,
 } from "@/domain/product";
 import {
   ProductModel,
@@ -291,7 +291,7 @@ const toAdminProductListItem = ({
   deletedAt: deletedAt ? deletedAt.toISOString() : null,
 });
 
-interface AdminProductPageQuery {
+interface AdminProductOffsetQuery {
   q: string | undefined;
   page: number;
   limit: number;
@@ -301,9 +301,9 @@ interface AdminProductPageQuery {
 
 // 상품 목록과 휴지통 목록이 공유하는 offset 조회. 검색어는 상품명 부분일치와
 // 카테고리·하위 카테고리 라벨 역조회로 찾는다. 정렬 키 검사는 호출한 쪽이 한다.
-const listAdminProductPage = async (
+const listAdminProductsByFilter = async (
   filter: Record<string, unknown>,
-  { q, page, limit, sort, direction }: AdminProductPageQuery,
+  { q, page, limit, sort, direction }: AdminProductOffsetQuery,
 ): Promise<AdminProductList> => {
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -376,7 +376,7 @@ const listAdminProducts = async ({
     throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
 
-  return listAdminProductPage(
+  return listAdminProductsByFilter(
     { deletedAt: null, ...(status ? { status } : {}) },
     { q, page, limit, sort, direction },
   );
@@ -396,7 +396,7 @@ const listAdminDeletedProducts = async ({
     throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
 
-  return listAdminProductPage(
+  return listAdminProductsByFilter(
     { deletedAt: { $ne: null } },
     { q, page, limit, sort, direction },
   );
@@ -558,7 +558,7 @@ const listPublicProducts = async ({
   price = "ALL",
   cursor,
   limit = DEFAULT_PAGE_SIZE,
-}: PublicProductListQuery): Promise<PublicProductListPage> => {
+}: PublicProductListQuery): Promise<PublicProductList> => {
   await dbConnect();
 
   if (!isValidPageLimit(limit)) {

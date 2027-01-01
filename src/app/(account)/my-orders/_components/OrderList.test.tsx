@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { OrderListPage } from "@/domain/order";
+import type { UserOrderList } from "@/domain/order";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -27,7 +27,7 @@ vi.mock("swr/infinite", () => ({
   default: (
     _getKey: unknown,
     _fetcher: unknown,
-    options: { fallbackData: OrderListPage[] },
+    options: { fallbackData: UserOrderList[] },
   ) => ({
     data: options.fallbackData,
     error: undefined as unknown,
@@ -41,11 +41,11 @@ vi.mock("swr/infinite", () => ({
 import { OrderList } from "./OrderList";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
 
-const EMPTY_PAGE: OrderListPage = { items: [], nextCursor: null };
+const emptyList: UserOrderList = { items: [], nextCursor: null };
 
 describe("OrderList", () => {
   it("주문 자체가 없으면 첫 주문을 유도한다", () => {
-    render(<OrderList firstPage={EMPTY_PAGE} />);
+    render(<OrderList initialList={emptyList} />);
 
     expect(screen.getByText("주문 내역이 없습니다.")).toBeInTheDocument();
     expect(
@@ -54,7 +54,7 @@ describe("OrderList", () => {
   });
 
   it("필터 결과만 0건이면 필터 초기화를 안내한다", () => {
-    render(<OrderList firstPage={EMPTY_PAGE} status="CANCELLED" />);
+    render(<OrderList initialList={emptyList} status="CANCELLED" />);
 
     expect(
       screen.getByText("조건에 맞는 주문이 없습니다."),
@@ -68,7 +68,7 @@ describe("OrderList", () => {
   it("다음 커서가 있으면 더보기 버튼을 보여준다", () => {
     render(
       <OrderList
-        firstPage={{
+        initialList={{
           items: [
             {
               id: "order-1",

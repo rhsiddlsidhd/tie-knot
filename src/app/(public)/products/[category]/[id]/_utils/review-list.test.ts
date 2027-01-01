@@ -34,13 +34,13 @@ describe("buildReviewListUrl", () => {
 
 describe("createReviewListCache", () => {
   it("최신순의 페이지 키와 목록 키를 첫 리뷰로 채운다", () => {
-    const firstReviews = { items: [], nextCursor: "c1" };
+    const initialList = { items: [], nextCursor: "c1" };
 
-    const cache = createReviewListCache("p1", firstReviews);
+    const cache = createReviewListCache("p1", initialList);
 
     expect(Object.fromEntries(cache)).toEqual({
-      "/api/products/p1/reviews": { data: firstReviews },
-      "$inf$/api/products/p1/reviews": { data: [firstReviews] },
+      "/api/products/p1/reviews": { data: initialList },
+      "$inf$/api/products/p1/reviews": { data: [initialList] },
     });
   });
 });

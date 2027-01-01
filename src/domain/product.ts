@@ -1,7 +1,7 @@
 import type { MobileInvitationTheme } from "./theme";
 import type { ProductCategory, SubCategory } from "./product-category";
 import type { ProductType } from "./product-type";
-import type { CursorPage } from "./cursor";
+import type { CursorList } from "./cursor";
 import type { OffsetList } from "./offset";
 
 // 0. 홈의 인기 상품(좋아요순)과 신상품(등록 최신순) 섹션에 보여줄 상품 수
@@ -133,7 +133,7 @@ interface AdminProductListItem {
 
 type AdminProductList = OffsetList<AdminProductListItem>;
 
-type PublicProductListPage = CursorPage<ProductJson>;
+type PublicProductList = CursorList<ProductJson>;
 
 // 1. 필터 키 배열 정의 (UI 노출 순서 보장 및 타입 추출용)
 const PRODUCT_SORT_KEYS = [
@@ -211,7 +211,7 @@ export {
   type AdminProductSortKey,
   type AdminDeletedProductSortKey,
   type AdminProductListItem,
-  type PublicProductListPage,
+  type PublicProductList,
   type ProductSortType,
   type ProductPriceType,
 };

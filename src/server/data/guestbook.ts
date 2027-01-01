@@ -3,7 +3,7 @@ import { GuestbookModel } from "@/server/db/guestbook";
 import { MobileInvitationModel } from "@/server/db/mobile-invitation";
 import type { CreateGuestbookInput } from "@/domain/schemas/guestbook";
 import { dbConnect } from "@/server/db/connect";
-import type { GuestbookListPage } from "@/domain/guestbook";
+import type { GuestbookEntryList } from "@/domain/guestbook";
 import { AppError } from "@/domain/error";
 import { DEFAULT_PAGE_SIZE, decodeCursor, encodeCursor } from "@/domain/cursor";
 import { comparePasswords, hashPassword } from "@/server/data/password";
@@ -41,7 +41,7 @@ const createGuestbookEntry = async (
 const listGuestbookEntries = async (
   publicKey: string,
   { cursor, viewerUserId }: { cursor?: string; viewerUserId?: string } = {},
-): Promise<GuestbookListPage> => {
+): Promise<GuestbookEntryList> => {
   await dbConnect();
 
   const invitation = await MobileInvitationModel.findOne({ publicKey })

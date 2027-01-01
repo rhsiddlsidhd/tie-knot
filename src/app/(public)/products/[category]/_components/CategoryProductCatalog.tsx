@@ -1,7 +1,7 @@
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
 import { ProductCatalog } from "../../_components/ProductCatalog";
-import type { PublicProductListPage } from "@/domain/product";
+import type { PublicProductList } from "@/domain/product";
 import {
   PRODUCT_CATEGORY_LABELS,
   SUB_CATEGORY_LABELS,
@@ -11,12 +11,12 @@ import {
 
 /** 대분류 화면과 소분류 화면의 머리말과 상품 목록. subCategory가 없으면 대분류 전체다. */
 const CategoryProductCatalog = ({
-  firstPage,
+  initialList,
   category,
   subCategory,
   availableSubCategories,
 }: {
-  firstPage: PublicProductListPage;
+  initialList: PublicProductList;
   category: ProductCategory;
   subCategory?: SubCategory;
   availableSubCategories: SubCategory[];
@@ -38,7 +38,7 @@ const CategoryProductCatalog = ({
             </TypographyMuted>
           </div>
           <ProductCatalog
-            firstPage={firstPage}
+            initialList={initialList}
             category={category}
             availableSubCategories={availableSubCategories}
             initialSubCategory={subCategory ?? "all"}

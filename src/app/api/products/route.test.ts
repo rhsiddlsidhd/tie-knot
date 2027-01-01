@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
-import type { PublicProductListPage } from "@/domain/product";
+import type { PublicProductList } from "@/domain/product";
 
 vi.mock("@/server/data/product", () => ({
   listPublicProducts: vi.fn(),
@@ -14,7 +14,7 @@ import { GET } from "./route";
 const buildRequest = (query: string) =>
   new NextRequest(`http://localhost/api/products${query}`);
 
-const emptyPage: PublicProductListPage = { items: [], nextCursor: null };
+const emptyList: PublicProductList = { items: [], nextCursor: null };
 
 describe("GET /api/products", () => {
   beforeEach(() => {
@@ -22,18 +22,18 @@ describe("GET /api/products", () => {
   });
 
   it("필터가 없으면 조건 없이 서비스를 호출하고 200을 리턴한다", async () => {
-    vi.mocked(listPublicProducts).mockResolvedValue(emptyPage);
+    vi.mocked(listPublicProducts).mockResolvedValue(emptyList);
 
     const res = await GET(buildRequest(""));
     const body = await res.json();
 
     expect(res.status).toBe(200);
-    expect(body).toEqual({ success: true, data: emptyPage });
+    expect(body).toEqual({ success: true, data: emptyList });
     expect(vi.mocked(listPublicProducts).mock.calls[0]).toStrictEqual([{}]);
   });
 
   it("category·subCategory·cursor를 정규화해 서비스에 전달한다", async () => {
-    vi.mocked(listPublicProducts).mockResolvedValue(emptyPage);
+    vi.mocked(listPublicProducts).mockResolvedValue(emptyList);
 
     const res = await GET(
       buildRequest("?category=favor&subCategory=candle&cursor=abc"),
@@ -48,7 +48,7 @@ describe("GET /api/products", () => {
   });
 
   it("검색어, 정렬, 가격대를 서비스에 전달한다", async () => {
-    vi.mocked(listPublicProducts).mockResolvedValue(emptyPage);
+    vi.mocked(listPublicProducts).mockResolvedValue(emptyList);
 
     const res = await GET(
       buildRequest(
@@ -63,7 +63,7 @@ describe("GET /api/products", () => {
   });
 
   it("빈 문자열 필터는 필터 해제로 정규화한다", async () => {
-    vi.mocked(listPublicProducts).mockResolvedValue(emptyPage);
+    vi.mocked(listPublicProducts).mockResolvedValue(emptyList);
 
     await GET(buildRequest("?category=&subCategory=&cursor=&q=&sort=&price="));
 

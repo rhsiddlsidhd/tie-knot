@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import useSWRInfinite from "swr/infinite";
 import { fetcher } from "@/client/fetcher";
-import type { Product, PublicProductListPage } from "@/domain/product";
+import type { Product, PublicProductList } from "@/domain/product";
 import {
   buildProductListUrl,
   type ProductListScope,
@@ -23,11 +23,11 @@ const useProductList = (
     query && buildProductListUrl({ ...scope, cursor, query });
 
   const { data, error, size, setSize, isValidating } =
-    useSWRInfinite<PublicProductListPage>(
-      (pageIndex, previousPage: PublicProductListPage | null) => {
+    useSWRInfinite<PublicProductList>(
+      (pageIndex, previousList: PublicProductList | null) => {
         if (pageIndex === 0) return buildKey();
-        return previousPage?.nextCursor
-          ? buildKey(previousPage.nextCursor)
+        return previousList?.nextCursor
+          ? buildKey(previousList.nextCursor)
           : null;
       },
       fetcher,
@@ -41,7 +41,7 @@ const useProductList = (
 
   // 이어 읽는 사이 순서가 바뀌면 같은 상품이 두 페이지에 나올 수 있다.
   const productsById = new Map<string, Product>();
-  for (const product of data?.flatMap((page) => page.items) ?? []) {
+  for (const product of data?.flatMap((list) => list.items) ?? []) {
     if (!productsById.has(product.id)) productsById.set(product.id, product);
   }
 

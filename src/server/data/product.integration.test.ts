@@ -1168,14 +1168,14 @@ describe("product", () => {
         .orFail();
       await softDeleteProduct(deleted._id.toString());
 
-      const publicPage = await listPublicProducts({});
+      const publicList = await listPublicProducts({});
       await signIn("ADMIN");
       const adminProducts = (await listAdminProducts({})).items;
 
-      expect(publicPage.items.map((product) => product.title)).toEqual([
+      expect(publicList.items.map((product) => product.title)).toEqual([
         "공개상품",
       ]);
-      expect(publicPage.nextCursor).toBeNull();
+      expect(publicList.nextCursor).toBeNull();
       expect(adminProducts.map((product) => product.status).sort()).toEqual([
         "active",
         "inactive",
@@ -1234,33 +1234,33 @@ describe("product", () => {
         created.push(product._id.toString());
       }
 
-      const firstPage = await listPublicProducts({
+      const firstList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
       });
-      expect(firstPage.items).toHaveLength(2);
-      assert.exists(firstPage.nextCursor);
+      expect(firstList.items).toHaveLength(2);
+      assert.exists(firstList.nextCursor);
 
-      const secondPage = await listPublicProducts({
+      const secondList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
-        cursor: firstPage.nextCursor,
+        cursor: firstList.nextCursor,
       });
-      expect(secondPage.items).toHaveLength(2);
-      assert.exists(secondPage.nextCursor);
+      expect(secondList.items).toHaveLength(2);
+      assert.exists(secondList.nextCursor);
 
-      const thirdPage = await listPublicProducts({
+      const thirdList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
-        cursor: secondPage.nextCursor,
+        cursor: secondList.nextCursor,
       });
-      expect(thirdPage.items).toHaveLength(1);
-      expect(thirdPage.nextCursor).toBeNull();
+      expect(thirdList.items).toHaveLength(1);
+      expect(thirdList.nextCursor).toBeNull();
 
       const allIds = [
-        ...firstPage.items,
-        ...secondPage.items,
-        ...thirdPage.items,
+        ...firstList.items,
+        ...secondList.items,
+        ...thirdList.items,
       ].map((product) => product.id);
       expect(new Set(allIds).size).toBe(5);
       expect(allIds.sort()).toEqual([...created].sort());
@@ -1278,24 +1278,24 @@ describe("product", () => {
         created.push(product._id.toString());
       }
 
-      const firstPage = await listPublicProducts({
+      const firstList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
       });
-      assert.exists(firstPage.nextCursor);
-      const secondPage = await listPublicProducts({
+      assert.exists(firstList.nextCursor);
+      const secondList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
-        cursor: firstPage.nextCursor,
+        cursor: firstList.nextCursor,
       });
 
-      expect(firstPage.items.map((p) => p.id)).toEqual(
+      expect(firstList.items.map((p) => p.id)).toEqual(
         [...created].sort().reverse().slice(0, 2),
       );
-      expect(secondPage.items.map((p) => p.id)).toEqual(
+      expect(secondList.items.map((p) => p.id)).toEqual(
         [...created].sort().reverse().slice(2),
       );
-      expect(secondPage.nextCursor).toBeNull();
+      expect(secondList.nextCursor).toBeNull();
     });
 
     it("isFeatured가 다르면 priority/createdAt이 낮아도 isFeatured=true가 항상 먼저이고, 페이지 경계를 넘어도 순서가 흔들리지 않는다", async () => {
@@ -1315,20 +1315,20 @@ describe("product", () => {
       await setCreatedAt(featuredB._id, new Date("2026-01-02T00:00:00.000Z"));
       await setCreatedAt(notFeatured._id, new Date("2026-01-03T00:00:00.000Z"));
 
-      const firstPage = await listPublicProducts({
+      const firstList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
       });
-      assert.exists(firstPage.nextCursor);
-      const secondPage = await listPublicProducts({
+      assert.exists(firstList.nextCursor);
+      const secondList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
-        cursor: firstPage.nextCursor,
+        cursor: firstList.nextCursor,
       });
 
-      expect(firstPage.items.map((p) => p.title)).toEqual(["추천B", "추천A"]);
-      expect(secondPage.items.map((p) => p.title)).toEqual(["일반"]);
-      expect(secondPage.nextCursor).toBeNull();
+      expect(firstList.items.map((p) => p.title)).toEqual(["추천B", "추천A"]);
+      expect(secondList.items.map((p) => p.title)).toEqual(["일반"]);
+      expect(secondList.nextCursor).toBeNull();
     });
 
     it("isFeatured/priority 우선순위 정렬을 유지한다", async () => {
@@ -1354,11 +1354,11 @@ describe("product", () => {
         }),
       );
 
-      const page = await listPublicProducts({
+      const productList = await listPublicProducts({
         category: INVITATION_CATEGORY,
       });
 
-      expect(page.items.map((p) => p.title)).toEqual([
+      expect(productList.items.map((p) => p.title)).toEqual([
         "추천-높은우선순위",
         "추천-낮은우선순위",
         "일반-낮은우선순위",
@@ -1449,15 +1449,15 @@ describe("product", () => {
         const compared: { shown: number; computed: number | undefined }[] = [];
         let cursor: string | undefined;
         do {
-          const page = await listPublicProducts({
+          const productList = await listPublicProducts({
             sort: "PRICE_LOW",
             limit: 1,
             ...(cursor ? { cursor } : {}),
           });
-          cursor = page.nextCursor ?? undefined;
-          if (cursor && page.items[0]) {
+          cursor = productList.nextCursor ?? undefined;
+          if (cursor && productList.items[0]) {
             compared.push({
-              shown: page.items[0].discountedPrice,
+              shown: productList.items[0].discountedPrice,
               computed: decodeCursor(cursor)?.secondary,
             });
           }
@@ -1600,14 +1600,14 @@ describe("product", () => {
           const titles: string[] = [];
           let cursor: string | undefined;
           do {
-            const page = await listPublicProducts({
+            const productList = await listPublicProducts({
               q: "캔들",
               sort,
               limit: 2,
               ...(cursor ? { cursor } : {}),
             });
-            titles.push(...page.items.map(({ title }) => title));
-            cursor = page.nextCursor ?? undefined;
+            titles.push(...productList.items.map(({ title }) => title));
+            cursor = productList.nextCursor ?? undefined;
           } while (cursor && titles.length < 20);
 
           expect(titles).toEqual([
@@ -1651,13 +1651,13 @@ describe("product", () => {
         const titles: string[] = [];
         let cursor: string | undefined;
         do {
-          const page = await listPublicProducts({
+          const productList = await listPublicProducts({
             ...query,
             limit: 2,
             ...(cursor ? { cursor } : {}),
           });
-          titles.push(...page.items.map(({ title }) => title));
-          cursor = page.nextCursor ?? undefined;
+          titles.push(...productList.items.map(({ title }) => title));
+          cursor = productList.nextCursor ?? undefined;
         } while (cursor && titles.length < 20);
         return titles;
       };

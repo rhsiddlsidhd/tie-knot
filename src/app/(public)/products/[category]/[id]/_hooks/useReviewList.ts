@@ -5,7 +5,7 @@ import useSWRInfinite from "swr/infinite";
 import { fetcher } from "@/client/fetcher";
 import {
   REVIEW_SORT_KEYS,
-  type ReviewListPage,
+  type ReviewList,
   type ReviewSortType,
 } from "@/domain/review";
 import { buildReviewListUrl } from "../_utils/review-list";
@@ -27,11 +27,11 @@ const useReviewList = (productId: string) => {
     buildReviewListUrl({ productId, sort, cursor });
 
   const { data, error, size, setSize, isValidating } =
-    useSWRInfinite<ReviewListPage>(
-      (pageIndex, previousPage: ReviewListPage | null) => {
+    useSWRInfinite<ReviewList>(
+      (pageIndex, previousList: ReviewList | null) => {
         if (pageIndex === 0) return buildKey();
-        return previousPage?.nextCursor
-          ? buildKey(previousPage.nextCursor)
+        return previousList?.nextCursor
+          ? buildKey(previousList.nextCursor)
           : null;
       },
       fetcher,
@@ -45,7 +45,7 @@ const useReviewList = (productId: string) => {
 
   // 이어 읽는 사이 순서가 바뀌면 같은 리뷰가 두 페이지에 나올 수 있다.
   const reviewsById = new Map(
-    data?.flatMap((page) => page.items).map((review) => [review.id, review]),
+    data?.flatMap((list) => list.items).map((review) => [review.id, review]),
   );
 
   return {

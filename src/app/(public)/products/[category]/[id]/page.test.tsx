@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { Product } from "@/domain/product";
-import type { ReviewListPage } from "@/domain/review";
+import type { ReviewList } from "@/domain/review";
 
 const { getAuthMock, listProductReviewsMock, findProductMock, notFoundMock } =
   vi.hoisted(() => ({
@@ -39,12 +39,12 @@ vi.mock("./_components/ProductSummarySection", () => ({
 vi.mock("./_components/ReviewsSection", () => ({
   ReviewsSection: ({
     productId,
-    firstReviews,
+    initialList,
   }: {
     productId?: string;
-    firstReviews?: ReviewListPage;
+    initialList?: ReviewList;
   }) => (
-    <div data-product-id={productId}>리뷰 {firstReviews?.items.length}개</div>
+    <div data-product-id={productId}>리뷰 {initialList?.items.length}개</div>
   ),
 }));
 
@@ -78,7 +78,7 @@ const buildProduct = (overrides?: Partial<Product>): Product =>
     ...overrides,
   }) as Product;
 
-const emptyReviews: ReviewListPage = { items: [], nextCursor: null };
+const emptyReviews: ReviewList = { items: [], nextCursor: null };
 
 // 페이지는 params만 받는다. 주소의 조건이 넘어와도 읽지 않는지 확인하려고 함께 넣는다.
 const renderPage = () => {
@@ -147,7 +147,7 @@ describe("상품 상세 페이지", () => {
         },
       ],
       nextCursor: null,
-    } satisfies ReviewListPage);
+    } satisfies ReviewList);
 
     render(await renderPage());
 

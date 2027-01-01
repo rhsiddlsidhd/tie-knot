@@ -19,7 +19,7 @@ import type { AdminReviewListQuery } from "@/domain/schemas/admin-review-list";
 import type {
   AdminReviewList,
   ReviewJson,
-  ReviewListPage,
+  ReviewList,
   ReviewSortType,
 } from "@/domain/review";
 import { ADMIN_REVIEW_SORT_KEYS, REVIEW_PAGE_SIZE } from "@/domain/review";
@@ -149,7 +149,7 @@ const listProductReviews = async ({
   sort = "LATEST",
   cursor,
   limit = REVIEW_PAGE_SIZE,
-}: ProductReviewsQuery): Promise<ReviewListPage> => {
+}: ProductReviewsQuery): Promise<ReviewList> => {
   await dbConnect();
 
   if (!mongoose.isObjectIdOrHexString(productId)) {

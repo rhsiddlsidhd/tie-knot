@@ -25,10 +25,10 @@ const LiveGuestbookSection = ({
 }) => {
   const { data, size, setSize, isValidating, mutate } =
     useSWRInfinite<GuestbookListResponse>(
-      (pageIndex, previousPage) => {
+      (pageIndex, previousList) => {
         if (pageIndex === 0) return buildKey(publicKey);
-        if (!previousPage?.nextCursor) return null;
-        return buildKey(publicKey, previousPage.nextCursor);
+        if (!previousList?.nextCursor) return null;
+        return buildKey(publicKey, previousList.nextCursor);
       },
       fetcher,
       { revalidateOnFocus: false },
@@ -54,9 +54,9 @@ const LiveGuestbookSection = ({
     }
   }, [isOpen, modalType, mutate]);
 
-  const pages = data ?? [];
-  const items = pages.flatMap((page) => page.items);
-  const hasMore = Boolean(pages.at(-1)?.nextCursor);
+  const lists = data ?? [];
+  const items = lists.flatMap((list) => list.items);
+  const hasMore = Boolean(lists.at(-1)?.nextCursor);
 
   const sentinelRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);

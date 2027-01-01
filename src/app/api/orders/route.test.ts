@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { AppError } from "@/domain/error";
-import type { OrderListPage } from "@/domain/order";
+import type { UserOrderList } from "@/domain/order";
 
 vi.mock("@/server/data/auth", () => ({
   requireAuth: vi.fn(),
@@ -20,7 +20,7 @@ const buildRequest = (query: string) =>
   new NextRequest(`http://localhost/api/orders${query}`);
 
 const session = { userId: "user-1", role: "USER", email: "u@example.com" };
-const emptyPage: OrderListPage = { items: [], nextCursor: null };
+const emptyList: UserOrderList = { items: [], nextCursor: null };
 
 describe("GET /api/orders", () => {
   beforeEach(() => {
@@ -43,13 +43,13 @@ describe("GET /api/orders", () => {
   });
 
   it("필터가 없으면 세션 userId만 담아 서비스를 호출하고 200을 리턴한다", async () => {
-    vi.mocked(listOrdersForUser).mockResolvedValue(emptyPage);
+    vi.mocked(listOrdersForUser).mockResolvedValue(emptyList);
 
     const res = await GET(buildRequest(""));
     const body = await res.json();
 
     expect(res.status).toBe(200);
-    expect(body).toEqual({ success: true, data: emptyPage });
+    expect(body).toEqual({ success: true, data: emptyList });
     expect(vi.mocked(listOrdersForUser).mock.calls[0]).toStrictEqual([
       {
         userId: "user-1",
@@ -58,7 +58,7 @@ describe("GET /api/orders", () => {
   });
 
   it("status·category·cursor를 정규화해 세션 userId와 함께 서비스에 전달한다", async () => {
-    vi.mocked(listOrdersForUser).mockResolvedValue(emptyPage);
+    vi.mocked(listOrdersForUser).mockResolvedValue(emptyList);
 
     const res = await GET(
       buildRequest("?status=CONFIRMED&category=favor&cursor=abc"),
@@ -74,7 +74,7 @@ describe("GET /api/orders", () => {
   });
 
   it("빈 문자열 필터는 필터 해제로 정규화한다", async () => {
-    vi.mocked(listOrdersForUser).mockResolvedValue(emptyPage);
+    vi.mocked(listOrdersForUser).mockResolvedValue(emptyList);
 
     await GET(buildRequest("?status=&category=&cursor="));
 

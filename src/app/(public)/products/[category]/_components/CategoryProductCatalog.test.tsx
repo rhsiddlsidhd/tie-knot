@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { Product, PublicProductListPage } from "@/domain/product";
+import type { Product, PublicProductList } from "@/domain/product";
 
 vi.mock("next/navigation", async () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -10,7 +10,7 @@ vi.mock("next/navigation", async () => ({
 
 import { CategoryProductCatalog } from "./CategoryProductCatalog";
 
-const firstPage: PublicProductListPage = {
+const initialList: PublicProductList = {
   items: [
     {
       id: "product-1",
@@ -35,7 +35,7 @@ describe("CategoryProductCatalog", () => {
   it("subCategory가 있으면 소분류 이름을 제목으로 쓴다", () => {
     render(
       <CategoryProductCatalog
-        firstPage={firstPage}
+        initialList={initialList}
         category="favor"
         subCategory="candle"
         availableSubCategories={["candle"]}
@@ -50,7 +50,7 @@ describe("CategoryProductCatalog", () => {
   it("subCategory가 없으면 대분류 이름을 제목으로 쓴다", () => {
     render(
       <CategoryProductCatalog
-        firstPage={firstPage}
+        initialList={initialList}
         category="favor"
         availableSubCategories={["candle"]}
       />,
@@ -64,7 +64,7 @@ describe("CategoryProductCatalog", () => {
   it("받은 첫 페이지의 상품을 보여준다", () => {
     render(
       <CategoryProductCatalog
-        firstPage={firstPage}
+        initialList={initialList}
         category="favor"
         availableSubCategories={["candle"]}
       />,

@@ -35,7 +35,7 @@ const Page = async ({
 
   const { status, category } = resolveFilters(await searchParams);
   const filters = definedFields({ status, category });
-  const firstPage = await listOrdersForUser({
+  const orderList = await listOrdersForUser({
     userId: session.userId,
     ...filters,
   });
@@ -53,7 +53,7 @@ const Page = async ({
 
       <OrderFilters {...filters} />
 
-      <OrderList firstPage={firstPage} {...filters} />
+      <OrderList initialList={orderList} {...filters} />
     </div>
   );
 };
