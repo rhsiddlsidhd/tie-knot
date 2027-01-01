@@ -6,13 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import {
-  createContext,
-  Suspense,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { SWRConfig, type Cache } from "swr";
 import { describe, expect, it, vi } from "vitest";
 
@@ -65,6 +59,8 @@ const ReviewList = () => {
     replacePage,
   });
 
+  if (!list) return <p>불러오는 중</p>;
+
   return (
     <>
       <output aria-busy={isPending}>
@@ -101,9 +97,7 @@ const ReviewPage = ({ search }: { search: string }) => {
 
   return (
     <SearchParamsContext.Provider value={searchParams}>
-      <Suspense fallback={<p>불러오는 중</p>}>
-        <ReviewList />
-      </Suspense>
+      <ReviewList />
     </SearchParamsContext.Provider>
   );
 };

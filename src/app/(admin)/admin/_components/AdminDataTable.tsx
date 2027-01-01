@@ -1,7 +1,5 @@
 "use client";
 
-import { Suspense } from "react";
-
 import { useOffsetListQuery } from "@/client/hooks/useOffsetListQuery";
 import {
   useOffsetTableList,
@@ -37,7 +35,7 @@ type AdminDataTableContentProps<
     queryState: Omit<DataTableState<T, S>, "list" | "status" | "refresh">;
   };
 
-// 조회가 suspend하므로 Suspense 안쪽 컴포넌트로 둔다.
+// 조회 오류를 렌더에서 던지므로 Error Boundary 안쪽 컴포넌트로 둔다.
 const AdminDataTableContent = <T extends { id: string }, S extends string>({
   listKey,
   replacePage,
@@ -50,6 +48,17 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
     replacePage,
   });
 
+  if (!list) {
+    return (
+      <DataTableSpinner
+        columns={props.columns}
+        hasActions={Boolean(props.actions?.length)}
+        sortState={queryState.query.sortState}
+        onSort={queryState.toggleSort}
+      />
+    );
+  }
+
   return (
     <DataTable<T, S>
       tableState={{ ...queryState, list, status: { isPending }, refresh }}
@@ -59,8 +68,8 @@ const AdminDataTableContent = <T extends { id: string }, S extends string>({
 };
 
 // 어드민 목록 표에 URL 상태와 SWR 조회를 연결한다. 첫 목록은 page의 SWRConfig fallback에서 받는다.
-// 보여줄 목록이 없는 조회는 Suspense, 조회 오류는 Error Boundary가 맡고 필터와 검색창은 그 바깥에 둔다.
-// 조건을 바꿀 때는 suspend하지 않고 DataTable이 이전 행 위에 조회 중임을 표시한다.
+// 보여줄 목록이 없는 조회는 Spinner, 조회 오류는 Error Boundary가 맡고 필터와 검색창은 그 바깥에 둔다.
+// 조건을 바꿀 때는 DataTable이 이전 행 위에 조회 중임을 표시한다.
 const AdminDataTable = <T extends { id: string }, S extends string>({
   endpoint,
   columns,
@@ -93,28 +102,17 @@ const AdminDataTable = <T extends { id: string }, S extends string>({
         onFilterChange={setParam}
       />
       <ListErrorBoundary listKey={listKey}>
-        <Suspense
-          fallback={
-            <DataTableSpinner
-              columns={columns}
-              hasActions={Boolean(props.actions?.length)}
-              sortState={query.sortState}
-              onSort={toggleSort}
-            />
-          }
-        >
-          <AdminDataTableContent<T, S>
-            listKey={listKey}
-            replacePage={replacePage}
-            queryState={{
-              query,
-              setPage,
-              toggleSort,
-            }}
-            columns={columns}
-            {...props}
-          />
-        </Suspense>
+        <AdminDataTableContent<T, S>
+          listKey={listKey}
+          replacePage={replacePage}
+          queryState={{
+            query,
+            setPage,
+            toggleSort,
+          }}
+          columns={columns}
+          {...props}
+        />
       </ListErrorBoundary>
     </div>
   );
