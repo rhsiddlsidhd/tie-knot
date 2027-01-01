@@ -23,7 +23,7 @@ import type {
   AdminOrderList,
   OrderDetail,
   OrderListItem,
-  OrderListPage,
+  UserOrderList,
   OrderStatus,
 } from "@/domain/order";
 import type { ProductCategory } from "@/domain/product-category";
@@ -281,7 +281,7 @@ const listOrdersForUser = async ({
   category,
   cursor,
   limit = ORDER_PAGE_SIZE,
-}: OrderListInput): Promise<OrderListPage> => {
+}: OrderListInput): Promise<UserOrderList> => {
   await dbConnect();
 
   const filter: mongoose.FilterQuery<OrderDocument> = { userId };

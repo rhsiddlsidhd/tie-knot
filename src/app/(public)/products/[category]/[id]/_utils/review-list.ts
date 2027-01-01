@@ -1,5 +1,5 @@
 import { unstable_serialize } from "swr/infinite";
-import type { ReviewListPage, ReviewSortType } from "@/domain/review";
+import type { ReviewList, ReviewSortType } from "@/domain/review";
 
 const buildReviewListUrl = ({
   productId,
@@ -23,14 +23,11 @@ const buildReviewListUrl = ({
  * 저장하므로 둘 다 채운다. 페이지 키가 없으면 더보기 때 첫 페이지를 다시 요청하고,
  * 목록 키가 없으면 첫 렌더링이 리뷰 없이 조회 중으로 나온다.
  */
-const createReviewListCache = (
-  productId: string,
-  firstReviews: ReviewListPage,
-) => {
+const createReviewListCache = (productId: string, initialList: ReviewList) => {
   const url = buildReviewListUrl({ productId, sort: "LATEST" });
   return new Map<string, { data: unknown }>([
-    [url, { data: firstReviews }],
-    [unstable_serialize(() => url), { data: [firstReviews] }],
+    [url, { data: initialList }],
+    [unstable_serialize(() => url), { data: [initialList] }],
   ]);
 };
 

@@ -15,14 +15,14 @@ import {
 } from "@/ui/components/ui/empty";
 import { fetcher } from "@/client/fetcher";
 import type { ErrorPayload } from "@/domain/error";
-import type { OrderListPage, OrderStatus } from "@/domain/order";
+import type { UserOrderList, OrderStatus } from "@/domain/order";
 import type { ProductCategory } from "@/domain/product-category";
 import { ROUTES } from "@/domain/route";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
 import { OrderCard } from "./OrderCard";
 
 interface OrderListProps {
-  firstPage: OrderListPage;
+  initialList: UserOrderList;
   status?: OrderStatus;
   category?: ProductCategory;
 }
@@ -45,25 +45,25 @@ const buildKey = ({
   return query ? `/api/orders?${query}` : "/api/orders";
 };
 
-const OrderList = ({ firstPage, ...filters }: OrderListProps) => {
+const OrderList = ({ initialList, ...filters }: OrderListProps) => {
   const { data, error, size, setSize, isValidating, mutate } =
-    useSWRInfinite<OrderListPage>(
-      (pageIndex, previousPage: OrderListPage | null) => {
+    useSWRInfinite<UserOrderList>(
+      (pageIndex, previousList: UserOrderList | null) => {
         if (pageIndex === 0) return buildKey(filters);
-        if (!previousPage?.nextCursor) return null;
-        return buildKey({ ...filters, cursor: previousPage.nextCursor });
+        if (!previousList?.nextCursor) return null;
+        return buildKey({ ...filters, cursor: previousList.nextCursor });
       },
       fetcher,
       {
-        fallbackData: [firstPage],
+        fallbackData: [initialList],
         revalidateFirstPage: false,
         revalidateOnMount: false,
       },
     );
 
-  const pages = data ?? [firstPage];
-  const orders = pages.flatMap((page) => page.items);
-  const hasMore = Boolean(pages.at(-1)?.nextCursor);
+  const lists = data ?? [initialList];
+  const orders = lists.flatMap((list) => list.items);
+  const hasMore = Boolean(lists.at(-1)?.nextCursor);
   const isFiltered = Boolean(filters.status || filters.category);
 
   if (orders.length === 0) {

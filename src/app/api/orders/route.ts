@@ -6,7 +6,7 @@ import { listOrdersForUser } from "@/server/data/order";
 import { requireAuth } from "@/server/data/auth";
 import { orderListQuerySchema } from "@/domain/schemas/order-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
-import type { OrderListPage } from "@/domain/order";
+import type { UserOrderList } from "@/domain/order";
 import { AppError } from "@/domain/error";
 
 /**
@@ -14,7 +14,7 @@ import { AppError } from "@/domain/error";
  */
 const GET = async (
   request: NextRequest,
-): Promise<ApiRouteResponse<OrderListPage>> => {
+): Promise<ApiRouteResponse<UserOrderList>> => {
   try {
     const { userId } = await requireAuth();
 
@@ -31,12 +31,12 @@ const GET = async (
       });
     }
 
-    const page = await listOrdersForUser({
+    const orderList = await listOrdersForUser({
       userId,
       ...definedFields(parsed.data),
     });
 
-    return routeSuccess(page);
+    return routeSuccess(orderList);
   } catch (error) {
     return routeError(error);
   }

@@ -2,14 +2,14 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { expect, it } from "vitest";
 import { mswServer } from "@test/support/fake-servers/msw-server";
-import type { Product, PublicProductListPage } from "@/domain/product";
+import type { Product, PublicProductList } from "@/domain/product";
 
 import { useProductList } from "./useProductList";
 
-const buildPage = (
+const buildList = (
   ids: string[],
   nextCursor: string | null,
-): PublicProductListPage => ({
+): PublicProductList => ({
   items: ids.map((id) => ({ id }) as Product),
   nextCursor,
 });
@@ -29,7 +29,7 @@ it("실패한 다음 페이지만 다시 조회해 앞의 상품 뒤에 붙인�
       }
       return HttpResponse.json({
         success: true,
-        data: cursor ? buildPage(["b"], null) : buildPage(["a"], "next"),
+        data: cursor ? buildList(["b"], null) : buildList(["a"], "next"),
       });
     }),
   );
@@ -61,7 +61,7 @@ it("query가 null이면 요청하지 않는다", async () => {
       requestCount += 1;
       return HttpResponse.json({
         success: true,
-        data: buildPage(["a"], null),
+        data: buildList(["a"], null),
       });
     }),
   );

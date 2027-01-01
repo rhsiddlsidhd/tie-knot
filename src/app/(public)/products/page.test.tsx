@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { PublicProductListPage } from "@/domain/product";
+import type { PublicProductList } from "@/domain/product";
 import type { ProductCategory } from "@/domain/product-category";
 
 const { listPublicProductsMock, listAvailableSubCategoriesMock } = vi.hoisted(
@@ -17,14 +17,14 @@ vi.mock("@/server/data/product", () => ({
 
 vi.mock("./_components/ProductCatalog", () => ({
   ProductCatalog: ({
-    firstPage,
+    initialList,
     availableCategories,
   }: {
-    firstPage: PublicProductListPage;
+    initialList: PublicProductList;
     availableCategories: ProductCategory[];
   }) => (
     <div>
-      products={firstPage.items.length}:categories=
+      products={initialList.items.length}:categories=
       {availableCategories.join(",")}
     </div>
   ),

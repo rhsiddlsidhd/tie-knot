@@ -58,7 +58,7 @@ export default async function ProductDetailPage({
 
   if (!product) notFound();
 
-  const firstReviews = await listProductReviews({ productId: product.id });
+  const reviewList = await listProductReviews({ productId: product.id });
 
   return (
     <div className="bg-background min-h-screen">
@@ -67,7 +67,7 @@ export default async function ProductDetailPage({
         <div className="mx-auto max-w-4xl">
           <ProductSummarySection product={product} />
           <ProductFeatures images={product.images} />
-          <ReviewsSection productId={product.id} firstReviews={firstReviews} />
+          <ReviewsSection productId={product.id} initialList={reviewList} />
         </div>
       </div>
     </div>

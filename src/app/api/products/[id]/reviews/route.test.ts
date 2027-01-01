@@ -18,20 +18,20 @@ const requestReviews = (query: string) =>
     params: Promise.resolve({ id: "p1" }),
   });
 
-const emptyPage = { items: [], nextCursor: null };
+const emptyList = { items: [], nextCursor: null };
 
 describe("GET /api/products/[id]/reviews", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(findProduct).mockResolvedValue({ id: "p1" } as Product);
-    vi.mocked(listProductReviews).mockResolvedValue(emptyPage);
+    vi.mocked(listProductReviews).mockResolvedValue(emptyList);
   });
 
   it("주소의 상품과 정렬, 커서로 조회한 리뷰를 200으로 리턴한다", async () => {
     const res = await requestReviews("?sort=RATING_LOW&cursor=abc");
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ success: true, data: emptyPage });
+    expect(await res.json()).toEqual({ success: true, data: emptyList });
     expect(vi.mocked(listProductReviews).mock.calls).toStrictEqual([
       [{ productId: "p1", sort: "RATING_LOW", cursor: "abc" }],
     ]);

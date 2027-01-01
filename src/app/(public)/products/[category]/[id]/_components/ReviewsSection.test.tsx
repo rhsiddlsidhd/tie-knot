@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ReviewListPage } from "@/domain/review";
+import type { ReviewList } from "@/domain/review";
 
 const prerender = vi.hoisted(() => ({ isActive: false }));
 
@@ -20,7 +20,7 @@ vi.mock("next/navigation", async () => {
 
 import { ReviewsSection } from "./ReviewsSection";
 
-const buildReviews = (overrides?: Partial<ReviewListPage>): ReviewListPage => ({
+const buildReviews = (overrides?: Partial<ReviewList>): ReviewList => ({
   items: [
     {
       id: "review-1",
@@ -37,8 +37,8 @@ const buildReviews = (overrides?: Partial<ReviewListPage>): ReviewListPage => ({
   ...overrides,
 });
 
-const renderSection = (firstReviews = buildReviews()) =>
-  render(<ReviewsSection productId="product-1" firstReviews={firstReviews} />);
+const renderSection = (initialList = buildReviews()) =>
+  render(<ReviewsSection productId="product-1" initialList={initialList} />);
 
 const openUrl = (url: string) => window.history.replaceState(null, "", url);
 
@@ -122,7 +122,7 @@ describe("ReviewsSection", () => {
     prerender.isActive = true;
 
     const html = renderToString(
-      <ReviewsSection productId="product-1" firstReviews={buildReviews()} />,
+      <ReviewsSection productId="product-1" initialList={buildReviews()} />,
     );
 
     expect(html).toContain("아주 만족스러운 상품이었어요.");

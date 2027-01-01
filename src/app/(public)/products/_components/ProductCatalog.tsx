@@ -7,11 +7,11 @@ import { useProductListQuery } from "../_hooks/useProductListQuery";
 import { createProductListCache } from "../_utils/create-product-list-cache";
 import { DEFAULT_QUERY } from "../_utils/product-list-query";
 import { ProductCatalogView } from "./ProductCatalogView";
-import type { PublicProductListPage } from "@/domain/product";
+import type { PublicProductList } from "@/domain/product";
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
 
 interface ProductCatalogProps {
-  firstPage: PublicProductListPage;
+  initialList: PublicProductList;
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
   availableSubCategories?: SubCategory[];
@@ -21,7 +21,7 @@ interface ProductCatalogProps {
 const ProductCatalogBody = ({
   subCategory,
   ...categoryProps
-}: Omit<ProductCatalogProps, "firstPage" | "initialSubCategory"> & {
+}: Omit<ProductCatalogProps, "initialList" | "initialSubCategory"> & {
   subCategory: SubCategory | undefined;
   isSearchable: boolean;
 }) => {
@@ -53,7 +53,7 @@ const ProductCatalogBody = ({
 // 목록을 열 때마다 새 SWR 캐시로 시작한다. 전역 캐시를 쓰면 다시 열었을 때
 // 서버가 준 첫 페이지 대신 이전에 불러온 목록이 나온다.
 const ProductCatalog = ({
-  firstPage,
+  initialList,
   initialSubCategory = "all",
   ...props
 }: ProductCatalogProps) => {
@@ -68,7 +68,7 @@ const ProductCatalog = ({
       value={{
         // SWRConfig는 처음 렌더링할 때만 provider를 부른다.
         provider: () =>
-          createProductListCache({ category, subCategory }, firstPage),
+          createProductListCache({ category, subCategory }, initialList),
       }}
     >
       {/* 정적 HTML을 만들 때는 주소의 조건을 알 수 없어 조건 없는 첫 페이지를 넣는다. */}
@@ -77,11 +77,11 @@ const ProductCatalog = ({
           <ProductCatalogView
             {...props}
             isSearchable={isSearchable}
-            products={firstPage.items}
+            products={initialList.items}
             subCategory={initialSubCategory}
             query={DEFAULT_QUERY}
             isFiltered={false}
-            hasMore={firstPage.nextCursor !== null}
+            hasMore={initialList.nextCursor !== null}
             isLoading={false}
             hasError={false}
           />

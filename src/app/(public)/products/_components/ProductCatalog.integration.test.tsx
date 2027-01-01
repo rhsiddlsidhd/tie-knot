@@ -5,7 +5,7 @@ import { renderToString } from "react-dom/server";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mswServer } from "@test/support/fake-servers/msw-server";
-import type { Product, PublicProductListPage } from "@/domain/product";
+import type { Product, PublicProductList } from "@/domain/product";
 
 const prerender = vi.hoisted(() => ({ isActive: false }));
 
@@ -37,13 +37,13 @@ const buildProduct = (id: string): Product =>
     likesCount: 0,
   }) as Product;
 
-const buildPage = (
+const buildList = (
   ids: string[],
   nextCursor: string | null = null,
-): PublicProductListPage => ({ items: ids.map(buildProduct), nextCursor });
+): PublicProductList => ({ items: ids.map(buildProduct), nextCursor });
 
 const recordRequests = (
-  respond: (params: URLSearchParams) => PublicProductListPage | null,
+  respond: (params: URLSearchParams) => PublicProductList | null,
 ) => {
   const requests: string[] = [];
   mswServer.use(
@@ -105,8 +105,8 @@ describe("ProductCatalog", () => {
   });
 
   it("조건이 없으면 서버가 준 첫 페이지를 보여주고 요청하지 않는다", async () => {
-    const requests = recordRequests(() => buildPage(["x"]));
-    render(<ProductCatalog firstPage={buildPage(["a", "b"])} />);
+    const requests = recordRequests(() => buildList(["x"]));
+    render(<ProductCatalog initialList={buildList(["a", "b"])} />);
 
     expect(shownIds()).toEqual(["상품 a", "상품 b"]);
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
@@ -117,7 +117,7 @@ describe("ProductCatalog", () => {
     openUrl("/products?sort=POPULAR&q=없는상품");
 
     const view = prerenderCatalog(
-      <ProductCatalog firstPage={buildPage(["a"])} />,
+      <ProductCatalog initialList={buildList(["a"])} />,
     );
 
     expect(view.queryByText("상품 a")).not.toBeNull();
@@ -129,7 +129,7 @@ describe("ProductCatalog", () => {
   it("정적 HTML의 소분류 버튼과 검색창은 입력을 받지 않는다", () => {
     const view = prerenderCatalog(
       <ProductCatalog
-        firstPage={buildPage(["a"])}
+        initialList={buildList(["a"])}
         category="favor"
         initialSubCategory="candle"
       />,
@@ -146,7 +146,7 @@ describe("ProductCatalog", () => {
   it("분류가 없는 화면의 정적 HTML에서 대분류 링크와 상품 검색 링크는 누를 수 있다", () => {
     const view = prerenderCatalog(
       <ProductCatalog
-        firstPage={buildPage(["a"])}
+        initialList={buildList(["a"])}
         availableCategories={["favor"]}
       />,
     );
@@ -163,7 +163,7 @@ describe("ProductCatalog", () => {
 
   it("분류가 없는 화면의 정적 HTML에서 정렬과 상세 필터는 입력을 받지 않는다", () => {
     const view = prerenderCatalog(
-      <ProductCatalog firstPage={buildPage(["a"])} />,
+      <ProductCatalog initialList={buildList(["a"])} />,
     );
 
     for (const name of ["추천순", "상세 필터"]) {
@@ -176,7 +176,7 @@ describe("ProductCatalog", () => {
   it("분류가 없는 화면은 주소의 조건을 읽은 뒤 링크와 필터에 inert가 없다", () => {
     render(
       <ProductCatalog
-        firstPage={buildPage(["a"])}
+        initialList={buildList(["a"])}
         availableCategories={["favor"]}
       />,
     );
@@ -194,7 +194,7 @@ describe("ProductCatalog", () => {
   it("상품이 없는 분류의 정적 HTML에 빈 안내가 있다", () => {
     const view = prerenderCatalog(
       <ProductCatalog
-        firstPage={buildPage([])}
+        initialList={buildList([])}
         category="favor"
         initialSubCategory="soap"
       />,
@@ -205,14 +205,14 @@ describe("ProductCatalog", () => {
 
   it("다음 페이지가 있으면 정적 HTML에도 목록 끝 표시 자리가 있다", () => {
     const view = prerenderCatalog(
-      <ProductCatalog firstPage={buildPage(["a"], "n")} />,
+      <ProductCatalog initialList={buildList(["a"], "n")} />,
     );
 
     expect(view.queryByTestId("load-more-sentinel")).not.toBeNull();
   });
 
   it("브라우저에서 마운트하면 필터가 입력을 받는다", () => {
-    render(<ProductCatalog firstPage={buildPage(["a"])} category="favor" />);
+    render(<ProductCatalog initialList={buildList(["a"])} category="favor" />);
 
     expect(
       screen.getByRole("searchbox", { name: "상품 검색" }).closest("[inert]"),
@@ -221,9 +221,9 @@ describe("ProductCatalog", () => {
 
   it("검색어와 정렬을 바꾸면 주소에 쓰고 그 조건으로 조회한다", async () => {
     const user = userEvent.setup();
-    const requests = recordRequests(() => buildPage(["found"]));
+    const requests = recordRequests(() => buildList(["found"]));
     openUrl("/products/favor");
-    render(<ProductCatalog firstPage={buildPage(["a"])} category="favor" />);
+    render(<ProductCatalog initialList={buildList(["a"])} category="favor" />);
 
     await user.type(
       screen.getByRole("searchbox", { name: "상품 검색" }),
@@ -246,10 +246,10 @@ describe("ProductCatalog", () => {
 
   it("화면 안에서 조건이 있는 주소로 이동해 열면 기본 상품 없이 바로 그 조건으로 조회한다", async () => {
     openUrl("/products/favor/sub/candle?q=캔들&price=UNDER-10k");
-    const requests = recordRequests(() => buildPage(["found"]));
+    const requests = recordRequests(() => buildList(["found"]));
     render(
       <ProductCatalog
-        firstPage={buildPage(["a"])}
+        initialList={buildList(["a"])}
         category="favor"
         initialSubCategory="candle"
       />,
@@ -269,12 +269,12 @@ describe("ProductCatalog", () => {
     openUrl("/products?sort=POPULAR");
     const requests = recordRequests((params) =>
       params.get("sort") === "LATEST"
-        ? buildPage(["latest"])
+        ? buildList(["latest"])
         : params.get("cursor")
-          ? buildPage(["p2"])
-          : buildPage(["p1"], "next"),
+          ? buildList(["p2"])
+          : buildList(["p1"], "next"),
     );
-    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+    render(<ProductCatalog initialList={buildList(["a"])} />);
     await screen.findByText("상품 p1");
 
     await waitFor(() => {
@@ -294,8 +294,8 @@ describe("ProductCatalog", () => {
 
   it("조건을 모두 지우면 서버가 준 첫 페이지를 요청 없이 보여준다", async () => {
     openUrl("/products?sort=POPULAR");
-    const requests = recordRequests(() => buildPage(["popular"]));
-    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+    const requests = recordRequests(() => buildList(["popular"]));
+    render(<ProductCatalog initialList={buildList(["a"])} />);
     await screen.findByText("상품 popular");
 
     act(() => openUrl("/products"));
@@ -309,11 +309,11 @@ describe("ProductCatalog", () => {
     openUrl("/products/favor/sub/candle");
     let isBroken = true;
     const requests = recordRequests((params) =>
-      params.get("cursor") && !isBroken ? buildPage(["b"]) : null,
+      params.get("cursor") && !isBroken ? buildList(["b"]) : null,
     );
     render(
       <ProductCatalog
-        firstPage={buildPage(["a"], "n")}
+        initialList={buildList(["a"], "n")}
         category="favor"
         initialSubCategory="candle"
       />,
@@ -336,7 +336,7 @@ describe("ProductCatalog", () => {
     const requests = recordRequests(() => null);
     // SWR은 화면을 연 뒤 5초 동안 포커스를 무시한다.
     const now = Date.now();
-    render(<ProductCatalog firstPage={buildPage(["a"], "n")} />);
+    render(<ProductCatalog initialList={buildList(["a"], "n")} />);
     const clock = vi.spyOn(Date, "now").mockReturnValue(now + 60_000);
 
     act(() => void window.dispatchEvent(new Event("focus")));
@@ -362,12 +362,12 @@ describe("ProductCatalog", () => {
         if (isSlow) await slowResponse;
         return HttpResponse.json({
           success: true,
-          data: buildPage([isSlow ? "slow" : "fast"]),
+          data: buildList([isSlow ? "slow" : "fast"]),
         });
       }),
     );
     openUrl("/products?sort=POPULAR");
-    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+    render(<ProductCatalog initialList={buildList(["a"])} />);
     act(() => openUrl("/products?sort=LATEST"));
     await screen.findByText("상품 fast");
 
@@ -382,9 +382,9 @@ describe("ProductCatalog", () => {
 
   it("두 페이지에 겹친 상품은 한 번만 보여준다", async () => {
     recordRequests((params) =>
-      params.get("cursor") ? buildPage(["b", "c"]) : buildPage(["a", "b"], "n"),
+      params.get("cursor") ? buildList(["b", "c"]) : buildList(["a", "b"], "n"),
     );
-    render(<ProductCatalog firstPage={buildPage(["a", "b"], "n")} />);
+    render(<ProductCatalog initialList={buildList(["a", "b"], "n")} />);
 
     await waitFor(() => {
       reachListEnd();
@@ -394,10 +394,10 @@ describe("ProductCatalog", () => {
 
   it("더 불러온 뒤 화면을 다시 열면 이전 목록 대신 서버가 준 새 첫 페이지를 보여준다", async () => {
     recordRequests((params) =>
-      params.get("cursor") ? buildPage(["c"]) : buildPage(["a"], "n"),
+      params.get("cursor") ? buildList(["c"]) : buildList(["a"], "n"),
     );
     const { unmount } = render(
-      <ProductCatalog firstPage={buildPage(["a"], "n")} />,
+      <ProductCatalog initialList={buildList(["a"], "n")} />,
     );
     await waitFor(() => {
       reachListEnd();
@@ -405,7 +405,7 @@ describe("ProductCatalog", () => {
     });
     unmount();
 
-    render(<ProductCatalog firstPage={buildPage(["new", "a"], "n2")} />);
+    render(<ProductCatalog initialList={buildList(["new", "a"], "n2")} />);
 
     expect(shownIds()).toEqual(["상품 new", "상품 a"]);
   });
@@ -413,8 +413,8 @@ describe("ProductCatalog", () => {
   it("조회에 실패하면 안내를 보여주고 다시 시도하면 목록을 보여준다", async () => {
     openUrl("/products/favor?q=캔들");
     let isBroken = true;
-    recordRequests(() => (isBroken ? null : buildPage(["found"])));
-    render(<ProductCatalog firstPage={buildPage(["a"])} category="favor" />);
+    recordRequests(() => (isBroken ? null : buildList(["found"])));
+    render(<ProductCatalog initialList={buildList(["a"])} category="favor" />);
 
     const retry = await screen.findByRole("button", { name: "다시 시도" });
     expect(
@@ -433,10 +433,10 @@ describe("ProductCatalog", () => {
   it("다음 페이지 조회에 실패해도 앞의 상품을 남기고 다시 시도할 수 있다", async () => {
     let isBroken = true;
     recordRequests((params) => {
-      if (!params.get("cursor")) return buildPage(["a"], "n");
-      return isBroken ? null : buildPage(["b"]);
+      if (!params.get("cursor")) return buildList(["a"], "n");
+      return isBroken ? null : buildList(["b"]);
     });
-    render(<ProductCatalog firstPage={buildPage(["a"], "n")} />);
+    render(<ProductCatalog initialList={buildList(["a"], "n")} />);
     await waitFor(() => {
       reachListEnd();
       expect(
@@ -452,10 +452,10 @@ describe("ProductCatalog", () => {
 
   it("조건에 맞는 상품이 없으면 초기화 버튼을, 소분류에 상품이 없으면 전체 보기 링크를 보여준다", async () => {
     openUrl("/products/favor/sub/candle?utm=x&q=없는상품");
-    recordRequests(() => buildPage([]));
+    recordRequests(() => buildList([]));
     render(
       <ProductCatalog
-        firstPage={buildPage([])}
+        initialList={buildList([])}
         category="favor"
         availableSubCategories={["soap"]}
         initialSubCategory="candle"
@@ -481,10 +481,10 @@ describe("ProductCatalog", () => {
 
   it("상품이 없는 소분류에서 정렬만 바꾸면 필터 초기화 대신 소분류 안내를 보여준다", async () => {
     openUrl("/products/favor/sub/soap?sort=POPULAR");
-    const requests = recordRequests(() => buildPage([]));
+    const requests = recordRequests(() => buildList([]));
     render(
       <ProductCatalog
-        firstPage={buildPage([])}
+        initialList={buildList([])}
         category="favor"
         availableSubCategories={["candle"]}
         initialSubCategory="soap"
@@ -502,7 +502,7 @@ describe("ProductCatalog", () => {
   });
 
   it("분류가 없는 화면은 검색창 대신 상품 검색 링크를 보여주고 정렬과 상세 필터를 남긴다", () => {
-    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+    render(<ProductCatalog initialList={buildList(["a"])} />);
 
     expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
       "href",
@@ -517,8 +517,8 @@ describe("ProductCatalog", () => {
 
   it("분류가 없는 화면은 주소의 q를 무시해 서버가 준 첫 페이지를 보여주고 다음 페이지에도 보내지 않는다", async () => {
     openUrl("/products?q=캔들");
-    const requests = recordRequests(() => buildPage(["b"]));
-    render(<ProductCatalog firstPage={buildPage(["a"], "n")} />);
+    const requests = recordRequests(() => buildList(["b"]));
+    render(<ProductCatalog initialList={buildList(["a"], "n")} />);
 
     expect(shownIds()).toEqual(["상품 a"]);
     await waitFor(() => {
@@ -530,8 +530,8 @@ describe("ProductCatalog", () => {
 
   it("분류가 없는 화면은 다른 조건으로 조회할 때도 q를 요청에 넣지 않는다", async () => {
     openUrl("/products?q=캔들&sort=POPULAR");
-    const requests = recordRequests(() => buildPage(["popular"]));
-    render(<ProductCatalog firstPage={buildPage(["a"])} />);
+    const requests = recordRequests(() => buildList(["popular"]));
+    render(<ProductCatalog initialList={buildList(["a"])} />);
 
     expect(await screen.findByText("상품 popular")).toBeInTheDocument();
     expect(requests).toEqual(["?sort=POPULAR"]);
@@ -539,8 +539,8 @@ describe("ProductCatalog", () => {
 
   it("분류가 없는 화면은 q만 있는 빈 목록을 필터 결과로 보지 않는다", async () => {
     openUrl("/products?q=캔들");
-    recordRequests(() => buildPage([]));
-    render(<ProductCatalog firstPage={buildPage([])} />);
+    recordRequests(() => buildList([]));
+    render(<ProductCatalog initialList={buildList([])} />);
 
     expect(
       await screen.findByText("상품을 준비 중에 있습니다"),

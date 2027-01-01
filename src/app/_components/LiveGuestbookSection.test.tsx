@@ -36,7 +36,7 @@ import { LiveGuestbookSection } from "./LiveGuestbookSection";
 
 const PUBLIC_KEY = "public-key-1";
 
-const page1: GuestbookListResponse = {
+const firstList: GuestbookListResponse = {
   items: [
     {
       id: "entry-1",
@@ -73,7 +73,7 @@ describe("LiveGuestbookSection", () => {
   });
 
   it("로드된 SWR 페이지를 방명록 항목으로 매핑해 렌더한다", () => {
-    mockSwrInfinite([page1]);
+    mockSwrInfinite([firstList]);
 
     render(<LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook />);
 
@@ -82,7 +82,7 @@ describe("LiveGuestbookSection", () => {
   });
 
   it("canEditGuestbook이 false면 글은 보여주고 작성과 삭제 버튼은 렌더하지 않는다", () => {
-    mockSwrInfinite([page1]);
+    mockSwrInfinite([firstList]);
 
     render(
       <LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook={false} />,
@@ -93,7 +93,7 @@ describe("LiveGuestbookSection", () => {
   });
 
   it("방명록 작성하기 버튼을 클릭하면 이 publicKey로 작성 모달을 연다", async () => {
-    mockSwrInfinite([page1]);
+    mockSwrInfinite([firstList]);
     const user = userEvent.setup();
     render(<LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook />);
 
@@ -107,7 +107,7 @@ describe("LiveGuestbookSection", () => {
   });
 
   it("항목의 삭제 버튼을 클릭하면 그 항목 id와 publicKey로 삭제 모달을 연다", async () => {
-    mockSwrInfinite([page1]);
+    mockSwrInfinite([firstList]);
     const user = userEvent.setup();
     render(<LiveGuestbookSection publicKey={PUBLIC_KEY} canEditGuestbook />);
 

@@ -1,4 +1,4 @@
-import type { CursorPage } from "./cursor";
+import type { CursorList } from "./cursor";
 
 interface GuestbookEntry {
   id: string;
@@ -8,6 +8,6 @@ interface GuestbookEntry {
   createdAt: Date;
 }
 
-type GuestbookListPage = CursorPage<GuestbookEntry>;
+type GuestbookEntryList = CursorList<GuestbookEntry>;
 
-export { type GuestbookEntry, type GuestbookListPage };
+export { type GuestbookEntry, type GuestbookEntryList };

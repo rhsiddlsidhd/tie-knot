@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { PublicProductListPage } from "@/domain/product";
+import type { PublicProductList } from "@/domain/product";
 import type {
   AvailableSubCategory,
   ProductCategory,
@@ -34,19 +34,19 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("../_components/ProductCatalog", () => ({
   ProductCatalog: ({
-    firstPage,
+    initialList,
     category,
     availableSubCategories,
     initialSubCategory = "all",
   }: {
-    firstPage: PublicProductListPage;
+    initialList: PublicProductList;
     category: ProductCategory;
     availableSubCategories: SubCategory[];
     initialSubCategory?: SubCategory | "all";
   }) => (
     <div>
       category={category}:products=
-      {firstPage.items.length}:available={availableSubCategories.join(",")}
+      {initialList.items.length}:available={availableSubCategories.join(",")}
       :initial=
       {initialSubCategory}
     </div>
@@ -55,7 +55,7 @@ vi.mock("../_components/ProductCatalog", () => ({
 
 import ProductsPage, * as pageModule from "./page";
 
-const emptyPage: PublicProductListPage = { items: [], nextCursor: null };
+const emptyList: PublicProductList = { items: [], nextCursor: null };
 
 const buildParams = (category: string) => Promise.resolve({ category });
 
@@ -69,7 +69,7 @@ describe("상품 카테고리 목록 페이지", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     listAvailableSubCategoriesMock.mockResolvedValue([]);
-    listPublicProductsMock.mockResolvedValue(emptyPage);
+    listPublicProductsMock.mockResolvedValue(emptyList);
   });
 
   it("600초마다 다시 만든다", () => {

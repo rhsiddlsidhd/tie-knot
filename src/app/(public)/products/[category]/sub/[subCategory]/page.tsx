@@ -57,14 +57,14 @@ export default async function SubCategoryProductsPage({
 
   // 선택한 서브카테고리에 상품이 없을 때 카테고리의 다른 상품으로 안내할 수 있는지
   // 알아야 하므로, 공개 상품이 있는 서브카테고리를 카테고리 전체에서 조회한다.
-  const [availablePairs, firstPage] = await Promise.all([
+  const [availablePairs, productList] = await Promise.all([
     listAvailableSubCategories(category),
     listPublicProducts({ category, subCategory }),
   ]);
 
   return (
     <CategoryProductCatalog
-      firstPage={firstPage}
+      initialList={productList}
       category={category}
       subCategory={subCategory}
       availableSubCategories={availablePairs.map((pair) => pair.subCategory)}

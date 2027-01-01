@@ -303,10 +303,10 @@ describe("review", () => {
         images: [],
       });
 
-      const page = await listProductReviews({ productId });
+      const reviewList = await listProductReviews({ productId });
 
-      expect(page.items).toMatchObject([{ authorName: "김*준" }]);
-      expect(page.items[0]).not.toHaveProperty("isOwner");
+      expect(reviewList.items).toMatchObject([{ authorName: "김*준" }]);
+      expect(reviewList.items[0]).not.toHaveProperty("isOwner");
     });
 
     it("RATING_HIGH 정렬은 평점 높은 순으로 반환한다", async () => {
@@ -321,12 +321,12 @@ describe("review", () => {
         });
       }
 
-      const page = await listProductReviews({
+      const reviewList = await listProductReviews({
         productId,
         sort: "RATING_HIGH",
       });
 
-      expect(page.items.map((item) => item.rating)).toEqual([5, 3, 2]);
+      expect(reviewList.items.map((item) => item.rating)).toEqual([5, 3, 2]);
     });
 
     it("limit보다 리뷰가 많으면 nextCursor를 반환하고 더보기로 나머지를 가져온다", async () => {
@@ -340,20 +340,20 @@ describe("review", () => {
         });
       }
 
-      const firstPage = await listProductReviews({
+      const firstList = await listProductReviews({
         productId,
         limit: 2,
       });
-      expect(firstPage.items).toHaveLength(2);
-      assert.exists(firstPage.nextCursor);
+      expect(firstList.items).toHaveLength(2);
+      assert.exists(firstList.nextCursor);
 
-      const secondPage = await listProductReviews({
+      const secondList = await listProductReviews({
         productId,
         limit: 2,
-        cursor: firstPage.nextCursor,
+        cursor: firstList.nextCursor,
       });
-      expect(secondPage.items).toHaveLength(1);
-      expect(secondPage.nextCursor).toBeNull();
+      expect(secondList.items).toHaveLength(1);
+      expect(secondList.nextCursor).toBeNull();
     });
   });
 

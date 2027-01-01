@@ -15,7 +15,7 @@ const metadata: Metadata = {
 };
 
 export default async function AllProductsPage() {
-  const [availableSubCategories, firstPage] = await Promise.all([
+  const [availableSubCategories, productList] = await Promise.all([
     listAvailableSubCategories(),
     listPublicProducts({}),
   ]);
@@ -38,7 +38,7 @@ export default async function AllProductsPage() {
             </TypographyMuted>
           </div>
           <ProductCatalog
-            firstPage={firstPage}
+            initialList={productList}
             availableCategories={availableCategories}
           />
         </div>

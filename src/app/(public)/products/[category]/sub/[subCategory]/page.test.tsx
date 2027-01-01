@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { PublicProductListPage } from "@/domain/product";
+import type { PublicProductList } from "@/domain/product";
 import {
   isProductCategory,
   isSubCategoryOf,
@@ -25,19 +25,19 @@ vi.mock("next/navigation", () => ({ notFound: notFoundMock }));
 
 vi.mock("../../../_components/ProductCatalog", () => ({
   ProductCatalog: ({
-    firstPage,
+    initialList,
     category,
     availableSubCategories,
     initialSubCategory,
   }: {
-    firstPage: PublicProductListPage;
+    initialList: PublicProductList;
     category: ProductCategory;
     availableSubCategories: SubCategory[];
     initialSubCategory: SubCategory | "all";
   }) => (
     <div>
       category={category}:products=
-      {firstPage.items.length}:available={availableSubCategories.join(",")}
+      {initialList.items.length}:available={availableSubCategories.join(",")}
       :initial=
       {initialSubCategory}
     </div>

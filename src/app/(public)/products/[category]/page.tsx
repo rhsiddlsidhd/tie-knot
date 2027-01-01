@@ -46,14 +46,14 @@ export default async function ProductsPage({
     notFound();
   }
 
-  const [availablePairs, firstPage] = await Promise.all([
+  const [availablePairs, productList] = await Promise.all([
     listAvailableSubCategories(category),
     listPublicProducts({ category }),
   ]);
 
   return (
     <CategoryProductCatalog
-      firstPage={firstPage}
+      initialList={productList}
       category={category}
       availableSubCategories={availablePairs.map((pair) => pair.subCategory)}
     />

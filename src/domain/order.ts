@@ -1,7 +1,7 @@
 import type { PayMethod, PayStatus } from "./payment";
 import type { ProductCategory, SubCategory } from "./product-category";
 import type { ProductType } from "./product-type";
-import type { CursorPage } from "./cursor";
+import type { CursorList } from "./cursor";
 import type { OffsetList } from "./offset";
 import { DEFAULT_PAGE_SIZE } from "./cursor";
 import { MOBILE_WEDDING_INVITATION_SUB_CATEGORY } from "./product-category";
@@ -116,7 +116,7 @@ type OrderListItem = OrderJson & {
   review: OrderReviewSummary | null;
 };
 
-type OrderListPage = CursorPage<OrderListItem>;
+type UserOrderList = CursorList<OrderListItem>;
 
 // 목록 한 페이지에 담는 주문 수 — RSC 첫 페이지와 더보기(route handler)가 같은 값을 쓴다.
 const ORDER_PAGE_SIZE = DEFAULT_PAGE_SIZE;
@@ -170,7 +170,7 @@ export {
   type OrderVirtualAccount,
   type OrderReviewSummary,
   type OrderListItem,
-  type OrderListPage,
+  type UserOrderList,
   type AdminOrderListItem,
   type AdminOrderList,
   type AdminOrderSortKey,

@@ -1,4 +1,4 @@
-import type { CursorPage } from "./cursor";
+import type { CursorList } from "./cursor";
 import type { OffsetList } from "./offset";
 import { DEFAULT_PAGE_SIZE } from "./cursor";
 
@@ -30,7 +30,7 @@ interface ReviewJson {
   updatedAt: Date;
 }
 
-type ReviewListPage = CursorPage<ReviewJson>;
+type ReviewList = CursorList<ReviewJson>;
 
 // 어드민 리뷰 관리 목록 한 행 — 탈퇴 후에도 리뷰 작성 당시 표시명을 유지한다.
 interface AdminReviewListItem {
@@ -55,7 +55,7 @@ export {
   ADMIN_REVIEW_SORT_KEYS,
   type ReviewSortType,
   type ReviewJson,
-  type ReviewListPage,
+  type ReviewList,
   type AdminReviewListItem,
   type AdminReviewList,
   type AdminReviewSortKey,
