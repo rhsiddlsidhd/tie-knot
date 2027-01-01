@@ -8,7 +8,15 @@ import {
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { SWRConfig } from "swr";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
 import type { OffsetList } from "@/domain/offset";
 
@@ -97,9 +105,11 @@ const filters = [
 
 const renderTable = ({
   initialList = buildPage(),
+  reactStrictMode = false,
   ...props
 }: {
   initialList?: OffsetList<Row>;
+  reactStrictMode?: boolean;
   filters?: typeof filters;
   actions?: NonNullable<AdminDataTableProps<Row, "name">["actions"]>;
 } = {}) =>
@@ -118,6 +128,7 @@ const renderTable = ({
           {...props}
         />
       </SWRConfig>,
+      { reactStrictMode },
     ),
   );
 
@@ -213,6 +224,37 @@ describe("AdminDataTable", () => {
       searchbox,
     );
     expect(searchbox).toHaveValue("청");
+  });
+
+  it("StrictMode에서 검색어를 입력해 캐시에 없는 목록을 조회해도 console 오류를 남기지 않는다", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    onTestFinished(() => consoleError.mockRestore());
+    const searchResult = Promise.withResolvers<OffsetList<Row>>();
+    fetcherMock.mockImplementation((key: string) =>
+      key === DEFAULT_KEY ? Promise.resolve(buildPage()) : searchResult.promise,
+    );
+    await renderTable({ reactStrictMode: true });
+    const user = userEvent.setup();
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "이름 검색" }),
+      "card",
+    );
+    await waitFor(() =>
+      expect(fetcherMock).toHaveBeenLastCalledWith(
+        "/api/admin/rows?page=1&q=card",
+      ),
+    );
+    await act(async () =>
+      searchResult.resolve(
+        buildPage({ items: [{ id: "row-2", name: "초대장" }] }),
+      ),
+    );
+
+    expect(await screen.findByRole("cell", { name: "초대장" })).toBeVisible();
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   it("정렬과 페이지 이동을 URL에 반영한다", async () => {

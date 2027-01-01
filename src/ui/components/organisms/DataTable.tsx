@@ -26,7 +26,7 @@ interface DataTableColumn<S extends string, T> extends DataTableHeading<S> {
 }
 
 // 조회·URL 상태는 호출부가 연결한다 — 표는 값과 동작만 받는다.
-// 보여줄 목록이 없는 로딩과 오류는 호출부의 Suspense·Error Boundary가 맡는다.
+// 보여줄 목록이 없는 로딩과 오류는 호출부의 Spinner·Error Boundary가 맡는다.
 interface DataTableState<T, S extends string> {
   list: OffsetList<T>;
   query: {
