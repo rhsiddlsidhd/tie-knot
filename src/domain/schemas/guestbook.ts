@@ -62,12 +62,12 @@ const guestbookEntryResponseSchema = z.strictObject({
   createdAt: isoDateStringSchema,
 });
 
-const guestbookListPageResponseSchema = z.object({
+const guestbookListResponseSchema = z.object({
   items: z.array(guestbookEntryResponseSchema),
   nextCursor: z.string().nullable(),
 });
 
-type GuestbookListResponse = z.infer<typeof guestbookListPageResponseSchema>;
+type GuestbookListResponse = z.infer<typeof guestbookListResponseSchema>;
 
 export {
   guestbookSchema,
@@ -77,6 +77,6 @@ export {
   type CreateGuestbookInput,
   type DeleteGuestbookInput,
   guestbookEntryResponseSchema,
-  guestbookListPageResponseSchema,
+  guestbookListResponseSchema,
   type GuestbookListResponse,
 };

@@ -21,6 +21,8 @@ interface NavigationItem {
 interface NavigationGroup {
   id: string;
   label: string;
+  /** 대분류 화면 주소. 있으면 그 하위 경로까지 현재 위치로 본다. */
+  href?: string;
   submenu: NavigationItem[];
   order?: number;
 }
@@ -50,6 +52,7 @@ const buildCategoryNavigationItems = (
       {
         id: category,
         label: PRODUCT_CATEGORY_LABELS[category],
+        href: ROUTES.products.byCategory(category),
         submenu: subCategories.map(
           (subCategory): NavigationItem => ({
             id: subCategory,
@@ -62,7 +65,7 @@ const buildCategoryNavigationItems = (
   });
 
 // 상수에 있는 모든 서브카테고리다. 공개 상품이 없는 것도 들어 있으며, 그 링크를
-// 누르면 `products/[category]/page.tsx`가 상품이 없다고 안내한다.
+// 누르면 소분류 화면이 상품이 없다고 안내한다.
 const buildAllSubCategoryPairs = (): AvailableSubCategory[] =>
   PRODUCT_CATEGORIES.flatMap((category) =>
     (SUB_CATEGORY_MAP[category] as readonly SubCategory[]).map(
@@ -70,22 +73,14 @@ const buildAllSubCategoryPairs = (): AvailableSubCategory[] =>
     ),
   );
 
-/**
- * usePathname()은 쿼리를 떼고 돌려주는데 서브카테고리 링크의 href는
- * `?subCategory=`를 달고 있다 — 활성 여부는 둘을 합친 href로 비교해야 한다.
- */
-const resolveActiveNavigationHref = (
-  pathname: string,
-  subCategory: string | null,
-): string =>
-  subCategory ? `${pathname}?subCategory=${subCategory}` : pathname;
-
-// 서브카테고리 링크는 같은 카테고리 경로에 쿼리만 다르다 — 그룹의 활성 여부는
-// 쿼리를 뗀 경로로 비교한다.
+// 그룹 주소가 없으면 하위 항목의 화면에서만 활성이다.
 const isActiveNavigationGroup = (
-  group: NavigationGroup,
+  { href, submenu }: NavigationGroup,
   pathname: string,
-): boolean => group.submenu.some(({ href }) => href.split("?")[0] === pathname);
+): boolean =>
+  href
+    ? pathname === href || pathname.startsWith(`${href}/`)
+    : submenu.some((item) => item.href === pathname);
 
 // order가 없으면 묶음, 링크 순서로 둔다.
 const buildSortedEntries = (
@@ -130,6 +125,11 @@ const CATEGORY_NAVIGATION_ITEMS: NavigationGroup[] =
   buildCategoryNavigationItems(buildAllSubCategoryPairs());
 
 const GENERAL_NAVIGATION_ITEMS: NavigationItem[] = [
+  {
+    id: "products",
+    label: "전체 상품",
+    href: ROUTES.products.root,
+  },
   {
     id: "support",
     label: "고객 센터",
@@ -191,12 +191,6 @@ const adminNavigationLinks: NavigationItem[] = [
     href: ROUTES.admin.users,
     order: 4,
   },
-  {
-    id: "settings",
-    label: "설정",
-    href: ROUTES.admin.settings,
-    order: 5,
-  },
 ];
 
 type NavigationType = "MAIN" | "ADMIN";
@@ -238,7 +232,6 @@ export {
   buildSortedEntries,
   buildUserNavigationItems,
   findActiveHref,
-  resolveActiveNavigationHref,
   isActiveNavigationGroup,
   NAVIGATION_BY_TYPE,
   ADMIN_PAGE_TITLE_BY_HREF,

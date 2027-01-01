@@ -208,7 +208,7 @@ const OrderCard = ({ order, onOrderChanged }: OrderCardProps) => {
                   href={customerInputRoute}
                 >
                   <Edit className="mr-1 h-4 w-4" />
-                  수정하기
+                  청첩장 수정하기
                 </LinkButton>
               )}
             {mobileInvitationPublicKey && (

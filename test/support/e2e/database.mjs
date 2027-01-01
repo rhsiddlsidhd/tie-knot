@@ -2,7 +2,12 @@ import { resolve } from "node:path";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { createJiti } from "jiti";
-import { admin, buyer, checkoutProductId } from "./environment.mjs";
+import {
+  admin,
+  buyer,
+  buyerPasswordResetTokenId,
+  checkoutProductId,
+} from "./environment.mjs";
 
 // Next.js 밖에서 TypeScript 모델을 읽을 때도 앱 별칭과 Vitest의 server-only 대체 모듈을 사용한다.
 const load = createJiti(import.meta.url, {
@@ -13,6 +18,9 @@ const load = createJiti(import.meta.url, {
 });
 const { UserModel } = load("@/server/db/user");
 const { ProductModel } = load("@/server/db/product");
+const { OrderModel } = load("@/server/db/order");
+const { MobileInvitationModel } = load("@/server/db/mobile-invitation");
+const { ReviewModel } = load("@/server/db/review");
 
 // 매 초기화마다 비밀번호를 다시 해싱하지 않는다.
 const adminPasswordHash = await bcrypt.hash(admin.password, 12);
@@ -43,6 +51,7 @@ async function seedDatabase() {
       phone: "01012345679",
       role: "USER",
       deletedAt: null,
+      passwordResetTokenId: buyerPasswordResetTokenId,
     }),
   ];
   const products = [
@@ -61,6 +70,8 @@ async function seedDatabase() {
       images: [
         "https://res.cloudinary.com/e2e/image/upload/existing-detail.png",
       ],
+      ratingAverage: 3.5,
+      ratingCount: 2,
     }),
     new ProductModel({
       ...timestamps,
@@ -93,14 +104,81 @@ async function seedDatabase() {
       });
     }),
   ];
+  const invitationOrder = new OrderModel({
+    ...timestamps,
+    _id: "64c000000000000000000001",
+    merchantUid: "ORDER-E2E-INVITATION",
+    userId: users[1].id,
+    buyerName: "E2E 구매자",
+    buyerEmail: buyer.email,
+    buyerPhone: "01012345679",
+    product: {
+      productId: checkoutProductId,
+      title: "E2E 청첩장 주문",
+      thumbnail: "https://res.cloudinary.com/e2e/image/upload/checkout.png",
+      productType: "digital",
+      category: "invitation",
+      subCategory: "mobile-wedding-invitation",
+      pricing: { originalPrice: 12000, discountedPrice: 12000 },
+      quantity: 1,
+    },
+    finalPrice: 12000,
+    payMethod: "CARD",
+    orderStatus: "CONFIRMED",
+    confirmedAt: timestamp,
+  });
+  const invitation = new MobileInvitationModel({
+    ...timestamps,
+    _id: "64d000000000000000000001",
+    publicKey: "e2e-saved-invitation",
+    userId: users[1].id,
+    orderId: invitationOrder.id,
+    productId: checkoutProductId,
+    status: "draft",
+    groom: { name: "김철수", phone: "010-1111-2222" },
+    bride: { name: "이영희", phone: "010-3333-4444" },
+    weddingDate: new Date("2027-05-01T14:30:00+09:00"),
+    venue: "E2E 웨딩홀",
+    address: "서울시 중구 세종대로 110",
+    addressDetail: "3층",
+    thumbnailImages: [1, 2, 3].map(
+      (number) =>
+        `https://res.cloudinary.com/e2e/image/upload/invitation-${number}.png`,
+    ),
+  });
+  // 최신순과 평점 높은순의 순서가 서로 반대가 되게 한다.
+  const reviews = [
+    ["64e000000000000000000001", "E2E 리뷰 만점", 5, listProductTimestamp],
+    ["64e000000000000000000002", "E2E 리뷰 최신", 2, timestamp],
+  ].map(
+    ([id, content, rating, writtenAt]) =>
+      new ReviewModel({
+        createdAt: writtenAt,
+        updatedAt: writtenAt,
+        _id: id,
+        productId: products[0]._id,
+        userId: users[1]._id,
+        // 주문 하나에 리뷰 하나만 허용하는 인덱스가 있어 리뷰마다 다르게 둔다.
+        orderId: id.replace("64e", "64f"),
+        authorName: "E*****자",
+        rating,
+        content,
+      }),
+  );
   // 한 문서라도 검증에 실패하면 아무것도 저장하지 않는다.
   await Promise.all(
-    [...users, ...products].map((document) => document.validate()),
+    [...users, ...products, invitationOrder, invitation, ...reviews].map(
+      (document) => document.validate(),
+    ),
   );
   for (const user of users)
     await UserModel.collection.insertOne(user.toObject());
   for (const product of products)
     await ProductModel.collection.insertOne(product.toObject());
+  await OrderModel.collection.insertOne(invitationOrder.toObject());
+  await MobileInvitationModel.collection.insertOne(invitation.toObject());
+  for (const review of reviews)
+    await ReviewModel.collection.insertOne(review.toObject());
 }
 
 async function resetDatabase() {

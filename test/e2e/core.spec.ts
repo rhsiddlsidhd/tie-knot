@@ -1,9 +1,12 @@
 import type { Page } from "@playwright/test";
+import { SignJWT } from "jose";
 
 import {
   admin,
   buyer,
+  buyerPasswordResetTokenId,
   checkoutProductId,
+  entryJwtSecret,
   PORTONE_PORT,
 } from "@test/support/e2e/environment.mjs";
 import { expect, test } from "@test/support/playwright/fixtures";
@@ -38,6 +41,16 @@ test("이전 대시보드 주소에 접속하면 관리자 홈으로 이동한�
   await expect(
     page.getByText(/관리자 대시보드에 오신 것을 환영합니다/),
   ).toBeVisible();
+});
+
+test("없앤 관리자 설정 주소는 관리자에게도 404로 응답한다", async ({
+  page,
+}) => {
+  await loginAsAdmin(page);
+
+  const response = await page.goto("/admin/settings");
+
+  expect(response?.status()).toBe(404);
 });
 
 async function loginAsUser(page: Page) {
@@ -89,6 +102,54 @@ test("로그인 페이지의 실제 브라우저 계약", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /로그인/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /로그인/ })).toBeVisible();
 });
+
+// 비밀번호 찾기 메일의 링크와 같은 형식의 토큰을 메일을 보내지 않고 만든다.
+function signPasswordResetToken(email: string) {
+  return new SignJWT({ id: email })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("10m")
+    .setJti(buyerPasswordResetTokenId)
+    .sign(new TextEncoder().encode(entryJwtSecret));
+}
+
+test("메일 링크에서 비밀번호를 바꾸면 새 비밀번호로 로그인된다", async ({
+  page,
+}) => {
+  const newPassword = "New-e2e2!";
+  const token = await signPasswordResetToken(buyer.email);
+
+  await page.goto(`/change-password?t=${encodeURIComponent(token)}`);
+  await page.getByLabel("비밀번호", { exact: true }).fill(newPassword);
+  await page.getByLabel("비밀번호 확인").fill(newPassword);
+  await page.getByRole("button", { name: /비밀번호 변경/ }).click();
+  await expect(page).toHaveURL(/\/login$/, { timeout: 20_000 });
+
+  await page.getByLabel("이메일").fill(buyer.email);
+  await page.getByLabel("비밀번호").fill(newPassword);
+  await page.getByRole("button", { name: "로그인" }).click();
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
+});
+
+for (const { path, inputNames } of [
+  { path: "/login", inputNames: ["password"] },
+  {
+    path: "/change-password?t=x",
+    inputNames: ["password", "confirmPassword"],
+  },
+]) {
+  test(`${path}의 HTML에는 JavaScript 없이도 비밀번호 입력이 있다`, async ({
+    request,
+  }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    for (const name of inputNames) {
+      expect(html).toMatch(new RegExp(`<input[^>]*name="${name}"`));
+    }
+  });
+}
 
 test("틀린 비밀번호로 로그인하면 오류 토스트가 보인다", async ({ page }) => {
   await page.goto("/login");
@@ -271,6 +332,25 @@ test("조건이 있는 상품 목록 주소를 새로고침하면 오류 없이 
   // React가 큰 표를 나눠 보내며 Spinner를 앞에 넣을 수 있으므로, 서버가 그린 표가 있는지로 확인한다.
   expect(html).toContain('aria-label="목록"');
   expect(pageErrors).toEqual([]);
+});
+
+test("고른 리뷰 정렬은 새로고침한 뒤에도 남는다", async ({ page }) => {
+  const reviews = page.getByRole("listitem").filter({ hasText: /E2E 리뷰/ });
+  const highRatingButton = page.getByRole("button", { name: "평점 높은순" });
+  const session = waitForSession(page);
+  await page.goto("/products/favor/64b000000000000000000002");
+  await session;
+  await expect(reviews).toHaveText([/E2E 리뷰 최신/, /E2E 리뷰 만점/]);
+
+  await highRatingButton.click();
+
+  await expect(page).toHaveURL(/\?sort=RATING_HIGH$/);
+  await expect(reviews).toHaveText([/E2E 리뷰 만점/, /E2E 리뷰 최신/]);
+
+  await page.reload();
+
+  await expect(highRatingButton).toHaveAttribute("aria-pressed", "true");
+  await expect(reviews).toHaveText([/E2E 리뷰 만점/, /E2E 리뷰 최신/]);
 });
 
 test("필터를 바꿔 목록을 기다리는 동안에도 이전 행과 페이지 버튼, 표의 높이와 열 제목이 그대로다", async ({
@@ -485,7 +565,7 @@ async function fillBuyerInfo(page: Page) {
 
 async function approvePaymentOnReturn(page: Page) {
   // 브라우저 SDK 대역이 복귀 URL을 열 때 실제 주문 번호로 결제를 승인한다.
-  await page.route("**/payment-result?*", async (route) => {
+  await page.route("**/payment/result?*", async (route) => {
     const paymentId = new URL(route.request().url()).searchParams.get(
       "paymentId",
     );
@@ -516,7 +596,7 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   await expect(page).toHaveURL(/\/payment\/success\?orderId=ORDER-/, {
     timeout: 30_000,
   });
-  expect(navigatedPaths).toContain("/payment-result");
+  expect(navigatedPaths).toContain("/payment/result");
   await expect(
     page.getByRole("heading", { name: "결제가 완료되었습니다!" }),
   ).toBeVisible();
@@ -530,17 +610,56 @@ test("mock PG 리디렉션으로 복귀해 실제 주문의 결제를 완료한�
   await expect(page.getByText(orderId, { exact: true })).toBeVisible();
   await page.getByRole("link", { name: "주문 내역 확인" }).click();
   await expect(page.getByText("E2E 결제 상품")).toBeVisible();
-  await expect(page.getByText("정보입력 대기", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "정보 입력하기" }).click();
-  await expect(page).toHaveURL(
-    /\/my-orders\/[0-9a-f]{24}\/mobile-invitation$/,
-    { timeout: 20_000 },
-  );
+  // 기본 데이터의 청첩장 주문도 같은 상태라 방금 결제한 주문의 카드로 좁힌다.
+  const orderCard = page
+    .locator('[data-slot="card"]')
+    .filter({ hasText: "E2E 결제 상품" });
+  await expect(
+    orderCard.getByText("정보입력 대기", { exact: true }),
+  ).toBeVisible();
+  await orderCard.getByRole("link", { name: "청첩장 만들기" }).click();
+  await expect(page).toHaveURL(/\/my-invitations\/[0-9a-f]{24}$/, {
+    timeout: 20_000,
+  });
   await expect(
     page.getByText(
       "청첩장을 저장하면 미리보기와 발행 기능을 사용할 수 있습니다.",
     ),
   ).toBeVisible();
+});
+
+test("저장한 청첩장은 채워진 폼으로 열리고 고쳐 저장한 내용이 다시 열어도 보인다", async ({
+  page,
+}) => {
+  await loginAsUser(page);
+  await page.goto("/my-orders");
+  await page.getByRole("link", { name: "청첩장 수정하기" }).click();
+  await expect(page).toHaveURL(/\/my-invitations\/[0-9a-f]{24}$/, {
+    timeout: 20_000,
+  });
+  await expect(page.getByLabel("예식장명")).toHaveValue("E2E 웨딩홀");
+  await expect(page.getByLabel("결혼식 시간")).toHaveValue("14:30");
+
+  // 서버가 그린 HTML에 이미 저장한 값이 있다.
+  const response = await page.request.get(page.url());
+  expect(await response.text()).toContain('value="E2E 웨딩홀"');
+
+  await page.getByLabel("예식장명").fill("바꾼 웨딩홀");
+  // 저장 버튼은 폼 끝이 화면에 들어와야 나타난다.
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await page.getByRole("button", { name: "저장하기" }).click();
+  await expect(page).toHaveURL(/\/my-orders$/, { timeout: 20_000 });
+
+  // 뒤로 돌아온 화면에도 저장 전 값이 남지 않는다.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/my-invitations\/[0-9a-f]{24}$/);
+  await expect(page.getByLabel("예식장명")).toHaveValue("바꾼 웨딩홀");
+
+  await page.getByRole("link", { name: "주문 목록으로" }).click();
+  await page.getByRole("link", { name: "청첩장 수정하기" }).click();
+  await expect(page.getByLabel("예식장명")).toHaveValue("바꾼 웨딩홀");
 });
 
 test("로그인하지 않고 구매하면 로그인한 뒤 고른 상품의 주문 폼으로 돌아온다", async ({

@@ -5,9 +5,12 @@ import type {
   EditableProductStatus,
   AdminProductListItem,
   ProductJson,
+  ProductLike,
   ProductStatus,
   AdminProductList,
-  PublicProductListPage,
+  ProductPriceType,
+  ProductSortType,
+  PublicProductList,
 } from "@/domain/product";
 import {
   ProductModel,
@@ -27,6 +30,7 @@ import {
 } from "@/domain/cursor";
 import { definedFields } from "@/lib/defined-fields";
 import { escapeRegExp } from "@/lib/escape-reg-exp";
+import { buildChosungPattern } from "@/lib/hangul";
 import {
   findProductCategoriesByTerm,
   findSubCategoriesByTerm,
@@ -51,8 +55,10 @@ import type { MobileInvitationTheme } from "@/domain/theme";
 import {
   ADMIN_PRODUCT_SORT_KEYS,
   ADMIN_DELETED_PRODUCT_SORT_KEYS,
+  DISCOUNT_TYPE,
   NEW_PRODUCTS_LIMIT,
   POPULAR_PRODUCTS_LIMIT,
+  PRODUCT_PRICE_RANGES,
 } from "@/domain/product";
 import {
   getProductCardData,
@@ -90,10 +96,7 @@ const getWritableProductModel = (
 
 // lean() 문서에는 스키마에 없는 옛 필드도 남아 있으므로 내보낼 필드를 직접 나열한다.
 // 좋아요한 사용자 목록과 등록한 관리자의 식별자도 내보내지 않는다.
-const transformProduct = (
-  product: LeanProduct,
-  userId?: string,
-): ProductJson => ({
+const transformProduct = (product: LeanProduct): ProductJson => ({
   id: product._id.toString(),
   title: product.title,
   description: product.description,
@@ -118,9 +121,6 @@ const transformProduct = (
     previewUrl: product.previewUrl,
     theme: product.theme,
   }),
-  isLiked: userId
-    ? (product.likes || []).some((id) => id.toString() === userId)
-    : false,
   discountedPrice: calculatePrice(product.price, product.discount),
   createdAt: product.createdAt.toISOString(),
   updatedAt: product.updatedAt.toISOString(),
@@ -207,7 +207,6 @@ const createProduct = async (
 };
 
 // cache()로 감싸 상세 page와 generateMetadata가 같은 상품을 두 번 조회하지 않게 한다.
-// 사용자마다 달라지는 값은 넣지 않아 userId 전달 여부와 관계없이 조회를 공유한다.
 const findProductDocument = cache(async (productId: string) => {
   await dbConnect();
 
@@ -219,12 +218,9 @@ const findProductDocument = cache(async (productId: string) => {
 });
 
 // 단일 상품 조회
-const findProduct = async (
-  productId: string,
-  userId?: string,
-): Promise<ProductJson | null> => {
+const findProduct = async (productId: string): Promise<ProductJson | null> => {
   const product = await findProductDocument(productId);
-  return product ? transformProduct(product, userId) : null;
+  return product ? transformProduct(product) : null;
 };
 
 // 상품 상세페이지 방문 시 조회수 증가 — findProduct에는 안 넣는다.
@@ -295,7 +291,7 @@ const toAdminProductListItem = ({
   deletedAt: deletedAt ? deletedAt.toISOString() : null,
 });
 
-interface AdminProductPageQuery {
+interface AdminProductOffsetQuery {
   q: string | undefined;
   page: number;
   limit: number;
@@ -305,9 +301,9 @@ interface AdminProductPageQuery {
 
 // 상품 목록과 휴지통 목록이 공유하는 offset 조회. 검색어는 상품명 부분일치와
 // 카테고리·하위 카테고리 라벨 역조회로 찾는다. 정렬 키 검사는 호출한 쪽이 한다.
-const listAdminProductPage = async (
+const listAdminProductsByFilter = async (
   filter: Record<string, unknown>,
-  { q, page, limit, sort, direction }: AdminProductPageQuery,
+  { q, page, limit, sort, direction }: AdminProductOffsetQuery,
 ): Promise<AdminProductList> => {
   if (!isValidPageLimit(limit) || !Number.isInteger(page) || page < 1) {
     throw new AppError("VALIDATION", "잘못된 페이지 크기입니다.");
@@ -380,7 +376,7 @@ const listAdminProducts = async ({
     throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
 
-  return listAdminProductPage(
+  return listAdminProductsByFilter(
     { deletedAt: null, ...(status ? { status } : {}) },
     { q, page, limit, sort, direction },
   );
@@ -400,7 +396,7 @@ const listAdminDeletedProducts = async ({
     throw new AppError("VALIDATION", "잘못된 정렬 기준입니다.");
   }
 
-  return listAdminProductPage(
+  return listAdminProductsByFilter(
     { deletedAt: { $ne: null } },
     { q, page, limit, sort, direction },
   );
@@ -414,12 +410,53 @@ const findAdminProduct = async (
   return findProduct(productId);
 };
 
-const PUBLIC_PRODUCT_SORT_SPEC = {
-  isFeatured: -1,
-  priority: -1,
-  createdAt: -1,
-  _id: -1,
-} as const;
+const PUBLIC_PRODUCT_SORT_SPEC: Record<
+  ProductSortType,
+  Record<string, 1 | -1>
+> = {
+  RECOMMENDED: { isFeatured: -1, priority: -1, createdAt: -1, _id: -1 },
+  POPULAR: { popularity: -1, createdAt: -1, _id: -1 },
+  LATEST: { createdAt: -1, _id: -1 },
+  PRICE_LOW: { discountedPrice: 1, createdAt: -1, _id: -1 },
+  PRICE_HIGH: { discountedPrice: -1, createdAt: -1, _id: -1 },
+};
+
+// likesCount가 없는 이전 상품은 $lt 비교에 걸리지 않아 다음 페이지에서 빠진다.
+const POPULARITY_EXPRESSION = { $ifNull: ["$likesCount", 0] };
+
+// calculatePrice(domain/price.ts)와 같은 계산이다. 한쪽을 바꾸면 다른 쪽도 바꾼다.
+const DISCOUNTED_PRICE_EXPRESSION = {
+  $switch: {
+    branches: [
+      {
+        case: { $lte: [{ $ifNull: ["$discount.value", 0] }, 0] },
+        then: "$price",
+      },
+      {
+        case: { $eq: ["$discount.discountType", DISCOUNT_TYPE.RATE] },
+        then: {
+          $floor: {
+            $round: [
+              { $multiply: ["$price", { $subtract: [1, "$discount.value"] }] },
+              6,
+            ],
+          },
+        },
+      },
+      {
+        case: { $eq: ["$discount.discountType", DISCOUNT_TYPE.AMOUNT] },
+        then: { $max: [0, { $subtract: ["$price", "$discount.value"] }] },
+      },
+    ],
+    default: "$price",
+  },
+};
+
+// 정렬과 필터에만 쓰는 값이라 응답에는 넣지 않는다(transformProduct가 거른다).
+interface ComputedProductFields {
+  popularity?: number;
+  discountedPrice?: number;
+}
 
 interface DecodedPublicProductCursor {
   createdAt: Date;
@@ -428,49 +465,100 @@ interface DecodedPublicProductCursor {
   tertiary?: number;
 }
 
-// 공개 목록은 (isFeatured, priority, createdAt, _id) 4단 정렬이라 admin/review보다
-// 튜플이 한 단 더 길다 — secondary=isFeatured(0|1), tertiary=priority에 태워
-// $or를 4갈래로 펼친다(admin의 2단, review RATING 정렬의 3단과 같은 방식의 확장).
+// 정렬 키를 앞에서부터 비교하도록 $or로 펼친다. 마지막 두 키는 모든 정렬이
+// (createdAt, _id) 내림차순으로 같다. 추천순은 secondary=isFeatured(0|1),
+// tertiary=priority를, 인기순과 가격순은 secondary에 각각 좋아요 수와 할인가를 담는다.
 const buildPublicProductCursorOr = (
-  decoded: DecodedPublicProductCursor,
+  sort: ProductSortType,
+  { createdAt, id, secondary, tertiary }: DecodedPublicProductCursor,
 ): Record<string, unknown>[] => {
-  if (decoded.secondary === undefined || decoded.tertiary === undefined) {
+  const buildTail = (equalKeys: Record<string, unknown>) => [
+    { ...equalKeys, createdAt: { $lt: createdAt } },
+    {
+      ...equalKeys,
+      createdAt,
+      _id: { $lt: new mongoose.Types.ObjectId(id) },
+    },
+  ];
+
+  if (sort === "LATEST") return buildTail({});
+
+  if (secondary === undefined) {
     throw new AppError("VALIDATION", "잘못된 페이지 커서입니다.");
   }
 
-  const isFeatured = decoded.secondary === 1;
-  const priority = decoded.tertiary;
-  const idLt = { _id: { $lt: new mongoose.Types.ObjectId(decoded.id) } };
+  if (sort === "RECOMMENDED") {
+    if (tertiary === undefined) {
+      throw new AppError("VALIDATION", "잘못된 페이지 커서입니다.");
+    }
+    const isFeatured = secondary === 1;
+    return [
+      { isFeatured: { $lt: isFeatured } },
+      { isFeatured, priority: { $lt: tertiary } },
+      ...buildTail({ isFeatured, priority: tertiary }),
+    ];
+  }
+
+  if (sort === "POPULAR") {
+    return [
+      { popularity: { $lt: secondary } },
+      ...buildTail({ popularity: secondary }),
+    ];
+  }
 
   return [
-    { isFeatured: { $lt: isFeatured } },
-    { isFeatured, priority: { $lt: priority } },
-    { isFeatured, priority, createdAt: { $lt: decoded.createdAt } },
-    { isFeatured, priority, createdAt: decoded.createdAt, ...idLt },
+    {
+      discountedPrice:
+        sort === "PRICE_LOW" ? { $gt: secondary } : { $lt: secondary },
+    },
+    ...buildTail({ discountedPrice: secondary }),
   ];
+};
+
+const resolvePublicProductCursorKeys = (
+  sort: ProductSortType,
+  product: LeanProduct & ComputedProductFields,
+): Pick<DecodedPublicProductCursor, "secondary" | "tertiary"> => {
+  switch (sort) {
+    case "RECOMMENDED":
+      return {
+        secondary: product.isFeatured ? 1 : 0,
+        tertiary: product.priority,
+      };
+    case "POPULAR":
+      return definedFields({ secondary: product.popularity });
+    case "PRICE_LOW":
+    case "PRICE_HIGH":
+      return definedFields({ secondary: product.discountedPrice });
+    case "LATEST":
+      return {};
+  }
 };
 
 interface PublicProductListQuery {
   category?: string;
   subCategory?: string;
   theme?: MobileInvitationTheme;
+  q?: string;
+  sort?: ProductSortType;
+  price?: ProductPriceType;
   cursor?: string;
   limit?: number;
-  userId?: string;
 }
 
 // 공개 상품 목록 한 페이지 — 관리자용 listAdminProducts와 달리 판매 가능한
-// active 상품만 노출하고, isFeatured/priority 우선순위 정렬(공개 노출 우선순위 의미)을
-// 유지한 채 cursor 페이징한다. limit+1 조회로 다음 페이지 존재 여부를 판정하는 계약은
-// admin/review와 동일하다.
+// active 상품만 노출하고 cursor로 페이징한다. limit+1 조회로 다음 페이지 존재
+// 여부를 판정하는 계약은 admin/review와 동일하다.
 const listPublicProducts = async ({
   category,
   subCategory,
   theme,
+  q,
+  sort = "RECOMMENDED",
+  price = "ALL",
   cursor,
   limit = DEFAULT_PAGE_SIZE,
-  userId,
-}: PublicProductListQuery): Promise<PublicProductListPage> => {
+}: PublicProductListQuery): Promise<PublicProductList> => {
   await dbConnect();
 
   if (!isValidPageLimit(limit)) {
@@ -482,38 +570,68 @@ const listPublicProducts = async ({
   if (subCategory) filter.subCategory = subCategory;
   if (theme) filter.theme = theme;
 
+  const term = q?.trim();
+  if (term) {
+    filter.$or = [
+      { title: { $regex: buildChosungPattern(term), $options: "i" } },
+      { category: { $in: findProductCategoriesByTerm(term) } },
+      { subCategory: { $in: findSubCategoriesByTerm(term) } },
+    ];
+  }
+
+  // 계산한 값으로 정렬하면 인덱스를 쓰지 못하므로 필요한 조회에만 계산 단계를 넣는다.
+  const computedFields = {
+    ...(sort === "POPULAR" ? { popularity: POPULARITY_EXPRESSION } : {}),
+    ...(price !== "ALL" || sort === "PRICE_LOW" || sort === "PRICE_HIGH"
+      ? { discountedPrice: DISCOUNTED_PRICE_EXPRESSION }
+      : {}),
+  };
+
+  const pageFilter: Record<string, unknown> = {};
+  if (price !== "ALL") {
+    const { min, max } = PRODUCT_PRICE_RANGES[price];
+    pageFilter.discountedPrice = definedFields({ $gte: min, $lt: max });
+  }
   if (cursor) {
     const decoded = decodeCursor(cursor);
     if (!decoded) {
       throw new AppError("VALIDATION", "잘못된 페이지 커서입니다.");
     }
-    filter.$or = buildPublicProductCursorOr(decoded);
+    pageFilter.$or = buildPublicProductCursorOr(sort, decoded);
   }
 
-  const found = await ProductModel.find(filter)
-    .sort(PUBLIC_PRODUCT_SORT_SPEC)
-    .limit(limit + 1)
-    .lean<LeanProduct[]>()
-    .catch((err) => {
-      throw new AppError(
-        "INTERNAL",
-        err instanceof Error ? err.message : "공개 상품 조회에 실패했습니다.",
-      );
-    });
+  const found = await ProductModel.aggregate<
+    LeanProduct & ComputedProductFields
+  >([
+    ...(Object.keys(computedFields).length > 0
+      ? [
+          { $match: filter },
+          { $addFields: computedFields },
+          { $match: pageFilter },
+        ]
+      : // 검색어와 커서가 모두 $or를 쓰므로 한 객체로 펼치지 않는다.
+        [{ $match: { $and: [filter, pageFilter] } }]),
+    { $sort: PUBLIC_PRODUCT_SORT_SPEC[sort] },
+    { $limit: limit + 1 },
+  ]).catch((err) => {
+    throw new AppError(
+      "INTERNAL",
+      err instanceof Error ? err.message : "공개 상품 조회에 실패했습니다.",
+    );
+  });
 
   const hasMore = found.length > limit;
   const products = hasMore ? found.slice(0, limit) : found;
   const lastProduct = products.at(-1);
 
   return {
-    items: products.map((product) => transformProduct(product, userId)),
+    items: products.map(transformProduct),
     nextCursor:
       hasMore && lastProduct
         ? encodeCursor({
             createdAt: lastProduct.createdAt,
             id: lastProduct._id.toString(),
-            secondary: lastProduct.isFeatured ? 1 : 0,
-            tertiary: lastProduct.priority,
+            ...resolvePublicProductCursorKeys(sort, lastProduct),
           })
         : null,
   };
@@ -564,43 +682,6 @@ const listAvailableSubCategories = cache(
     );
   },
 );
-
-// 상품 검색 — title 부분일치(대소문자 무시) OR 카테고리/서브카테고리 라벨 부분일치(역조회 후 $in).
-// q가 없거나 공백뿐이면 DB를 치지 않고 즉시 빈 배열을 리턴한다 — 빈 $or는 MongoDB가 reject한다.
-const searchProducts = async (
-  q?: string,
-  userId?: string,
-): Promise<ProductJson[]> => {
-  const term = q?.trim();
-
-  if (!term) return [];
-
-  const or: Record<string, unknown>[] = [
-    { title: { $regex: escapeRegExp(term), $options: "i" } },
-  ];
-
-  const categoryKeys = findProductCategoriesByTerm(term);
-  if (categoryKeys.length > 0) {
-    or.push({ category: { $in: categoryKeys } });
-  }
-
-  const subCategoryKeys = findSubCategoriesByTerm(term);
-  if (subCategoryKeys.length > 0) {
-    or.push({ subCategory: { $in: subCategoryKeys } });
-  }
-
-  await dbConnect();
-
-  const products = await ProductModel.find({
-    deletedAt: null,
-    status: "active",
-    $or: or,
-  })
-    .sort({ isFeatured: -1, priority: -1, createdAt: -1 })
-    .lean();
-
-  return products.map((p) => transformProduct(p, userId));
-};
 
 type LeanProductCard = Pick<
   ProductDb,
@@ -825,6 +906,27 @@ const forceDeleteProduct = async (productId: string): Promise<void> => {
   }
 };
 
+// 로그인한 사용자가 상품에 좋아요를 눌렀는지 조회한다.
+const getProductLike = async (productId: string): Promise<ProductLike> => {
+  const { userId } = await requireAuth();
+  await dbConnect();
+
+  if (!mongoose.isObjectIdOrHexString(productId)) {
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
+  }
+
+  const product = await ProductModel.findOne({
+    _id: productId,
+    deletedAt: null,
+  }).select("likes");
+
+  if (!product) {
+    throw new AppError("NOT_FOUND", "상품을 찾을 수 없습니다.");
+  }
+
+  return { isLiked: product.likes.some((id) => id.equals(userId)) };
+};
+
 // 상품 좋아요 토글
 const toggleProductLike = async (productId: string): Promise<void> => {
   const { userId } = await requireAuth();
@@ -916,6 +1018,7 @@ export {
   deleteProduct,
   restoreProduct,
   forceDeleteProduct,
+  getProductLike,
   toggleProductLike,
   incrementProductViews,
   findProduct,
@@ -924,7 +1027,6 @@ export {
   listPublicProducts,
   listPopularProducts,
   listNewProducts,
-  searchProducts,
   listAvailableSubCategories,
   listAdminProducts,
   listAdminDeletedProducts,

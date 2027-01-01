@@ -1,7 +1,7 @@
 import { act, renderHook, screen, waitFor } from "@testing-library/react";
-import { Suspense, type ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 import { SWRConfig, type SWRConfigValue } from "swr";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type { OffsetList } from "@/domain/offset";
 
@@ -25,6 +25,33 @@ const buildPage = (overrides: Partial<OffsetList<Row>> = {}) => ({
   ...overrides,
 });
 
+// 훅이 렌더에서 던진 오류를 받아 화면에 보여준다.
+class ErrorCatcher extends Component<
+  { children: ReactNode },
+  { message?: string }
+> {
+  override state: { message?: string } = {};
+
+  static getDerivedStateFromError(error: { message: string }) {
+    return { message: error.message };
+  }
+
+  override render() {
+    return this.state.message ? (
+      <p role="alert">{this.state.message}</p>
+    ) : (
+      this.props.children
+    );
+  }
+}
+
+const silenceConsoleError = () => {
+  const consoleError = vi
+    .spyOn(console, "error")
+    .mockImplementation(() => undefined);
+  onTestFinished(() => consoleError.mockRestore());
+};
+
 const renderList = ({
   fallback,
   provider = () => new Map(),
@@ -44,12 +71,13 @@ const renderList = ({
   };
   const wrapper = ({ children }: { children: ReactNode }) => (
     <SWRConfig value={value}>
-      <Suspense fallback={<p>불러오는 중</p>}>{children}</Suspense>
+      <ErrorCatcher>{children}</ErrorCatcher>
     </SWRConfig>
   );
   return renderHook(
-    () => useOffsetTableList<Row>({ listKey, page, replacePage }),
-    { wrapper },
+    (props: { listKey: string; page: number }) =>
+      useOffsetTableList<Row>({ ...props, replacePage }),
+    { wrapper, initialProps: { listKey, page } },
   );
 };
 
@@ -59,13 +87,72 @@ describe("useOffsetTableList", () => {
     fetcherMock.mockResolvedValue(buildPage());
   });
 
-  it("첫 목록이 없으면 응답 전까지 Suspense fallback을 보여준다", async () => {
-    fetcherMock.mockReturnValue(new Promise(() => undefined));
+  it("첫 목록이 없으면 응답 전까지 목록 없이 대기로 알리고 응답 후 목록을 돌려준다", async () => {
+    const response = Promise.withResolvers<OffsetList<Row>>();
+    fetcherMock.mockReturnValue(response.promise);
 
     const { result } = renderList();
 
-    expect(result.current).toBeNull();
-    expect(await screen.findByText("불러오는 중")).toBeVisible();
+    expect(result.current).toMatchObject({
+      list: undefined,
+      isPending: true,
+    });
+
+    await act(async () => response.resolve(buildPage()));
+
+    await waitFor(() => expect(result.current.list).toEqual(buildPage()));
+    expect(result.current.isPending).toBe(false);
+  });
+
+  it("첫 조회가 실패하면 렌더에서 오류를 던진다", async () => {
+    silenceConsoleError();
+    fetcherMock.mockRejectedValue({
+      status: 500,
+      message: "목록을 불러오지 못했습니다.",
+    });
+
+    renderList();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "목록을 불러오지 못했습니다.",
+    );
+  });
+
+  it("이전 목록이 있어도 현재 key의 조회가 실패하면 렌더에서 오류를 던진다", async () => {
+    silenceConsoleError();
+    const { rerender } = renderList({
+      fallback: { [LIST_KEY]: buildPage() },
+    });
+    await waitFor(() => expect(fetcherMock).toHaveBeenCalledOnce());
+    fetcherMock.mockRejectedValue({
+      status: 500,
+      message: "목록을 불러오지 못했습니다.",
+    });
+
+    rerender({ listKey: "/api/admin/reviews?page=2", page: 2 });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "목록을 불러오지 못했습니다.",
+    );
+  });
+
+  it("현재 key의 목록이 있으면 재조회에 실패해도 목록을 유지한다", async () => {
+    const { result } = renderList({
+      fallback: { [LIST_KEY]: buildPage() },
+    });
+    await waitFor(() => expect(fetcherMock).toHaveBeenCalledOnce());
+    fetcherMock.mockRejectedValue({
+      status: 500,
+      message: "목록을 불러오지 못했습니다.",
+    });
+
+    await act(async () => {
+      await result.current.refresh().catch(() => undefined);
+    });
+
+    expect(fetcherMock).toHaveBeenCalledTimes(2);
+    expect(result.current.list).toEqual(buildPage());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("서버가 넘긴 첫 목록을 첫 렌더에 돌려주고 다시 조회해 최신 값으로 바꾼다", async () => {
@@ -79,7 +166,7 @@ describe("useOffsetTableList", () => {
     expect(result.current.list).toEqual(page);
     expect(result.current.isPending).toBe(false);
 
-    await waitFor(() => expect(result.current.list.total).toBe(22));
+    await waitFor(() => expect(result.current.list?.total).toBe(22));
     expect(result.current.isPending).toBe(false);
     expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
       "/api/admin/reviews?page=1",
@@ -94,7 +181,7 @@ describe("useOffsetTableList", () => {
       provider,
       fallback: { "/api/admin/reviews?page=1": buildPage({ total: 0 }) },
     });
-    await waitFor(() => expect(first.result.current.list.total).toBe(1));
+    await waitFor(() => expect(first.result.current.list?.total).toBe(1));
     first.unmount();
     fetcherMock.mockClear();
     fetcherMock.mockResolvedValue(buildPage({ total: 3 }));
@@ -104,8 +191,8 @@ describe("useOffsetTableList", () => {
       fallback: { "/api/admin/reviews?page=1": buildPage({ total: 2 }) },
     });
 
-    expect(second.result.current.list.total).toBe(1);
-    await waitFor(() => expect(second.result.current.list.total).toBe(3));
+    expect(second.result.current.list?.total).toBe(1);
+    await waitFor(() => expect(second.result.current.list?.total).toBe(3));
     expect(fetcherMock).toHaveBeenCalledExactlyOnceWith(
       "/api/admin/reviews?page=1",
     );
@@ -122,7 +209,7 @@ describe("useOffsetTableList", () => {
     });
 
     expect(fetcherMock).toHaveBeenLastCalledWith("/api/admin/reviews?page=1");
-    expect(result.current.list.total).toBe(7);
+    expect(result.current.list?.total).toBe(7);
   });
 
   it.each([

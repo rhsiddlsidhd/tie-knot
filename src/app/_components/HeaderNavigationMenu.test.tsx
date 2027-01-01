@@ -21,13 +21,20 @@ const listCurrentLabels = () =>
     .map((element) => element.textContent?.trim());
 
 describe("HeaderNavigationMenu의 쇼핑 메뉴", () => {
-  it("카테고리는 버튼으로, 고객 센터는 링크로 보여준다", () => {
+  it("카테고리는 버튼으로, 전체 상품과 고객 센터는 링크로 보여준다", () => {
     renderMenu("MAIN", "/");
 
     const menu = within(screen.getByRole("list", { name: "카테고리" }));
     expect(
       menu.getAllByRole("button").map((button) => button.textContent?.trim()),
     ).toEqual(["초대장", "답례품", "웨딩소품", "방명록 굿즈", "예식 용품"]);
+    expect(
+      menu.getAllByRole("link").map((link) => link.textContent?.trim()),
+    ).toEqual(["전체 상품", "고객 센터"]);
+    expect(menu.getByRole("link", { name: "전체 상품" })).toHaveAttribute(
+      "href",
+      "/products",
+    );
     expect(menu.getByRole("link", { name: "고객 센터" })).toHaveAttribute(
       "href",
       "/support",
@@ -42,19 +49,38 @@ describe("HeaderNavigationMenu의 쇼핑 메뉴", () => {
 
     expect(screen.getByRole("link", { name: "종이 방명록" })).toHaveAttribute(
       "href",
-      "/products/guestbook?subCategory=paper-guestbook",
+      "/products/guestbook/sub/paper-guestbook",
     );
   });
 
   it.each([
     ["/support", ["고객 센터"]],
     ["/support/faq", []],
+    ["/products", ["전체 상품"]],
+    ["/products/favor", ["답례품"]],
     ["/products/guestbook", ["방명록 굿즈"]],
-    ["/products/guestbook/product-1", []],
-  ])("%s에서는 경로가 같은 메뉴(%j)만 표시한다", (pathname, labels) => {
+    ["/products/guestbook/sub/stamp", ["방명록 굿즈"]],
+    ["/products/guestbook/product-1", ["방명록 굿즈"]],
+    ["/products/guestbookx", []],
+  ])("%s에서는 %j 메뉴만 현재 위치로 표시한다", (pathname, labels) => {
     renderMenu("MAIN", pathname);
 
     expect(listCurrentLabels()).toEqual(labels);
+  });
+
+  it("펼친 목록에서는 경로가 같은 소분류 링크만 현재 화면으로 표시한다", async () => {
+    const user = userEvent.setup();
+    renderMenu("MAIN", "/products/guestbook/sub/stamp");
+
+    await user.click(screen.getByRole("button", { name: "방명록 굿즈" }));
+
+    expect(screen.getByRole("link", { name: "스탬프" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(
+      screen.getByRole("link", { name: "종이 방명록" }),
+    ).not.toHaveAttribute("aria-current");
   });
 
   it("1024px 미만에서는 메뉴를 display로 숨긴다", () => {
@@ -68,21 +94,14 @@ describe("HeaderNavigationMenu의 쇼핑 메뉴", () => {
 });
 
 describe("HeaderNavigationMenu의 관리자 메뉴", () => {
-  it("메뉴 6개를 정해진 순서로 보여준다", () => {
+  it("메뉴 5개를 정해진 순서로 보여준다", () => {
     renderMenu("ADMIN", "/admin");
 
     expect(
       within(screen.getByRole("list", { name: "관리자 메뉴" }))
         .getAllByRole("listitem")
         .map((item) => item.textContent?.trim()),
-    ).toEqual([
-      "대시보드",
-      "상품 관리",
-      "주문 관리",
-      "리뷰 관리",
-      "회원 관리",
-      "설정",
-    ]);
+    ).toEqual(["대시보드", "상품 관리", "주문 관리", "리뷰 관리", "회원 관리"]);
   });
 
   it("화면 너비에 따라 메뉴를 숨기지 않는다", () => {

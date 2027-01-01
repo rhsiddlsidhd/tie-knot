@@ -291,6 +291,36 @@ test("DB 모델 변수는 PascalCase로 쓴다", async () => {
   );
 });
 
+for (const file of [
+  "src/domain/lint-probe.ts",
+  "src/server/data/lint-probe.ts",
+]) {
+  const area = file.startsWith("src/domain/") ? "domain" : "server/data";
+  const marker = area === "domain" ? "" : 'import "server-only"; ';
+
+  test(`${area}에서 Page로 끝나는 type과 interface를 거부한다`, async () => {
+    for (const declaration of [
+      "type ReviewListPage = string[];",
+      "interface ReviewListPage { items: string[] }",
+    ]) {
+      await check(
+        file,
+        `${marker}${declaration} export { type ReviewListPage };`,
+        ["@typescript-eslint/naming-convention"],
+      );
+    }
+  });
+
+  test(`${area}에서 List로 끝나는 type과 interface를 허용한다`, async () => {
+    for (const declaration of [
+      "type ReviewList = string[];",
+      "interface ReviewList { items: string[] }",
+    ]) {
+      await check(file, `${marker}${declaration} export { type ReviewList };`);
+    }
+  });
+}
+
 for (const area of ["domain", "lib"]) {
   const file = `src/${area}/lint-probe.ts`;
 

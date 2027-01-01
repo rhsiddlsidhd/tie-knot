@@ -9,7 +9,6 @@ vi.mock("../_hooks/useLogout", () => ({
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
-  useSearchParams: () => new URLSearchParams(),
 }));
 
 import { Header } from "./Header";
@@ -32,12 +31,12 @@ describe("Header", () => {
     );
   });
 
-  it("검색 아이콘은 /search로 이동하는 링크다", () => {
+  it("검색 아이콘은 /products/search로 이동하는 링크다", () => {
     render(Header({ navigationType: "MAIN", isLoginRequired: false }));
 
     expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
       "href",
-      "/search",
+      "/products/search",
     );
   });
 
@@ -51,6 +50,19 @@ describe("Header", () => {
     expect(
       within(dialog).getByRole("link", { name: /고객 센터/ }),
     ).toHaveAttribute("href", "/support");
+  });
+
+  it("서랍에 전체 상품 링크를 보여준다", async () => {
+    const user = userEvent.setup();
+    render(Header({ navigationType: "MAIN", isLoginRequired: false }));
+
+    await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("link", {
+        name: /전체 상품/,
+      }),
+    ).toHaveAttribute("href", "/products");
   });
 
   it("닫기 버튼 클릭 시 Sheet가 닫힌다", async () => {
@@ -83,13 +95,10 @@ describe("Header", () => {
     );
     expect(
       within(dialog).getByRole("link", { name: "종이 방명록" }),
-    ).toHaveAttribute(
-      "href",
-      "/products/guestbook?subCategory=paper-guestbook",
-    );
+    ).toHaveAttribute("href", "/products/guestbook/sub/paper-guestbook");
     expect(
       within(dialog).getByRole("link", { name: "스탬프" }),
-    ).toHaveAttribute("href", "/products/guestbook?subCategory=stamp");
+    ).toHaveAttribute("href", "/products/guestbook/sub/stamp");
   });
 
   it("nav 링크를 클릭하면 Sheet가 닫힌다", async () => {
@@ -113,7 +122,7 @@ describe("Header", () => {
   });
 
   it.each([
-    { name: /상품 검색/, href: "/search" },
+    { name: /상품 검색/, href: "/products/search" },
     { name: "로그인", href: "/login" },
   ])("서랍의 $href 링크를 누르면 Sheet가 닫힌다", async ({ name, href }) => {
     const user = userEvent.setup();

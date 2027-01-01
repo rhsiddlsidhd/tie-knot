@@ -39,7 +39,7 @@ const renderGuestbookSection = ({ canEditGuestbook = true } = {}) =>
     </StoreProvider>,
   );
 
-const page1: GuestbookListResponse = {
+const firstList: GuestbookListResponse = {
   items: [
     {
       id: "entry-1",
@@ -52,7 +52,7 @@ const page1: GuestbookListResponse = {
   nextCursor: "cursor-to-page-2",
 };
 
-const page2: GuestbookListResponse = {
+const secondList: GuestbookListResponse = {
   items: [
     {
       id: "entry-2",
@@ -94,7 +94,7 @@ beforeEach(() => {
     http.get("http://localhost/api/guestbook", ({ request }) => {
       const cursor = new URL(request.url).searchParams.get("cursor");
       requestedCursors.push(cursor);
-      const data = cursor === "cursor-to-page-2" ? page2 : page1;
+      const data = cursor === "cursor-to-page-2" ? secondList : firstList;
       return HttpResponse.json({ success: true, data });
     }),
   );

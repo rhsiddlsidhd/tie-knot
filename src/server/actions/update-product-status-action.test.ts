@@ -8,7 +8,6 @@ vi.mock("@/server/data/product", () => ({
 
 import { revalidatePath } from "next/cache";
 import { updateProductStatus } from "@/server/data/product";
-import { ROUTES } from "@/domain/route";
 import { updateProductStatusAction } from "./update-product-status-action";
 
 describe("updateProductStatusAction", () => {
@@ -19,14 +18,20 @@ describe("updateProductStatusAction", () => {
     } as Awaited<ReturnType<typeof updateProductStatus>>);
   });
 
-  it("수정 가능한 상태면 서비스에 전달하고 관련 경로를 재검증한다", async () => {
+  it("수정 가능한 상태면 서비스에 전달하고 관리자 목록과 /products 아래 전체, 홈을 재검증한다", async () => {
     const result = await updateProductStatusAction("product-1", "inactive");
 
     expect(updateProductStatus).toHaveBeenCalledWith("product-1", "inactive");
-    expect(revalidatePath).toHaveBeenCalledTimes(4);
     // 상태 전환은 카테고리 nav의 가용 서브카테고리 집합을 바꾼다 — 홈도 함께
     // 재검증해야 ISR 주기(600초)가 끝날 때까지 죽은 링크가 남지 않는다.
-    expect(revalidatePath).toHaveBeenCalledWith(ROUTES.home);
+    expect(vi.mocked(revalidatePath).mock.calls).toHaveLength(3);
+    expect(vi.mocked(revalidatePath).mock.calls).toEqual(
+      expect.arrayContaining([
+        ["/admin/products"],
+        ["/(public)/products", "layout"],
+        ["/"],
+      ]),
+    );
     expect(result.success).toBe(true);
   });
 
@@ -49,5 +54,14 @@ describe("updateProductStatusAction", () => {
 
     expect(result.success).toBe(false);
     expect(updateProductStatus).not.toHaveBeenCalled();
+  });
+
+  it("서비스가 실패하면 재검증하지 않는다", async () => {
+    vi.mocked(updateProductStatus).mockRejectedValueOnce(new Error("boom"));
+
+    const result = await updateProductStatusAction("product-1", "inactive");
+
+    expect(result.success).toBe(false);
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

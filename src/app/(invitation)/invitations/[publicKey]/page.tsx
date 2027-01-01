@@ -5,6 +5,9 @@ import { MobileInvitationNotice } from "./_components/MobileInvitationNotice";
 
 export const revalidate = 300;
 
+// 빈 배열이라도 있어야 요청마다 렌더링하지 않고 첫 방문 때 만든 HTML을 재사용한다.
+const generateStaticParams = () => [];
+
 export default async function Page({
   params,
 }: {
@@ -41,3 +44,5 @@ export default async function Page({
     />
   );
 }
+
+export { generateStaticParams };

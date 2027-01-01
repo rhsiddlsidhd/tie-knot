@@ -6,19 +6,22 @@ import { listPublicProducts } from "@/server/data/product";
 import { productListQuerySchema } from "@/domain/schemas/product-list";
 import { validateAndFlatten } from "@/lib/validate-and-flatten";
 import { AppError } from "@/domain/error";
-import type { PublicProductListPage } from "@/domain/product";
+import type { PublicProductList } from "@/domain/product";
 
 /**
- * 상품 목록의 "더보기" 전용.
+ * 상품 목록의 검색, 정렬, 가격대와 "더보기" 조회.
  */
 const GET = async (
   request: NextRequest,
-): Promise<ApiRouteResponse<PublicProductListPage>> => {
+): Promise<ApiRouteResponse<PublicProductList>> => {
   try {
     const { searchParams } = new URL(request.url);
     const parsed = validateAndFlatten(productListQuerySchema, {
       category: searchParams.get("category"),
       subCategory: searchParams.get("subCategory"),
+      q: searchParams.get("q"),
+      sort: searchParams.get("sort"),
+      price: searchParams.get("price"),
       cursor: searchParams.get("cursor"),
     });
 
@@ -28,9 +31,9 @@ const GET = async (
       });
     }
 
-    const page = await listPublicProducts(definedFields(parsed.data));
+    const productList = await listPublicProducts(definedFields(parsed.data));
 
-    return routeSuccess(page);
+    return routeSuccess(productList);
   } catch (error) {
     return routeError(error);
   }

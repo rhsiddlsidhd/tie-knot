@@ -1,7 +1,7 @@
 import type { MobileInvitationTheme } from "./theme";
 import type { ProductCategory, SubCategory } from "./product-category";
 import type { ProductType } from "./product-type";
-import type { CursorPage } from "./cursor";
+import type { CursorList } from "./cursor";
 import type { OffsetList } from "./offset";
 
 // 0. 홈의 인기 상품(좋아요순)과 신상품(등록 최신순) 섹션에 보여줄 상품 수
@@ -74,7 +74,6 @@ interface ProductJson {
   ratingCount: number;
   previewUrl?: string;
   theme?: MobileInvitationTheme;
-  isLiked: boolean;
   discountedPrice: number;
   createdAt: string;
   updatedAt: string;
@@ -82,6 +81,11 @@ interface ProductJson {
 }
 
 type Product = ProductJson;
+
+// 로그인한 사용자마다 다른 값이라 상품 조회 결과와 나눠 내린다.
+interface ProductLike {
+  isLiked: boolean;
+}
 
 const ADMIN_PRODUCT_SORT_KEYS = [
   "createdAt",
@@ -129,13 +133,12 @@ interface AdminProductListItem {
 
 type AdminProductList = OffsetList<AdminProductListItem>;
 
-type PublicProductListPage = CursorPage<ProductJson>;
+type PublicProductList = CursorList<ProductJson>;
 
 // 1. 필터 키 배열 정의 (UI 노출 순서 보장 및 타입 추출용)
 const PRODUCT_SORT_KEYS = [
-  "ALL",
+  "RECOMMENDED",
   "POPULAR",
-  "RECOMENDED",
   "LATEST",
   "PRICE_LOW",
   "PRICE_HIGH",
@@ -143,17 +146,16 @@ const PRODUCT_SORT_KEYS = [
 
 const PRODUCT_PRICE_KEYS = [
   "ALL",
-  "FREE",
   "UNDER-10k",
   "10k-30k",
-  "OVER-30k",
+  "30k-50k",
+  "OVER-50k",
 ] as const;
 
 // 2. 각 키에 대응하는 라벨 정의 (Record 활용으로 누락 방지)
 const PRODUCT_SORT_OPTIONS: Record<ProductSortType, string> = {
-  ALL: "모두",
+  RECOMMENDED: "추천순",
   POPULAR: "인기순",
-  RECOMENDED: "추천순",
   LATEST: "최신순",
   PRICE_LOW: "낮은 가격순",
   PRICE_HIGH: "높은 가격순",
@@ -161,10 +163,22 @@ const PRODUCT_SORT_OPTIONS: Record<ProductSortType, string> = {
 
 const PRODUCT_PRICE_OPTIONS: Record<ProductPriceType, string> = {
   ALL: "모두",
-  FREE: "무료",
-  "UNDER-10k": "1만원 이하",
-  "10k-30k": "1만원 이상 3만원 이하",
-  "OVER-30k": "3만원 이상",
+  "UNDER-10k": "1만원 미만",
+  "10k-30k": "1만원 이상 3만원 미만",
+  "30k-50k": "3만원 이상 5만원 미만",
+  "OVER-50k": "5만원 이상",
+};
+
+// min 이상, max 미만이다. 경계 금액은 항상 위 구간에 들어간다.
+const PRODUCT_PRICE_RANGES: Record<
+  ProductPriceType,
+  { min?: number; max?: number }
+> = {
+  ALL: {},
+  "UNDER-10k": { max: 10000 },
+  "10k-30k": { min: 10000, max: 30000 },
+  "30k-50k": { min: 30000, max: 50000 },
+  "OVER-50k": { min: 50000 },
 };
 
 // 3. 타입은 배열로부터 파생
@@ -183,6 +197,7 @@ export {
   PRODUCT_PRICE_KEYS,
   PRODUCT_SORT_OPTIONS,
   PRODUCT_PRICE_OPTIONS,
+  PRODUCT_PRICE_RANGES,
   ADMIN_PRODUCT_SORT_KEYS,
   ADMIN_DELETED_PRODUCT_SORT_KEYS,
   type DiscountType,
@@ -191,11 +206,12 @@ export {
   type EditableProductStatus,
   type ProductJson,
   type Product,
+  type ProductLike,
   type AdminProductList,
   type AdminProductSortKey,
   type AdminDeletedProductSortKey,
   type AdminProductListItem,
-  type PublicProductListPage,
+  type PublicProductList,
   type ProductSortType,
   type ProductPriceType,
 };

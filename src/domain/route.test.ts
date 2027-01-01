@@ -2,10 +2,10 @@ import { expect, it } from "vitest";
 
 import { ROUTES } from "./route";
 
-it("서브카테고리 경로에만 쿼리를 붙인다", () => {
+it("서브카테고리 주소는 카테고리 아래 sub 경로로 만든다", () => {
   expect(ROUTES.products.byCategory("favor")).toBe("/products/favor");
   expect(ROUTES.products.bySubCategory("favor", "soap")).toBe(
-    "/products/favor?subCategory=soap",
+    "/products/favor/sub/soap",
   );
 });
 
@@ -27,4 +27,12 @@ it("발행된 초대장과 샘플의 주소를 나눈다", () => {
   );
   expect(ROUTES.preview.sample).toBe("/preview/sample");
   expect(ROUTES.preview.sampleTheme("blossom")).toBe("/preview/sample/blossom");
+});
+
+it("청첩장 편집과 미리보기는 주문과 다른 주소에 둔다", () => {
+  expect(ROUTES.myInvitations.edit("order-1")).toBe("/my-invitations/order-1");
+  expect(ROUTES.myInvitations.preview("order-1")).toBe(
+    "/my-invitations/order-1/preview",
+  );
+  expect(ROUTES.myOrders).not.toHaveProperty("mobileInvitation");
 });

@@ -12,29 +12,28 @@ const ROUTES = {
   changePw: "/change-password",
   profile: "/my-profile",
   support: "/support",
-  terms: "/terms",
-  privacy: "/privacy",
-  search: "/search",
   payment: {
     root: "/payment",
     checkout: (productId: string) =>
       `/payment?productId=${encodeURIComponent(productId)}`,
-    result: "/payment-result",
+    result: "/payment/result",
     success: "/payment/success",
   },
   myOrders: {
     root: "/my-orders",
     detail: (orderId: string) => `/my-orders/${orderId}`,
-    mobileInvitation: (orderId: string) =>
-      `/my-orders/${orderId}/mobile-invitation`,
-    mobileInvitationPreview: (orderId: string) =>
-      `/my-orders/${orderId}/mobile-invitation/preview`,
+  },
+  myInvitations: {
+    root: "/my-invitations",
+    edit: (orderId: string) => `/my-invitations/${orderId}`,
+    preview: (orderId: string) => `/my-invitations/${orderId}/preview`,
   },
   products: {
     root: "/products",
+    search: "/products/search",
     byCategory: (category: ProductCategory) => `/products/${category}`,
     bySubCategory: (category: ProductCategory, subCategory: SubCategory) =>
-      `/products/${category}?subCategory=${subCategory}`,
+      `/products/${category}/sub/${subCategory}`,
     detail: (category: ProductCategory, id: string) =>
       `/products/${category}/${id}`,
   },
@@ -51,7 +50,6 @@ const ROUTES = {
     orders: "/admin/orders",
     reviews: "/admin/reviews",
     users: "/admin/users",
-    settings: "/admin/settings",
     products: {
       root: "/admin/products",
       new: "/admin/products/new",

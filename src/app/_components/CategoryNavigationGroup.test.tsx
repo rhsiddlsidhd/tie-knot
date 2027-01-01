@@ -12,11 +12,12 @@ import {
 const item: NavigationGroup = {
   id: "invitation",
   label: "초대장",
+  href: "/products/invitation",
   submenu: [
     {
       id: "mobile-wedding-invitation",
       label: "모바일 청첩장",
-      href: "/products/invitation?subCategory=mobile-wedding-invitation",
+      href: "/products/invitation/sub/mobile-wedding-invitation",
     },
   ],
 };
@@ -48,12 +49,16 @@ describe("CategoryNavigationGroup", () => {
 
     expect(screen.getByRole("link", { name: "모바일 청첩장" })).toHaveAttribute(
       "href",
-      "/products/invitation?subCategory=mobile-wedding-invitation",
+      "/products/invitation/sub/mobile-wedding-invitation",
     );
   });
 
-  it("하위 링크의 경로와 같은 화면이면 트리거를 현재 위치로 표시한다", () => {
-    renderCategoryNavigationGroup("/products/invitation");
+  it.each([
+    "/products/invitation",
+    "/products/invitation/sub/mobile-wedding-invitation",
+    "/products/invitation/product-1",
+  ])("%s에서는 트리거를 현재 위치로 표시한다", (pathname) => {
+    renderCategoryNavigationGroup(pathname);
 
     expect(screen.getByRole("button", { name: "초대장" })).toHaveAttribute(
       "aria-current",

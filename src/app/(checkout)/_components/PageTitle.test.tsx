@@ -23,7 +23,7 @@ describe("PageTitle", () => {
     ).toBeInTheDocument();
   });
 
-  it.each(["/payment/success", "/payment-result"])(
+  it.each(["/payment/success", "/payment/result"])(
     "제목이 정해지지 않은 %s에서는 빈 영역도 그리지 않는다",
     (pathname) => {
       usePathnameMock.mockReturnValue(pathname);

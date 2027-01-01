@@ -1,12 +1,8 @@
 import { UpdatePasswordFormSection } from "./_components/UpdatePasswordFormSection";
-import React, { Suspense } from "react";
+import React from "react";
 
 const ResetPassword = () => {
-  return (
-    <Suspense>
-      <UpdatePasswordFormSection />
-    </Suspense>
-  );
+  return <UpdatePasswordFormSection />;
 };
 
 export default ResetPassword;

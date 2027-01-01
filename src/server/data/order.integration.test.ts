@@ -795,20 +795,20 @@ describe("order", () => {
         created.push(order._id.toString());
       }
 
-      const firstPage = await listOrdersForUser({ userId, limit: 2 });
-      expect(firstPage.items).toHaveLength(2);
-      assert.exists(firstPage.nextCursor);
+      const firstList = await listOrdersForUser({ userId, limit: 2 });
+      expect(firstList.items).toHaveLength(2);
+      assert.exists(firstList.nextCursor);
 
-      const secondPage = await listOrdersForUser({
+      const secondList = await listOrdersForUser({
         userId,
         limit: 2,
-        cursor: firstPage.nextCursor,
+        cursor: firstList.nextCursor,
       });
 
-      expect(secondPage.items).toHaveLength(1);
-      expect(secondPage.nextCursor).toBe(null);
+      expect(secondList.items).toHaveLength(1);
+      expect(secondList.nextCursor).toBe(null);
 
-      const paged = [...firstPage.items, ...secondPage.items].map(
+      const paged = [...firstList.items, ...secondList.items].map(
         (item) => item.id,
       );
       expect(new Set(paged).size).toBe(3);

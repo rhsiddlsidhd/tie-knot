@@ -14,6 +14,7 @@ interface SearchInputBarProps {
   onSearch: (query: string) => void;
   placeholder?: string;
   maxLength?: number;
+  autoFocus?: boolean;
   options?: {
     trigger: SearchInputTrigger;
   };
@@ -26,12 +27,13 @@ const SearchInputBar = ({
   onSearch,
   placeholder,
   maxLength,
+  autoFocus,
   label,
   options = { trigger: "onChange" },
 }: SearchInputBarProps) => {
   const inputId = useId();
   const { trigger } = options;
-  const { schedule, cancel } = useDebounce(SEARCH_DEBOUNCE_MS);
+  const { schedule, cancel, flush } = useDebounce(SEARCH_DEBOUNCE_MS);
   const { inputValue, setInputValue, submitSearch } = useSearchInput({
     query,
     onSearch,
@@ -51,6 +53,7 @@ const SearchInputBar = ({
         value={inputValue}
         placeholder={placeholder}
         maxLength={maxLength}
+        autoFocus={autoFocus}
         onChange={(event) => {
           const nextValue = event.currentTarget.value;
           setInputValue(nextValue);
@@ -58,6 +61,8 @@ const SearchInputBar = ({
             schedule(() => submitSearch(nextValue));
           }
         }}
+        // 입력 직후 링크를 눌러 이동해도 검색어가 먼저 반영되게 한다.
+        onBlur={flush}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
 

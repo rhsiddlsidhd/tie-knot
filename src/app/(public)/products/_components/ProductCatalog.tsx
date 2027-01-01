@@ -1,101 +1,99 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import useSWRInfinite from "swr/infinite";
-import { fetcher } from "@/client/fetcher";
+import { Suspense } from "react";
+import { SWRConfig } from "swr";
+import { useProductList } from "../_hooks/useProductList";
+import { useProductListQuery } from "../_hooks/useProductListQuery";
+import { createProductListCache } from "../_utils/create-product-list-cache";
+import { DEFAULT_QUERY } from "../_utils/product-list-query";
 import { ProductCatalogView } from "./ProductCatalogView";
-import type { PublicProductListPage } from "@/domain/product";
+import type { PublicProductList } from "@/domain/product";
 import type { ProductCategory, SubCategory } from "@/domain/product-category";
 
-const buildKey = ({
-  category,
-  subCategory,
-  cursor,
-}: {
-  category?: ProductCategory | undefined;
-  subCategory?: SubCategory;
-  cursor?: string;
-}) => {
-  const params = new URLSearchParams();
-  if (category) params.set("category", category);
-  if (subCategory) params.set("subCategory", subCategory);
-  if (cursor) params.set("cursor", cursor);
-  const query = params.toString();
-  return query ? `/api/products?${query}` : "/api/products";
-};
-
 interface ProductCatalogProps {
-  firstPage: PublicProductListPage;
+  initialList: PublicProductList;
   category?: ProductCategory;
   availableCategories?: ProductCategory[];
   availableSubCategories?: SubCategory[];
   initialSubCategory?: SubCategory | "all";
 }
 
-/**
- * 더보기는 버튼이 아니라 목록 하단 sentinel의 IntersectionObserver로
- * 트리거한다(LiveGuestbookSection.tsx 패턴).
- */
-const ProductCatalog = ({
-  firstPage,
-  availableSubCategories = [],
-  initialSubCategory = "all",
+const ProductCatalogBody = ({
+  subCategory,
   ...categoryProps
-}: ProductCatalogProps) => {
-  const { category } = categoryProps;
-  const filters =
-    initialSubCategory === "all"
-      ? { category }
-      : { category, subCategory: initialSubCategory };
-
-  const { data, size, setSize, isValidating } =
-    useSWRInfinite<PublicProductListPage>(
-      (pageIndex, previousPage: PublicProductListPage | null) => {
-        if (pageIndex === 0) return buildKey(filters);
-        if (!previousPage?.nextCursor) return null;
-        return buildKey({
-          ...filters,
-          cursor: previousPage.nextCursor,
-        });
-      },
-      fetcher,
-      {
-        fallbackData: [firstPage],
-        revalidateFirstPage: false,
-        revalidateOnMount: false,
-      },
-    );
-
-  const pages = data ?? [firstPage];
-  const products = pages.flatMap((page) => page.items);
-  const hasMore = Boolean(pages.at(-1)?.nextCursor);
-
-  const sentinelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!hasMore || isValidating) return;
-    const el = sentinelRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setSize(size + 1);
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasMore, isValidating, size, setSize]);
+}: Omit<ProductCatalogProps, "initialList" | "initialSubCategory"> & {
+  subCategory: SubCategory | undefined;
+  isSearchable: boolean;
+}) => {
+  const { category, isSearchable } = categoryProps;
+  const { query, isFiltered, setQuery, resetQuery } = useProductListQuery({
+    isSearchable,
+  });
+  const { products, hasMore, isLoading, hasError, retry, sentinelRef } =
+    useProductList({ category, subCategory }, query);
 
   return (
     <ProductCatalogView
       products={products}
       {...categoryProps}
-      availableSubCategories={availableSubCategories}
-      subCategory={initialSubCategory}
+      subCategory={subCategory ?? "all"}
+      query={query}
+      onQueryChange={setQuery}
+      isFiltered={isFiltered}
+      onReset={resetQuery}
       hasMore={hasMore}
-      isLoadingMore={isValidating}
+      isLoading={isLoading}
+      hasError={hasError}
+      onRetry={retry}
       sentinelRef={sentinelRef}
     />
+  );
+};
+
+// 목록을 열 때마다 새 SWR 캐시로 시작한다. 전역 캐시를 쓰면 다시 열었을 때
+// 서버가 준 첫 페이지 대신 이전에 불러온 목록이 나온다.
+const ProductCatalog = ({
+  initialList,
+  initialSubCategory = "all",
+  ...props
+}: ProductCatalogProps) => {
+  const { category } = props;
+  // 전체 상품에서는 검색 화면으로 보내고, 분류 화면에서는 그 안에서 검색한다.
+  const isSearchable = category !== undefined;
+  const subCategory =
+    initialSubCategory === "all" ? undefined : initialSubCategory;
+  return (
+    <SWRConfig
+      key={`${category}/${initialSubCategory}`}
+      value={{
+        // SWRConfig는 처음 렌더링할 때만 provider를 부른다.
+        provider: () =>
+          createProductListCache({ category, subCategory }, initialList),
+      }}
+    >
+      {/* 정적 HTML을 만들 때는 주소의 조건을 알 수 없어 조건 없는 첫 페이지를 넣는다. */}
+      <Suspense
+        fallback={
+          <ProductCatalogView
+            {...props}
+            isSearchable={isSearchable}
+            products={initialList.items}
+            subCategory={initialSubCategory}
+            query={DEFAULT_QUERY}
+            isFiltered={false}
+            hasMore={initialList.nextCursor !== null}
+            isLoading={false}
+            hasError={false}
+          />
+        }
+      >
+        <ProductCatalogBody
+          {...props}
+          isSearchable={isSearchable}
+          subCategory={subCategory}
+        />
+      </Suspense>
+    </SWRConfig>
   );
 };
 

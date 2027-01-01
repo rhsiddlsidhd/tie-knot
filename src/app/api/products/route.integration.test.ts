@@ -110,6 +110,35 @@ describe("GET /api/products", () => {
     ).toEqual(["공개상품"]);
   });
 
+  it("검색어, 정렬, 가격대를 함께 적용하고 계산한 필드는 내보내지 않는다", async () => {
+    await insertProduct(
+      buildProductInput({ title: "캔들 큰 것", price: 9000 }),
+    );
+    await insertProduct(
+      buildProductInput({ title: "캔들 작은 것", price: 5000 }),
+    );
+    await insertProduct(
+      buildProductInput({ title: "캔들 세트", price: 20000 }),
+    );
+    await insertProduct(buildProductInput({ title: "비누", price: 3000 }));
+
+    const plain = await (await GET(buildRequest(""))).json();
+    const res = await GET(
+      buildRequest(
+        `?q=${encodeURIComponent("캔들")}&sort=PRICE_LOW&price=UNDER-10k`,
+      ),
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(
+      body.data.items.map((product: { title: string }) => product.title),
+    ).toEqual(["캔들 작은 것", "캔들 큰 것"]);
+    expect(Object.keys(body.data.items[0]).sort()).toEqual(
+      Object.keys(plain.data.items[0]).sort(),
+    );
+  });
+
   it("잘못된 형식의 cursor면 400 VALIDATION 에러를 반환한다", async () => {
     const res = await GET(buildRequest("?cursor=not-a-valid-cursor"));
     const body = await res.json();

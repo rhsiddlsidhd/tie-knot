@@ -9,7 +9,9 @@ import {
   softDeleteProduct,
 } from "@test/support/setup/seed-product";
 import { clearCollections } from "@test/support/setup/clear-collections";
+import { decodeCursor } from "@/domain/cursor";
 import { AppError } from "@/domain/error";
+import type { ProductPriceType } from "@/domain/product";
 import { INVITATION_CATEGORY } from "@/domain/product-category";
 import {
   ProductModel,
@@ -41,12 +43,12 @@ import {
   listAvailableSubCategories,
   listPopularProducts,
   listNewProducts,
-  searchProducts,
   findProductOrderTerms,
   createProduct,
   updateProduct,
   updateProductStatus,
   deleteProduct,
+  getProductLike,
   toggleProductLike,
 } from "@/server/data/product";
 
@@ -222,7 +224,7 @@ describe("product", () => {
       expect(result).toBeNull();
     });
 
-    it("userId가 좋아요 목록에 있으면 isLiked를 true로 리턴한다", async () => {
+    it("좋아요한 상품이어도 회원마다 다른 값 없이 개수만 리턴한다", async () => {
       const input = buildProductInput();
       await insertProduct(input);
       const saved = await ProductModel.findOne({ title: input.title })
@@ -231,9 +233,9 @@ describe("product", () => {
       const userId = new mongoose.Types.ObjectId().toString();
       await addProductLike(saved._id.toString(), userId);
 
-      const result = await findProduct(saved._id.toString(), userId);
+      const result = await findProduct(saved._id.toString());
 
-      expect(result?.isLiked).toBe(true);
+      expect(result).not.toHaveProperty("isLiked");
       expect(result?.likesCount).toBe(1);
       // 좋아요한 사용자와 등록한 관리자는 응답에 내보내지 않는다.
       expect(result).not.toHaveProperty("likes");
@@ -363,6 +365,57 @@ describe("product", () => {
       await forceDeleteProduct(productId);
 
       expect(await ProductModel.findById(productId).lean()).toBeNull();
+    });
+  });
+
+  describe("getProductLike", () => {
+    const createLikedProduct = async (userId: string) => {
+      await insertProduct(buildProductInput());
+      const { _id } = await ProductModel.findOne().lean().orFail();
+      await addProductLike(_id.toString(), userId);
+      return _id.toString();
+    };
+
+    it("좋아요를 누른 회원이면 true를 리턴한다", async () => {
+      const productId = await createLikedProduct(await signIn("USER"));
+
+      expect(await getProductLike(productId)).toStrictEqual({ isLiked: true });
+    });
+
+    it("다른 회원만 좋아요를 눌렀으면 false를 리턴한다", async () => {
+      const productId = await createLikedProduct("64b000000000000000000001");
+      await signIn("USER");
+
+      expect(await getProductLike(productId)).toStrictEqual({ isLiked: false });
+    });
+
+    it("세션이 없으면 UNAUTHENTICATED로 거절한다", async () => {
+      const productId = await createLikedProduct("64b000000000000000000001");
+      vi.mocked(getCookie).mockResolvedValue(undefined);
+
+      await expect(getProductLike(productId)).rejects.toMatchObject({
+        code: "UNAUTHENTICATED",
+      });
+    });
+
+    it.each([
+      { condition: "존재하지 않는 id", productId: "64b0000000000000000000ff" },
+      { condition: "잘못된 형식의 id", productId: "not-a-valid-id" },
+    ])("$condition면 NOT_FOUND로 거절한다", async ({ productId }) => {
+      await signIn("USER");
+
+      await expect(getProductLike(productId)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
+    });
+
+    it("휴지통으로 옮긴 상품이면 NOT_FOUND로 거절한다", async () => {
+      const productId = await createLikedProduct(await signIn("USER"));
+      await softDeleteProduct(productId);
+
+      await expect(getProductLike(productId)).rejects.toMatchObject({
+        code: "NOT_FOUND",
+      });
     });
   });
 
@@ -1115,14 +1168,14 @@ describe("product", () => {
         .orFail();
       await softDeleteProduct(deleted._id.toString());
 
-      const publicPage = await listPublicProducts({});
+      const publicList = await listPublicProducts({});
       await signIn("ADMIN");
       const adminProducts = (await listAdminProducts({})).items;
 
-      expect(publicPage.items.map((product) => product.title)).toEqual([
+      expect(publicList.items.map((product) => product.title)).toEqual([
         "공개상품",
       ]);
-      expect(publicPage.nextCursor).toBeNull();
+      expect(publicList.nextCursor).toBeNull();
       expect(adminProducts.map((product) => product.status).sort()).toEqual([
         "active",
         "inactive",
@@ -1181,33 +1234,33 @@ describe("product", () => {
         created.push(product._id.toString());
       }
 
-      const firstPage = await listPublicProducts({
+      const firstList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
       });
-      expect(firstPage.items).toHaveLength(2);
-      assert.exists(firstPage.nextCursor);
+      expect(firstList.items).toHaveLength(2);
+      assert.exists(firstList.nextCursor);
 
-      const secondPage = await listPublicProducts({
+      const secondList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
-        cursor: firstPage.nextCursor,
+        cursor: firstList.nextCursor,
       });
-      expect(secondPage.items).toHaveLength(2);
-      assert.exists(secondPage.nextCursor);
+      expect(secondList.items).toHaveLength(2);
+      assert.exists(secondList.nextCursor);
 
-      const thirdPage = await listPublicProducts({
+      const thirdList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
-        cursor: secondPage.nextCursor,
+        cursor: secondList.nextCursor,
       });
-      expect(thirdPage.items).toHaveLength(1);
-      expect(thirdPage.nextCursor).toBeNull();
+      expect(thirdList.items).toHaveLength(1);
+      expect(thirdList.nextCursor).toBeNull();
 
       const allIds = [
-        ...firstPage.items,
-        ...secondPage.items,
-        ...thirdPage.items,
+        ...firstList.items,
+        ...secondList.items,
+        ...thirdList.items,
       ].map((product) => product.id);
       expect(new Set(allIds).size).toBe(5);
       expect(allIds.sort()).toEqual([...created].sort());
@@ -1225,24 +1278,24 @@ describe("product", () => {
         created.push(product._id.toString());
       }
 
-      const firstPage = await listPublicProducts({
+      const firstList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
       });
-      assert.exists(firstPage.nextCursor);
-      const secondPage = await listPublicProducts({
+      assert.exists(firstList.nextCursor);
+      const secondList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
-        cursor: firstPage.nextCursor,
+        cursor: firstList.nextCursor,
       });
 
-      expect(firstPage.items.map((p) => p.id)).toEqual(
+      expect(firstList.items.map((p) => p.id)).toEqual(
         [...created].sort().reverse().slice(0, 2),
       );
-      expect(secondPage.items.map((p) => p.id)).toEqual(
+      expect(secondList.items.map((p) => p.id)).toEqual(
         [...created].sort().reverse().slice(2),
       );
-      expect(secondPage.nextCursor).toBeNull();
+      expect(secondList.nextCursor).toBeNull();
     });
 
     it("isFeatured가 다르면 priority/createdAt이 낮아도 isFeatured=true가 항상 먼저이고, 페이지 경계를 넘어도 순서가 흔들리지 않는다", async () => {
@@ -1262,20 +1315,20 @@ describe("product", () => {
       await setCreatedAt(featuredB._id, new Date("2026-01-02T00:00:00.000Z"));
       await setCreatedAt(notFeatured._id, new Date("2026-01-03T00:00:00.000Z"));
 
-      const firstPage = await listPublicProducts({
+      const firstList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
       });
-      assert.exists(firstPage.nextCursor);
-      const secondPage = await listPublicProducts({
+      assert.exists(firstList.nextCursor);
+      const secondList = await listPublicProducts({
         category: INVITATION_CATEGORY,
         limit: 2,
-        cursor: firstPage.nextCursor,
+        cursor: firstList.nextCursor,
       });
 
-      expect(firstPage.items.map((p) => p.title)).toEqual(["추천B", "추천A"]);
-      expect(secondPage.items.map((p) => p.title)).toEqual(["일반"]);
-      expect(secondPage.nextCursor).toBeNull();
+      expect(firstList.items.map((p) => p.title)).toEqual(["추천B", "추천A"]);
+      expect(secondList.items.map((p) => p.title)).toEqual(["일반"]);
+      expect(secondList.nextCursor).toBeNull();
     });
 
     it("isFeatured/priority 우선순위 정렬을 유지한다", async () => {
@@ -1301,15 +1354,386 @@ describe("product", () => {
         }),
       );
 
-      const page = await listPublicProducts({
+      const productList = await listPublicProducts({
         category: INVITATION_CATEGORY,
       });
 
-      expect(page.items.map((p) => p.title)).toEqual([
+      expect(productList.items.map((p) => p.title)).toEqual([
         "추천-높은우선순위",
         "추천-낮은우선순위",
         "일반-낮은우선순위",
       ]);
+    });
+
+    describe("검색어와 가격대", () => {
+      const listTitles = async (
+        query: Parameters<typeof listPublicProducts>[0],
+      ) => (await listPublicProducts(query)).items.map(({ title }) => title);
+
+      it("첫 페이지 밖에 있는 상품도 상품명으로 찾는다", async () => {
+        await insertProduct(buildProductInput({ title: "소이 캔들" }));
+        for (let i = 0; i < 3; i += 1) {
+          await insertProduct(
+            buildProductInput({ title: `비누${i}`, priority: 9 }),
+          );
+        }
+
+        expect(await listTitles({ limit: 2 })).not.toContain("소이 캔들");
+        expect(await listTitles({ q: "캔들", limit: 2 })).toEqual([
+          "소이 캔들",
+        ]);
+      });
+
+      it("초성으로 찾고 정규식 특수문자는 글자로 다룬다", async () => {
+        await insertProduct(buildProductInput({ title: "소이 캔들" }));
+        await insertProduct(buildProductInput({ title: "비누 1+1" }));
+
+        expect(await listTitles({ q: "ㅋㄷ" })).toEqual(["소이 캔들"]);
+        expect(await listTitles({ q: "1+1" })).toEqual(["비누 1+1"]);
+        expect(await listTitles({ q: ".*" })).toEqual([]);
+      });
+
+      it("할인 뒤 금액으로 가격대를 나누고 경계 금액은 위 구간에만 넣는다", async () => {
+        for (const price of [0, 9999, 10000, 29999, 30000, 49999, 50000]) {
+          await insertProduct(buildProductInput({ title: `${price}`, price }));
+        }
+        await insertProduct(
+          buildProductInput({
+            title: "할인해서 9000",
+            price: 12000,
+            discount: { discountType: "amount", value: 3000 },
+          }),
+        );
+
+        const listSortedTitles = async (price: ProductPriceType) =>
+          (await listTitles({ price })).sort();
+
+        expect(await listSortedTitles("UNDER-10k")).toEqual([
+          "0",
+          "9999",
+          "할인해서 9000",
+        ]);
+        expect(await listSortedTitles("10k-30k")).toEqual(["10000", "29999"]);
+        expect(await listSortedTitles("30k-50k")).toEqual(["30000", "49999"]);
+        expect(await listSortedTitles("OVER-50k")).toEqual(["50000"]);
+        expect(await listTitles({ price: "ALL" })).toHaveLength(8);
+      });
+
+      it("DB에서 계산한 할인가가 화면에 보이는 할인가와 같다", async () => {
+        const discounts = [
+          { discountType: "rate", value: 0 },
+          { discountType: "rate", value: 0.07 },
+          { discountType: "rate", value: 0.8 },
+          { discountType: "rate", value: 1 },
+          { discountType: "amount", value: 1999 },
+          { discountType: "amount", value: 99999 },
+        ] as const;
+        for (const discount of discounts) {
+          for (const price of [10000, 10001, 33333]) {
+            await insertProduct(
+              buildProductInput({
+                title: `${price}-${discount.discountType}-${discount.value}`,
+                price,
+                discount,
+              }),
+            );
+          }
+        }
+        await insertProduct(buildProductInput({ title: "할인 없음" }));
+        await ProductModel.collection.updateOne(
+          { title: "할인 없음" },
+          { $unset: { discount: "" } },
+        );
+
+        // 가격순 cursor에는 DB가 계산한 할인가가 들어 있다.
+        const compared: { shown: number; computed: number | undefined }[] = [];
+        let cursor: string | undefined;
+        do {
+          const productList = await listPublicProducts({
+            sort: "PRICE_LOW",
+            limit: 1,
+            ...(cursor ? { cursor } : {}),
+          });
+          cursor = productList.nextCursor ?? undefined;
+          if (cursor && productList.items[0]) {
+            compared.push({
+              shown: productList.items[0].discountedPrice,
+              computed: decodeCursor(cursor)?.secondary,
+            });
+          }
+        } while (cursor);
+
+        // 마지막 상품에는 cursor가 없어 19개 중 18개를 비교한다.
+        expect(compared).toHaveLength(18);
+        expect(compared.filter((row) => row.shown !== row.computed)).toEqual(
+          [],
+        );
+      });
+
+      it("정률 할인의 계산 오차로 경계 금액이 아래 구간에 들어가지 않는다", async () => {
+        // 50000 * (1 - 0.8)은 9999.999…다.
+        await insertProduct(
+          buildProductInput({
+            title: "할인해서 10000",
+            price: 50000,
+            discount: { discountType: "rate", value: 0.8 },
+          }),
+        );
+
+        expect(await listTitles({ price: "UNDER-10k" })).toEqual([]);
+        expect(await listTitles({ price: "10k-30k" })).toEqual([
+          "할인해서 10000",
+        ]);
+      });
+    });
+
+    describe("분류 이름 검색", () => {
+      const listTitles = async (
+        query: Parameters<typeof listPublicProducts>[0],
+      ) => (await listPublicProducts(query)).items.map(({ title }) => title);
+
+      const insertNamed = (
+        title: string,
+        overrides?: Parameters<typeof buildProductInput>[0],
+      ) => insertProduct(buildProductInput({ title, ...overrides }));
+
+      const favor = (subCategory: "candle" | "soap") =>
+        ({ category: "favor", subCategory }) as const;
+
+      it("상품명에 없는 대분류 이름으로 그 분류의 상품을 찾는다", async () => {
+        await insertNamed("무관한 제목");
+        await insertNamed("다른 분류", favor("soap"));
+
+        expect(await listTitles({ q: "초대" })).toEqual(["무관한 제목"]);
+      });
+
+      it("상품명에 없는 소분류 이름으로 그 소분류의 상품을 찾는다", async () => {
+        await insertNamed("무관한 제목1", {
+          category: "ceremony",
+          subCategory: "reception-supplies",
+        });
+        await insertNamed("무관한 제목2");
+
+        expect(await listTitles({ q: "접수" })).toEqual(["무관한 제목1"]);
+      });
+
+      it("한 글자 검색어는 분류 이름으로 찾지 않는다", async () => {
+        await insertNamed("가을맞이 카드");
+
+        expect(await listTitles({ q: "장" })).toEqual([]);
+      });
+
+      it("상품명은 대소문자를 구분하지 않고 찾는다", async () => {
+        await insertNamed("Spring Wedding Card", favor("candle"));
+        await insertNamed("Autumn Card", favor("candle"));
+
+        expect(await listTitles({ q: "wedding" })).toEqual([
+          "Spring Wedding Card",
+        ]);
+      });
+
+      it("분류 이름으로 찾아도 삭제, 비활성, 품절 상품은 제외한다", async () => {
+        await insertNamed("공개");
+        await insertNamed("비활성", { status: "inactive" });
+        await insertNamed("품절", { status: "soldOut" });
+        await insertNamed("삭제");
+        const deleted = await ProductModel.findOne({ title: "삭제" })
+          .lean()
+          .orFail();
+        await softDeleteProduct(deleted._id.toString());
+
+        expect(await listTitles({ q: "초대장" })).toEqual(["공개"]);
+      });
+
+      it("category가 있으면 분류 이름이 같은 다른 대분류의 상품은 찾지 않는다", async () => {
+        await insertNamed("범위 안", favor("candle"));
+        await insertNamed("범위 밖", {
+          category: "ceremony",
+          subCategory: "candle-holder",
+        });
+        await insertNamed("검색과 무관", favor("soap"));
+
+        expect(await listTitles({ q: "캔들", category: "favor" })).toEqual([
+          "범위 안",
+        ]);
+      });
+
+      it("subCategory가 있으면 대분류 이름이 일치해도 그 소분류 안에서만 찾는다", async () => {
+        await insertNamed("범위 안", favor("soap"));
+        await insertNamed("범위 밖", favor("candle"));
+
+        expect(
+          await listTitles({
+            q: "답례품",
+            category: "favor",
+            subCategory: "soap",
+          }),
+        ).toEqual(["범위 안"]);
+      });
+
+      it.each(["RECOMMENDED", "PRICE_LOW"] as const)(
+        "%s 정렬의 다음 페이지에도 상품명이나 분류 이름이 맞는 상품만 빠짐없이 한 번씩 나온다",
+        async (sort) => {
+          // priority가 높을수록 가격이 낮아 두 정렬의 순서가 같다.
+          const rows = [
+            ["무관 A", 90, {}],
+            ["캔들 받침", 80, {}],
+            ["무관 B", 70, {}],
+            ["분류 일치 1", 60, favor("candle")],
+            ["무관 C", 50, {}],
+            [
+              "분류 일치 2",
+              40,
+              { category: "ceremony", subCategory: "candle-holder" },
+            ],
+            ["캔들 트레이", 30, {}],
+            ["무관 D", 20, {}],
+          ] as const;
+          for (const [title, priority, scope] of rows) {
+            await insertNamed(title, {
+              ...scope,
+              priority,
+              price: 10000 - priority * 100,
+            });
+          }
+
+          const titles: string[] = [];
+          let cursor: string | undefined;
+          do {
+            const productList = await listPublicProducts({
+              q: "캔들",
+              sort,
+              limit: 2,
+              ...(cursor ? { cursor } : {}),
+            });
+            titles.push(...productList.items.map(({ title }) => title));
+            cursor = productList.nextCursor ?? undefined;
+          } while (cursor && titles.length < 20);
+
+          expect(titles).toEqual([
+            "캔들 받침",
+            "분류 일치 1",
+            "분류 일치 2",
+            "캔들 트레이",
+          ]);
+        },
+      );
+    });
+
+    describe("정렬", () => {
+      const early = new Date("2026-08-01T00:00:00.000Z");
+      const late = new Date("2026-08-02T00:00:00.000Z");
+
+      const createSortProduct = async (
+        title: string,
+        {
+          createdAt,
+          likesCount,
+          ...overrides
+        }: Parameters<typeof buildProductInput>[0] & {
+          createdAt: Date;
+          likesCount?: number;
+        },
+      ) => {
+        const { _id } = await createAndFetch(title, overrides);
+        await setCreatedAt(_id, createdAt);
+        await ProductModel.collection.updateOne(
+          { _id },
+          likesCount === undefined
+            ? { $unset: { likesCount: "" } }
+            : { $set: { likesCount } },
+        );
+      };
+
+      const listAllTitles = async (
+        query: Parameters<typeof listPublicProducts>[0],
+      ) => {
+        const titles: string[] = [];
+        let cursor: string | undefined;
+        do {
+          const productList = await listPublicProducts({
+            ...query,
+            limit: 2,
+            ...(cursor ? { cursor } : {}),
+          });
+          titles.push(...productList.items.map(({ title }) => title));
+          cursor = productList.nextCursor ?? undefined;
+        } while (cursor && titles.length < 20);
+        return titles;
+      };
+
+      // 이름 뒤 숫자가 클수록 나중에 넣어 _id가 크다.
+      beforeEach(async () => {
+        await createSortProduct("가1", {
+          createdAt: early,
+          price: 5000,
+          likesCount: 3,
+        });
+        await createSortProduct("가2", {
+          createdAt: early,
+          price: 5000,
+          likesCount: 3,
+        });
+        await createSortProduct("나3", {
+          createdAt: late,
+          price: 5000,
+          likesCount: 3,
+        });
+        await createSortProduct("다4", {
+          createdAt: early,
+          price: 10000,
+          discount: { discountType: "rate", value: 0.8 },
+          isFeatured: true,
+        });
+        await createSortProduct("라5", {
+          createdAt: late,
+          price: 9000,
+          likesCount: 0,
+          priority: 1,
+        });
+      });
+
+      it.each([
+        { sort: undefined, expected: ["다4", "라5", "나3", "가2", "가1"] },
+        { sort: "RECOMMENDED", expected: ["다4", "라5", "나3", "가2", "가1"] },
+        { sort: "POPULAR", expected: ["나3", "가2", "가1", "라5", "다4"] },
+        { sort: "LATEST", expected: ["라5", "나3", "다4", "가2", "가1"] },
+        { sort: "PRICE_LOW", expected: ["다4", "나3", "가2", "가1", "라5"] },
+        { sort: "PRICE_HIGH", expected: ["라5", "나3", "가2", "가1", "다4"] },
+      ] as const)(
+        "$sort 정렬은 값이 같은 상품이 있어도 두 개씩 끝까지 한 번씩만 읽는다",
+        async ({ sort, expected }) => {
+          expect(await listAllTitles(sort ? { sort } : {})).toEqual(expected);
+        },
+      );
+
+      it("검색어와 가격대를 함께 써도 다음 페이지에 같은 조건을 적용한다", async () => {
+        expect(
+          await listAllTitles({
+            q: "ㄱ",
+            price: "UNDER-10k",
+            sort: "POPULAR",
+          }),
+        ).toEqual(["가2", "가1"]);
+        expect(
+          await listAllTitles({ price: "UNDER-10k", sort: "PRICE_HIGH" }),
+        ).toEqual(["라5", "나3", "가2", "가1", "다4"]);
+      });
+
+      it.each(["RECOMMENDED", "POPULAR", "PRICE_LOW", "PRICE_HIGH"] as const)(
+        "%s 정렬에 필요한 값이 없는 cursor는 VALIDATION 에러를 던진다",
+        async (sort) => {
+          const { nextCursor } = await listPublicProducts({
+            sort: "LATEST",
+            limit: 2,
+          });
+          assert.exists(nextCursor);
+
+          await expect(
+            listPublicProducts({ sort, cursor: nextCursor }),
+          ).rejects.toMatchObject({ code: "VALIDATION" });
+        },
+      );
     });
 
     it("잘못된 형식의 cursor는 VALIDATION 에러를 던진다", async () => {
@@ -2081,160 +2505,6 @@ describe("product", () => {
       expect(await ProductModel.findById(saved._id).lean()).not.toBeNull();
     });
   });
-
-  describe("searchProducts", () => {
-    it("q가 undefined면 DB를 치지 않고 빈 배열을 리턴한다", async () => {
-      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
-
-      const result = await searchProducts(undefined);
-
-      expect(result).toEqual([]);
-    });
-
-    it("q가 공백뿐이면 빈 배열을 리턴한다", async () => {
-      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
-
-      const result = await searchProducts("   ");
-
-      expect(result).toEqual([]);
-    });
-
-    it("title에 부분일치(대소문자 무시)하는 상품을 리턴한다", async () => {
-      await insertProduct(
-        buildProductInput({
-          title: "Spring Wedding Card",
-          category: "favor",
-          subCategory: "candle",
-        }),
-      );
-      await insertProduct(
-        buildProductInput({
-          title: "가을 청첩장",
-          category: "favor",
-          subCategory: "candle",
-        }),
-      );
-
-      const result = await searchProducts("wedding");
-
-      expect(result).toMatchObject([{ title: "Spring Wedding Card" }]);
-    });
-
-    it("regex 메타문자가 포함된 검색어도 리터럴로 취급해 에러 없이 처리한다", async () => {
-      await insertProduct(buildProductInput({ title: "a.b(c)" }));
-      await insertProduct(buildProductInput({ title: "axbc" }));
-
-      const result = await searchProducts("a.b(c)");
-
-      expect(result).toMatchObject([{ title: "a.b(c)" }]);
-    });
-
-    it("카테고리 라벨 부분일치로 역조회해 매칭한다 ('초대' -> '초대장' -> invitation)", async () => {
-      await insertProduct(
-        buildProductInput({
-          title: "무관한 제목",
-          category: INVITATION_CATEGORY,
-        }),
-      );
-
-      const result = await searchProducts("초대");
-
-      expect(result).toHaveLength(1);
-    });
-
-    it("서브카테고리 라벨 부분일치로 역조회해 매칭한다 ('접수' -> '접수대 용품' -> reception-supplies)", async () => {
-      await insertProduct(
-        buildProductInput({
-          title: "무관한 제목1",
-          category: "ceremony",
-          subCategory: "reception-supplies",
-        }),
-      );
-      await insertProduct(
-        buildProductInput({
-          title: "무관한 제목2",
-          subCategory: "mobile-wedding-invitation",
-        }),
-      );
-
-      const result = await searchProducts("접수");
-
-      expect(result).toMatchObject([{ subCategory: "reception-supplies" }]);
-    });
-
-    it("검색어 1글자는 title regex만 적용하고 라벨 역조회는 건너뛴다", async () => {
-      await insertProduct(
-        // title에 "장"이 없어야 한다 — 기존 "가을맞이 청첩장"은 title에도 "장"이 있어 교체 필수
-        buildProductInput({
-          title: "가을맞이 카드",
-          subCategory: "mobile-wedding-invitation",
-        }),
-      );
-
-      const result = await searchProducts("장");
-
-      // "장"은 SUB_CATEGORY_LABELS["mobile-wedding-invitation"] === "모바일 청첩장"과 PRODUCT_CATEGORY_LABELS.invitation === "초대장"에
-      // 모두 포함되지만, 2글자 미만이라 라벨 역조회가 스킵된다.
-      // title("가을맞이 카드")에도 "장"이 없으므로 빈 배열이어야 한다.
-      expect(result).toEqual([]);
-    });
-
-    it("어떤 라벨과도 안 겹치는 검색어는 title 조건만으로 정상 조회된다 (에러 아님)", async () => {
-      await insertProduct(buildProductInput({ title: "웨딩드레스 특가" }));
-
-      const result = await searchProducts("웨딩드레스");
-
-      expect(result).toHaveLength(1);
-    });
-
-    it("삭제된 상품(deletedAt 존재)은 결과에서 제외한다", async () => {
-      await insertProduct(buildProductInput({ title: "청첩장 매칭 대상" }));
-      const saved = await ProductModel.findOne({
-        title: "청첩장 매칭 대상",
-      })
-        .lean()
-        .orFail();
-      await softDeleteProduct(saved._id.toString());
-
-      const result = await searchProducts("청첩장");
-
-      expect(result).toEqual([]);
-    });
-
-    it("inactive와 soldOut 상품은 결과에서 제외한다", async () => {
-      await insertProduct(
-        buildProductInput({ title: "비활성 청첩장", status: "inactive" }),
-      );
-      await insertProduct(
-        buildProductInput({ title: "품절 청첩장", status: "soldOut" }),
-      );
-
-      expect(await searchProducts("청첩장")).toEqual([]);
-    });
-
-    it("매칭되는 상품이 없으면 빈 배열을 리턴한다 (에러 아님)", async () => {
-      await insertProduct(buildProductInput({ title: "봄맞이 청첩장" }));
-
-      const result = await searchProducts("전혀다른검색어XYZ");
-
-      expect(result).toEqual([]);
-    });
-
-    it("userId를 넘기면 좋아요 여부(isLiked)를 반영한다", async () => {
-      await insertProduct(buildProductInput({ title: "좋아요 테스트 청첩장" }));
-      const saved = await ProductModel.findOne({
-        title: "좋아요 테스트 청첩장",
-      })
-        .lean()
-        .orFail();
-      const userId = new mongoose.Types.ObjectId().toString();
-      await addProductLike(saved._id.toString(), userId);
-
-      const result = await searchProducts("청첩장", userId);
-
-      expect(result).toMatchObject([{ isLiked: true }]);
-    });
-  });
 });
 
 const signIn = async (role: "ADMIN" | "USER") => {
@@ -2292,10 +2562,6 @@ describe("DB에 옛 프리미엄 필드가 남은 상품", () => {
       read: async () => (await listPublicProducts({})).items[0],
     },
     {
-      name: "searchProducts",
-      read: async () => (await searchProducts("옛 필드"))[0],
-    },
-    {
       name: "listAdminProducts",
       read: async () => (await listAdminProducts({})).items[0],
     },
@@ -2338,10 +2604,6 @@ describe("DB에 옛 프리미엄 필드가 남은 상품", () => {
       name: "listPublicProducts",
       read: async () => (await listPublicProducts({})).items[0],
     },
-    {
-      name: "searchProducts",
-      read: async () => (await searchProducts("옛 필드"))[0],
-    },
   ])("$name은 나머지 상품 필드를 모두 내보낸다", async ({ read }) => {
     const productId = await insertLegacyProduct({
       theme: "blossom",
@@ -2378,7 +2640,6 @@ describe("DB에 옛 프리미엄 필드가 남은 상품", () => {
       ratingCount: 2,
       previewUrl: "https://example.com/preview.jpg",
       theme: "blossom",
-      isLiked: false,
       discountedPrice: 9000,
       createdAt: "2026-08-01T00:00:00.000Z",
       updatedAt: "2026-08-02T00:00:00.000Z",

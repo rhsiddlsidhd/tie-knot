@@ -1,149 +1,254 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { initialFilterState } from "@/client/context/product-filter/reducer";
-import type { Product } from "@/domain/product";
-import { ProductFilters } from "./ProductFilters";
-import { INVITATION_CATEGORY } from "@/domain/product-category";
 
 const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
 
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", async () => ({
   useRouter: () => ({ push: pushMock }),
+  useSearchParams: (await import("@test/support/setup/use-url-search-params"))
+    .useUrlSearchParams,
 }));
 
-const buildProduct = (overrides?: Partial<Product>): Product =>
-  ({
-    id: "product-1",
-    title: "봄맞이 청첩장",
-    description: "봄 시즌 한정 모바일 청첩장 템플릿입니다.",
-    thumbnail: "https://example.com/thumb.jpg",
-    price: 10000,
-    category: INVITATION_CATEGORY,
-    subCategory: "mobile-wedding-invitation",
-    isFeatured: false,
-    priority: 0,
-    discount: { discountType: "rate", value: 0 },
-    status: "active",
-    likesCount: 0,
-    isLiked: false,
-    discountedPrice: 10000,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-    deletedAt: null,
-    ...overrides,
-  }) as Product;
+import { ProductFilters } from "./ProductFilters";
+import { useProductListQuery } from "../_hooks/useProductListQuery";
+import { DEFAULT_QUERY } from "../_utils/product-list-query";
+import type { ComponentProps } from "react";
 
-// category는 object spread({...defaultProps})를 거치면 리터럴 타입이 string으로
-// widen되는 TS의 알려진 동작(as const로 태그된 값만 spread에서 좁은 타입을 유지) 때문에
-// 상수 참조 대신 리터럴에 직접 as const를 건다.
-const defaultProps = {
-  category: "invitation" as const,
-  subCategory: "all" as const,
-  state: initialFilterState,
-  dispatch: vi.fn(),
+// 목록이 연결하는 것처럼 주소의 조건을 props로 넘긴다.
+const UrlProductFilters = (
+  props: Omit<ComponentProps<typeof ProductFilters>, "query" | "onQueryChange">,
+) => {
+  const { query, setQuery } = useProductListQuery();
+  return <ProductFilters {...props} query={query} onQueryChange={setQuery} />;
 };
+
+const renderedControls = () => [
+  screen.getByRole("searchbox", { name: "상품 검색" }),
+  screen.getByRole("button", { name: "추천순" }),
+  screen.getByRole("button", { name: "상세 필터" }),
+];
+
+const openUrl = (url: string) => window.history.replaceState(null, "", url);
 
 describe("ProductFilters", () => {
   beforeEach(() => {
     pushMock.mockClear();
+    openUrl("/products/favor");
   });
 
-  it("state를 props로 받아 검색 키워드를 렌더링한다(Context 직접 구독하지 않음)", () => {
+  it("주소가 아니라 받은 조건을 보여준다", () => {
+    openUrl("/products/favor?q=비누&sort=LATEST");
     render(
       <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        state={{ ...initialFilterState, keyword: "봄맞이" }}
+        category="favor"
+        subCategory="all"
+        query={{ q: "캔들", sort: "PRICE_LOW", price: "ALL" }}
+        onQueryChange={() => {}}
       />,
     );
 
-    expect(screen.getByDisplayValue("봄맞이")).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "상품 검색" })).toHaveValue(
+      "캔들",
+    );
+    expect(
+      screen.getByRole("button", { name: "낮은 가격순" }),
+    ).toBeInTheDocument();
   });
 
-  it("검색창에 입력하면 dispatch로 CHANGE_KEYWORD를 전달한다", async () => {
-    const user = userEvent.setup();
-    const dispatch = vi.fn();
-
+  it("onQueryChange가 없으면 검색, 소분류, 정렬, 상세 필터가 입력을 받지 않는다", () => {
     render(
       <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        dispatch={dispatch}
+        category="favor"
+        subCategory="all"
+        query={DEFAULT_QUERY}
       />,
     );
 
-    await user.type(screen.getByPlaceholderText("상품 검색..."), "봄");
-
-    expect(dispatch).toHaveBeenCalledWith({
-      type: "CHANGE_KEYWORD",
-      payload: "봄",
-    });
+    for (const control of [
+      ...renderedControls(),
+      screen.getByRole("button", { name: "비누" }),
+    ]) {
+      expect(control.closest("[inert]")).not.toBeNull();
+    }
   });
 
-  it("서브카테고리 버튼 클릭 시 router.push로 해당 subCategory URL을 요청한다", async () => {
-    const user = userEvent.setup();
-
-    render(<ProductFilters data={[buildProduct()]} {...defaultProps} />);
-
-    await user.click(screen.getByText("모바일 청첩장"));
-
-    expect(pushMock).toHaveBeenCalledWith(
-      `/products/${INVITATION_CATEGORY}?subCategory=mobile-wedding-invitation`,
-    );
-  });
-
-  it("전체 버튼 클릭 시 router.push로 subCategory 쿼리 없는 URL을 요청한다", async () => {
-    const user = userEvent.setup();
-
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        subCategory="mobile-wedding-invitation"
-      />,
-    );
-
-    await user.click(screen.getByText("전체"));
-
-    expect(pushMock).toHaveBeenCalledWith(`/products/${INVITATION_CATEGORY}`);
-  });
-
-  it("현재 subCategory와 일치하는 버튼을 활성 상태로 표시한다", () => {
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        subCategory="mobile-wedding-invitation"
-      />,
-    );
+  it("isSearchable을 생략하면 검색창을 보여주고 상품 검색 링크는 없다", () => {
+    render(<UrlProductFilters subCategory="all" />);
 
     expect(
-      screen.getByRole("button", { name: "모바일 청첩장" }),
+      screen.getByRole("searchbox", { name: "상품 검색" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "상품 검색" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("isSearchable이 false면 검색창 대신 상품 검색 링크를 보여주고 정렬과 상세 필터는 남긴다", () => {
+    render(<UrlProductFilters subCategory="all" isSearchable={false} />);
+
+    expect(screen.getByRole("link", { name: "상품 검색" })).toHaveAttribute(
+      "href",
+      "/products/search",
+    );
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "추천순" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "상세 필터" }),
+    ).toBeInTheDocument();
+  });
+
+  it("onQueryChange가 없어도 대분류 링크와 상품 검색 링크는 inert 밖에 있고 정렬과 상세 필터는 안에 있다", () => {
+    render(
+      <ProductFilters
+        subCategory="all"
+        availableCategories={["favor"]}
+        query={DEFAULT_QUERY}
+        isSearchable={false}
+      />,
+    );
+
+    for (const name of ["답례품", "상품 검색"]) {
+      expect(screen.getByRole("link", { name }).closest("[inert]")).toBeNull();
+    }
+    for (const name of ["추천순", "상세 필터"]) {
+      expect(
+        screen.getByRole("button", { name }).closest("[inert]"),
+      ).not.toBeNull();
+    }
+  });
+
+  it("onQueryChange가 있으면 필터가 입력을 받는다", () => {
+    render(<UrlProductFilters category="favor" subCategory="all" />);
+
+    for (const control of renderedControls()) {
+      expect(control.closest("[inert]")).toBeNull();
+    }
+  });
+
+  it("주소의 조건을 입력과 버튼에 보여준다", async () => {
+    openUrl("/products/favor?q=캔들&sort=PRICE_LOW&price=10k-30k");
+    render(<UrlProductFilters category="favor" subCategory="all" />);
+
+    expect(screen.getByRole("searchbox", { name: "상품 검색" })).toHaveValue(
+      "캔들",
+    );
+    expect(
+      screen.getByRole("button", { name: "낮은 가격순" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "1만원 이상 3만원 미만" }),
     ).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "전체" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
+  });
+
+  it("검색어를 입력하면 주소에 쓴다", async () => {
+    render(<UrlProductFilters category="favor" subCategory="all" />);
+
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: "상품 검색" }),
+      "비누",
+    );
+
+    await waitFor(() =>
+      expect(decodeURIComponent(window.location.search)).toBe("?q=비누"),
     );
   });
 
-  it.each(["all", "candle", "cookie"] as const)(
-    "%s를 선택해도 카테고리의 모든 서브카테고리 버튼을 같은 순서로 보여준다",
-    (subCategory) => {
-      render(
-        <ProductFilters
-          data={[]}
-          {...defaultProps}
-          category="favor"
-          subCategory={subCategory}
-        />,
+  it("검색어를 입력하자마자 소분류를 눌러도 검색어를 가져간다", async () => {
+    const user = userEvent.setup();
+    render(<UrlProductFilters category="favor" subCategory="all" />);
+
+    await user.type(
+      screen.getByRole("searchbox", { name: "상품 검색" }),
+      "abc",
+    );
+    await user.click(screen.getByRole("button", { name: "비누" }));
+
+    expect(pushMock).toHaveBeenCalledWith("/products/favor/sub/soap?q=abc");
+  });
+
+  it("정렬 메뉴에는 '모두'가 없고 고른 정렬을 주소에 쓴다", async () => {
+    const user = userEvent.setup();
+    render(<UrlProductFilters category="favor" subCategory="all" />);
+
+    await user.click(screen.getByRole("button", { name: "추천순" }));
+    const menu = await screen.findByRole("menu");
+    expect(
+      within(menu)
+        .getAllByRole("menuitemradio")
+        .map((item) => item.textContent),
+    ).toEqual(["추천순", "인기순", "최신순", "낮은 가격순", "높은 가격순"]);
+    expect(
+      within(menu).getByRole("menuitemradio", { name: "추천순" }),
+    ).toBeChecked();
+    await user.click(
+      within(menu).getByRole("menuitemradio", { name: "인기순" }),
+    );
+
+    expect(window.location.search).toBe("?sort=POPULAR");
+  });
+
+  it("가격대를 고르면 주소에 쓰고 필터 초기화는 가격대만 지운다", async () => {
+    const user = userEvent.setup();
+    openUrl("/products/favor?q=a");
+    render(<UrlProductFilters category="favor" subCategory="all" />);
+
+    await user.click(screen.getByRole("button", { name: "상세 필터" }));
+    await user.click(screen.getByRole("button", { name: "5만원 이상" }));
+    expect(window.location.search).toBe("?q=a&price=OVER-50k");
+
+    await user.click(screen.getByRole("button", { name: "필터 초기화" }));
+    expect(window.location.search).toBe("?q=a");
+  });
+
+  it("가격대를 골라 둔 주소로 열면 상세 필터를 펼친 채 시작한다", () => {
+    openUrl("/products/favor/sub/soap?price=UNDER-10k");
+    render(<UrlProductFilters category="favor" subCategory="soap" />);
+
+    expect(
+      screen.getByRole("button", { name: "필터 초기화" }),
+    ).toBeInTheDocument();
+  });
+
+  it.each(["", "?price=ALL", "?q=a&sort=LATEST"])(
+    "가격대를 고르지 않은 주소(%j)로 열면 상세 필터를 접은 채 시작한다",
+    (search) => {
+      openUrl(`/products/favor${search}`);
+      render(<UrlProductFilters category="favor" subCategory="all" />);
+
+      expect(
+        screen.queryByRole("button", { name: "필터 초기화" }),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it.each([
+    {
+      name: "비누",
+      href: "/products/favor/sub/soap?q=a&sort=LATEST&price=UNDER-10k",
+    },
+    { name: "전체", href: "/products/favor?q=a&sort=LATEST&price=UNDER-10k" },
+  ])(
+    "$name 소분류로 옮길 때 검색어, 정렬, 가격대만 가져간다",
+    async ({ name, href }) => {
+      openUrl(
+        "/products/favor/sub/candle?subCategory=candle&q=a&sort=LATEST&price=UNDER-10k&utm=x",
       );
+      render(<UrlProductFilters category="favor" subCategory="candle" />);
 
-      const filterLabels = screen
-        .getAllByRole("button")
-        .map((button) => button.textContent);
+      await userEvent.click(screen.getByRole("button", { name }));
 
-      expect(filterLabels.slice(0, 7)).toEqual([
+      expect(pushMock).toHaveBeenCalledWith(href);
+    },
+  );
+
+  it.each(["all", "candle", "cookie"] as const)(
+    "%s를 선택해도 카테고리의 모든 서브카테고리 버튼을 같은 순서로 보여주고 선택한 것만 누른 상태다",
+    (subCategory) => {
+      render(<UrlProductFilters category="favor" subCategory={subCategory} />);
+
+      const buttons = screen.getAllByRole("button").slice(0, 7);
+      expect(buttons.map((button) => button.textContent)).toEqual([
         "전체",
         "캔들",
         "디퓨저",
@@ -152,17 +257,19 @@ describe("ProductFilters", () => {
         "손수건",
         "쿠키",
       ]);
+      expect(
+        buttons
+          .filter((button) => button.getAttribute("aria-pressed") === "true")
+          .map((button) => button.textContent),
+      ).toEqual([{ all: "전체", candle: "캔들", cookie: "쿠키" }[subCategory]]);
     },
   );
 
   it("category가 없으면 서브카테고리 버튼 대신 카테고리 링크를 보여준다", () => {
     render(
-      <ProductFilters
-        data={[]}
+      <UrlProductFilters
         subCategory="all"
         availableCategories={["favor", "ceremony"]}
-        state={initialFilterState}
-        dispatch={vi.fn()}
       />,
     );
 
@@ -175,127 +282,7 @@ describe("ProductFilters", () => {
       "/products/ceremony",
     );
     expect(
-      screen.queryByRole("link", { name: "초대장" }),
-    ).not.toBeInTheDocument();
-    expect(
       screen.queryByRole("button", { name: "전체" }),
     ).not.toBeInTheDocument();
-  });
-
-  it("검색창에 입력하면 OPEN_SUGGESTIONS도 함께 dispatch한다", async () => {
-    const user = userEvent.setup();
-    const dispatch = vi.fn();
-
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        dispatch={dispatch}
-      />,
-    );
-
-    await user.type(screen.getByPlaceholderText("상품 검색..."), "봄");
-
-    expect(dispatch).toHaveBeenCalledWith({ type: "OPEN_SUGGESTIONS" });
-  });
-
-  it("자동완성 목록에서 항목을 선택하면 CHANGE_KEYWORD와 CLOSE_SUGGESTIONS를 dispatch한다", async () => {
-    const user = userEvent.setup();
-    const dispatch = vi.fn();
-
-    render(
-      <ProductFilters
-        data={[buildProduct({ title: "봄맞이 청첩장" })]}
-        {...defaultProps}
-        state={{ ...initialFilterState, keyword: "봄", isOpen: true }}
-        dispatch={dispatch}
-      />,
-    );
-
-    await user.click(await screen.findByText("봄맞이 청첩장"));
-
-    expect(dispatch).toHaveBeenCalledWith({
-      type: "CHANGE_KEYWORD",
-      payload: "봄맞이 청첩장",
-    });
-    expect(dispatch).toHaveBeenCalledWith({ type: "CLOSE_SUGGESTIONS" });
-  });
-
-  it("정렬 드롭다운에서 항목을 선택하면 dispatch로 SELECT_SORT_BY를 전달한다", async () => {
-    const user = userEvent.setup();
-    const dispatch = vi.fn();
-
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        dispatch={dispatch}
-      />,
-    );
-
-    await user.click(screen.getByRole("button", { name: /모두/ }));
-    await user.click(
-      await screen.findByRole("menuitemradio", { name: "인기순" }),
-    );
-
-    expect(dispatch).toHaveBeenCalledWith({
-      type: "SELECT_SORT_BY",
-      payload: "POPULAR",
-    });
-  });
-
-  it("상세 필터 버튼을 클릭하면 가격대만 나타나고 특별 옵션은 보여주지 않는다", async () => {
-    const user = userEvent.setup();
-
-    render(<ProductFilters data={[buildProduct()]} {...defaultProps} />);
-
-    expect(screen.queryByText("가격대")).not.toBeInTheDocument();
-
-    await user.click(screen.getByText("상세 필터"));
-
-    expect(screen.getByText("가격대")).toBeInTheDocument();
-    expect(screen.queryByText("특별 옵션")).not.toBeInTheDocument();
-  });
-
-  it("가격대 배지를 클릭하면 dispatch로 SELECT_PRICE를 전달한다", async () => {
-    const user = userEvent.setup();
-    const dispatch = vi.fn();
-
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        dispatch={dispatch}
-      />,
-    );
-
-    await user.click(screen.getByText("상세 필터"));
-    await user.click(screen.getByText("무료"));
-
-    expect(dispatch).toHaveBeenCalledWith({
-      type: "SELECT_PRICE",
-      payload: "FREE",
-    });
-  });
-
-  it("필터 초기화 버튼을 클릭하면 dispatch로 CLEAR_DETAIL_FILTER를 전달한다", async () => {
-    const user = userEvent.setup();
-    const dispatch = vi.fn();
-
-    render(
-      <ProductFilters
-        data={[buildProduct()]}
-        {...defaultProps}
-        dispatch={dispatch}
-      />,
-    );
-
-    await user.click(screen.getByText("상세 필터"));
-    await user.click(screen.getByText("필터 초기화"));
-
-    expect(dispatch).toHaveBeenCalledWith({
-      type: "CLEAR_DETAIL_FILTER",
-      payload: null,
-    });
   });
 });

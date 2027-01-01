@@ -10,10 +10,16 @@ import { ROUTES } from "@/domain/route";
 
 const proxy = async (request: NextRequest) => {
   const { pathname } = request.nextUrl;
+
+  // 로그인 쿠키가 sameSite: "strict"라 결제사에서 돌아오는 첫 요청에는 실리지 않는다.
+  // 로그인 여부와 관계없이 화면을 열고, 권한은 completePaymentAction이 확인한다.
+  if (pathname === ROUTES.payment.result) return NextResponse.next();
+
   const tokenCookie = request.cookies.get("token");
 
   const protectedPaths = [
     ROUTES.myOrders.root,
+    ROUTES.myInvitations.root,
     ROUTES.profile,
     ROUTES.payment.root,
   ];
@@ -84,6 +90,7 @@ export const config = {
     "/admin/:path*",
     "/my-orders/:path*",
     "/my-orders",
+    "/my-invitations/:path*",
     "/my-profile",
     "/payment/:path*",
   ],

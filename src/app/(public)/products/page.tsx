@@ -1,5 +1,3 @@
-export const dynamic = "force-dynamic";
-
 import type { Metadata } from "next";
 import { TypographyH1 } from "@/ui/components/atoms/TypographyH1";
 import { TypographyMuted } from "@/ui/components/atoms/TypographyMuted";
@@ -9,13 +7,15 @@ import {
   listAvailableSubCategories,
 } from "@/server/data/product";
 
+export const revalidate = 600;
+
 const metadata: Metadata = {
   title: "전체 상품",
   description: "Tie Knot의 모든 웨딩 상품을 만나보세요.",
 };
 
 export default async function AllProductsPage() {
-  const [availableSubCategories, firstPage] = await Promise.all([
+  const [availableSubCategories, productList] = await Promise.all([
     listAvailableSubCategories(),
     listPublicProducts({}),
   ]);
@@ -38,7 +38,7 @@ export default async function AllProductsPage() {
             </TypographyMuted>
           </div>
           <ProductCatalog
-            firstPage={firstPage}
+            initialList={productList}
             availableCategories={availableCategories}
           />
         </div>

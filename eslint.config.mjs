@@ -37,6 +37,17 @@ const NAMING_CONVENTIONS = [
   },
 ];
 
+// domain과 server의 타입에서 Page는 화면 이름과 섞이므로 목록은 List로 쓴다.
+const DOMAIN_SERVER_NAMING_CONVENTIONS = [
+  ...NAMING_CONVENTIONS,
+  {
+    selector: ["typeAlias", "interface"],
+    filter: { regex: "Page$", match: true },
+    format: ["PascalCase"],
+    custom: { regex: "Page$", match: false },
+  },
+];
+
 const CAMEL_CASE_FUNCTION = {
   selector: ["variable", "function"],
   types: ["function"],
@@ -470,7 +481,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...NAMING_CONVENTIONS,
+        ...DOMAIN_SERVER_NAMING_CONVENTIONS,
         {
           selector: ["variable", "function"],
           modifiers: ["exported"],
@@ -493,8 +504,18 @@ const eslintConfig = [
     },
   },
   {
+    files: ["src/server/{actions,data,http,integrations}/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        ...DOMAIN_SERVER_NAMING_CONVENTIONS,
+        CAMEL_CASE_FUNCTION,
+      ],
+    },
+  },
+  {
     files: [
-      "src/server/{actions,data,http,integrations}/**/*.{ts,tsx}",
       "src/lib/**/*.{ts,tsx}",
       "src/client/integrations/{clipboard,deeplink,geolocation,next,portone}/**/*.{ts,tsx}",
       "src/client/fetcher.ts",
@@ -585,7 +606,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...NAMING_CONVENTIONS,
+        ...DOMAIN_SERVER_NAMING_CONVENTIONS,
         {
           selector: "variable",
           filter: { regex: "[Mm]odel$", match: true },
@@ -613,7 +634,7 @@ const eslintConfig = [
     rules: {
       "@typescript-eslint/naming-convention": [
         "error",
-        ...NAMING_CONVENTIONS,
+        ...DOMAIN_SERVER_NAMING_CONVENTIONS,
         {
           ...CAMEL_CASE_FUNCTION,
           modifiers: ["exported"],

@@ -1,31 +1,17 @@
-export const dynamic = "force-dynamic";
-
 import type { Metadata } from "next";
 import { ProductSummarySection } from "./_components/ProductSummarySection";
 import { ProductFeatures } from "./_components/ProductFeatures";
 import { ProductViewTracker } from "./_components/ProductViewTracker";
 import { ReviewsSection } from "./_components/ReviewsSection";
-import { getAuth } from "@/server/data/auth";
 import { listProductReviews } from "@/server/data/review";
 import { findProduct } from "@/server/data/product";
-import { productReviewListQuerySchema } from "@/domain/schemas/product-review-list";
-import { validateAndFlatten } from "@/lib/validate-and-flatten";
 
 import { notFound } from "next/navigation";
 
-const resolveReviewQuery = (
-  searchParams: Record<string, string | string[] | undefined>,
-) => {
-  const parsed = validateAndFlatten(productReviewListQuerySchema, {
-    sort: typeof searchParams.sort === "string" ? searchParams.sort : null,
-    reviewCursor:
-      typeof searchParams.reviewCursor === "string"
-        ? searchParams.reviewCursor
-        : null,
-  });
+export const revalidate = 600;
 
-  return parsed.success ? parsed.data : {};
-};
+// 빈 배열이라도 있어야 요청마다 렌더링하지 않고 첫 방문 때 만든 HTML을 재사용한다.
+const generateStaticParams = () => [];
 
 // 상품 DB 조회는 page와 cache()로 공유해 한 렌더 패스에 한 번만 실행된다.
 // openGraph/twitter는 상위 값을 통째로 대체(얕은 병합)하므로 공통 필드까지 다시 적는다.
@@ -63,27 +49,16 @@ const generateMetadata = async ({
 
 export default async function ProductDetailPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ category: string; id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
 
-  const session = await getAuth();
-  const product = await findProduct(id, session?.userId);
+  const product = await findProduct(id);
 
   if (!product) notFound();
 
-  const { sort = "LATEST", reviewCursor } = resolveReviewQuery(
-    await searchParams,
-  );
-  const reviews = await listProductReviews({
-    productId: product.id,
-    sort,
-    ...(reviewCursor !== undefined ? { cursor: reviewCursor } : {}),
-    ...(session ? { viewerUserId: session.userId } : {}),
-  });
+  const reviewList = await listProductReviews({ productId: product.id });
 
   return (
     <div className="bg-background min-h-screen">
@@ -92,11 +67,11 @@ export default async function ProductDetailPage({
         <div className="mx-auto max-w-4xl">
           <ProductSummarySection product={product} />
           <ProductFeatures images={product.images} />
-          <ReviewsSection reviews={reviews} sort={sort} />
+          <ReviewsSection productId={product.id} initialList={reviewList} />
         </div>
       </div>
     </div>
   );
 }
 
-export { generateMetadata };
+export { generateMetadata, generateStaticParams };

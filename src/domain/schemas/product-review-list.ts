@@ -8,7 +8,7 @@ const emptyToUndefined = (value: unknown) =>
 
 const productReviewListQuerySchema = z.object({
   sort: z.preprocess(emptyToUndefined, z.enum(REVIEW_SORT_KEYS).optional()),
-  reviewCursor: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
+  cursor: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
 });
 
 type ProductReviewListQuery = z.infer<typeof productReviewListQuerySchema>;

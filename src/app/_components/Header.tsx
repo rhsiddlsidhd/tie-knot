@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { AuthStatus } from "./AuthStatus";
 import { HeaderNavigationMenu } from "./HeaderNavigationMenu";
 import { SheetAccountList } from "./SheetAccountList";
@@ -18,7 +17,7 @@ import { Logo } from "@/ui/components/atoms/Logo";
 const SEARCH_NAVIGATION_ITEM: NavigationItem = {
   id: "search",
   label: "상품 검색",
-  href: ROUTES.search,
+  href: ROUTES.products.search,
 };
 
 interface HeaderProps {
@@ -43,15 +42,10 @@ const Header = ({ navigationType, isLoginRequired }: HeaderProps) => {
         <div className="flex items-center gap-4">
           {!isAdmin && (
             <SheetPanel hiddenFrom="lg">
-              {/* useSearchParams는 프리렌더 중 가장 가까운 Suspense 경계까지를
-                  클라이언트 렌더로 떨어뜨린다 — 경계가 없으면 정적 라우트 빌드가
-                  깨진다(missing-suspense-with-csr-bailout). */}
-              <Suspense fallback={null}>
-                <SheetNavigationList
-                  groups={groups}
-                  links={[...links, SEARCH_NAVIGATION_ITEM]}
-                />
-              </Suspense>
+              <SheetNavigationList
+                groups={groups}
+                links={[...links, SEARCH_NAVIGATION_ITEM]}
+              />
               <SheetAccountList isLoginRequired={isLoginRequired} />
             </SheetPanel>
           )}
